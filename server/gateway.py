@@ -11,6 +11,11 @@
                                known name  -> that model's port
                                unknown/absent -> first healthy upstream
   GET /v1/models            -> aggregated model list of all healthy upstreams
+  GET /data/<file>.json     -> read-only docs/data/<file>.json snapshot
+                               (whitelisted *.json, no path traversal; the
+                               /study/data/<file>.json alias covers pages served
+                               at nested routes, where relative data/... resolves there)
+  GET /assets/runtime.js    -> docs/assets/runtime.js (also /study/assets/runtime.js)
   *    everything else      -> transparently proxied to the default upstream
 
 Routing rule (explicit): a request whose "model" is NOT in the registry is
@@ -1416,6 +1421,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
+        # runtime.js uses this marker to tell live-gateway data apart from a
+        # plain static file server without probing 404 URLs.
+        self.send_header("X-LLM-Env", "live")
         self.end_headers()
         self.wfile.write(body)
 

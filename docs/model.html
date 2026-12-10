@@ -1295,6 +1295,15 @@ function drawHeat(canvas, vec) {
 }
 async function runFlow(text) {
   if (!M) return;
+  if (window.LLM_ENV && window.LLM_ENV.mode === 'static') {
+    /* 静态快照模式：/tokenize、embedding 与 /v1/completions 都需要实时后端 */
+    for (let i = 1; i <= 6; i++) { setStage(i, false); $('b' + i).innerHTML = '<span class="muted">—</span>'; }
+    $('b2').innerHTML = '<span class="muted">◐ 静态快照模式：分词（/tokenize）、embedding 可视化与续写（/v1/completions）需要实时后端，不可用；' +
+      '上方模型结构与参数来自 docs/data/models.json 快照。</span>';
+    const fb = $('flow-run');
+    if (fb) { fb.disabled = true; fb.title = '静态快照模式：需要实时后端'; }
+    return;
+  }
   if (FLOW_BUSY) return;
   FLOW_BUSY = true;
   const btn = $('flow-run');

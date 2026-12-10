@@ -7,7 +7,7 @@
 - **评测控制台**：lm-eval 0.4.13 + 自研 native runner，13 个可跑测试集 × 3 个模型，页面发起、实时进度、历史 78 个 run；
 - **可静态发布**：页面与数据分离，导出为纯静态站后可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
 
-> 模型权重不在本仓库内（`/models`，约 40GB）；本仓库只保留代码、页面、评测数据与截图。
+> 模型权重不在本仓库内（`/models`，约 30GB）；本仓库只保留代码、页面、评测数据与截图。
 
 ## 页面速览
 
@@ -19,7 +19,7 @@
 |---|---|
 | ![调优](assets/screenshots/shot-tuning.png) | ![架构](assets/screenshots/shot-arch.png) |
 
-完整截图（43 张）见 [`assets/screenshots/`](assets/screenshots/)。
+完整截图（52 张，含 live/static 双模式环境验收）见 [`assets/screenshots/`](assets/screenshots/)。
 
 ## 快速开始
 
@@ -119,10 +119,10 @@ llm-study/
 │   ├── start-services.sh stop-services.sh   # gateway/chat/eval 三件套
 │   ├── start-model.sh  stop-model.sh        # 按注册表启停 vLLM 实例
 │   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
-│   └── tools/                    # 15 个探针/压测/评测辅助脚本
+│   └── tools/                    # 19 个探针/压测/调试脚本（含 CDP 页面验收、静态站预览）
 ├── deploy/
 │   └── export_static.py          # 静态导出：抓 live API → docs/data/*.json + docs/index.html
-├── assets/screenshots/           # 43 张页面/评测截图
+├── assets/screenshots/           # 52 张页面/评测截图
 ├── notes/
 │   ├── SESSION_HANDOFF.md        # ★ 会话交接：时间线、当前状态、决策与踩坑、后续建议
 │   ├── EVAL_RESULTS.md           # 评测方法与结果（runner、样本量、口径、结果表）
@@ -187,7 +187,7 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
 | 推理栈 | vLLM 0.35.0、torch cu128、Python 3.12（`/opt/venv`） |
 | 评测栈 | lm-eval 0.4.13、math_verify、antlr4-python3-runtime==4.11 |
 | 模型 | `/models/Qwen3.5-9B`（18GB bf16）、`/models/Qwen3.5-0.8B`（1.7GB）、`/models/Nemotron-3.5-Bolt-E2B-BF16`（9.7GB） |
-| 磁盘 | `/models` 1007GB（评测期占用 47GB）；本仓库约 14MB（不含模型/截图外的产物） |
+| 磁盘 | `/models` 1007GB（评测期占用 47GB）；本仓库约 17MB（含截图和评测数据，不含模型权重） |
 
 ## 常见问题
 
@@ -232,3 +232,8 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
   关键决策与 12 个踩坑、评测矩阵、未完成项、下一步建议。
 - **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**：评测方法（3 种 runner）、官方分来源、样本量、3 模型 × 13 测试集结果表。
 - **[notes/deploy_2models.md](notes/deploy_2models.md)**：0.8B + Nemotron 双实例部署与首轮评测简报。
+
+
+
+
+

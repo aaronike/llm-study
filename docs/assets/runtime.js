@@ -166,13 +166,20 @@
   /* ------------------------------------------------------------------ */
   /* static-mode response                                               */
   /* ------------------------------------------------------------------ */
-  function staticResponse(path, method) {
+  function staticResponse(path, method, api) {
     if (method !== 'GET' && method !== 'HEAD') {
       return Promise.resolve(jsonResponse({
-        detail: '静态快照模式：写操作（压测 / 发起评测 / 对话）不可用；数据来自 docs/data/*.json',
+        detail: '静态快照模式：写操作（压测 / 发起评测 / 对话 / tokenize）不可用；数据来自 docs/data/*.json',
         mode: 'static',
         path: path
       }, 503));
+    }
+    if (!api) {
+      return Promise.resolve(jsonResponse({
+        error: 'static snapshot: endpoint unavailable',
+        mode: 'static',
+        path: path
+      }, 404));
     }
     var target = API_MAP[path];
     if (!target) {
@@ -201,8 +208,8 @@
     });
   }
 
-  function dispatch(input, init, path, method) {
-    if (env.mode === 'static') return staticResponse(path, method);
+  function dispatch(input, init, path, method, api) {
+    if (env.mode === 'static') return staticResponse(path, method, api);
     return nativeFetch(input, init);
   }
 
@@ -213,24 +220,40 @@
     if (!nativeFetch) return;
     window.fetch = function (input, init) {
       var path = cleanPath(pathOf(input));
-      if (!isApiPath(path)) return nativeFetch(input, init);   /* page assets etc. */
       var method = methodOf(input, init);
+      var write = (method !== 'GET' && method !== 'HEAD');
+      var api = isApiPath(path);
+      /* page assets / snapshot files: never touched */
+      if (!api && !write) return nativeFetch(input, init);
+      /* cross-origin writes are not ours to block */
+      if (write && !api && !isSameOrigin(input)) return nativeFetch(input, init);
       if (!settled) {
         return new Promise(function (resolve, reject) {
           pending.push({
-            input: input, init: init, path: path, method: method,
+            input: input, init: init, path: path, method: method, api: api,
             resolve: resolve, reject: reject
           });
         });
       }
-      return dispatch(input, init, path, method);
+      return dispatch(input, init, path, method, api);
     };
   }
 
   /* ------------------------------------------------------------------ */
   /* environment probe                                                  */
   /* ------------------------------------------------------------------ */
-  function probe(url) {
+  function isSameOrigin(input) {
+    var raw = (typeof input === 'string') ? input
+            : (input && typeof input.url === 'string') ? input.url : '';
+    if (!raw) return true;
+    try {
+      return new URL(raw, document.baseURI).origin === location.origin;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function probeApi(url) {
     var t0 = now();
     return fetchWithTimeout(url, PROBE_TIMEOUT).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -241,37 +264,75 @@
     });
   }
 
+  /* Primary probe: the gateway serves docs/data/health.json with the response
+     header `X-LLM-Env: live`; a plain static server serves the same file
+     without it.  Both answers are HTTP 200, so probing in static mode does not
+     emit spurious "Failed to load resource" 404 entries in the console.  The
+     documented ./api/health + ./study/api/metrics probes are kept as a
+     fallback for setups where the snapshot file is not available. */
+  function probeSnapshot() {
+    var t0 = now();
+    return fetchWithTimeout('data/health.json', PROBE_TIMEOUT).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().then(function () {
+        var servedBy = r.headers.get('x-llm-env') || 'static';
+        return {
+          url: 'data/health.json', ok: true, status: r.status,
+          servedBy: servedBy,
+          live: String(servedBy).toLowerCase() === 'live',
+          ms: Math.round(now() - t0)
+        };
+      });
+    });
+  }
+
   function detect() {
     return new Promise(function (resolve) {
-      var hit = null;
-      var remaining = PROBES.length;
+      var done = false;
+      var hard = setTimeout(function () { finish('static', 'timeout'); }, PROBE_TIMEOUT + 250);
 
-      function finish(mode) {
-        if (settled) return;
+      function finish(mode, source) {
+        if (done) return;
+        done = true;
         settled = true;
+        clearTimeout(hard);
+        env.detectedBy = source;
         resolve(mode);
       }
 
-      PROBES.forEach(function (url) {
-        probe(url).then(function (info) {
-          env.probe[url] = info;
-          if (!hit) hit = url;
-          remaining -= 1;
-          if (hit) finish('live');
-          else if (remaining === 0) finish('static');
-        }, function (err) {
-          env.probe[url] = {
-            url: url, ok: false,
-            error: String((err && err.message) || err || 'failed')
-          };
-          remaining -= 1;
-          if (hit) return;
-          if (remaining === 0) finish('static');
+      function fallbackApiProbes() {
+        var settledProbe = false;
+        var remaining = PROBES.length;
+        PROBES.forEach(function (url) {
+          probeApi(url).then(function (info) {
+            env.probe[url] = info;
+            remaining -= 1;
+            if (!settledProbe) { settledProbe = true; finish('live', 'api-probe'); }
+          }, function (err) {
+            env.probe[url] = {
+              url: url, ok: false,
+              error: String((err && err.message) || err || 'failed')
+            };
+            remaining -= 1;
+            if (!settledProbe && remaining === 0) {
+              settledProbe = true;
+              finish('static', 'api-probe');
+            }
+          });
         });
-      });
+      }
 
-      /* hard stop: never keep the pages waiting longer than the timeout */
-      setTimeout(function () { finish(hit ? 'live' : 'static'); }, PROBE_TIMEOUT + 250);
+      probeSnapshot().then(function (info) {
+        env.probe['data/health.json'] = info;
+        finish(info.live ? 'live' : 'static',
+               info.live ? 'snapshot-header' : 'static-file');
+      }, function (err) {
+        env.probe['data/health.json'] = {
+          url: 'data/health.json', ok: false,
+          error: String((err && err.message) || err || 'failed')
+        };
+        fallbackApiProbes();
+      });
     });
   }
 
@@ -429,12 +490,12 @@
     env.ready = true;
     env.detectedAt = Date.now();
 
-    /* release every API fetch the pages issued while probing */
+    /* release every fetch the pages issued while probing */
     var waiting = pending;
     pending = [];
     waiting.forEach(function (item) {
       try {
-        item.resolve(dispatch(item.input, item.init, item.path, item.method));
+        item.resolve(dispatch(item.input, item.init, item.path, item.method, item.api));
       } catch (e) {
         item.reject(e);
       }

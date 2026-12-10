@@ -307,7 +307,7 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 17. 旧 workspace `C:\Users\admin\Documents\deepseek-harness\default-workspace\wsl-setup` 仍保留全部历史产物（页面、截图、157 个 eval 文件、日志、一次性脚本），**新仓库是唯一权威**，旧目录只作追溯，不要再在那里改代码。
 18. `scripts/archive/` 是历史一次性脚本（编号 01–28 等），只供追溯，不要直接执行（路径/参数已过时）。
 19. `data/logs/`、`*.pid`、`data/eval_runs/**/*.log` 按 `.gitignore` 不提交；换机器接手时日志需重新生成。
-20. 模型权重不在仓库内，克隆仓库后必须自行准备 `/models`（约 40GB）与 `/opt/venv` 环境。
+20. 模型权重不在仓库内，克隆仓库后必须自行准备 `/models`（约 30GB）与 `/opt/venv` 环境。
 
 ---
 
@@ -341,9 +341,9 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 | `official_scores*.json` `benchmarks_meta.json` `batch_eval_results.json` `quant_data.json` `kvcache_data.json` | `data/` |
 | `eval_runs/` | `data/eval_runs/` |
 | `01-check.sh`…`28-tune-seq.sh`、`tmp-*.sh`、`probe-*.sh`、`start-all.sh` | `scripts/archive/`（64 个历史脚本） |
-| `batch_all_evals.py`、`tps_sweep.py`、`quant_drift.py` 等探针/压测脚本 | `scripts/tools/`（15 个） |
+| `batch_all_evals.py`、`tps_sweep.py`、`quant_drift.py` 等探针/压测脚本 | `scripts/tools/`（19 个，含 CDP 页面验收/静态站预览脚本） |
 | `start-all.sh` 的职责 | 拆分为 `scripts/start-services.sh` / `stop-services.sh` / `start-model.sh` / `stop-model.sh` |
-| `*.png` 截图 | `assets/screenshots/`（43 张） |
+| `*.png` 截图 | `assets/screenshots/`（52 张） |
 | `export_static.py` | `deploy/export_static.py`（已重写为抓 live API → `docs/data/`） |
 | `deploy_2models.md` | `notes/deploy_2models.md` |
 | `architecture.html` | `archive/architecture.html`（早期单文件版） |
@@ -355,6 +355,12 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 - `gateway.py` 新增两条**只读静态路由**：`GET /data/<白名单>.json`、`GET /assets/runtime.js`（live 模式下页面也能加载）；
 - 页面导航在 live 模式仍是 `/study/...` 绝对路径；静态模式由 `runtime.js` 重写为扁平相对文件 `study.html` 等；
 - 服务已按新路径重启（`/mnt/c/Users/admin/Documents/llm-study/server/*.py`），旧路径进程不要同时再起（端口冲突）。
+- **双模式验收已完成**（Chrome CDP 全量检查）：
+  - live（经 `:8000` 网关）：8 页全部 `mode=live`，右上角徽标「● 实时」，console error 0；
+  - static（`cd docs && python3 -m http.server 8099`）：8 页全部 `mode=static`，徽标「◐ 静态快照」，console error 0，
+    评测矩阵 13 行 × 3 模型、study 指标、model 架构图、kvcache/quant/arch 图表均从 `docs/data/*.json` 正常渲染；
+  - 静态模式下写操作按预期降级为提示（压测/发起评测/对话不可用、model 页分词流程禁用），不是 JS 报错；
+  - 验收工具：`scripts/tools/cdp_client.py`、`cdp_scenarios.py`、`start_static.sh`；截图：`assets/screenshots/env-{live,static}-*.png`。
 
 ### 7.3 Git 仓库状态（本次交接产出）
 
@@ -438,3 +444,4 @@ Git 仓库已初始化并有一次提交；GitHub Pages 工作流在 .github/wor
 
 > 例外：`docs/assets/runtime.js`、`docs/data/*.json`、`docs/index.html`、`deploy/export_static.py`、`server/gateway.py`
 > 的静态路由改动由 `frontend-env-split` 并行产出，若本文件所记时间点之后仍有更新，以仓库实际内容为准。
+
