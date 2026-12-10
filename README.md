@@ -3,7 +3,8 @@
 在 **Windows 11 + WSL2（Ubuntu 24.04）+ RTX 4070 Ti SUPER 16GB** 上从零搭起来的本地大模型实验平台：
 
 - **多模型推理**：vLLM 0.35 同时托管 Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B（9B 可单独切换），统一走 OpenAI 兼容的 `/v1` 接口；
-- **监控 / 教学页面**：8 个零外部依赖的静态页面，覆盖运行架构、模型结构、模型谱系、调优手册、KV Cache、FP8 量化漂移、评测；
+- **监控 / 教学页面**：9 个零外部依赖的静态页面 —— **概览**（大模型推理基础知识）、**部署管理**（选模型、启停、看该模型指标），
+  以及运行架构、模型结构、模型谱系、调优手册、KV Cache、FP8 量化漂移、评测；
 - **评测控制台**：lm-eval 0.4.13 + 自研 native runner，13 个可跑测试集 × 3 个模型，页面发起、实时进度、历史 78 个 run；
 - **可静态发布**：页面与数据分离，导出为纯静态站后可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
 
@@ -64,7 +65,8 @@ bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
 
 | 地址 | 内容 |
 |---|---|
-| <http://localhost:8000/study> | 监控总览：TTFT/ITL/吞吐/KV 占用实时曲线 + 页面内压测 |
+| <http://localhost:8000/study> | **概览**：大模型推理基础知识（prefill/decode、TTFT/ITL、KV Cache、批处理、量化、投机解码…），不含实时指标 |
+| <http://localhost:8000/study/deploy> | **部署管理**：选择要部署的模型（启停走 `scripts/start-model.sh`），并查看该模型的 TTFT/ITL/吞吐/KV 曲线、指标明细与压测 |
 | <http://localhost:8000/study/model> | 当前模型结构（按已部署模型动态渲染，可切换） |
 | <http://localhost:8000/study/models> | 模型谱系与横向对比 |
 | <http://localhost:8000/study/arch> | 部署架构：算子 → kernel → 指令 → 硬件单元 |
@@ -99,12 +101,14 @@ bash scripts/start-model.sh qwen3.5-9b     # FP8 在线量化，ctx 2048，单�
 ```text
 llm-study/
 ├── README.md                     # 本文件
-├── docs/                         # GitHub Pages 发布目录（8 个静态页面 + 静态数据）
+├── docs/                         # GitHub Pages 发布目录（9 个静态页面 + 静态数据）
 │   ├── index.html                # 入口（study 页副本，由 deploy/export_static.py 生成）
-│   ├── study.html  model.html  models.html  arch.html
+│   ├── study.html                # 概览：大模型推理基础知识（纯静态，无实时指标）
+│   ├── deploy.html               # 部署管理：选模型 / 启停 / 该模型指标 + 压测
+│   ├── model.html  models.html  arch.html
 │   ├── tuning.html kvcache.html quant.html eval.html
 │   ├── assets/runtime.js         # 静态模式：拦截 API → docs/data/*.json、重写导航链接
-│   └── data/*.json               # 静态快照（metrics/models/overview/runs/benchmarks/...）
+│   └── data/*.json               # 静态快照（metrics/models/deploy/overview/runs/benchmarks/...）
 ├── server/                       # 控制台后端（纯标准库，无第三方 Web 框架）
 │   ├── gateway.py                # :8000 网关：页面托管 + /v1 多模型路由 + /study/api/*
 │   ├── eval_server.py            # :8010 评测后端：lm-eval / native runner、run 管理、历史
@@ -122,7 +126,7 @@ llm-study/
 │   ├── start-services.sh stop-services.sh   # gateway/chat/eval 三件套
 │   ├── start-model.sh  stop-model.sh        # 按注册表启停 vLLM 实例
 │   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
-│   └── tools/                    # 探针/压测/调试脚本（CDP 页面验收、check_static_site.py 静态站自检、test_official_mapping.py 口径回归）
+│   └── tools/                    # 探针/压测/调试脚本（CDP 页面验收含 cdp_deploy_page.py、check_static_site.py 静态站自检、test_official_mapping.py 口径回归）
 ├── deploy/
 │   └── export_static.py          # 静态导出：抓 live API → docs/data/*.json + docs/index.html
 ├── assets/screenshots/           # 52 张页面/评测截图
@@ -234,7 +238,7 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
 再用 `ss -ltnp` 或 `data/logs/*.pid` 排查残留进程；启动日志在 `data/logs/`。
 
 **Q5. 打开页面显示「xxx.html 尚未生成」（503）？**
-`docs/` 缺页或网关启动时页面未就绪；确认 8 个 HTML 存在。GitHub Pages 上出现白屏/数据为空，
+`docs/` 缺页或网关启动时页面未就绪；确认 9 个 HTML 存在。GitHub Pages 上出现白屏/数据为空，
 通常是静态数据未提交（`docs/data/*.json` 不应被 .gitignore 排除）或引用了绝对路径 `/assets/...`。
 
 **Q6. 评测里 loglikelihood 类任务（HellaSwag/ARC/Winogrande/TruthfulQA/INCLUDE）报 400？**

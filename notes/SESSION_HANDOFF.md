@@ -76,6 +76,7 @@ bash scripts/start-model.sh nemotron-3.5-bolt-e2b   # 起 Nemotron（:8003，约
 | 19:13–19:35 | **目录重构**：所有资源迁移到新目录 `llm-study/`；按 `docs/ server/ data/ scripts/ deploy/ assets/ notes/` 分层；页面业务数据抽离为 `docs/data/*.json` + `docs/assets/runtime.js`（前端环境自适应）；gateway 增加只读静态路由；服务以新路径重启；本交接文档、README、评测文档、Git 仓库与 Pages 工作流在此阶段产出 |
 | 20:20–20:50 | **接手续作**（新会话）：① 修 `eval_server.py` 模型预设为真实部署（8002/8003/8001 + 本地 tokenizer 路径）；② 修官方分错配（有 card 的模型不再回退 9B 官方分，写入与读取两条路径一起改，历史 run 读取时重算）；③ 新增 `scripts/tools/check_static_site.py` 静态站 smoke 校验并接进 `pages.yml` 前置 job；④ 重新导出 `docs/data/*.json` 快照 |
 | 21:10–21:16 | **上线 GitHub Pages**：用户推送 `main` → `aaronike/llm-study`（public）→ `check` + `deploy` 两 job 全绿 → <https://aaronike.github.io/llm-study/> 可访问；随后发现 `/api/models` 无静态映射导致线上误报「模型端点均不可用」，补 `model-presets.json` 快照并重新部署，headless Chrome 实测徽标「◐ 静态快照」、三预设可见 |
+| 21:20–21:45 | **页面重构（用户需求）**：① 概览页 `/study` 从「实时指标监控」改为**大模型推理基础知识**（prefill/decode、TTFT·ITL、KV Cache、批处理、显存账本、量化、投机解码、上下文代价），不再含任何指标/图表；② 新增 **部署管理页** `/study/deploy`：三个模型卡片（健康状态、ctx、精度、KV 预算、参数量、权重体积）+ 一键启停（复用 `scripts/start-model.sh`）、点卡片切换下方 KPI/曲线/raw/压测的**所属模型**；③ 网关支持 `?model=` 参数化采样（每 2 秒对所有健康实例各抓一次，速率/峰值按模型分开）与 `GET|POST /study/api/deploy`（同一时刻只允许 1 个部署任务）；④ 9 页导航统一加「部署管理」，`runtime.js` 的 `PAGE_MAP`/`API_MAP` 与静态快照同步，`check_static_site.py` 纳入 deploy.html/deploy.json |
 
 ---
 
@@ -107,11 +108,16 @@ bash scripts/start-model.sh nemotron-3.5-bolt-e2b   # 起 Nemotron（:8003，约
 
 ### 2.3 主要接口
 
-- 网关：`GET /study`、`/study/{model,models,arch,tuning,kvcache,quant,eval}`；
-  `GET /study/api/metrics`、`/study/api/models`、`/study/api/model`、`/study/api/embed`；
-  `POST|GET /study/api/bench`（页内压测）；
+- 网关：`GET /study`（概览：推理基础，无指标）、`/study/deploy`（部署管理：选模型 + 启停 + 该模型指标）、
+  `/study/{model,models,arch,tuning,kvcache,quant,eval}`；
+  `GET /study/api/metrics`（`?model=<注册名>` 只取该实例，缺省=第一个健康实例）、`/study/api/models`、`/study/api/model`、`/study/api/embed`；
+  `GET /study/api/deploy`（注册表+健康+启动参数+当前部署任务+GPU）、`POST /study/api/deploy`（`{"model","action":"start"|"stop"}`，
+  后台跑 `scripts/start-model.sh|stop-model.sh`，**同一时刻只允许 1 个部署任务**，并发返回 409）；
+  `POST|GET /study/api/bench`（页内压测，body 带 `model` 则压该实例）；
   `GET/POST /v1/*`（按 JSON `"model"` 路由到 8001/8002/8003，未知模型回落到第一个健康实例）；
   `GET /metrics`（vLLM 指标透传）；`/api/*` 透传到评测后端 8010。
+- 指标采样：sampler 每 2 秒对**所有健康实例**各抓一次 `/metrics`，按模型分别维护 `SNAP_BY_MODEL` /
+  `HISTORY_BY_MODEL` / 速率与 kv_peak 状态（切换模型不会混算两个实例的 token 计数）。
 - 评测后端：`GET /api/tasks`、`/api/benchmarks`、`/api/overview`、`/api/runs`、`/api/runs/<id>`、
   `/api/runs/<id>/log?tail=N`、`POST /api/runs`、`POST /api/runs/<id>/cancel`、`GET /api/health`。
   **同一时刻只允许 1 个 run**（并发提交返回 409）。
@@ -167,8 +173,9 @@ Windows 侧可直接打开 `http://localhost:8000/study` 与 `http://localhost:8
 
 ### 3.3 9B 放不进 16GB → 在线 FP8 W8A8 + 小上下文
 - 9B 是 18GB bf16（混合架构：24 层 Gated DeltaNet + 8 层 Gated Attention，带视觉塔，248k 词表），16GB 卡必然 OOM。
-- 用 vLLM 在线量化 `--quantization fp8_per_tensor`（262 个 linear 层），权重 10.71GiB 驻卡；
-  embedding/视觉塔保持 bf16（约 2GiB），这也是为什么单流是带宽墙而不是算力墙。
+- 用 vLLM 在线量化 `--quantization fp8_per_tensor`（262 个 linear 层），**总驻卡权重 10.71 GiB（10,967 MiB ≈ 11.50 GB，含保持 bf16 的 embedding / 视觉塔）**；
+  这个 10.71 GiB 是**总量**，不是"FP8 部分"，另外再加 2 GiB bf16 才凑够总账是错的（会与 14,234 MiB 的实测总占用自相矛盾）。
+  这也是为什么单流是带宽墙而不是算力墙。
 - 上下文只能到 **ctx 2048**（2304 在 eager 下勉强可用，开图后压到 2048）；官方原生 262k 上下文在本机不可用。
 
 ### 3.4 `--kv-cache-memory` 是 9B 能起来的关键（不是可选项）
@@ -190,7 +197,10 @@ Windows 侧可直接打开 `http://localhost:8000/study` 与 `http://localhost:8
 - 关键洞察：**图和 KV 池要一起调**。B 的 KV 池被图捕获挤到 1871 tokens，4 并发排队，TTFT 反而更差；
   C 把图内存压到最小，KV 池翻倍，TTFT 从 758ms 再降到 185ms。
 - 全量图 + `torch.compile` 在 9B 这种混合架构（GDN）上捕获占用远大于纯 Transformer，16GB 挤不下。
-- 单流上限：FP8 后每 token 读 10.7GiB ÷ 672GB/s ≈ **15.9ms → 63 tok/s 理论上限**，实测 55 tok/s = 带宽利用率 87%，
+- 单流上限（**单位已校正 2026-12-10 21:50**）：FP8 后每 token 要读全部驻卡权重 **10,967 MiB ≈ 11.50 GB（十进制）**，
+  ÷ 672.3 GB/s(≈11.5 GB 约为 671.5 亿字节) ≈ **17.1 ms → 58.5 tok/s 理论上限**；实测 55 tok/s → 带宽利用率 **≈94%**。
+  - 旧写法「10.7GiB ÷ 672GB/s ≈ 15.9ms → 63 tok/s = 87%」**把 GiB 当 GB 用了**（10.71 GiB 其实是 11.50 GB）。
+    15.9 ms 只在「10.71 GB（十进制）」这个前提下成立；结论方向不变（decode 是纯带宽受限、已接近物理上限），但数字用新的。
   **decode 已是纯带宽受限**；不降比特/不加投机解码，单流无法再大幅提升。
 
 ### 3.6 MTP / n-gram / FP8-KV / 4-bit 为什么都没用上
@@ -287,7 +297,7 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 1. **9B 当前离线**：16GB 卡无法与两个小模型共存；恢复需先停 8002/8003（命令见 2.4）。
 2. 9B 上下文只有 **2048**（官方 262k），且为 FP8 在线量化，非原生权重。
 3. MTP 投机、n-gram、FP8-KV、4-bit 权重在本机/本 checkpoint 均不可用（原因见 3.6）。
-4. 单流 55 tok/s 已到带宽墙 87%，再提升需换 ≥24GB 卡或自量化 4-bit（风险高）。
+4. 单流 55 tok/s 已达带宽墙（≈94% 的 58.5 tok/s 理论上限），再提升需换 ≥24GB 卡或自量化 4-bit（风险高）。
 
 ### 5.2 评测
 5. **GPQA 未跑通**（gated，需要 `HF_TOKEN`）。
@@ -359,7 +369,7 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 
 | 旧位置（`deepseek-harness/default-workspace/wsl-setup/`） | 新位置（`llm-study/`） |
 |---|---|
-| `study.html` `model.html` `models.html` `arch.html` `tuning.html` `kvcache.html` `quant.html` `eval.html` | `docs/*.html`（+ 新增 `docs/index.html`、`docs/assets/runtime.js`、`docs/data/*.json`） |
+| `study.html` `model.html` `models.html` `arch.html` `tuning.html` `kvcache.html` `quant.html` `eval.html`（+ 后加的 `deploy.html`） | `docs/*.html`（+ 新增 `docs/index.html`、`docs/assets/runtime.js`、`docs/data/*.json`） |
 | `gateway.py` `eval_server.py` `chat_ui.py` `model_registry.json` | `server/` |
 | `official_scores*.json` `benchmarks_meta.json` `batch_eval_results.json` `quant_data.json` `kvcache_data.json` | `data/` |
 | `eval_runs/` | `data/eval_runs/` |
@@ -433,7 +443,8 @@ bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重�
 |---|---|
 | 启停服务 / 模型 | `scripts/start-services.sh`、`stop-services.sh`、`start-model.sh`、`stop-model.sh` |
 | 模型注册表（端口/参数） | `server/model_registry.json` |
-| 页面源码（8 页） | `docs/*.html`（**不要手改 docs/assets、docs/data**，由导出脚本生成） |
+| 页面源码（9 页） | `docs/*.html`（**不要手改 docs/assets、docs/data**，由导出脚本生成）；`deploy.html` = 部署管理 |
+| 静态站自检 | `python3 scripts/tools/check_static_site.py` |
 | 静态导出 | `deploy/export_static.py` |
 | 评测后端 / 历史 run | `server/eval_server.py`、`data/eval_runs/`、`http://localhost:8010/api/runs` |
 | 官方分 / SOTA | `data/official_scores.json`、`data/official_scores_extra.json`、`data/benchmarks_meta.json` |
@@ -442,6 +453,7 @@ bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重�
 | 历史一次性脚本 | `scripts/archive/`（只读追溯） |
 | 探针/压测工具 | `scripts/tools/` |
 | 发布前自检（静态站） | `python3 scripts/tools/check_static_site.py`（Pages 工作流的前置 `check` job 也跑它） |
+| 部署管理页验收 | `python3 scripts/tools/cdp_deploy_page.py`（headless Chrome 实跑：卡片/选中/按钮态/无 console error） |
 | 官方分口径回归 | `python3 scripts/tools/test_official_mapping.py` |
 | 截图 | `assets/screenshots/` |
 | 服务日志 / pid | `data/logs/`（不入库） |
