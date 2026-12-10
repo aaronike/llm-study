@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Gateway on :8000  (multi-model)
 
-  GET  /study               -> dashboard (architecture + live metrics + benchmark)
+  GET  /study               -> overview page (LLM inference basics, no live metrics)
+  GET  /study/deploy        -> deployment page (pick a model, start/stop it, see its metrics)
   GET  /study/api/metrics   -> current snapshot + history for sparklines
+                               ?model=<registry name> scopes it to that instance
   GET  /study/api/models    -> every model in model_registry.json (health + config summary)
+  GET  /study/api/deploy    -> registry + health + launch params + current deploy job + GPU
+  POST /study/api/deploy    -> {"model": "...", "action": "start"|"stop"}  (runs scripts/*.sh)
   GET  /study/api/model     -> legacy: default / first healthy model (old payload shape)
   POST /study/api/bench     -> start a benchmark job, returns {id}
   GET  /study/api/bench     -> ?id=... job status/progress/result
@@ -55,6 +59,7 @@ REGISTRY_FILE = SERVER_DIR / "model_registry.json"
 
 PAGES = {
     "/study": "study.html",
+    "/study/deploy": "deploy.html",
     "/study/model": "model.html",
     "/study/model-multi": "model.html",
     "/study/models": "models.html",
@@ -65,6 +70,11 @@ PAGES = {
     "/study/eval": "eval.html",
 }
 
+# 部署管理页用的启停脚本（与 scripts/start-model.sh、stop-model.sh 同一份实现）
+SCRIPTS_DIR = BASE / "scripts"
+DEPLOY_ACTIONS = {"start": "start-model.sh", "stop": "stop-model.sh"}
+DEPLOY_LOG_MAX = 300
+
 # 评测后端（独立进程）监听端口；/api/* 走它，其余仍走 vLLM
 EVAL_PORT = 8010
 
@@ -74,7 +84,10 @@ HOP = {
 }
 
 LOCK = threading.Lock()
-HISTORY = deque(maxlen=180)
+HISTORY = deque(maxlen=180)          # default/primary model的曲线点（兼容旧行为）
+HISTORY_BY_MODEL = {}                # name -> deque，按模型分开的曲线点
+SNAP_BY_MODEL = {}                   # name -> 最近一次快照
+MODEL_DELTA = {}                     # name -> 逐模型速率/峰值状态
 STATE = {
     "requests": 0,
     "chat_requests": 0,
@@ -281,6 +294,7 @@ def _norm_registry_entry(raw):
     if not name or not port:
         return None
     path = str(raw.get("path") or "").strip()
+    launch = raw.get("launch") if isinstance(raw.get("launch"), dict) else {}
     return {
         "name": name,
         "port": port,
@@ -288,6 +302,7 @@ def _norm_registry_entry(raw):
         "label": str(raw.get("label") or name),
         "max_model_len": _as_int(raw.get("max_model_len")),
         "notes": raw.get("notes"),
+        "launch": launch,
     }
 
 
@@ -910,6 +925,8 @@ def build_model_entry(entry, live):
         "config_found": bool(cfg),
         "dir_exists": bool(entry["path"] and os.path.isdir(entry["path"])),
         "legacy": bool(entry.get("legacy")),
+        "launch": entry.get("launch") or {},
+        "notes": entry.get("notes"),
         "params": param_breakdown(summary, entry["path"]) if summary else param_breakdown(None, entry["path"]),
     }
     if summary:
@@ -1089,9 +1106,28 @@ def embedding_vector(token_id, model_name=None):
         return None
 
 
-def build_snapshot():
-    primary = default_entry()
+def new_delta_state():
+    return {
+        "prev_gen_tokens": None,
+        "prev_prompt_tokens": None,
+        "prev_requests": None,
+        "prev_ts": None,
+        "gen_tps": 0.0,
+        "prompt_tps": 0.0,
+        "req_tps": 0.0,
+        "kv_peak": 0.0,
+    }
+
+
+def build_snapshot(entry=None):
+    """One metrics snapshot.  `entry` defaults to the first healthy registry row.
+
+    Deltas (tok/s, req/s) and kv_peak are tracked **per model** so that switching the
+    selected model on the deploy page does not blend two instances' counters.
+    """
+    primary = entry if entry is not None else default_entry()
     port = primary["port"] if primary else UP_PORT
+    model_name = primary["name"] if primary else None
     raw = fetch_metrics_text(port=port)
     if not raw:
         return None
@@ -1106,38 +1142,46 @@ def build_snapshot():
     success = msum(s, "vllm:request_success_total")
     preempt = msum(s, "vllm:num_preemptions_total")
 
+    key = model_name or "_default"
     with LOCK:
-        if STATE["prev_gen_tokens"] is not None and STATE["prev_ts"]:
-            dt = max(now - STATE["prev_ts"], 1e-6)
-            STATE["gen_tps"] = (gen_tok - STATE["prev_gen_tokens"]) / dt
-            STATE["prompt_tps"] = (prompt_tok - STATE["prev_prompt_tokens"]) / dt
-            STATE["req_tps"] = (STATE["requests"] - STATE["prev_requests"]) / dt
-        STATE["prev_gen_tokens"] = gen_tok
-        STATE["prev_prompt_tokens"] = prompt_tok
-        STATE["prev_requests"] = STATE["requests"]
-        STATE["prev_ts"] = now
+        ms = MODEL_DELTA.get(key)
+        if ms is None:
+            ms = MODEL_DELTA[key] = new_delta_state()
+        if ms["prev_gen_tokens"] is not None and ms["prev_ts"]:
+            dt = max(now - ms["prev_ts"], 1e-6)
+            ms["gen_tps"] = (gen_tok - ms["prev_gen_tokens"]) / dt
+            ms["prompt_tps"] = (prompt_tok - ms["prev_prompt_tokens"]) / dt
+            prev_req = ms["prev_requests"] if ms["prev_requests"] is not None else STATE["requests"]
+            ms["req_tps"] = (STATE["requests"] - prev_req) / dt
+        ms["prev_gen_tokens"] = gen_tok
+        ms["prev_prompt_tokens"] = prompt_tok
+        ms["prev_requests"] = STATE["requests"]
+        ms["prev_ts"] = now
         gw = {
             "requests": STATE["requests"],
             "chat_requests": STATE["chat_requests"],
             "errors": STATE["errors"],
             "inflight": STATE["inflight"],
-            "gen_tps": round(STATE["gen_tps"], 2),
-            "prompt_tps": round(STATE["prompt_tps"], 2),
-            "req_tps": round(STATE["req_tps"], 3),
+            "gen_tps": round(ms["gen_tps"], 2),
+            "prompt_tps": round(ms["prompt_tps"], 2),
+            "req_tps": round(ms["req_tps"], 3),
         }
 
     prefix_q = msum(s, "vllm:prefix_cache_queries_total")
     prefix_h = msum(s, "vllm:prefix_cache_hits_total")
     with LOCK:
+        ms["kv_peak"] = max(ms["kv_peak"], kv)
+        kv_peak = ms["kv_peak"]
+        # 全局峰值仍保留：压测 watcher 等旧调用方在用
         STATE["kv_peak"] = max(STATE["kv_peak"], kv)
-        kv_peak = STATE["kv_peak"]
     gpu = gpu_stats()
     pid = vllm_pid(port)
 
     return {
         "ts": now,
+        "model": model_name,
         "upstream": {"host": UP_HOST, "port": port, "pid": pid,
-                     "model": primary["name"] if primary else None,
+                     "model": model_name,
                      "rss_mb": vllm_rss_mb(pid)},
         "vllm": {
             "running": running,
@@ -1168,24 +1212,50 @@ def build_snapshot():
 SAMPLER_STOP = threading.Event()
 
 
-def sampler():
+def snapshot_point(snap):
+    """曲线点：采样器与按需取数共用，保证两条路径的点形状一致。"""
+    ttft = snap["vllm"]["ttft"] or {}
+    return {
+        "ts": snap["ts"],
+        "ttft": (ttft.get("avg", 0) or 0) * 1000,
+        "ttft_p95": (ttft.get("p95", 0) or 0) * 1000,
+        "tps": snap["gateway"]["gen_tps"],
+        "running": snap["vllm"]["running"],
+        "waiting": snap["vllm"]["waiting"],
+        "kv": snap["vllm"]["kv_cache"] * 100,
+        "gpu": (snap["gpu"] or {}).get("util", 0),
+    }
+
+
+def record_snapshot(snap, is_primary=False):
+    """把一份快照写进「按模型」的历史与缓存。"""
     global LAST_SNAPSHOT
+    name = snap.get("model") or "_default"
+    point = snapshot_point(snap)
+    with LOCK:
+        HISTORY_BY_MODEL.setdefault(name, deque(maxlen=180)).append(point)
+        SNAP_BY_MODEL[name] = snap
+        if is_primary:
+            HISTORY.append(point)
+            LAST_SNAPSHOT = snap     # atomic rebind: readers never see a half-updated dict
+
+
+def sampler():
     while not SAMPLER_STOP.is_set():
-        snap = build_snapshot()
-        if snap:
-            point = {
-                "ts": snap["ts"],
-                "ttft": (snap["vllm"]["ttft"] or {}).get("avg", 0) * 1000 if snap["vllm"]["ttft"] else 0,
-                "ttft_p95": (snap["vllm"]["ttft"] or {}).get("p95", 0) * 1000 if snap["vllm"]["ttft"] else 0,
-                "tps": snap["gateway"]["gen_tps"],
-                "running": snap["vllm"]["running"],
-                "waiting": snap["vllm"]["waiting"],
-                "kv": snap["vllm"]["kv_cache"] * 100,
-                "gpu": (snap["gpu"] or {}).get("util", 0),
-            }
-            with LOCK:
-                HISTORY.append(point)
-                LAST_SNAPSHOT = snap          # atomic rebind: readers never see a half-updated dict
+        try:
+            entries = upstream_entries()
+            live = live_models(entries)
+            primary = default_entry(entries, live)
+            targets = [e for e in entries if live.get(e["name"], {}).get("ok")]
+            if not targets and primary:
+                targets = [primary]
+            for entry in targets:
+                snap = build_snapshot(entry)
+                if snap:
+                    record_snapshot(
+                        snap, is_primary=bool(primary and entry["name"] == primary["name"]))
+        except Exception as exc:  # noqa: BLE001 - 采样失败不能拖垮网关
+            print(f"[sampler] {type(exc).__name__}: {exc}", flush=True)
         time.sleep(2)
 
 
@@ -1362,6 +1432,141 @@ def run_bench_job(job_id, cfg):
         job["status"] = "done"
         job["result"] = result
         job["ended"] = time.time()
+
+
+# --------------------------------------------------------------------------
+# Deployment control（部署管理页：按注册表启停模型）
+# --------------------------------------------------------------------------
+DEPLOY = {"job": None}
+DEPLOY_LOCK = threading.Lock()
+
+
+def _deploy_job_view(job):
+    """JSON 友好的任务视图（去掉内部对象，日志截断）。"""
+    return {
+        "id": job.get("id"),
+        "model": job.get("model"),
+        "action": job.get("action"),
+        "status": job.get("status"),
+        "started_at": job.get("started_at"),
+        "finished_at": job.get("finished_at"),
+        "exit_code": job.get("exit_code"),
+        "log": list(job.get("log") or []),
+    }
+
+
+def deploy_job():
+    job = DEPLOY.get("job")
+    return _deploy_job_view(job) if job else None
+
+
+def _deploy_worker(job, model, action):
+    """跑 scripts/start-model.sh | stop-model.sh，把输出逐行收进 job["log"]。"""
+    script = SCRIPTS_DIR / DEPLOY_ACTIONS[action]
+    try:
+        job["status"] = "running"
+        proc = subprocess.Popen(
+            ["bash", str(script), model],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            bufsize=1, cwd=str(BASE), errors="replace",
+        )
+        for line in proc.stdout or []:
+            job["log"].append(line.rstrip("\n"))
+        rc = proc.wait()
+        job["exit_code"] = rc
+        healthy = bool(live_models().get(model, {}).get("ok"))
+        if rc == 0:
+            job["status"] = "done"
+        else:
+            job["status"] = "error"
+            job["log"].append(f"[deploy] 退出码 {rc}（healthy={healthy}）")
+    except Exception as exc:  # noqa: BLE001
+        job["status"] = "error"
+        job["exit_code"] = -1
+        job["log"].append(f"[deploy] {type(exc).__name__}: {exc}")
+    finally:
+        job["finished_at"] = time.time()
+        # 立刻刷新一次指标缓存，页面不用等下一个采样周期
+        try:
+            entry = next((m for m in registry_models() if m["name"] == model), None)
+            if entry:
+                snap = build_snapshot(entry)
+                if snap:
+                    record_snapshot(snap)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def start_deploy(model, action):
+    """返回 (job_view, error)。error 是 (code, message)。"""
+    if action not in DEPLOY_ACTIONS:
+        return None, (400, f"action 必须是 {sorted(DEPLOY_ACTIONS)}")
+    script = SCRIPTS_DIR / DEPLOY_ACTIONS[action]
+    if not script.is_file():
+        return None, (500, f"脚本不存在：{script}")
+    names = [m["name"] for m in registry_models()]
+    if model not in names:
+        return None, (400, f"未知模型 {model!r}（注册表可选：{', '.join(names) or '空'}）")
+    with DEPLOY_LOCK:
+        cur = DEPLOY.get("job")
+        if cur and cur.get("status") in ("queued", "running"):
+            return None, (409, f"已有部署任务在跑：{cur['model']} {cur['action']}")
+        job = {
+            "id": uuid.uuid4().hex[:8],
+            "model": model,
+            "action": action,
+            "status": "queued",
+            "started_at": time.time(),
+            "finished_at": None,
+            "exit_code": None,
+            "log": deque(maxlen=DEPLOY_LOG_MAX),
+        }
+        DEPLOY["job"] = job
+    threading.Thread(target=_deploy_worker, args=(job, model, action), daemon=True).start()
+    return _deploy_job_view(job), None
+
+
+def deploy_overview():
+    """部署管理页首屏：注册表 + 健康状态 + 部署参数 + 当前任务 + GPU。"""
+    payload = models_payload()
+    models = []
+    for m in payload.get("models") or []:
+        params = m.get("params") or {}
+        measured = params.get("measured")
+        if isinstance(measured, dict):
+            measured_total = measured.get("total")
+            measured_mb = measured.get("mb")
+        else:
+            measured_total, measured_mb = measured, None
+        models.append({
+            "name": m.get("name"),
+            "label": m.get("label"),
+            "port": m.get("port"),
+            "path": m.get("path"),
+            "healthy": m.get("healthy"),
+            "served_name": m.get("served_name"),
+            "max_model_len": m.get("max_model_len"),
+            "max_model_len_source": m.get("max_model_len_source"),
+            "family": m.get("family"),
+            "architectures": m.get("architectures") or [],
+            "dir_exists": m.get("dir_exists"),
+            "launch": m.get("launch") or {},
+            "notes": m.get("notes"),
+            "params_total": params.get("total"),
+            "params_measured": measured_total,
+            "params_measured_mb": measured_mb,
+            "params_supported": params.get("supported"),
+            "bf16_mb": params.get("bf16_mb") or measured_mb,
+            "config_found": m.get("config_found"),
+        })
+    return {
+        "generated_at": time.time(),
+        "default": payload.get("default"),
+        "models": models,
+        "job": deploy_job(),
+        "gpu": gpu_stats(),
+        "actions": sorted(DEPLOY_ACTIONS),
+    }
 
 
 # --------------------------------------------------------------------------
@@ -1580,14 +1785,45 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(info)
             return
         if path == "/study/api/metrics":
+            wanted = self.query_params().get("model")
+            if wanted:
+                entry = None
+                for cand in upstream_entries():
+                    if cand["name"].lower() == wanted.lower():
+                        entry = cand
+                        break
+                if not entry:
+                    self.send_json({"error": f"unknown model {wanted!r}", "model": wanted}, 404)
+                    return
+                with LOCK:
+                    snap = SNAP_BY_MODEL.get(entry["name"])
+                    hist_points = list(HISTORY_BY_MODEL.get(entry["name"]) or [])
+                if snap is None:
+                    snap = build_snapshot(entry)
+                    if snap is None:
+                        self.send_json({
+                            "model": entry["name"],
+                            "error": "该模型当前没有可抓取的 /metrics（实例未运行或刚启动）",
+                            "models_health": health_map(),
+                        }, 503)
+                        return
+                    record_snapshot(snap)
+                    with LOCK:
+                        hist_points = list(HISTORY_BY_MODEL.get(entry["name"]) or [])
+                snap = dict(snap)
+            else:
+                with LOCK:
+                    hist_points = list(HISTORY)
+                snap = dict(LAST_SNAPSHOT)
             with LOCK:
-                hist_points = list(HISTORY)
                 jobs = [self.job_view(BENCH[i]) for i in BENCH_ORDER[-10:]]
-            snap = dict(LAST_SNAPSHOT)
             snap["history"] = hist_points
             snap["bench_history"] = jobs
             snap["models_health"] = health_map()
             self.send_json(snap)
+            return
+        if path == "/study/api/deploy":
+            self.send_json(deploy_overview())
             return
         if path == "/study/api/bench":
             qs = self.path.split("id=", 1)
@@ -1610,6 +1846,25 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._body_cache = None
         path = self.path.split("?")[0]
+        if path == "/study/api/deploy":
+            try:
+                body = json.loads(self.read_body() or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError("object expected")
+            except ValueError:
+                self.send_json({"error": "invalid JSON body"}, 400)
+                return
+            model = str(body.get("model") or "").strip()
+            action = str(body.get("action") or "").strip().lower()
+            if not model:
+                self.send_json({"error": "model required"}, 400)
+                return
+            job, err = start_deploy(model, action)
+            if err:
+                self.send_json({"error": err[1]}, err[0])
+                return
+            self.send_json({"job": job})
+            return
         if path == "/study/api/bench":
             try:
                 cfg = json.loads(self.read_body() or b"{}")
