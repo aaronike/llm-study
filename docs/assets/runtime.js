@@ -35,6 +35,7 @@
     '/study/api/metrics': 'data/metrics.json',
     '/study/api/model': 'data/model.json',
     '/study/api/models': 'data/models.json',
+    '/study/api/deploy': 'data/deploy.json',
     '/v1/models': 'data/v1-models.json',
     '/api/health': 'data/health.json',
     '/api/models': 'data/model-presets.json',
@@ -48,6 +49,7 @@
      deployment sub-path (e.g. GitHub Pages /<repo>/) */
   var PAGE_MAP = {
     '/study': 'study.html',
+    '/study/deploy': 'deploy.html',
     '/study/model': 'model.html',
     '/study/model-multi': 'model.html',
     '/study/models': 'models.html',

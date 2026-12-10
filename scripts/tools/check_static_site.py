@@ -35,7 +35,7 @@ import re
 import sys
 
 PAGES = [
-    "index.html", "study.html", "model.html", "models.html",
+    "index.html", "study.html", "deploy.html", "model.html", "models.html",
     "arch.html", "tuning.html", "kvcache.html", "quant.html", "eval.html",
 ]
 
