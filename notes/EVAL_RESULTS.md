@@ -96,8 +96,12 @@
 1. 官方分是 **thinking 模式 + temperature=1.0 / top_p=0.95 / top_k=20 / presence_penalty=1.5** 的采样结果；本地是 **thinking=false + 贪心**，系统性偏低属正常。
 2. 官方 few-shot 数与提示词未逐项披露；本地多数为 0-shot（或页面默认 shot，但受 ctx 限制）。
 3. 多语言类（MMMLU/MMLU-ProX/INCLUDE/Global PIQA）官方分是"多语言平均"，本地只跑单语言子集，**partial，不可直比**。
-4. **run JSON 里的 `official_score/delta` 对 0.8B / Nemotron 仍按 9B 官方分计算，是错配字段，不要用**；
-   0.8B 的差值请用手算（见下表），Nemotron 无官方分。
+4. **官方分字段已按模型修正（2026-12-10 20:40）**：`server/eval_server.py` 现在只给"该模型 model card 确实发布过"的任务
+   挂官方分——9B 用 catalog 里的 26 项，0.8B / Nemotron 只认 `official_scores_extra.json` 里各自的 card；
+   card 没列的任务一律显示"—"，**不再回退成 9B 官方分**。历史 run 的 `official_score/delta/source` 在读取时按同一口径重算
+   （`data/eval_runs/*.json` 落盘值保持不变，符合"不要手工改旧 run"的约定）。
+   → 现在全站只有 5 个格子有官方分：9B × (C-Eval 88.2 / MMLU-Pro 82.5 / IFEval 91.5)、0.8B × (C-Eval 46.4 / MMLU-Pro 29.7)。
+   之前文档里出现的"0.8B IFEval Δ−17.5""Nemotron MMLU-Redux Δ−28.56"之类，都是错配产生的，**忽略**。
 5. 小样本（n=50/100 或每科 50）分数波动大，**只具方向性**。
 
 ---
@@ -296,4 +300,5 @@ data/
    - 配 `HF_TOKEN` 跑 GPQA；Global PIQA/MMMLU/LongBench2 用 `limit` 抽样；
    - 9B 用官方口径（thinking、5-shot、limit≥500）重跑关键测试集；
    - 统一 `max_gen_toks` 与 few-shot，并在页面标注"本地复现口径"。
-4. 页面展示的"官方分"列只对 9B（以及 0.8B 的两项）有意义，其他模型/任务的差值请忽略——这与 §4 的字段错配问题一致。
+4. 页面展示的"官方分"列现在按模型区分：9B 有 C-Eval/MMLU-Pro/IFEval 三项，0.8B 有 C-Eval/MMLU-Pro 两项，
+   Nemotron 全空（其 card 未发布这些任务）。没有官方分的格子显示"—"，不会再出现错误差值（见 §4-4）。

@@ -92,28 +92,40 @@ DEFAULT_BATCH_SIZE = int(os.environ.get("EVAL_BATCH_SIZE", "4"))
 REQUEST_TIMEOUT = int(os.environ.get("EVAL_HTTP_TIMEOUT", "1800"))
 
 # 模型端点预设（页面下拉框用）；base_url 是 OpenAI 兼容的 /v1
-# 顺序即页面默认优先级：第一个健康的会被自动选中（:8002 上线后优先用正式端口）
+# 顺序即页面默认优先级：第一个健康的会被自动选中（当前默认组合是 :8002 + :8003）
+# tokenizer 一律写**本地路径**：Qwen3.5-0.8B 与 9B 的 tokenizer.json SHA256 相同，
+# 用 9B 的仓库名也能跑通，但端口复用时会静默用错模型，故不再依赖仓库名推断。
 MODEL_PRESETS = [
     {
-        "id": "qwen35-9b-8002",
-        "name": "Qwen3.5-9B (:8002 正式)",
+        "id": "qwen35-08b-8002",
+        "name": "Qwen3.5-0.8B (:8002)",
         "base_url": "http://127.0.0.1:8002/v1",
-        "model_name": None,          # 通过 /v1/models 探测
-        "tokenizer": "Qwen/Qwen3.5-9B",
-        "note": "正式评测端口，部署完成后可用；上下文更大时可开 few-shot / thinking",
+        "model_name": "qwen3.5-0.8b",
+        "tokenizer": "/models/Qwen3.5-0.8B",
+        "note": "当前默认小模型：bf16、ctx 4096；与 9B 共用同一 tokenizer，loglik 类任务用本地路径最稳",
+    },
+    {
+        "id": "nemotron-e2b-8003",
+        "name": "Nemotron-3.5-Bolt-E2B (:8003)",
+        "base_url": "http://127.0.0.1:8003/v1",
+        "model_name": "nemotron-3.5-bolt-e2b",
+        "tokenizer": "/models/Nemotron-3.5-Bolt-E2B-BF16",
+        "note": "Gemma4 架构（GemmaTokenizer）；served name 无法映射回 HF 仓库，tokenizer 必须显式本地路径",
     },
     {
         "id": "qwen35-9b-8001",
-        "name": "Qwen3.5-9B (:8001 当前)",
+        "name": "Qwen3.5-9B (:8001)",
         "base_url": "http://127.0.0.1:8001/v1",
         "model_name": "qwen3.5-9b",
-        "tokenizer": "Qwen/Qwen3.5-9B",
-        "note": "当前已部署实例：max-model-len=2304、enforce-eager，chat template 默认 thinking，评测需 thinking=off",
+        "tokenizer": "/models/Qwen3.5-9B",
+        "note": "当前离线（16GB 卡与两个小模型互斥）；恢复需先停 :8002/:8003，FP8 在线量化、ctx 2048",
     },
 ]
 
 # 从服务端模型名推断 tokenizer（vLLM 的 served-model-name 常是短名）
 TOKENIZER_HINTS = [
+    ("qwen3.5-0.8b", "/models/Qwen3.5-0.8B"),
+    ("nemotron-3.5", "/models/Nemotron-3.5-Bolt-E2B-BF16"),
     ("qwen3.5-9b", "Qwen/Qwen3.5-9B"),
     ("qwen3.5-4b", "Qwen/Qwen3.5-4B"),
     ("smollm2-135m", "HuggingFaceTB/SmolLM2-135M-Instruct"),
@@ -389,10 +401,15 @@ OFFICIAL_EXTRA = _load_extra_official()
 
 
 def official_overrides_for_model(model_name):
-    """按 run 的模型名匹配 official_scores_extra.json → {归一化任务名: (原名, 分数, 来源模型名)}"""
+    """按 run 的模型名匹配 official_scores_extra.json。
+
+    返回 `{归一化任务名: (原名, 分数或 None, 来源模型名)}`；
+    **返回 None 表示该模型没有专属 model card**（例如 9B 本体，它的官方分就在 catalog 里），
+    此时调用方才应回退到 `catalog.official_score`。返回值里的 None 分数表示"card 明确写了未发布"。
+    """
     key = _norm_name(model_name)
     if not key or not OFFICIAL_EXTRA:
-        return {}
+        return None
     best = None
     for name, scores in OFFICIAL_EXTRA.items():
         if name.startswith("_") or not isinstance(scores, dict):
@@ -406,7 +423,7 @@ def official_overrides_for_model(model_name):
         if best is None and (key in n or n in key):
             best = (name, scores)
     if not best:
-        return {}
+        return None
     name, scores = best
     out = {}
     for k, v in scores.items():
@@ -420,13 +437,22 @@ def official_overrides_for_model(model_name):
 
 
 def _official_for(task, cat, overrides):
-    """返回 (官方分, 来源说明)。优先用当前模型的官方分；模型显式声明无官方分时返回 (None, 来源)。"""
-    if overrides:
+    """返回 (官方分, 来源说明)。
+
+    - `overrides is None`：该模型没有专属 card → 用 catalog 里的 9B 官方分；
+    - 该模型有 card：**严格按 card 判定**，card 没列的任务返回 (None, None)，
+      绝不回退成 Qwen3.5-9B 的官方分（否则会算出无意义的 delta）。
+    """
+    if overrides is not None:
         ot = cat.get("official_task") or task
         hit = overrides.get(_norm_name(ot))
         if hit is not None:
             return hit[1], hit[2]
-    return cat.get("official_score"), None
+        return None, None
+    score = cat.get("official_score")
+    if isinstance(score, (int, float)):
+        return float(score), OFFICIAL_DOC.get("model")
+    return None, None
 
 
 
@@ -631,8 +657,38 @@ def load_history():
             pass
 
 
+def _refresh_official_rows(rec):
+    """读取时按当前口径重算 official_score / official_source / delta（不改分数本身）。
+
+    历史 run 落盘时对 0.8B / Nemotron 可能沿用了 9B 的官方分；这里在读取路径上纠正，
+    保持 `data/eval_runs/*.json` 作为不可变的审计记录（与 EVAL_RESULTS.md 的约定一致）。
+    """
+    model_name = (rec.get("model") or {}).get("model_name")
+    overrides = official_overrides_for_model(model_name)
+    for key in ("comparison", "result_rows"):
+        rows = rec.get(key)
+        if not isinstance(rows, list):
+            continue
+        fixed = []
+        for row in rows:
+            if not isinstance(row, dict):
+                fixed.append(row)
+                continue
+            row = dict(row)
+            cat = catalog_for_task(row.get("task")) or {}
+            official, source = _official_for(row.get("task"), cat, overrides)
+            row["official_score"] = official
+            row["official_source"] = source
+            score = row.get("score")
+            row["delta"] = (round(score - float(official), 2)
+                            if official is not None and score is not None else None)
+            fixed.append(row)
+        rec[key] = fixed
+    return rec
+
+
 def public_run(run, tail_n=200, include_tail=True):
-    out = _strip_internal(run)
+    out = _refresh_official_rows(_strip_internal(run))
     out["log_url"] = f"/api/runs/{run['id']}/log"
     if include_tail:
         out["tail"] = list(run.get("_tail") or [])[-tail_n:]
@@ -946,7 +1002,11 @@ def _extra_scores_for_model(model_name):
 
 
 def official_for_overview(model_name, task):
-    """overview 用的官方分：model card 显式 null 视为“官方未发布”，不回退到 9B 默认分。
+    """overview 用的官方分（按模型区分）。
+
+    - 该模型有专属 card：只认 card —— card 显式 null 或**压根没列该任务**都返回 (None, ...)，
+      不回退到 9B 默认分（否则矩阵里的 delta 会错配成"对 9B 官方分"）；
+    - 该模型没有 card（9B 本体）：回退到 catalog 里的 9B 官方分。
 
     返回 (官方分或 None, 来源模型名)。
     """
@@ -961,6 +1021,7 @@ def official_for_overview(model_name, task):
             if isinstance(v, (int, float)):
                 return float(v), card_name
             return None, card_name
+        return None, None
     score = cat.get("official_score")
     if isinstance(score, (int, float)):
         return float(score), OFFICIAL_DOC.get("model")
