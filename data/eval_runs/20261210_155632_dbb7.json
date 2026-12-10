@@ -1,0 +1,113 @@
+{
+ "id": "20261210_155632_dbb7",
+ "status": "done",
+ "created_at": "2026-12-10T15:56:32+08:00",
+ "started_at": "2026-12-10T15:56:32+08:00",
+ "finished_at": "2026-12-10T15:56:53+08:00",
+ "duration_s": 20.8,
+ "params": {
+  "task": [
+   "truthfulqa_mc2"
+  ],
+  "limit": 50,
+  "num_fewshot": null,
+  "batch_size": 4,
+  "apply_chat_template": false,
+  "thinking": false,
+  "runner": "lm_eval_completions",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8003/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8003/v1",
+  "model_name": "nemotron-3.5-bolt-e2b",
+  "tokenizer": "/models/Nemotron-3.5-Bolt-E2B-BF16",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-completions",
+  "--model_args",
+  "model=nemotron-3.5-bolt-e2b,base_url=http://127.0.0.1:8003/v1/completions,num_concurrent=4,max_length=4096,timeout=1800,tokenizer=/models/Nemotron-3.5-Bolt-E2B-BF16,tokenizer_backend=huggingface",
+  "--tasks",
+  "truthfulqa_mc2",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_155632_dbb7",
+  "--limit",
+  "50",
+  "--gen_kwargs",
+  "max_gen_toks=256"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "truthfulqa_mc2",
+  "done": 385,
+  "total": 385,
+  "eta_seconds": 0,
+  "elapsed_seconds": 20.1,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "truthfulqa_mc2": {
+    "acc,none": 0.38596439940250116,
+    "acc_stderr,none": 0.06676062528161762
+   }
+  },
+  "n_samples": {
+   "truthfulqa_mc2": {
+    "original": 817,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_155632_dbb7/nemotron-3.5-bolt-e2b/results_2026-12-10T15-56-52.762986.json"
+ },
+ "comparison": [
+  {
+   "task": "truthfulqa_mc2",
+   "name": "TruthfulQA MC2",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 38.6,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "truthfulqa_mc2",
+   "name": "TruthfulQA MC2",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 38.6,
+   "matched": true,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "all_metrics": {
+    "acc": 38.6,
+    "acc_stderr": 6.68
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_155632_dbb7/nemotron-3.5-bolt-e2b/results_2026-12-10T15-56-52.762986.json",
+ "exit_code": 0
+}

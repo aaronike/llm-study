@@ -1,0 +1,68 @@
+name: Deploy static site to GitHub Pages
+
+# 发布 docs/ 目录为 GitHub Pages 静态站：
+#   - push 到 main 时自动部署
+#   - 也可在 Actions 页面手工 workflow_dispatch
+#
+# 首次使用前（只需一次）：
+#   仓库 Settings -> Pages -> Build and deployment -> Source 选择 "GitHub Actions"。
+#   站点地址：https://<用户名>.github.io/<仓库名>/
+#
+# docs/ 内页面会通过 docs/assets/runtime.js 判断运行环境：
+#   有本机后端（localhost:8000/8010）时走实时模式；在 GitHub Pages 上走静态模式，
+#   读取 docs/data/*.json 快照，压测/发起评测/对话等写操作不可用（会给出提示）。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GitHub Pages 部署所需最小权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只允许一个 Pages 部署，避免并发发布互相覆盖
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify docs entry
+        run: |
+          if [ ! -d docs ]; then
+            echo "::error::docs/ 目录不存在，无法发布"
+            exit 1
+          fi
+          if [ ! -f docs/index.html ]; then
+            echo "::warning::docs/index.html 不存在；根路径会 404。请在本机服务运行时执行 python3 deploy/export_static.py 后提交。"
+          fi
+          if [ ! -f docs/assets/runtime.js ]; then
+            echo "::warning::docs/assets/runtime.js 不存在；静态模式的数据加载/导航重写会失效。"
+          fi
+          if [ ! -f docs/data/overview.json ]; then
+            echo "::warning::docs/data/overview.json 不存在；评测页会没有静态快照。"
+          fi
+          ls -la docs | head -40
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static artifact (docs/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

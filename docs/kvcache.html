@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study · KV Cache 诊断</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+         border-bottom:1px solid var(--line);padding-bottom:15px}
+  h1{font-size:22px;margin:0}
+  h1 small{font-size:14px;font-weight:400;color:var(--muted)}
+  h1 code{font-size:15px;color:var(--accent);background:transparent;border:0;padding:0}
+  .spacer{flex:1}
+  .upd{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+
+  h2{font-size:15px;margin:36px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr}}
+
+  /* verdict */
+  .verdict{border-color:#2c3a52;background:linear-gradient(180deg,rgba(76,141,255,.10),rgba(23,26,33,1) 55%)}
+  .verdict .tag{display:inline-block;font-size:11px;letter-spacing:1px;color:var(--accent);
+                border:1px solid rgba(76,141,255,.45);border-radius:999px;padding:1px 9px;margin-bottom:9px}
+  .verdict .big{font-size:17px;font-weight:600;line-height:1.55;margin:0 0 10px}
+  .verdict .big em{color:var(--amber);font-style:normal}
+  .verdict ul{margin:8px 0 0;padding-left:18px;color:#cfd5df;font-size:13px}
+  .verdict li{margin:5px 0}
+  .verdict li b{color:var(--text)}
+  .verdict code,.mono{font-family:ui-monospace,Consolas,monospace}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .lbl{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center}
+  .kpi .val{font-size:21px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
+  .kpi.good .val{color:var(--green)} .kpi.warn .val{color:var(--amber)}
+  .kpi.bad .val{color:var(--red)} .kpi.blue .val{color:var(--cyan)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  td.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#cfd5df;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .dim{color:var(--muted)}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+
+  /* formula block */
+  .formula{background:#12151b;border:1px solid var(--line);border-radius:9px;
+           padding:12px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;
+           color:#cfd5df;line-height:1.9;overflow-x:auto;white-space:pre-wrap}
+  .formula b{color:var(--cyan);font-weight:600}
+  .formula .cm{color:#5d6675}
+
+  /* charts */
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px 10px}
+  .chartbox .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+                font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .chartbox .hd b{color:var(--text);font-weight:500}
+  .chartbox .hd .peak{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--muted)}
+  canvas{width:100%;height:118px;display:block;margin-top:8px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:4px}
+  .legend i{display:inline-block;width:9px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .axis{font-size:10.5px;color:#5d6675;font-family:ui-monospace,Consolas,monospace;
+        display:flex;justify-content:space-between;margin-top:2px}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
+  .note b{color:var(--amber)}
+  .note.blue{border-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.blue b{color:var(--accent)}
+  .note.green{border-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.green b{color:var(--green)}
+
+  /* prefix bars */
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .bar-row{display:grid;grid-template-columns:190px 1fr 92px;gap:12px;align-items:center;font-size:12px}
+  @media(max-width:700px){.bar-row{grid-template-columns:120px 1fr 80px}}
+  .bar-row .name{color:var(--muted)}
+  .bar-track{height:12px;background:#12151b;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#2f6fd0,#4c8dff)}
+  .bar-fill.green{background:linear-gradient(90deg,#1f9d55,#2ecc71)}
+  .bar-fill.gray{background:#2a3040}
+  .bar-row .v{text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+
+  /* steps */
+  .flow{display:flex;flex-direction:column;gap:0}
+  .step{display:flex;gap:12px;padding:9px 0}
+  .step .n{flex:0 0 24px;height:24px;border-radius:50%;background:#12151b;border:1px solid var(--line);
+           font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center;
+           font-family:ui-monospace,Consolas,monospace}
+  .step.done .n{color:var(--green);border-color:rgba(46,204,113,.45)}
+  .step .t{flex:1;font-size:13px}
+  .step .t b{color:var(--text)}
+  .step .t .dim{font-size:12px}
+  .step + .step{border-top:1px dashed #20242d}
+
+  table.kvrec td:first-child{color:var(--muted);white-space:nowrap}
+  .rec{margin:0;padding-left:0;list-style:none;counter-reset:r}  .rec>li{position:relative;padding:10px 0 10px 34px;border-bottom:1px solid #20242d;font-size:13px}
+  .rec>li:last-child{border-bottom:0}
+  .rec>li::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:11px;
+    width:22px;height:22px;border-radius:6px;background:#12151b;border:1px solid var(--line);
+    color:var(--accent);font-size:11px;font-family:ui-monospace,Consolas,monospace;
+    display:flex;align-items:center;justify-content:center}
+  .rec b{color:var(--text)}
+  .rec .why{color:var(--muted);font-size:12px}
+
+  .badge{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:999px;
+         padding:1px 8px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .badge.g{color:var(--green);border-color:rgba(46,204,113,.4)}
+  .badge.a{color:var(--amber);border-color:rgba(240,180,41,.4)}
+  .badge.b{color:var(--accent);border-color:rgba(76,141,255,.4)}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  a{color:var(--accent)}
+  .small{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache" class="active">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <h1>KV Cache 诊断 <small>/study/kvcache</small></h1>
+  <span class="spacer"></span>
+  <span class="upd">实验：2026-12-10 02:00 · vLLM 0.35.0 · 实验实例 :8003 已销毁</span>
+</header>
+
+<!-- ================= 结论 ================= -->
+<div class="card verdict" style="margin-top:18px">
+  <span class="tag">ROOT CAUSE</span>
+  <p class="big">这不是 bug：<em>KV Cache 0.0% 是「瞬时占用率」被「大块池 + 小模型 + 短请求 + 粗采样」共同压成的 0.0%</em>，
+    <br>而「前缀命中率 0」是另一个独立的<em>冷启动 / 累计计数器</em>现象，实测同一长 prompt 第二次请求命中 <b>98.2%</b>。</p>
+  <ul>
+    <li><b>指标定义：</b><code>vllm:kv_cache_usage_perc</code> = 已分配 KV block / 块池可用 block。
+      <b>不是</b>"缓存命中了多少"，也和 prefix 命中率无关。</li>
+    <li><b>模型太小：</b>SmolLM2-135M 每 token 只占 <b>22.5 KiB</b> KV；默认压测 8 请求 ×256 token ≈ 2048 token ≈ <b>45 MiB</b>，
+      只占 :8001 的 <b>3.87 GiB（180,224 token）</b>块池的 <b>1.1%</b> 上限，实测通常 <b>0.5%–1.0%</b>，四舍五入就是 0.0%。</li>
+    <li><b>时间太短：</b>默认 8 并发短请求 0.47 s 全部结束；/study 主采样器 2 s 一次、压测 watcher 200 ms 一次，
+      大多数采样都落在请求结束之后（此时瞬时值立刻回到 0.0%）。</li>
+    <li><b>场景可复现：</b>在 :8003 上把块池缩小到 0.64 GiB 后，基线峰值 <b>5.3%</b>；4 条 6500-token 长 prompt 并发把
+      KV 顶到 <b>88.0%</b>（412/468 block），排队 8/16 并发时 KV 封顶、<code>waiting</code> 升到 7/14。</li>
+  </ul>
+</div>
+
+<div class="kpis">
+  <div class="kpi bad" title="现网 /study KPI 当前值：瞬时占用率（2s 采样）">
+    <div class="lbl">现网 KV Cache</div>
+    <div class="val" id="k-prod-kv">—<small>%</small></div>
+    <div class="sub" id="k-prod-kv-sub">—</div>
+  </div>
+  <div class="kpi warn" title=":8003 实验实例，8 个短请求（128+128 token）的高频采样峰值">
+    <div class="lbl">基线峰值</div>
+    <div class="val" id="k-base">—<small>%</small></div>
+    <div class="sub" id="k-base-sub">—</div>
+  </div>
+  <div class="kpi good" title=":8003 实验实例，4 条 6500-token prompt 并发时的峰值">
+    <div class="lbl">长上下文峰值</div>
+    <div class="val" id="k-long">—<small>%</small></div>
+    <div class="sub" id="k-long-sub">—</div>
+  </div>
+  <div class="kpi good" title="同一 3000-token prompt 第二次请求的 prefix cache 命中率">
+    <div class="lbl">前缀第 2 次命中</div>
+    <div class="val" id="k-prefix">—<small>%</small></div>
+    <div class="sub" id="k-prefix-sub">—</div>
+  </div>
+  <div class="kpi blue" title="现网 vLLM 累计 prefix_cache_hits/queries">
+    <div class="lbl">现网前缀命中</div>
+    <div class="val" id="k-prod-prefix">—<small>%</small></div>
+    <div class="sub" id="k-prod-prefix-sub">—</div>
+  </div>
+</div>
+
+<!-- ================= 1. 现象拆解 ================= -->
+<h2>1. 现象拆解 <span class="en">TWO SYMPTOMS</span>
+  <span class="hint">先把"两个 0"分开：它们不是同一件事</span>
+</h2>
+<div class="card" style="padding:6px 4px">
+  <table>
+    <thead><tr><th style="width:170px">现象</th><th>真实含义</th><th style="width:300px">为什么显示 0</th><th style="width:170px">证据</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>KV Cache 0.0%</b><br><span class="small">（有时峰值 0.0%–1.0%）</span></td>
+        <td><code>kv_cache_usage_perc</code> 是<b>瞬时</b>的"已用 block / 块池"。
+          它是一个占用率，不是"缓存了多少"。</td>
+        <td>① 135M 模型的 KV 太小（22.5 KiB/token）；② :8001 块池有 180,224 token（3.87 GiB）；
+          ③ 压测请求只有 128+128 token、0.47 s 就结束；④ 2 s / 200 ms 采样踩不到高点。</td>
+        <td>现网 180 个采样点全部 0.0%；<br>8003 实测同一配置 <b>5.3%</b>，
+          换算回 8001 ≈ <b>0.9%</b>。</td>
+      </tr>
+      <tr>
+        <td><b>前缀命中率 0%</b><br><span class="small">（有时是 0）</span></td>
+        <td><code>prefix_cache_hits / queries</code> 的<b>进程级累计值</b>：
+          自 vLLM 启动以来所有请求的命中 token / 查询 token。</td>
+        <td>冷启动第一条请求命中必然为 0；若每次 prompt 都不同（或只发 1 条），计数永远停在 0。
+          /study 把"累计值"当"本次压测命中率"展示，重启后第一眼就是 0。</td>
+        <td>实测：第 1 次 <b>0%</b> → 第 2 次 <b>98.2%</b>；<br>
+          不同 prompt 两次都是 0%；现网累计已有 <b id="e-prod-prefix">76.8%</b>。</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= 2. 原理 ================= -->
+<h2>2. 原理：这个数字到底怎么来的 <span class="en">DEFINITION &amp; MATH</span>
+  <span class="hint">公式 + 启动日志 + 实测校验</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="small" style="margin-bottom:8px"><b style="color:var(--text)">① 指标定义</b>（vLLM 0.35.0 <code>/metrics</code>）</div>
+    <div class="formula"><span class="cm"># 瞬时 gauge，范围 0..1</span>
+vllm:kv_cache_usage_perc = <b>已用 KV block</b> / <b>块池可用 block</b>
+
+<span class="cm"># 同一进程里还有两个"累计 counter"（另一种东西）</span>
+vllm:prefix_cache_queries_total  <span class="cm"># 查询过的 prompt token</span>
+vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 token</span>
+    </div>
+    <div class="note blue" style="margin-top:12px">
+      <b>实测校准：</b>单条 3999-token prompt + 生成 512 token，共 4511 token。
+      块大小 64 → 需 <code>ceil(4511/64)=71</code> 块；实测峰值
+      <b id="e-cal-peak">15.171%</b> = <code>71 / 468</code>，
+      与手算 <b id="e-cal-exp">15.171%</b> 完全一致。
+      分母 468 = <code>num_gpu_blocks 469 − 1</code>（启用 prefix caching 时保留 1 个 null block 不计入）。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="small" style="margin-bottom:8px"><b style="color:var(--text)">② 本模型每 token 的 KV 体积</b></div>
+    <div class="formula">每 token = 2(K,V) × layers × kv_heads × head_dim × 2 byte
+         = 2 × 30 × 3 × 64 × 2
+         = <b>23,040 B = 22.5 KiB</b>
+
+一个 2048-token 序列 = 2048 × 23,040 = <b>45.0 MiB</b>
+一个 8192-token 序列 = 8192 × 23,040 = <b>180.0 MiB</b>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>关键直觉：</b>KV 显存只跟 token 数有关，跟模型参数量无关。
+      135M 模型 GQA（9 Q / 3 KV）已经把每个 token 压到 22.5 KiB —— 小到几百 token 的请求在
+      GB 级块池里几乎"看不见"。
+    </div>
+  </div>
+</div>
+
+<div class="chartbox" style="margin-top:12px">
+  <div class="hd">
+    <span>实测校准 · 单条 3999-token prompt + 512 token 生成 · <b>kv_cache_usage_perc</b></span>
+    <span class="peak" id="cal-peak-label">—</span>
+  </div>
+  <canvas id="c-cal"></canvas>
+  <div class="axis"><span>0 s</span><span>0.6 s</span><span>1.2 s</span><span>1.8 s（请求结束）</span></div>
+  <div class="legend"><span><i style="background:#4c8dff"></i>KV 占用率（随生成 token 线性增长）</span><span><i style="background:#8b93a3"></i>手算参考线 71/468</span></div>
+</div>
+
+<div class="card" style="margin-top:12px;padding:6px 4px">
+  <table>
+    <thead><tr>
+      <th>上下文长度</th><th class="num">KV 体积</th><th class="num">占用 block</th>
+      <th class="num">占 :8001 块池<br><span class="small">180,224 tok / 3.87 GiB</span></th>
+      <th class="num">占 :8003 实验块池<br><span class="small">30,016 tok / 0.64 GiB</span></th>
+      <th>说明</th>
+    </tr></thead>
+    <tbody id="tbl-math"></tbody>
+  </table>
+</div>
+<div class="small" style="margin-top:8px">块池换算：:8001 由 <code>--gpu-memory-utilization 0.30</code> 决定（4.8 GiB 预算，扣权重 0.25 GiB、CUDA Graph 0.42 GiB 等后实际块池 2816 block ≈ 3.87 GiB）；
+  :8003 用 <code>0.10</code>（1.6 GiB 预算 → 469 block ≈ 0.64 GiB）。<br>
+  注：vLLM 启动日志里 "Available KV cache memory: 4.39 GiB / 1.17 GiB" 是名义可分配量，实际块池要再扣 CUDA Graph 等预留。</div>
+
+<!-- ================= 3. 为什么 benchmark 是 0 ================= -->
+<h2>3. 为什么 Benchmark 跑完就是 0 <span class="en">WHY ZERO</span>
+  <span class="hint">容量、时长、采样三件事同时发生</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="flow">
+      <div class="step"><span class="n">1</span><div class="t"><b>占用率被池子稀释</b>
+        <div class="dim">单条 128-token 请求只需 <b>2 个 block = 2.8 MiB</b>，只占 :8001 块池的 <b>0.07%</b>——
+          连 0.1% 都不到，显示就是 0.0%。默认压测 8 并发 × (128 prompt + 128 gen) = 2048 token；
+          即使 8 条全部同时在跑，也只占 :8001 块池的 <b>32 / 2815 = 1.14%</b>。真实场景里请求在错峰生成，峰值通常 <b>0.5%–1.0%</b>。
+          <br>（实测：8003 同样的请求 = 25 block / 468 = <b>5.34%</b>；8003 池子只有 8001 的 1/6，所以数字被放大约 6 倍。）</div></div></div>
+      <div class="step"><span class="n">2</span><div class="t"><b>请求时长 ≪ 采样周期</b>
+        <div class="dim">实测 8 个短请求全部完成只要 <b id="e-base-wall">0.47 s</b>（单请求 0.46 s）。
+          2 s 采样一次 → 绝大多数采样点落在请求结束之后；压测内 200 ms watcher 也只能采到 2~3 次，
+          这就是"有时带峰值 0.0%–1.0%"的来源。</div></div></div>
+      <div class="step done"><span class="n">3</span><div class="t"><b>请求一结束，瞬时值立刻回 0</b>
+        <div class="dim">采样时间线：0.0 → 2.1 → 3.6 → 5.3 → <b>0.0%</b>（请求结束）。
+          KV 被立即释放，prefix cache 保留的块不计入 usage，所以"压测完成后再看"永远是 0。</div></div></div>
+    </div>
+  </div>
+
+  <div class="chartbox">
+    <div class="hd">
+      <span>基线场景 · <b>kv_cache_usage_perc</b> 时间序列</span>
+      <span class="peak" id="base-peak-label">—</span>
+    </div>
+    <canvas id="c-base"></canvas>
+    <div class="axis"><span>0 s</span><span>0.2 s</span><span>0.4 s</span><span>结束</span></div>
+    <div class="legend"><span><i style="background:#22d3ee"></i>KV 占用率</span><span><i style="background:#f0b429"></i>请求结束（瞬时归零）</span></div>
+    <div class="note" style="margin-top:10px;font-size:12px">
+      <b>换成 :8001 的 0.30 配置</b>，同样的请求只占 1.14% 上限，实测约为图中的 <b>1/6</b>（≈0.9%）——
+      与现网引擎日志里 <code>GPU KV cache usage: 0.5%~0.7%</code> 一致。
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px;padding:6px 4px">
+  <table>
+    <thead><tr><th style="width:230px">现网 :8001 快照（2026-12-10 02:02 抓取）</th><th>值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>KPI <code>KV Cache</code> / <code>峰值</code></td>
+          <td class="mono"><b id="e-prod-snap">0.0% / 0.0%</b></td>
+          <td>/study 2 s 采样器最近一次值 + 网关重启后的峰值状态</td></tr>
+      <tr><td>最近 180 个 KPI 历史点中非 0 的个数</td>
+          <td class="mono"><b id="e-prod-history">0 / 180</b></td>
+          <td class="dim">≈6 分钟 × 2 s，全部 0.0%（这段时间没有压测；压测期间也只闪现 0.5%–1%）</td></tr>
+      <tr><td>现网引擎日志（压测进行中）</td>
+          <td class="mono">0.5% / 0.7%</td>
+          <td class="dim">12-10 01:38:42 Running 4 reqs → 0.5%；12-09 21:44:22 Running 8 reqs → 0.7%</td></tr>
+      <tr><td>现网累计 prefix 命中率</td>
+          <td class="mono"><b id="e-prod-prefix2">76.8%</b></td>
+          <td class="dim">由 <code>prefix_cache_hits_total / queries_total</code> 算出，
+            证明"前缀命中率 = 0"只会在冷启动/不同 prompt 时出现</td></tr>
+      <tr><td>块池（由启动日志反推）</td>
+          <td class="mono">2816 block × 64 tok = 180,224 tok = 3.87 GiB</td>
+          <td class="dim"><code>--gpu-memory-utilization 0.30</code>；每 1% ≈ 28.15 block ≈ 1802 token</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= 4. 长上下文实验 ================= -->
+<h2>4. 实测：长上下文并发把 KV 打上去 <span class="en">LONG CONTEXT</span>
+  <span class="hint">:8003 · ~6500-token prompt · 每条前缀唯一（避免 prefix cache 共享）</span>
+</h2>
+
+<div class="grid2">
+  <div class="chartbox">
+    <div class="hd">
+      <span>KV 占用率 vs 并发（3 条曲线）</span>
+      <span class="peak" id="long-peak-label">—</span>
+    </div>
+    <canvas id="c-long"></canvas>
+    <div class="axis"><span>0 s</span><span>0.8 s</span><span>1.6 s</span><span>2.4 s</span></div>
+    <div class="legend" id="long-legend"></div>
+  </div>
+  <div class="chartbox">
+    <div class="hd">
+      <span>并发 16 时的调度压力（running / waiting）</span>
+      <span class="peak" id="long-wait-label">—</span>
+    </div>
+    <canvas id="c-wait"></canvas>
+    <div class="axis"><span>0 s</span><span>0.8 s</span><span>1.6 s</span><span>2.4 s</span></div>
+    <div class="legend">
+      <span><i style="background:#4c8dff"></i>running（真正占 KV 的请求）</span>
+      <span><i style="background:#f0b429"></i>waiting（因 KV 不足排队）</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px;padding:6px 4px">
+  <table>
+    <thead><tr><th>并发</th><th class="num">单请求 prompt</th><th class="num">同时在跑</th>
+      <th class="num">KV 峰值</th><th class="num">理论值</th><th class="num">排队峰值</th>
+      <th class="num">墙钟</th><th>结论</th></tr></thead>
+    <tbody id="tbl-long"></tbody>
+  </table>
+</div>
+<div class="note blue" style="margin-top:12px">
+  <b>为什么会封顶在 88%：</b>:8003 的块池只有 469 block。一条 6500-token prompt 需要
+  <code>ceil(6564/64)=103</code> block，<code>4 × 103 = 412</code> block ≈ 88%，第 5 条就放不下。
+  所以并发 8 / 16 并不能让 KV 更高——只会让 <code>waiting</code> 涨到 7 / 14，请求只能分批跑。
+  <b>KV 百分比 ≈ 并发 × 上下文 / 块池容量</b>，这是设计实验时唯一要盯的公式。
+</div>
+
+<!-- ================= 5. 前缀缓存实验 ================= -->
+<h2>5. 实测：前缀缓存命中率什么时候是 0 <span class="en">PREFIX CACHE</span>
+  <span class="hint">:8003 · 3000-token prompt · 计数器前后差值</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="small" style="margin-bottom:10px"><b style="color:var(--text)">每请求 prefix 命中率</b>
+      <span class="dim">（累计 counter 的增量 / 单请求查询 token）</span></div>
+    <div class="bars" id="prefix-bars"></div>
+    <div class="note green" style="margin-top:14px">
+      <b>结论：</b>同一 prompt 第二次请求 <b id="e-prefix2">98.2%</b> 命中（2944 / 2997 token，且 e2e 从
+      <b id="e-prefix-e2e">108 ms → 41 ms</b>）；两条不同 prompt 都是 <b>0%</b>；
+      冷启动第一条也必然是 <b>0%</b>。
+      <br>命中只按<b>完整 block（64 token）</b>计：2997 token 里 46 个整块命中 2944，末尾 53 token 不足一块，不算命中。
+      这解释了为什么"第一次 0、第二次接近 100%"。
+    </div>
+  </div>
+  <div class="card">
+    <div class="small" style="margin-bottom:10px"><b style="color:var(--text)">原始计数（counter 增量）</b></div>
+    <table>
+      <thead><tr><th>场景</th><th class="num">queries +</th><th class="num">hits +</th><th class="num">命中率</th><th class="num">e2e</th></tr></thead>
+      <tbody id="tbl-prefix"></tbody>
+    </table>
+    <div class="note" style="margin-top:12px">
+      <b>为什么 /study 有时显示 0：</b>KPI 用的是<b>进程级累计值</b>。vLLM 刚重启/网关刚重启后，
+      第一条请求命中 = 0；如果压测 prompt 每次略有不同（或只发一条请求），累计命中率就一直是 0。
+      现网 :8001 已经累计到 <b>76.8%</b>（反复跑同样的压测 prompt），所以现在看到的不是 0。
+      <br><span class="dim">注：本组实验的单请求 KV 占用 = <code>ceil(2997/64)=47 block / 468 ≈ 10%</code>，
+      但重点在 counter 差值，不做逐点时间序列采样（KV 时间序列见 §3/§4）。</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 6. 如何设计场景 ================= -->
+<h2>6. 怎么设计场景才能看到 KV Cache <span class="en">HOW TO REPRODUCE</span>
+  <span class="hint">一条公式：占用率 ≈ 并发 × 上下文 token ÷ 块池 token</span>
+</h2>
+
+<div class="card">
+  <div class="formula" style="margin-bottom:12px">KV% ≈ (并发数 × 每请求上下文 token) ÷ 块池 token 容量
+    <span class="cm"># 每请求上下文 = prompt + 生成长度；块池容量由 --gpu-memory-utilization 决定</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px" class="grid2">
+    <div>
+      <div class="small" style="color:var(--text);margin-bottom:6px"><b>本机可用的 4 种参数组合（按见效速度排序）</b></div>
+      <table>
+        <thead><tr><th>组合</th><th class="num">块池</th><th>请求设计</th><th class="num">预期峰值</th></tr></thead>
+        <tbody>
+          <tr><td><b>A. 直接用现网 :8001</b><br><span class="small">不用重启、不改网关</span></td>
+            <td class="num">2815 block<br>180k tok</td>
+            <td>并发 64 · prompt 128 · 输出 1024<br><span class="small">（现有面板限制：固定 prompt、max_tokens≤1024、总长≤2048）</span></td>
+            <td class="num">≈36%</td></tr>
+          <tr><td><b>B. 现网 :8001 + 长上下文</b><br><span class="small">需面板支持"唯一 prompt"</span></td>
+            <td class="num">2815 block</td>
+            <td>并发 64 · 每条 2048 token 且互不相同</td>
+            <td class="num">≈73%</td></tr>
+          <tr><td><b>C. 实验实例 :8003</b><br><span class="small">8192 ctx · 0.10 util</span></td>
+            <td class="num">468 block<br>30k tok</td>
+            <td>并发 4 · 6500-token 长 prompt<br><span class="small">本次实测组合</span></td>
+            <td class="num">88%</td></tr>
+          <tr><td><b>D. 换更大模型</b><br><span class="small">最接近真实生产</span></td>
+            <td class="num">同 3.87 GiB</td>
+            <td>8B 级模型（32 层 / 8 KV 头 / 128 dim ≈ 128 KiB/token），2048 ctx × 8 并发<br><span class="small">16 GB 卡上需 int4 量化才放得下，此处只算 KV 公式</span></td>
+            <td class="num">≈52%</td></tr>
+        </tbody>
+      </table>
+      <div class="small" style="margin-top:8px">A/B 是"不换模型、不重启"的做法；C 是本次已实测并留在 <code>kvcache_probe.py</code> 里的做法；
+        D 用于验证真实 8B 部署的 KV 压力。</div>
+    </div>
+    <div>
+      <div class="small" style="color:var(--text);margin-bottom:6px"><b>设计实验时必须注意的 4 个坑</b></div>
+      <div class="flow">
+        <div class="step"><span class="n">1</span><div class="t"><b>降低 gpu-memory-utilization 是最快的放大镜</b>
+          <div class="dim">0.30 → 0.10 让块池从 180k token 缩到 30k token，占用率立刻放大 6 倍；
+            本次实验就是这么在 16 GB 卡上、与正式实例并存跑出来的（峰值显存只多用 1.75 GiB）。</div></div></div>
+        <div class="step"><span class="n">2</span><div class="t"><b>prompt 必须足够长，且每条唯一</b>
+          <div class="dim">长 prompt 才有足够的 token 占 block；<b>唯一前缀</b>才能让 prefix cache 无法跨请求共享 block。
+            如果所有请求用同一条 prompt，prefix cache 会把前缀块合并，KV 占用反而更低——这正是 /study 固定 prompt 压测的隐藏问题。</div></div></div>
+        <div class="step"><span class="n">3</span><div class="t"><b>采样必须比请求快</b>
+          <div class="dim">2 s 采样会漏掉 <code>&lt;1 s</code> 的瞬时峰值；脚本用 <b>100 ms</b> 采样，
+            才能画出 0.47 s 的基线曲线和 88% 的平台。也可以看引擎日志 10 s 采样的 27.6%——同样是"漏采"。</div></div></div>
+        <div class="step"><span class="n">4</span><div class="t"><b>并发不是越高越好</b>
+          <div class="dim">并发超过"块池 ÷ 单请求 block 数"后，KV 不再上升，只会出现 <code>waiting</code> 和分批。
+            想看到高 KV 又不想排队，就让各自并发恰好塞满块池（本次 fit=4）。</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 7. 面板改造建议 ================= -->
+<h2>7. 对 /study 压测面板的改造建议 <span class="en">PANEL DESIGN</span>
+  <span class="hint">只做设计，不改 gateway.py</span>
+</h2>
+<div class="card">
+  <ol class="rec">
+    <li><b>新增预设 "长上下文 / KV 压力"</b>
+      <div class="why">两档：① 面向现网 :8001（0.30 util / 2048 ctx）用 <code>concurrency=64</code>、<code>prompt_tokens=128</code>、
+      <code>max_tokens=1024</code>，按公式 ≈36%，现有面板即可跑；② 若面板支持把压测发到实验实例 :8003，
+      用 <code>concurrency=4</code>、<code>prompt_tokens=6500</code>、<code>max_tokens=64</code>，并新增
+      <code>prompt_mode: unique</code>（每个请求前缀加随机 nonce，避免 prefix 共享），按公式稳定出 88%——最直观地告诉用户
+      "KV Cache 不是 0，只是平时太小"。</div></li>
+    <li><b>把"KV Cache"KPI 的副标题改成"峰值（本次压测）"并显示采样频率</b>
+      <div class="why">现在副标题 <code>峰值 x%</code> 是网关进程级状态（被 2 s 采样器和 200 ms watcher 共同更新），
+      且重启后清零。建议标注"峰值 = 200 ms watcher 最大值"，并展示采样次数，避免用户把 0.0% 当成 bug。</div></li>
+    <li><b>压测结束时多给一个"KV 峰值 / 理论占用"对比</b>
+      <div class="why">在前端按 <code>ceil((prompt+gen)/64 × 并发) ÷ num_gpu_blocks</code> 估算理论上限，
+      与 watcher 实测峰值并排显示。差异大说明是"采样漏了"（短请求）或"prefix 共享"（固定 prompt），一眼可诊断。</div></li>
+    <li><b>把 watcher 采样从 200 ms 降到 50 ms，并保存整条时间序列</b>
+      <div class="why">现在 watcher 只保留 max，短请求峰值仍可能漏掉（本次 100 ms 采样才画出完整曲线）。
+      50 ms + 保留序列可以让每个压测结果直接出一张 KV 曲线（数据量很小：一次压测几秒 → 几百个点）。</div></li>
+    <li><b>前缀命中率改为"本次压测增量"优先、累计值放副标题</b>
+      <div class="why">用 job 开始/结束的 <code>prefix_cache_queries_total</code> / <code>hits_total</code> 差值算本次命中率，
+      冷启动时首次运行显示"—（冷启动，0 命中）"而不是误导性的 0%。同时说明"命中只按 64-token 整块计"。</div></li>
+    <li><b>新增 "目标 KV 占用" 预算器（输入并发 / 上下文，输出预计峰值）</b>
+      <div class="why">让用户在点"开始压测"前就能知道这组参数能不能看到 KV，例如输入 64 并发 × 2048 token → 73%（:8001）；
+      避免反复盲试。预算器只需 <code>num_gpu_blocks / block_size</code> 两个数，前端即可计算。</div></li>
+    <li><b>可选：允许把压测发到实验实例（:8003）</b>
+      <div class="why">网关已固定反代 :8001；如未来支持 <code>?target=8003</code> 或独立"实验"开关，就能在不动正式实例的前提下跑
+      "小池子 / 长上下文"预设。本文所有数据都来自该实例，命令可复用 <code>kvcache_probe.py</code>。</div></li>
+  </ol>
+</div>
+
+<!-- ================= 8. 复现 ================= -->
+<h2>8. 复现与数据 <span class="en">REPRODUCE</span>
+  <span class="hint">实验实例 :8003 已停止，端口与显存已释放</span>
+</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="small" style="margin-bottom:8px"><b style="color:var(--text)">复现步骤</b>（WSL Ubuntu，不碰 :8001）</div>
+    <div class="formula" style="font-size:12px;line-height:1.8"><span class="cm"># 1) 起实验实例（约 90 s 就绪）</span>
+/opt/venv/bin/vllm serve /models/SmolLM2-135M-Instruct \
+  --served-model-name kvprobe --host 0.0.0.0 --port 8003 \
+  --max-model-len 8192 --gpu-memory-utilization 0.10
+
+<span class="cm"># 2) 跑四组实验（calibration / baseline / long / prefix）</span>
+/opt/venv/bin/python3 wsl-setup/kvcache_probe.py --port 8003 \
+  --out wsl-setup/kvcache_data.json
+
+<span class="cm"># 3) 停实例，确认端口释放、显存回落</span>
+kill $(cat /tmp/vllm8003.pid)
+    </div>
+  </div>
+  <div class="card">
+    <div class="small" style="margin-bottom:8px"><b style="color:var(--text)">本次实验记录</b></div>
+    <table class="kvrec">
+      <tbody>
+        <tr><td>实验实例</td><td class="mono">:8003 · SmolLM2-135M-Instruct · vLLM 0.35.0</td></tr>
+        <tr><td>启动参数</td><td class="mono">--max-model-len 8192 --gpu-memory-utilization 0.10</td></tr>
+        <tr><td>实际块池</td><td class="mono">469 block × 64 tok = 30,016 token = 0.64 GiB</td></tr>
+        <tr><td>采样方式</td><td class="mono">100 ms 高频抓取 <code>/metrics</code></td></tr>
+        <tr><td>实验规模</td><td class="mono">4 组场景 · 共 <span id="e-total-req">42</span> 个请求（1 校准 + 8 基线 + 28 长上下文 + 5 前缀）</td></tr>
+        <tr><td>实例清理</td><td class="mono"><span class="ok">✓</span> 端口 8003 释放 · 显存 8921 → 7160 MiB（释放 1.75 GiB）· :8001 仍 200 OK</td></tr>
+        <tr><td>原始数据</td><td class="mono">wsl-setup/kvcache_data.json（时间序列 + counter 增量）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note" style="margin-top:12px">
+  <b>未解决项 / 已知偏差：</b>
+  ① 现网 :8001 的 0.5%–1.0% 来自引擎日志的 10 s 采样与网关 2 s 采样，不是严格峰值；本次没有在 :8001 上加高频采样（不动正式实例）。
+  ② 基线场景实测峰值 5.34%，比"8 条全部满 256 token 同时驻留"的理论上限 6.84% 略低：原因是 100 ms 采样没踩到最高点，
+  且 8 条相同 prompt 的整块前缀被 prefix cache 共享（只算 1 次）——prompt 实际 127 token = 1 个整块（共享）+ 63 token 余数（每请求各算一块），
+  加上每条 128 生成 token 的 2 块，共 <code>1 + 8×3 = 25</code> block = 5.34%。
+  ③ :8003 在 0.10 利用率下块池只有 30k token，并发 8/16 只能排队，无法让 KV 超过 88%；这不是采样问题，是容量上限。
+</div>
+
+<footer>
+  <span>数据：:8003 实验实例（已销毁），100 ms 采样，2026-12-10 02:00</span>
+  <span>现网快照：<code>/study/api/metrics</code> @ 02:02</span>
+  <span><a href="/study">← 返回概览</a></span>
+  <span><a href="/study/model">→ 模型页</a></span>
+</footer>
+
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+let DATA = null;
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
+
+/* ---------------- canvas line chart ---------------- */
+function drawChart(canvas, series, opts) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 520, h = canvas.clientHeight || 118;
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 30, padR = 8, padT = 8, padB = 6;
+  const xmax = Math.max(opts.xmax || 0.0001, ...series.map(s => s.points.length ? s.points[s.points.length - 1][0] : 0));
+  const ymax = opts.ymax || Math.max(0.0001, ...series.map(s => Math.max(...s.points.map(p => p[1]), 0))) * (opts.yhead || 1.15);
+  const steps = opts.steps || 3;
+  const X = (t) => padL + (w - padL - padR) * (xmax ? t / xmax : 0);
+  const Y = (v) => h - padB - (h - padT - padB) * Math.min(v / ymax, 1);
+
+  // grid + y labels
+  ctx.strokeStyle = '#20252e'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#5d6675'; ctx.font = '10px ui-monospace, Consolas, monospace';
+  for (let i = 0; i <= steps; i++) {
+    const v = ymax * i / steps, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    const lab = (ymax / steps < 1) ? fmt(v, 1) : fmt(v, 0);
+    ctx.fillText(lab, 2, y + 3);
+  }
+  if (opts.refLine != null) {
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(139,147,163,.55)';
+    const y = Y(opts.refLine);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8b93a3';
+    ctx.fillText(opts.refLabel || '', padL + 4, Math.max(padT + 8, y - 4));
+    ctx.restore();
+  }
+
+  series.forEach(s => {
+    if (!s.points.length) return;
+    if (s.fill) {
+      const grad = ctx.createLinearGradient(0, padT, 0, h);
+      grad.addColorStop(0, s.fill); grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      s.points.forEach(([t, v], i) => { i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v)); });
+      ctx.lineTo(X(s.points[s.points.length - 1][0]), h - padB);
+      ctx.lineTo(X(s.points[0][0]), h - padB);
+      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+    }
+    ctx.beginPath();
+    s.points.forEach(([t, v], i) => { i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v)); });
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.8;
+    ctx.lineJoin = 'round'; ctx.stroke();
+
+    if (s.dots) {
+      ctx.fillStyle = s.color;
+      s.points.forEach(([t, v]) => {
+        ctx.beginPath(); ctx.arc(X(t), Y(v), 1.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (s.points.length === 1) {
+      ctx.beginPath(); ctx.arc(X(s.points[0][0]), Y(s.points[0][1]), 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = s.color; ctx.fill();
+    }
+  });
+}
+
+function drawAll() {
+  const D = DATA;
+  // calibration
+  drawChart($('c-cal'), [{
+    points: D.calibration.timeline.map(p => [p.dt, p.kv]),
+    color: '#4c8dff', fill: 'rgba(76,141,255,.18)', dots: true
+  }], { xmax: 1.8, ymax: 20, steps: 4, refLine: D.calibration.expected_kv_pct, refLabel: '手算 71/468 = ' + fmt(D.calibration.expected_kv_pct, 2) + '%' });
+
+  // baseline
+  drawChart($('c-base'), [{
+    points: D.baseline.timeline.map(p => [p.dt, p.kv]),
+    color: '#22d3ee', fill: 'rgba(34,211,238,.16)', dots: true
+  }], { xmax: Math.max(0.5, D.baseline.wall_s), ymax: 6, steps: 3 });
+
+  // long: three runs
+  const colors = { conc4: '#2ecc71', conc8: '#4c8dff', conc16: '#a78bfa' };
+  const series = D.long.runs.map(r => ({
+    label: '并发 ' + r.concurrency, color: colors[r.label] || '#8b93a3',
+    points: r.timeline.map(p => [p.dt, p.kv]), dots: true
+  }));
+  drawChart($('c-long'), series, { xmax: 2.4, ymax: 100, steps: 4 });
+  $('long-legend').innerHTML = series.map(s =>
+    '<span><i style="background:' + s.color + '"></i>' + s.label + '</span>').join('');
+
+  // waiting/running for conc16
+  const r16 = D.long.runs.find(r => r.concurrency === 16) || D.long.runs[D.long.runs.length - 1];
+  drawChart($('c-wait'), [
+    { points: r16.timeline.map(p => [p.dt, p.run]), color: '#4c8dff' },
+    { points: r16.timeline.map(p => [p.dt, p.wait]), color: '#f0b429' }
+  ], { xmax: 2.4, ymax: 16, steps: 4 });
+}
+
+/* ---------------- tables ---------------- */
+function kvBlocks(tokens, blockSize) { return Math.ceil(tokens / blockSize); }
+function kvPct(tokens, blockSize, denom) { return kvBlocks(tokens, blockSize) / denom * 100; }
+
+function render() {
+  const D = DATA, F = D.facts, P = D.prod;
+
+  /* KPI */
+  $('k-prod-kv').innerHTML = fmt(P.kv_pct, 1) + '<small>%</small>';
+  $('k-prod-kv-sub').textContent = '峰值 ' + fmt(P.kv_peak_pct, 1) + '% · 2s 采样';
+  $('k-base').innerHTML = fmt(D.baseline.peak_kv_pct, 1) + '<small>%</small>';
+  $('k-base-sub').textContent = D.baseline.num_requests + ' 请求 · ' + fmt(D.baseline.wall_s, 2) + ' s';
+  $('k-long').innerHTML = fmt(D.long.peak_kv_pct, 1) + '<small>%</small>';
+  $('k-long-sub').textContent = '4 × 6500 tok · ' + D.long.runs[0].expected_blocks + '/468 block';
+  const p2 = D.prefix.same_prompt_pair.cases[1];
+  $('k-prefix').innerHTML = fmt((p2.hit_rate || 0) * 100, 1) + '<small>%</small>';
+  $('k-prefix-sub').textContent = '3000-token prompt 第 2 次';
+  $('k-prod-prefix').innerHTML = fmt(P.prefix_hit_rate * 100, 1) + '<small>%</small>';
+  $('k-prod-prefix-sub').textContent = '累计 ' + fmt(P.prefix_hits, 0) + ' / ' + fmt(P.prefix_queries, 0) + ' tok';
+
+  /* math table */
+  const rows = [128, 256, 512, 1024, 2048, 4096, 8192];
+  $('tbl-math').innerHTML = rows.map(n => {
+    const kib = n * F.bytes_per_token / 1024;
+    const mib = kib / 1024;
+    const blocks = kvBlocks(n, F.block_size);
+    const p1 = blocks / F.pool8001_denom * 100, p3 = blocks / F.pool8003_denom * 100;
+    return '<tr><td class="mono">' + n.toLocaleString() + ' token' + (n === 2048 ? '（满 ctx）' : n === 8192 ? '（满 8k）' : '') + '</td>' +
+      '<td class="num">' + fmt(kib, 0) + ' KiB <span class="dim">/ ' + fmt(mib, 1) + ' MiB</span></td>' +
+      '<td class="num">' + blocks + '</td>' +
+      '<td class="num">' + fmt(p1, 2) + '%</td>' +
+      '<td class="num">' + fmt(p3, 2) + '%</td>' +
+      '<td class="dim">' + (p1 < 0.1 ? '0.0% 四舍五入' : '') + '</td></tr>';
+  }).join('');
+
+  /* baseline chart label */
+  $('base-peak-label').textContent = '峰值 ' + fmt(D.baseline.peak_kv_pct, 2) + '% · ' + D.baseline.timeline.length + ' 点';
+  $('cal-peak-label').textContent = '实测 ' + fmt(D.calibration.measured_peak_kv_pct, 3) + '% = ' + D.calibration.expected_blocks + ' block / 468';
+  $('long-peak-label').textContent = '峰值 ' + fmt(D.long.peak_kv_pct, 2) + '%（封顶）';
+  $('long-wait-label').textContent = 'waiting 峰值 ' + fmt(D.long.waiting_peak, 0);
+
+  /* long table */
+  $('tbl-long').innerHTML = D.long.runs.map((r, i) => {
+    return '<tr><td><b>' + r.concurrency + '</b></td>' +
+      '<td class="num">' + r.prompt_len_actual.toLocaleString() + '</td>' +
+      '<td class="num">' + fmt(r.peak_running, 0) + '</td>' +
+      '<td class="num"><b class="ok">' + fmt(r.peak_kv_pct, 1) + '%</b></td>' +
+      '<td class="num dim">' + fmt(r.expected_kv_pct, 1) + '%</td>' +
+      '<td class="num ' + (r.peak_waiting > 0 ? 'warn' : 'dim') + '">' + fmt(r.peak_waiting, 0) + '</td>' +
+      '<td class="num">' + fmt(r.wall_s, 2) + ' s</td>' +
+      '<td class="dim">' + (r.concurrency === D.long.fit_concurrency
+        ? '正好塞满块池：KV 接近上限，几乎不排队'
+        : '超出容量：KV 封顶、请求排队分批发') + '</td></tr>';
+  }).join('');
+
+  /* prefix bars */
+  const cases = [];
+  D.prefix.same_prompt_pair.cases.forEach(c => cases.push({
+    name: '同一 prompt · 第 ' + (c.idx + 1) + ' 次', rate: c.hit_rate, e2e: c.e2e_s,
+    cls: c.hit_rate > 0.5 ? 'green' : 'gray', tag: c.hit_rate > 0.5 ? '命中' : '未命中'
+  }));
+  D.prefix.distinct_prompt_pair.cases.forEach(c => cases.push({
+    name: '不同 prompt · 请求 ' + (c.idx + 1), rate: c.hit_rate, e2e: c.e2e_s, cls: 'gray', tag: '未命中'
+  }));
+  cases.push({ name: '冷启动 · 新 prompt 首条', rate: 0, e2e: D.prefix.cold_single.cases[0].e2e_s, cls: 'gray', tag: '未命中' });
+  $('prefix-bars').innerHTML = cases.map(c => {
+    const pct = (c.rate || 0) * 100;
+    return '<div class="bar-row"><span class="name">' + c.name + '</span>' +
+      '<div class="bar-track"><div class="bar-fill ' + c.cls + '" style="width:' + Math.max(1, pct) + '%"></div></div>' +
+      '<span class="v ' + (pct > 50 ? 'ok' : 'dim') + '">' + fmt(pct, 1) + '% <span class="dim">· ' + fmt(c.e2e * 1000, 0) + 'ms</span></span></div>';
+  }).join('');
+
+  /* prefix table */
+  const trows = [];
+  function pushRows(label, group) {
+    group.cases.forEach(c => trows.push(
+      '<tr><td>' + label + ' #' + (c.idx + 1) + '</td>' +
+      '<td class="num">' + c.prefix_cache_queries_delta.toLocaleString() + '</td>' +
+      '<td class="num">' + c.prefix_cache_hits_delta.toLocaleString() + '</td>' +
+      '<td class="num ' + (c.hit_rate > 0.5 ? 'ok' : 'dim') + '">' + fmt((c.hit_rate || 0) * 100, 1) + '%</td>' +
+      '<td class="num dim">' + fmt(c.e2e_s * 1000, 0) + ' ms</td></tr>'
+    ));
+  }
+  pushRows('同 prompt', D.prefix.same_prompt_pair);
+  pushRows('不同 prompt', D.prefix.distinct_prompt_pair);
+  pushRows('冷启动', D.prefix.cold_single);
+  $('tbl-prefix').innerHTML = trows.join('');
+
+  /* evidence spans */
+  $('e-base-wall').textContent = fmt(D.baseline.wall_s, 2) + ' s';
+  $('e-cal-peak').textContent = fmt(D.calibration.measured_peak_kv_pct, 3) + '%';
+  $('e-cal-exp').textContent = fmt(D.calibration.expected_kv_pct, 3) + '%';
+  $('e-prefix2').textContent = fmt((p2.hit_rate || 0) * 100, 1) + '%';
+  const c0 = D.prefix.same_prompt_pair.cases[0], c1 = p2;
+  $('e-prefix-e2e').textContent = fmt(c0.e2e_s * 1000, 0) + ' ms → ' + fmt(c1.e2e_s * 1000, 0) + ' ms';
+  $('e-prod-prefix').textContent = fmt(P.prefix_hit_rate * 100, 1) + '%';
+  $('e-prod-prefix2').textContent = fmt(P.prefix_hit_rate * 100, 1) + '%';
+  $('e-prod-snap').textContent = fmt(P.kv_pct, 1) + '% / ' + fmt(P.kv_peak_pct, 1) + '%';
+  $('e-prod-history').textContent = P.history_nonzero + ' / ' + P.history_points;
+  $('e-total-req').textContent = D.total_requests;
+}
+
+/* ---------------- calibration chart (drawn after layout) ---------------- */
+function boot() {
+  render();
+  drawAll();
+  window.addEventListener('resize', drawAll);
+}
+function dataMissing(err) {
+  var wrap = document.querySelector('.wrap') || document.body;
+  var box = document.createElement('div');
+  box.id = 'data-empty';
+  box.style.cssText = 'margin:18px 0;padding:14px 16px;border:1px solid rgba(240,180,41,.45);'
+    + 'background:rgba(240,180,41,.08);border-radius:10px;color:#f0b429;'
+    + 'font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
+  box.textContent = '◐ 无数据：data/kvcache.json 加载失败（'
+    + ((err && err.message) || err) + '）。静态部署请先运行 deploy/export_static.py。';
+  wrap.insertBefore(box, wrap.children[1] || wrap.firstChild);
+  console.warn('[kvcache] data/kvcache.json unavailable:', err);
+}
+
+/* 页面不再内嵌业务数据：数据来自 data/kvcache.json（静态部署与 live 均可用） */
+fetch('data/kvcache.json', { cache: 'no-store' })
+  .then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function (d) { DATA = d; boot(); })
+  .catch(dataMissing);
+</script>
+</body>
+</html>

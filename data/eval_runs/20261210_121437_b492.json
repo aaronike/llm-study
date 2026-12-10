@@ -1,0 +1,99 @@
+{
+ "id": "20261210_121437_b492",
+ "status": "done",
+ "created_at": "2026-12-10T12:14:37+08:00",
+ "started_at": "2026-12-10T12:14:37+08:00",
+ "finished_at": "2026-12-10T12:14:47+08:00",
+ "duration_s": 10.0,
+ "params": {
+  "task": [
+   "mmlu_pro"
+  ],
+  "limit": 100,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8003/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）",
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8003/v1",
+  "model_name": "nemotron-3.5-bolt-e2b",
+  "tokenizer": null,
+  "max_model_len": 4096
+ },
+ "command": null,
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "mmlu_pro",
+  "done": 100,
+  "total": 100,
+  "elapsed_seconds": 10.0,
+  "source": "done",
+  "eta_seconds": null
+ },
+ "result": {
+  "results": {
+   "mmlu_pro": {
+    "exact_match,native": 0.37,
+    "exact_match_stderr,native": 0.048280430818293245
+   }
+  },
+  "n_samples": {
+   "mmlu_pro": {
+    "original": 100,
+    "effective": 100
+   }
+  },
+  "path": "eval_runs/20261210_121437_b492/results_native.json"
+ },
+ "comparison": [
+  {
+   "task": "mmlu_pro",
+   "name": "MMLU-Pro",
+   "metric": "exact_match",
+   "metric_filter": "native",
+   "score": 37.0,
+   "official_task": "MMLU-Pro",
+   "official_score": 82.5,
+   "delta": -45.5,
+   "samples": 100,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "mmlu_pro",
+   "name": "MMLU-Pro",
+   "metric": "exact_match",
+   "metric_filter": "native",
+   "score": 37.0,
+   "matched": true,
+   "official_task": "MMLU-Pro",
+   "official_score": 82.5,
+   "delta": -45.5,
+   "samples": 100,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "all_metrics": {
+    "exact_match[native]": 37.0,
+    "exact_match_stderr[native]": 4.83
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_121437_b492/results_native.json",
+ "exit_code": 0
+}

@@ -1,0 +1,23 @@
+{
+ "results": {
+  "mmlu": {
+   "name": "mmlu",
+   "alias": "mmlu",
+   "acc,native": 0.57,
+   "acc_stderr,native": 0.04950757517794625,
+   "sample_len": 100
+  }
+ },
+ "n-samples": {
+  "mmlu": {
+   "original": 100,
+   "effective": 100
+  }
+ },
+ "configs": {
+  "mmlu": {
+   "num_fewshot": 0,
+   "runner": "native"
+  }
+ }
+}

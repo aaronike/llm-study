@@ -1,0 +1,23 @@
+{
+ "results": {
+  "ceval-valid": {
+   "name": "ceval-valid",
+   "alias": "ceval-valid",
+   "acc,native": 0.78,
+   "acc_stderr,native": 0.05858327406350723,
+   "sample_len": 50
+  }
+ },
+ "n-samples": {
+  "ceval-valid": {
+   "original": 50,
+   "effective": 50
+  }
+ },
+ "configs": {
+  "ceval-valid": {
+   "num_fewshot": 0,
+   "runner": "native"
+  }
+ }
+}

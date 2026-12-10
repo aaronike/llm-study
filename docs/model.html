@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study/model · 多模型结构</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  /* ---------- nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+    padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{
+    color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
+    border-radius:8px;border:1px solid transparent;transition:.15s;
+  }
+  nav.tabs a:hover{color:var(--text);background:var(--panel)}
+  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+  header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+             padding-bottom:16px;border-bottom:1px solid var(--line)}
+  header.top h1{font-size:23px;margin:0}
+  header.top .sub{color:var(--muted);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .chips span{font-size:11px;color:var(--muted);border:1px solid var(--line);
+              border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  .verdict{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--green);
+           border:1px solid rgba(46,204,113,.35);background:rgba(46,204,113,.08);
+           border-radius:999px;padding:5px 13px}
+  .verdict.warn{color:var(--amber);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.08)}
+
+  /* ---------- model picker ---------- */
+  .picker{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .picker label{font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+  .picker select{
+    background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:7px 32px 7px 12px;font:inherit;font-size:13px;
+    outline:none;cursor:pointer;min-width:230px;
+    appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+                     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .picker select:focus{border-color:var(--accent)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3a404d;display:inline-block;
+       box-shadow:0 0 0 3px rgba(58,64,77,.18)}
+  .dot.on{background:var(--green);box-shadow:0 0 0 3px rgba(46,204,113,.15)}
+  .dot.off{background:var(--red);box-shadow:0 0 0 3px rgba(255,107,107,.12)}
+
+  h2{font-size:15px;margin:36px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+
+  /* ---------- diagrams ---------- */
+  .diagrams{display:grid;grid-template-columns:0.74fr 1fr;gap:14px;align-items:start}
+  @media(max-width:980px){.diagrams{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px}
+  .panel .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);
+             margin-bottom:4px;flex-wrap:wrap}
+  .panel .hd b{color:var(--text);font-weight:500}
+  .panel .hd .sp{flex:1}
+  .panel .hd button{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:7px;padding:3px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  }
+  .panel .hd button:hover{color:var(--text);border-color:var(--accent)}
+  svg{display:block;width:100%;height:auto}
+
+  .node rect{transition:filter .15s, stroke .15s}
+  .node:hover rect{stroke:var(--accent);filter:brightness(1.25)}
+  .node.sel rect{stroke:#93c5fd;filter:brightness(1.35)}
+  .node.sel rect + text, .node.sel text{fill:#dbeafe}
+  .node{cursor:default}
+
+  @keyframes flow{0%{transform:translateY(0);opacity:0}
+                  8%{opacity:1} 92%{opacity:1}
+                  100%{transform:translateY(var(--flow-dist));opacity:0}}
+  .pulse{animation:flow 3.2s linear infinite}
+  svg.paused .pulse{animation-play-state:paused}
+
+  /* ---------- pipeline ---------- */
+  .flow-input{display:flex;gap:10px;margin-bottom:6px}
+  .flow-input input{
+    flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;font:inherit;outline:none;
+  }
+  .flow-input input:focus{border-color:var(--accent)}
+  .flow-input button{
+    border:0;border-radius:9px;padding:0 18px;background:var(--accent);color:#fff;
+    font:inherit;font-weight:600;cursor:pointer;
+  }
+  .flow-input button:disabled{opacity:.45;cursor:not-allowed}
+  .flow-note{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+  .stage{display:grid;grid-template-columns:24px 86px 1fr;gap:12px;align-items:start;
+         padding:10px 0;opacity:.3;transition:opacity .3s}
+  .stage.on{opacity:1}
+  .stage .idx{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);
+              display:grid;place-items:center;font-size:11px;color:var(--muted);
+              font-family:ui-monospace,Consolas,monospace}
+  .stage.on .idx{background:rgba(76,141,255,.16);border-color:var(--accent);color:#93c5fd}
+  .stage .lbl{font-size:12px;color:var(--muted);padding-top:3px}
+  .stage .body{font-size:13px;min-width:0}
+  .tokchips{display:flex;gap:6px;flex-wrap:wrap}
+  .tok{display:inline-flex;flex-direction:column;align-items:center;gap:1px;
+       background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 9px}
+  .tok .s{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre}
+  .tok .s .sp{color:#9aa4b6}
+  .tok .i{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .heat{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .heat .cell{text-align:center}
+  .heat canvas{width:58px;height:58px;image-rendering:pixelated;border-radius:6px;
+               border:1px solid var(--line);display:block}
+  .heat .cl{font-size:9.5px;color:var(--muted);margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+  .layers{display:flex;gap:2px;margin-top:8px;flex-wrap:wrap}
+  .layers i{width:7px;height:20px;border-radius:2px;background:#1d2229;transition:background .15s}
+  .layers i.on{background:var(--accent)}
+  .layers i.la.on{background:var(--purple)}
+  .layers i.sl.on{background:var(--amber)}
+  .nexttok{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:#7ee2a8;
+           background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.3);
+           border-radius:7px;padding:3px 10px;display:inline-block}
+  .muted{color:var(--muted);font-size:12px}
+
+  /* ---------- detail drawer ---------- */
+  .drawer{
+    position:fixed;top:0;right:0;width:390px;max-width:92vw;height:100vh;z-index:60;
+    background:#12151b;border-left:1px solid var(--line);padding:24px 22px 40px;
+    transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+    overflow-y:auto;box-shadow:-18px 0 40px rgba(0,0,0,.45);
+  }
+  .drawer.on{transform:none}
+  .drawer h3{margin:0;font-size:16px}
+  .drawer .tagline{color:var(--muted);font-size:11.5px;font-family:ui-monospace,Consolas,monospace;margin:4px 0 14px}
+  .drawer p{font-size:13px;color:#cbd3e1;line-height:1.78;margin:12px 0}
+  .drawer pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;font-size:11.5px;color:#9ecbff;overflow-x:auto;margin:12px 0}
+  .drawer .kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;
+              padding:6px 0;border-bottom:1px solid var(--line)}
+  .drawer .kv span:first-child{color:var(--muted)}
+  .drawer .kv span:last-child{font-family:ui-monospace,Consolas,monospace;text-align:right}
+  .drawer .close{position:absolute;top:16px;right:18px;background:none;border:0;
+                 color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+  .drawer .close:hover{color:var(--text)}
+
+  /* ---------- tooltip ---------- */
+  .tip{position:fixed;pointer-events:none;z-index:50;opacity:0;transition:opacity .12s;
+       background:#0b0d11;border:1px solid var(--line);border-radius:9px;
+       padding:9px 12px;font-size:12px;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .tip.on{opacity:1}
+  .tip .t{font-weight:600;margin-bottom:3px}
+  .tip .r{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  table.diff td{white-space:normal;vertical-align:top}
+  table.diff td:first-child{color:var(--muted);width:118px}
+
+  .hparams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:900px){.hparams{grid-template-columns:repeat(2,1fr)}}
+  .hp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+  .hp .l{font-size:11px;color:var(--muted)}
+  .hp .v{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hp .v small{font-size:11px;color:var(--muted);font-weight:400}
+
+  .bar{height:9px;border-radius:6px;background:#12151b;border:1px solid var(--line);
+       overflow:hidden;display:flex;margin:6px 0 14px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+  .legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+
+  .param-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+  @media(max-width:900px){.param-cards{grid-template-columns:1fr}}
+  .pc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .pc .l{font-size:11px;color:var(--muted)}
+  .pc .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+  .pc .v small{font-size:11px;color:var(--muted);font-weight:400}
+  .pc .s{font-size:11px;color:var(--muted);margin-top:3px}
+
+  .notice{display:flex;gap:10px;align-items:flex-start;background:rgba(240,180,41,.06);
+          border:1px solid rgba(240,180,41,.28);border-radius:10px;padding:11px 14px;
+          font-size:12.5px;color:#e8d9ad;margin:8px 0 4px}
+  .notice b{color:#f6d789}
+  .notes{margin:0;padding-left:20px}
+  .notes li{font-size:12.8px;color:#cbd3e1;margin:7px 0;line-height:1.7}
+  .notes li b{color:var(--text);font-weight:600}
+  .notes li code{font-size:11.5px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model" class="active">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+  <header class="top">
+    <h1>模型结构</h1>
+    <span class="sub" id="m-path">读取 /study/api/models…</span>
+    <div class="picker">
+      <label for="model-select">当前模型</label>
+      <span class="dot" id="m-health"></span>
+      <select id="model-select"></select>
+    </div>
+  </header>
+  <div class="verdict" id="m-verdict">…</div>
+  <div class="chips" id="m-chips"></div>
+
+  <h2>结构图 <span class="en">DIAGRAM</span>
+    <span class="hint">悬停任意方块查看形状与参数量 · 数据来自 /study/api/models</span>
+  </h2>
+
+  <div class="diagrams">
+    <div class="panel">
+      <div class="hd">
+        <b>整体链路</b>
+        <span class="sp"></span>
+        <button id="anim-btn">暂停动画</button>
+      </div>
+      <svg id="macro" viewBox="0 0 390 640" class="anim"></svg>
+    </div>
+
+    <div class="panel">
+      <div class="hd">
+        <b>单层内部</b>
+        <span id="m-blocktitle" style="font-size:11.5px">…</span>
+      </div>
+      <svg id="micro" viewBox="0 0 520 660"></svg>
+    </div>
+  </div>
+
+  <h2 id="flow">数据流：从文字到 token <span class="en">TOKENIZER → EMBEDDING</span>
+    <span class="hint">真实调用所选模型的 /tokenize、safetensors 权重与 /v1/completions</span>
+  </h2>
+
+  <div class="card">
+    <div class="flow-input">
+      <input id="flow-text" value="Hello, vLLM!" maxlength="160" spellcheck="false">
+      <button id="flow-run">▶ 运行</button>
+    </div>
+    <div class="flow-note" id="flow-note">
+      输入任意文本：可以看到它被切成哪些 token、每个 token 的真实隐藏维向量（从权重矩阵查表得到），以及模型续写的 token。
+      中文 / emoji 会先按 UTF-8 字节拆分，所以一个汉字常常对应多个 token。
+    </div>
+
+    <div class="stage" id="st1"><div class="idx">1</div><div class="lbl">原始文本</div><div class="body" id="b1">—</div></div>
+    <div class="stage" id="st2"><div class="idx">2</div><div class="lbl">分词</div><div class="body" id="b2">—</div></div>
+    <div class="stage" id="st3"><div class="idx">3</div><div class="lbl">Embedding</div><div class="body" id="b3">—</div></div>
+    <div class="stage" id="st4"><div class="idx">4</div><div class="lbl">Transformer</div><div class="body" id="b4">—</div></div>
+    <div class="stage" id="st5"><div class="idx">5</div><div class="lbl">LM Head</div><div class="body" id="b5">—</div></div>
+    <div class="stage" id="st6"><div class="idx">6</div><div class="lbl">采样</div><div class="body" id="b6">—</div></div>
+  </div>
+
+  <h2>关键超参 <span class="en">HYPERPARAMETERS</span></h2>
+  <div class="hparams" id="hparams"></div>
+
+  <h2>参数分解 <span class="en">PARAMETERS</span>
+    <span class="hint" id="m-total-hint"></span>
+  </h2>
+  <div class="card" id="params-card" style="padding:14px 18px"></div>
+
+  <h2>与原始 Transformer 的差异 <span class="en">DIFFERENCES</span></h2>
+  <div class="card" style="padding:6px 4px">
+    <table class="diff">
+      <thead><tr><th>维度</th><th>原始 Transformer（2017）</th><th id="diff-model">本模型</th></tr></thead>
+      <tbody id="diff-body"></tbody>
+    </table>
+  </div>
+
+  <h2>结构要点 <span class="en">NOTES</span></h2>
+  <div class="card"><ul class="notes" id="notes"></ul></div>
+
+  <footer>
+    <span>数据源 <code>/study/api/models</code>（config.json + 各实例 /v1/models + safetensors 头）</span>
+    <span id="m-dtype">—</span>
+    <span><a href="/study">← 返回概览</a></span>
+  </footer>
+</div>
+
+<div class="tip" id="tip"><div class="t"></div><div class="r"></div></div>
+
+<div class="drawer" id="drawer">
+  <button class="close" id="drawer-close">×</button>
+  <h3 id="d-title"></h3>
+  <div class="tagline" id="d-tag"></div>
+  <div id="d-body"></div>
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------------- formatting helpers ---------------- */
+const num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US');
+function fmtCount(v) {
+  if (v === null || v === undefined) return '—';
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + ' B';
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + ' M';
+  if (v >= 1e3) return (v / 1e3).toFixed(1) + ' K';
+  return String(v);
+}
+function fmtMB(mb) {
+  if (mb === null || mb === undefined) return '—';
+  return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB';
+}
+function ratio(a, b) { return (b && a) ? (a / b) : null; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function vis(s) {
+  return esc(s).replace(/[ \n\t]/g, (c) =>
+    c === ' ' ? '<span class="sp">·</span>' :
+    c === '\n' ? '<span class="sp">\\n</span>' :
+                 '<span class="sp">\\t</span>');
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------------- svg helpers ---------------- */
+function svgEl(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const tip = $('tip');
+function bindTip(node, title, rows) {
+  node.addEventListener('mousemove', (e) => {
+    tip.querySelector('.t').textContent = title;
+    tip.querySelector('.r').innerHTML = rows.join('<br>');
+    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 320) + 'px';
+    tip.style.top = (e.clientY + 16) + 'px';
+    tip.classList.add('on');
+  });
+  node.addEventListener('mouseleave', () => tip.classList.remove('on'));
+}
+
+const NODES = {};
+function drawNode(parent, x, y, w, h, opt) {
+  const g = svgEl('g', { class: 'node' }, parent);
+  svgEl('rect', {
+    x, y, width: w, height: h, rx: 9,
+    fill: opt.fill || '#1c2029',
+    stroke: opt.stroke || '#262b35',
+    'stroke-width': 1,
+    'stroke-dasharray': opt.dashed ? '4 4' : '',
+  }, g);
+  const cx = x + w / 2;
+  if (opt.label) {
+    svgEl('text', {
+      x: cx, y: y + (opt.sub ? h / 2 - 3 : h / 2 + 4),
+      'text-anchor': 'middle', fill: opt.color || '#e6e9ef',
+      'font-size': opt.fs || 12.5, 'font-weight': opt.bold ? 600 : 400,
+      'font-family': 'inherit',
+    }, g).textContent = opt.label;
+  }
+  if (opt.sub) {
+    svgEl('text', {
+      x: cx, y: y + h / 2 + 13, 'text-anchor': 'middle',
+      fill: '#8b93a3', 'font-size': 10.5,
+      'font-family': 'ui-monospace, Consolas, monospace',
+    }, g).textContent = opt.sub;
+  }
+  if (opt.right) {
+    svgEl('text', {
+      x: x + w - 10, y: y + 15, 'text-anchor': 'end',
+      fill: opt.rightColor || '#8b93a3', 'font-size': 10,
+      'font-family': 'ui-monospace, Consolas, monospace',
+    }, g).textContent = opt.right;
+  }
+  if (opt.left) {
+    svgEl('text', {
+      x: x + 10, y: y + 15, 'text-anchor': 'start',
+      fill: opt.leftColor || '#8b93a3', 'font-size': 10,
+      'font-family': 'ui-monospace, Consolas, monospace',
+    }, g).textContent = opt.left;
+  }
+  if (opt.id) {
+    g.style.cursor = 'pointer';
+    g.addEventListener('click', () => showDetail(opt.id, g));
+    NODES[opt.id] = g;
+  }
+  if (opt.tip) bindTip(g, opt.tip.title, opt.tip.rows);
+  return g;
+}
+
+function arrow(parent, x, y1, y2, color) {
+  const g = svgEl('g', {}, parent);
+  svgEl('line', { x1: x, y1, x2: x, y2: y2 - 7, stroke: color || '#2f3541', 'stroke-width': 1.6 }, g);
+  svgEl('path', {
+    d: `M${x - 4},${y2 - 8} L${x},${y2} L${x + 4},${y2 - 8}`,
+    fill: 'none', stroke: color || '#2f3541', 'stroke-width': 1.6,
+  }, g);
+  return g;
+}
+
+function flash(id, ms = 900) {
+  const g = NODES[id];
+  if (!g) return;
+  g.classList.add('sel');
+  setTimeout(() => g.classList.remove('sel'), ms);
+}
+
+/* ---------------- model state ---------------- */
+let MODELS = [];
+let M = null;               // selected model entry from /study/api/models
+let DETAIL = {};            // drawer content for the selected model
+let FLOW_BUSY = false;
+
+/* ---------------- verdict / chips ---------------- */
+function attentionLabel(m, short) {
+  const a = m.attention || {};
+  if (a.hybrid) return short ? `混合 ${a.linear_layers}L+${a.full_layers}F` : `混合线性注意力（${a.linear_layers}×linear + ${a.full_layers}×full）`;
+  if (!a.type || a.type === 'unknown') return '注意力';
+  if (a.type === 'MHA') return 'MHA（多头注意力）';
+  if (a.type === 'MQA') return `MQA（${a.heads} Q / 1 KV）`;
+  if (a.type === 'GQA') return `GQA（${a.heads} Q / ${a.kv_heads} KV）`;
+  return a.type;
+}
+function familyLabel(m) {
+  const map = {
+    'Llama': 'Llama 架构', 'Qwen3.5': 'Qwen3.5 架构', 'Gemma4': 'Gemma4 架构',
+    'Gemma3': 'Gemma3 架构', 'MoE': 'MoE 架构', 'Nemotron': 'Nemotron 架构',
+  };
+  return map[m.family] || ((m.architectures && m.architectures[0]) || m.model_type || '未知架构');
+}
+function verdictText(m) {
+  const bits = [familyLabel(m)];
+  bits.push('decoder-only 因果语言模型');
+  bits.push(m.attention && m.attention.hybrid
+    ? `混合注意力 ${m.attention.linear_layers}×linear + ${m.attention.full_layers}×full`
+    : attentionLabel(m, false));
+  if (m.layer_type_counts && !(m.attention || {}).hybrid) {
+    const parts = Object.entries(m.layer_type_counts).map(([k, v]) => `${v}×${k.replace('_attention', '')}`);
+    if (parts.length > 1) bits.push(parts.join(' + '));
+  }
+  bits.push((m.ffn || {}).type + ' FFN');
+  if (m.vision) bits.push('视觉');
+  if (m.audio) bits.push('音频');
+  return '✔ ' + bits.join(' · ');
+}
+function chipsFor(m) {
+  const a = m.attention || {};
+  const p = m.params || {};
+  const chips = [];
+  if (m.model_type) chips.push(m.model_type);
+  if (m.architectures && m.architectures[0]) chips.push(m.architectures[0]);
+  chips.push(`${num(m.num_hidden_layers)} 层`);
+  chips.push(`d=${num(m.hidden_size)}`);
+  if (a.hybrid) chips.push(`混合 ${a.linear_layers}L + ${a.full_layers}F`);
+  else if (a.type) chips.push(`${a.type} ${a.heads}/${a.kv_heads}`);
+  if (m.head_dim) chips.push(`head_dim ${m.head_dim}${m.global_head_dim ? ' / ' + m.global_head_dim : ''}`);
+  if (m.vocab_size) chips.push(`vocab ${num(m.vocab_size)}`);
+  if (m.max_model_len) chips.push(`ctx ${num(m.max_model_len)}${m.max_model_len_source === 'live' ? '' : '（原生）'}`);
+  if (m.rope_theta) chips.push(`RoPE θ=${num(m.rope_theta)}`);
+  if (m.sliding_window) chips.push(`sw ${num(m.sliding_window)}`);
+  if (m.dtype) chips.push(m.dtype);
+  return chips.filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('');
+}
+
+/* ---------------- macro diagram ---------------- */
+function hybridPattern(m) {
+  const counts = m.layer_type_counts || {};
+  const lin = counts.linear_attention || (m.attention || {}).linear_layers || 0;
+  const full = counts.full_attention || (m.attention || {}).full_layers || 0;
+  const groupSize = full ? Math.round((lin + full) / full) : 0;
+  return { lin, full, groupSize, perGroupLinear: groupSize > 0 ? groupSize - 1 : 0 };
+}
+function stackSub(m) {
+  const a = m.attention || {};
+  if (m.layer_type_counts && a.hybrid) {
+    const hp = hybridPattern(m);
+    return `每 ${hp.groupSize} 层：${hp.perGroupLinear}×linear + 1×full · 共 ${hp.full} 组`;
+  }
+  if (m.layer_type_counts && Object.keys(m.layer_type_counts).length > 1) {
+    const parts = Object.entries(m.layer_type_counts).map(([k, v]) => `${v}×${k.replace('_attention', '')}`);
+    return parts.join(' + ');
+  }
+  return `${m.norm_type || 'RMSNorm'} → ${a.type || 'attn'} → ${(m.ffn || {}).type || 'FFN'}`;
+}
+
+function drawMacro(m) {
+  const svg = $('macro');
+  svg.innerHTML = '';
+  Object.keys(NODES).forEach((k) => delete NODES[k]);
+  const W = 390, cx = W / 2, bw = 262, bh = 52, x = cx - bw / 2;
+  const p = m.params || {};
+  const a = m.attention || {};
+  const layers = m.num_hidden_layers || 0;
+  const hidden = m.hidden_size || 0;
+  const vocab = m.vocab_size || 0;
+  const nodes = [];
+  let y = 10;
+
+  if (m.vision || m.audio) {
+    const parts = [];
+    if (m.vision) parts.push(`Vision ×${(m.vision_config || {}).depth || '?'}`);
+    if (m.audio) parts.push(`Audio ×${(m.audio_config || {}).depth || '?'}`);
+    nodes.push({
+      id: 'mm', y, h: 32, label: `多模态编码器：${parts.join(' + ')} → 投影`,
+      sub: `编码器输出对齐到 d=${hidden} 后拼接进 token 序列`, dashed: true, color: '#9aa4b6',
+      fs: 11,
+      tip: { title: '多模态前端', rows: [
+        m.vision ? `视觉：${(m.vision_config || {}).depth || '?'} 层，hidden ${(m.vision_config || {}).hidden_size || '?'}` : '',
+        m.audio ? `音频：${(m.audio_config || {}).depth || '?'} 层，hidden ${(m.audio_config || {}).hidden_size || '?'}` : '',
+        '图像/音频 token 与文本 token 同一序列', '来自 config.json 的 vision_config / audio_config'].filter(Boolean) },
+    });
+    y += 32 + 20;
+  }
+
+  nodes.push({
+    id: 'ids', y, h: 30, label: 'input_ids', sub: '(B, L) · 文本 / 图像 / 音频 token', dashed: true, color: '#8b93a3',
+    tip: { title: 'input_ids', rows: ['输入 token 序列', '形状 (batch, seq)', '多模态模型会把图像/音频占位 token 也放进同一序列'] },
+  });
+  y += 30 + 20;
+
+  const embedCount = p.supported ? p.rows.find((r) => r.kind === 'embed').count : (vocab && hidden ? vocab * hidden : null);
+  nodes.push({
+    id: 'embed', y, h: bh, label: 'Token Embedding', sub: `${num(vocab)} × ${hidden}`,
+    right: embedCount ? fmtCount(embedCount) : '', fill: '#12212a', stroke: '#1d5566', color: '#67e8f9',
+    tip: { title: 'Token Embedding', rows: [
+      `词表 ${num(vocab)} × 维度 ${hidden}`,
+      embedCount ? `参数量 ${fmtCount(embedCount)}（精确）` : '参数量 —',
+      m.tie_word_embeddings ? '与 LM Head 共享权重（tied）' : '独立权重'] },
+  });
+  y += bh + 22;
+
+  const stackH = 128;
+  const stackCount = p.supported ? p.per_layer * layers : null;
+  nodes.push({
+    id: 'stack', y, h: stackH, label: `Transformer × ${layers}`,
+    sub: stackSub(m), right: stackCount ? fmtCount(stackCount) : '',
+    fill: '#111a2e', stroke: '#2f4d7a', color: '#93c5fd', bold: true,
+    tip: { title: 'Transformer 堆叠', rows: [
+      `${layers} 层`,
+      a.hybrid ? `${a.linear_layers} 层线性注意力 + ${a.full_layers} 层全注意力交替` :
+        (m.layer_type_counts && Object.keys(m.layer_type_counts).length > 1
+          ? Object.entries(m.layer_type_counts).map(([k, v]) => `${v}×${k}`).join('，') : '逐层同构'),
+      `隐藏维度 ${hidden}`,
+      p.supported ? `每层 ${fmtCount(p.per_layer)}，合计 ${fmtCount(stackCount)}` : '结构特殊，层参数未分解'] },
+  });
+  y += stackH + 22;
+
+  nodes.push({
+    id: 'norm', y, h: 44, label: `${m.norm_type || 'RMSNorm'}（末端）`, sub: `${num(hidden)}`,
+    right: fmtCount(hidden), color: '#c3cbda',
+    tip: { title: '最终归一化', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, `参数 ${num(hidden)}`, `ε ${m.norm_eps === null || m.norm_eps === undefined ? '—' : m.norm_eps}`] },
+  });
+  y += 44 + 20;
+
+  const headCount = p.supported ? (p.tied ? 0 : vocab * hidden) : null;
+  nodes.push({
+    id: 'head', y, h: bh, label: m.tie_word_embeddings ? 'LM Head（tied）' : 'LM Head',
+    sub: `${num(vocab)} × ${hidden}`,
+    right: headCount !== null ? (p.tied ? '0' : fmtCount(headCount)) : '',
+    fill: '#1d1a2e', stroke: '#4b3f7a', color: '#c4b5fd',
+    tip: { title: '语言模型头', rows: [
+      m.tie_word_embeddings ? '与 Token Embedding 共享权重，无额外参数' : `独立投影，参数 ${fmtCount(vocab * hidden)}`,
+      `输出 ${num(vocab)} 维 logits`,
+      m.final_logit_softcapping ? `logit softcap ${m.final_logit_softcapping}` : ''].filter(Boolean) },
+  });
+  y += bh + 20;
+
+  nodes.push({
+    id: 'logits', y, h: 30, label: 'logits', sub: `${num(vocab)}${m.final_logit_softcapping ? ' · softcap ' + m.final_logit_softcapping : ''}`, dashed: true, color: '#8b93a3',
+    tip: { title: '输出 logits', rows: [`维度 ${num(vocab)}`, 'softmax / 采样得到下一个 token'] },
+  });
+  y += 30 + 16;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${y}`);
+  nodes.forEach((n) => drawNode(svg, x, n.y, bw, n.h, n));
+  for (let i = 0; i < nodes.length - 1; i++) {
+    arrow(svg, cx, nodes[i].y + nodes[i].h + 1, nodes[i + 1].y - 1, '#2f3541');
+  }
+  // texture inside the transformer stack
+  const stack = nodes.find((n) => n.id === 'stack');
+  if (stack) {
+    const g = NODES['stack'];
+    for (let i = 0; i < 5; i++) {
+      svgEl('line', {
+        x1: x + 18, y1: stack.y + 46 + i * 14, x2: x + bw - 18, y2: stack.y + 46 + i * 14,
+        stroke: '#2b3f5e', 'stroke-width': 1, opacity: 0.7,
+      }, g);
+    }
+    g.addEventListener('mouseenter', () => {
+      const micro = document.querySelectorAll('.panel')[1];
+      micro.style.borderColor = '#4c8dff';
+      micro.style.boxShadow = '0 0 0 1px rgba(76,141,255,.35), 0 0 22px rgba(76,141,255,.12)';
+    });
+    g.addEventListener('mouseleave', () => {
+      const micro = document.querySelectorAll('.panel')[1];
+      micro.style.borderColor = '';
+      micro.style.boxShadow = '';
+    });
+  }
+  // animation dot
+  const startY = nodes[0].y + nodes[0].h, endY = nodes[nodes.length - 1].y;
+  const dot = svgEl('circle', { cx, cy: startY, r: 3.6, fill: '#4c8dff', class: 'pulse' }, svg);
+  dot.style.setProperty('--flow-dist', (endY - startY) + 'px');
+  svgEl('circle', { cx, cy: startY, r: 8, fill: '#4c8dff', opacity: .18, class: 'pulse' }, svg)
+    .style.setProperty('--flow-dist', (endY - startY) + 'px');
+  svgEl('text', { x: 8, y: 12, fill: '#5d6675', 'font-size': 10, 'font-family': 'ui-monospace, Consolas, monospace' }, svg)
+    .textContent = 'forward';
+}
+
+/* ---------------- micro: standard transformer block ---------------- */
+function drawMicroStandard(m) {
+  const svg = $('micro');
+  svg.innerHTML = '';
+  Object.keys(NODES).forEach((k) => delete NODES[k]);
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const hidden = m.hidden_size || 0;
+  const heads = a.heads || 0, kvHeads = a.kv_heads || 0, hd = a.head_dim || 0;
+  const inter = m.intermediate_size || 0;
+  const gated = !!f.gated;
+  const qdim = heads * hd, kdim = kvHeads * hd;
+  const eps = m.norm_eps === null || m.norm_eps === undefined ? '—' : m.norm_eps;
+  const W = 520, cx = 236, bw = 236, bh = 42, x = cx - bw / 2;
+
+  const nodes = [
+    { id: 'ids', y: 8, h: 34, label: '输入 x', sub: `(B, L, ${hidden})`, dashed: true,
+      tip: { title: '输入张量', rows: [`(batch, seq, ${hidden})`] } },
+    { id: 'norm', y: 66, h: bh, label: m.norm_type || 'RMSNorm', sub: `${hidden} · ε ${eps}`, right: `${hidden}`,
+      tip: { title: 'Pre-Norm 1', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, `参数 ${hidden}`, `ε ${eps}`] } },
+    { id: 'qkv', y: 132, h: 48, label: 'QKV 投影',
+      sub: `Q ${hidden}→${qdim} · K/V →${kdim}`,
+      right: '', tip: { title: 'Q/K/V 线性投影', rows: [`Q: ${hidden}×${qdim}`, `K/V: ${hidden}×${kdim}`, `每组 ${a.groups || '?'} 个 Q 头共享 1 个 KV 头`] } },
+    { id: 'attn', y: 204, h: 74, label: `${a.type === 'Hybrid' ? '全注意力层' : a.type} 注意力`,
+      sub: `${heads} Q 头 / ${kvHeads} KV 头 · head_dim ${hd}`, heads: true,
+      tip: { title: `${a.type} 自注意力`, rows: [
+        `${heads} 个 Q 头，${kvHeads} 个 KV 头`,
+        `每 ${a.groups || '?'} 个 Q 头共享 1 组 K/V`,
+        `KV cache 约为 MHA 的 ${(a.kv_cache_ratio !== null && a.kv_cache_ratio !== undefined ? (a.kv_cache_ratio * 100).toFixed(0) : '?')}%`] } },
+    { id: 'add', y: 302, h: 32, add: true, label: '⊕ 残差', tip: { title: '残差连接', rows: ['x + Attention(Norm(x))'] } },
+    { id: 'norm2', y: 346, h: bh, label: m.norm_type || 'RMSNorm', sub: `${hidden} · ε ${eps}`, right: `${hidden}`,
+      tip: { title: 'Pre-Norm 2', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, `参数 ${hidden}`, `ε ${eps}`] } },
+  ];
+  if (gated) {
+    nodes.push({ id: 'gate', y: 412, h: 48, label: 'gate / up 投影', sub: `${hidden} → ${inter} ×2`, right: fmtCount(2 * hidden * inter),
+      tip: { title: `${f.type} 门控投影`, rows: [`gate: ${hidden}×${inter}`, `up: ${hidden}×${inter}`, `激活 ${f.activation || m.activation || '?'}`] } });
+    const actName = f.type === 'GeGLU' ? 'GELU ⊙ 逐元素乘' : 'SiLU ⊙ 逐元素乘';
+    nodes.push({ id: 'act', y: 484, h: 36, label: actName, sub: f.type === 'GeGLU' ? 'gelu(gate) * up' : 'silu(gate) * up', op: true,
+      tip: { title: `${f.type} 激活`, rows: [f.type === 'GeGLU' ? 'GELU(gate_proj(x)) * up_proj(x)' : 'SiLU(gate_proj(x)) * up_proj(x)', '无参数'] } });
+    nodes.push({ id: 'down', y: 544, h: bh, label: 'down 投影', sub: `${inter} → ${hidden}`, right: fmtCount(inter * hidden),
+      tip: { title: '下投影', rows: [`${inter}×${hidden}`, `参数 ${fmtCount(inter * hidden)}`] } });
+  } else {
+    nodes.push({ id: 'up', y: 412, h: 48, label: 'up 投影', sub: `${hidden} → ${inter}`, right: fmtCount(hidden * inter),
+      tip: { title: 'FFN 上投影', rows: [`${hidden}×${inter}`] } });
+    nodes.push({ id: 'act', y: 484, h: 36, label: `${f.type || 'GELU'} 激活`, sub: '逐元素激活', op: true,
+      tip: { title: 'FFN 激活', rows: [f.activation || '', '无参数'] } });
+    nodes.push({ id: 'down', y: 544, h: bh, label: 'down 投影', sub: `${inter} → ${hidden}`, right: fmtCount(inter * hidden),
+      tip: { title: '下投影', rows: [`${inter}×${hidden}`] } });
+  }
+  nodes.push({ id: 'add2', y: 610, h: 30, add: true, label: '⊕ 残差', tip: { title: '残差连接', rows: ['x + FFN(Norm(x))'] } });
+  svg.setAttribute('viewBox', `0 0 ${W} 660`);
+
+  nodes.forEach((n) => {
+    const g = drawNode(svg, x, n.y, bw, n.h, {
+      ...n,
+      fill: n.add ? '#14251a' : n.op ? '#1a1f2b' : '#1c2029',
+      stroke: n.add ? '#2b5a3a' : '#262b35',
+      color: n.add ? '#7ee2a8' : '#e6e9ef',
+    });
+    if (n.heads) {
+      const baseY = n.y + n.h - 15;
+      const qx = x + 26;
+      const drawHeads = heads <= 20;
+      if (drawHeads) {
+        for (let i = 0; i < heads; i++) svgEl('circle', { cx: qx + i * 10, cy: baseY, r: 3, fill: '#4c8dff' }, g);
+        const kvx = x + bw - 24 - Math.min(kvHeads, 10) * 14;
+        for (let i = 0; i < Math.min(kvHeads, 10); i++) svgEl('rect', { x: kvx + i * 14, y: baseY - 4.5, width: 9, height: 9, rx: 2, fill: '#f0b429' }, g);
+        svgEl('text', { x: qx - 14, y: baseY + 3, fill: '#5d6675', 'font-size': 9 }, g).textContent = 'Q';
+        svgEl('text', { x: kvx - 20, y: baseY + 3, fill: '#5d6675', 'font-size': 9 }, g).textContent = 'KV';
+      }
+    }
+  });
+  for (let i = 0; i < nodes.length - 1; i++) {
+    arrow(svg, cx, nodes[i].y + nodes[i].h + 1, nodes[i + 1].y - 1, '#2f3541');
+  }
+  const resX = x - 22;
+  const resPath = (fromY, toY) => {
+    svgEl('path', { d: `M${x - 4},${fromY} H${resX} V${toY} H${x - 6}`, fill: 'none', stroke: '#3a5a44', 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, svg);
+    svgEl('path', { d: `M${x - 11},${toY - 4} L${x - 5},${toY} L${x - 11},${toY + 4}`, fill: 'none', stroke: '#3a5a44', 'stroke-width': 1.4 }, svg);
+  };
+  resPath(nodes[0].y + nodes[0].h / 2, nodes[4].y + 16);
+  resPath(nodes[4].y + 16, nodes[nodes.length - 1].y + 15);
+}
+
+/* ---------------- micro: hybrid linear/full attention (Qwen3.5) ---------------- */
+function drawMicroHybrid(m) {
+  const svg = $('micro');
+  svg.innerHTML = '';
+  Object.keys(NODES).forEach((k) => delete NODES[k]);
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const hidden = m.hidden_size || 0;
+  const counts = m.layer_type_counts || {};
+  const hp = hybridPattern(m);
+  const lin = hp.lin, full = hp.full, groupSize = hp.groupSize || 1, perGroupLinear = hp.perGroupLinear;
+  const linInfo = m.linear || {};
+  const inter = m.intermediate_size || 0;
+  const W = 560, H = 792;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // pattern strip: one group = perGroupLinear linear + 1 full
+  const groupBoxes = Math.min(groupSize, 8);
+  const boxW = 62, gap = 10, startX = (W - (groupBoxes * boxW + (groupBoxes - 1) * gap)) / 2;
+  for (let i = 0; i < groupBoxes; i++) {
+    const isFull = (i % groupSize) === groupSize - 1;
+    const g = svgEl('g', {}, svg);
+    svgEl('rect', { x: startX + i * (boxW + gap), y: 14, width: boxW, height: 30, rx: 7,
+      fill: isFull ? '#241d3a' : '#1a2436', stroke: isFull ? '#6d59b8' : '#33507d', 'stroke-width': 1 }, g);
+    svgEl('text', { x: startX + i * (boxW + gap) + boxW / 2, y: 34, 'text-anchor': 'middle',
+      fill: isFull ? '#c4b5fd' : '#93c5fd', 'font-size': 11,
+      'font-family': 'ui-monospace, Consolas, monospace' }, g).textContent = isFull ? 'full' : 'linear';
+  }
+  svgEl('text', { x: W / 2, y: 62, 'text-anchor': 'middle', fill: '#8b93a3', 'font-size': 11,
+    'font-family': 'ui-monospace, Consolas, monospace' }, svg)
+    .textContent = `1 组 = ${perGroupLinear}×linear + 1×full，共 ${full} 组 / ${m.num_hidden_layers} 层`;
+  svgEl('text', { x: W / 2, y: 80, 'text-anchor': 'middle', fill: '#5d6675', 'font-size': 10.5 }, svg)
+    .textContent = '只有 full_attention 层产生 KV cache；linear 层用固定大小的门控状态';
+
+  // two columns: linear (left) / full (right)
+  const colW = 236, lx = 28, rx = W - colW - 28;
+  const colTitle = (x, text, color) => svgEl('text', { x: x + colW / 2, y: 112, 'text-anchor': 'middle',
+    fill: color, 'font-size': 12, 'font-weight': 600 }, svg).textContent = text;
+  colTitle(lx, '线性注意力层（linear）', '#93c5fd');
+  colTitle(rx, '全注意力层（full）', '#c4b5fd');
+
+  const colNodes = (x, nodes, color) => {
+    nodes.forEach((n) => drawNode(svg, x, n.y, colW, n.h, { ...n, color: n.color || '#e6e9ef', fs: n.fs || 11.5 }));
+    for (let i = 0; i < nodes.length - 1; i++) arrow(svg, x + colW / 2, nodes[i].y + nodes[i].h + 1, nodes[i + 1].y - 1, color);
+  };
+
+  const linearNodes = [
+    { id: 'lin_norm', y: 128, h: 36, label: `${m.norm_type || 'RMSNorm'}`, sub: `${hidden} · ε ${m.norm_eps ?? '—'}`, right: `${hidden}`,
+      tip: { title: '线性层 Pre-Norm', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, '参数 ' + hidden] } },
+    { id: 'lin_qkv', y: 186, h: 54, label: 'Q/K/V + gate 投影', sub: `${hidden} → 线性注意力空间`,
+      tip: { title: '线性注意力投影', rows: [
+        linInfo.linear_num_key_heads ? `key 头 ${linInfo.linear_num_key_heads} × ${linInfo.linear_key_head_dim}` : '',
+        linInfo.linear_num_value_heads ? `value 头 ${linInfo.linear_num_value_heads} × ${linInfo.linear_value_head_dim}` : '',
+        linInfo.linear_conv_kernel_dim ? `短卷积核 ${linInfo.linear_conv_kernel_dim}` : '',
+        '具体实现依 modeling 代码'].filter(Boolean) } },
+    { id: 'lin_attn', y: 262, h: 60, label: '门控线性注意力', sub: 'delta rule · 常数状态', tip: { title: '门控线性注意力', rows: ['用固定大小的状态替代逐 token KV cache', '门控（gate）调制状态更新', `状态规模由 linear_* 头数决定`] } },
+    { id: 'lin_out', y: 344, h: 40, label: 'out 投影', sub: `→ ${hidden}` },
+    { id: 'lin_add', y: 406, h: 30, add: true, label: '⊕ 残差' },
+  ];
+  const fullNodes = [
+    { id: 'full_norm', y: 128, h: 36, label: `${m.norm_type || 'RMSNorm'}`, sub: `${hidden} · ε ${m.norm_eps ?? '—'}`, right: `${hidden}`,
+      tip: { title: '全注意力层 Pre-Norm', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, '参数 ' + hidden] } },
+    { id: 'full_qkv', y: 186, h: 54, label: 'Q/K/V 投影',
+      sub: `Q ${hidden}→${(a.heads || 0) * (a.head_dim || 0)} · KV →${(a.kv_heads || 0) * (a.head_dim || 0)}`,
+      tip: { title: '全注意力 QKV', rows: [
+        `${a.heads} Q 头 / ${a.kv_heads} KV 头`, `head_dim ${a.head_dim}`,
+        m.attn_output_gate ? '带输出门控（attn_output_gate）' : ''].filter(Boolean) } },
+    { id: 'full_attn', y: 262, h: 60, label: 'GQA 全注意力', sub: `${a.heads} Q / ${a.kv_heads} KV · head_dim ${a.head_dim}`,
+      tip: { title: '全注意力', rows: ['标准因果自注意力', `KV cache 约为 MHA 的 ${((a.kv_cache_ratio || 0) * 100).toFixed(0)}%`, '仅这部分层占 KV cache'] } },
+    { id: 'full_out', y: 344, h: 40, label: 'O 投影', sub: m.attn_output_gate ? `output gate · → ${hidden}` : `→ ${hidden}` },
+    { id: 'full_add', y: 406, h: 30, add: true, label: '⊕ 残差' },
+  ];
+  colNodes(lx, linearNodes, '#33507d');
+  colNodes(rx, fullNodes, '#453c6e');
+
+  // shared FFN, centered
+  const fx = (W - 240) / 2, fbw = 240;
+  svgEl('text', { x: W / 2, y: 466, 'text-anchor': 'middle', fill: '#8b93a3', 'font-size': 11 }, svg)
+    .textContent = `每层共享 FFN：${(f.type || 'FFN')}（中间维度 ${num(inter)}）`;
+  const ffnNodes = [
+    { id: 'norm2', y: 480, h: 34, label: `${m.norm_type || 'RMSNorm'}`, sub: `${hidden}`, tip: { title: 'FFN Pre-Norm', rows: [`参数 ${hidden}`] } },
+    { id: 'gate', y: 530, h: 44, label: 'gate / up 投影', sub: `${hidden} → ${inter} ×2`, right: fmtCount(2 * hidden * inter), tip: { title: 'SwiGLU 门控投影', rows: [`gate ${hidden}×${inter}`, `up ${hidden}×${inter}`] } },
+    { id: 'act', y: 590, h: 34, label: 'SiLU ⊙ 逐元素乘', sub: 'silu(gate) * up', op: true, tip: { title: 'SwiGLU 激活', rows: ['SiLU(gate_proj(x)) * up_proj(x)', '无参数'] } },
+    { id: 'down', y: 640, h: 36, label: 'down 投影', sub: `${inter} → ${hidden}`, right: fmtCount(inter * hidden), tip: { title: '下投影', rows: [`${inter}×${hidden}`] } },
+    { id: 'add2', y: 692, h: 30, add: true, label: '⊕ 残差' },
+  ];
+  ffnNodes.forEach((n) => drawNode(svg, fx, n.y, fbw, n.h, {
+    ...n, fill: n.add ? '#14251a' : n.op ? '#1a1f2b' : '#1c2029',
+    stroke: n.add ? '#2b5a3a' : '#262b35', color: n.add ? '#7ee2a8' : '#e6e9ef',
+  }));
+  for (let i = 0; i < ffnNodes.length - 1; i++) arrow(svg, fx + fbw / 2, ffnNodes[i].y + ffnNodes[i].h + 1, ffnNodes[i + 1].y - 1, '#2f3541');
+  // join line from both columns into FFN
+  svgEl('path', { d: `M${lx + colW / 2},${linearNodes[4].y + 30} V458 H${W / 2}`, fill: 'none', stroke: '#2f3541', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }, svg);
+  svgEl('path', { d: `M${rx + colW / 2},${fullNodes[4].y + 30} V458 H${W / 2}`, fill: 'none', stroke: '#2f3541', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }, svg);
+  svgEl('path', { d: `M${W / 2},458 V478`, fill: 'none', stroke: '#2f3541', 'stroke-width': 1.2 }, svg);
+  svgEl('text', { x: W / 2, y: 754, 'text-anchor': 'middle', fill: '#5d6675', 'font-size': 10.5 }, svg)
+    .textContent = '按 config 的 layer_types / linear_* 字段绘制；线性注意力内部实现以模型代码为准，此处为结构示意';
+}
+
+/* ---------------- micro: Gemma4-style (sliding/full, KV sharing) ---------------- */
+function drawMicroGemma4(m) {
+  const svg = $('micro');
+  svg.innerHTML = '';
+  Object.keys(NODES).forEach((k) => delete NODES[k]);
+  const a = m.attention || {};
+  const hidden = m.hidden_size || 0;
+  const inter = m.intermediate_size || 0;
+  const counts = m.layer_type_counts || {};
+  const sliding = counts.sliding_attention || 0;
+  const full = counts.full_attention || 0;
+  const headDim = m.head_dim || 0;
+  const globalHeadDim = m.global_head_dim || headDim;
+  const per = (sliding && full) ? Math.round((sliding + full) / full) : 0;
+  const W = 560, H = 776, bw = 248, cx = W / 2 - 24, x = cx - bw / 2;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // pattern strip
+  const boxes = Math.min(per || 5, 7);
+  const boxW = 56, gap = 9, startX = (W - (boxes * boxW + (boxes - 1) * gap)) / 2;
+  for (let i = 0; i < boxes; i++) {
+    const isFull = i === boxes - 1;
+    const g = svgEl('g', {}, svg);
+    svgEl('rect', { x: startX + i * (boxW + gap), y: 14, width: boxW, height: 30, rx: 7,
+      fill: isFull ? '#241d3a' : '#1b2230', stroke: isFull ? '#6d59b8' : '#43536b', 'stroke-width': 1 }, g);
+    svgEl('text', { x: startX + i * (boxW + gap) + boxW / 2, y: 34, 'text-anchor': 'middle',
+      fill: isFull ? '#c4b5fd' : '#9aa4b6', 'font-size': 10.5,
+      'font-family': 'ui-monospace, Consolas, monospace' }, g).textContent = isFull ? 'full' : 'sliding';
+  }
+  svgEl('text', { x: W / 2, y: 62, 'text-anchor': 'middle', fill: '#8b93a3', 'font-size': 11,
+    'font-family': 'ui-monospace, Consolas, monospace' }, svg)
+    .textContent = `${full}×full_attention + ${sliding}×sliding_attention · 滑窗 ${num(m.sliding_window)}`;
+  svgEl('text', { x: W / 2, y: 80, 'text-anchor': 'middle', fill: '#5d6675', 'font-size': 10.5 }, svg)
+    .textContent = '简化示意：Gemma4 另有 KV 共享、逐层输入嵌入、双宽 MLP 等特殊结构';
+
+  const nodes = [
+    { id: 'ids', y: 98, h: 30, label: '输入 x', sub: `(B, L, ${hidden})`, dashed: true },
+    { id: 'perlayer', y: 146, h: 38, label: `逐层输入嵌入`, sub: `${num(m.hidden_size_per_layer_input)} 维 / 层 · 独立词表`, dashed: true,
+      tip: { title: 'Per-Layer Input', rows: [`hidden_size_per_layer_input = ${num(m.hidden_size_per_layer_input)}`, '每层额外注入一份输入嵌入（Gemma4 特殊结构）'] } },
+    { id: 'norm', y: 202, h: 36, label: `${m.norm_type || 'RMSNorm'}`, sub: `${hidden} · ε ${m.norm_eps ?? '—'}`, right: `${hidden}` },
+    { id: 'attn', y: 256, h: 76, label: `滑窗 / 全注意力（MQA）`,
+      sub: `${a.heads} Q / ${a.kv_heads} KV · sliding hd ${headDim} · full hd ${globalHeadDim}`,
+      tip: { title: 'Gemma4 注意力', rows: [
+        `${sliding} 层滑窗注意（window ${num(m.sliding_window)}，head_dim ${headDim}）`,
+        `${full} 层全注意力（head_dim ${globalHeadDim}）`,
+        `MQA：${a.heads} 个 Q 头 / ${a.kv_heads} 个 KV 头`,
+        m.num_kv_shared_layers ? `${m.num_kv_shared_layers} 层共享前面层算好的 K/V` : ''] } },
+    { id: 'kvshare', y: 256, h: 76, side: true, label: '' },
+    { id: 'out', y: 352, h: 38, label: 'O 投影', sub: `→ ${hidden}` },
+    { id: 'add', y: 406, h: 30, add: true, label: '⊕ 残差' },
+    { id: 'norm2', y: 448, h: 36, label: `${m.norm_type || 'RMSNorm'}`, sub: `${hidden}` },
+    { id: 'gate', y: 498, h: 46, label: `GeGLU 双宽 FFN`, sub: `${hidden} → ${num(inter)} → ${hidden}（gate/up 双宽）`,
+      right: fmtCount(3 * hidden * inter),
+      tip: { title: 'GeGLU 双宽 MLP', rows: [`中间维度 ${num(inter)}`, `inter/hidden = ${ratio(inter, hidden) ? ratio(inter, hidden).toFixed(2) : '?'}`, 'use_double_wide_mlp = true'] } },
+    { id: 'act', y: 558, h: 34, label: 'GELU ⊙ 逐元素乘', sub: 'gelu(gate) * up', op: true },
+    { id: 'down', y: 606, h: 38, label: 'down 投影', sub: `${num(inter)} → ${hidden}`, right: fmtCount(inter * hidden) },
+    { id: 'add2', y: 660, h: 30, add: true, label: '⊕ 残差' },
+    { id: 'logits', y: 706, h: 30, label: '末端 softcap', sub: `logit softcap ${m.final_logit_softcapping ?? '—'} → LM Head`, dashed: true,
+      tip: { title: '最终 logit softcapping', rows: [`final_logit_softcapping = ${m.final_logit_softcapping ?? '—'}`, 'Gemma 系列的输出稳定技巧'] } },
+  ];
+
+  nodes.forEach((n) => {
+    if (n.side) return;
+    drawNode(svg, x, n.y, bw, n.h, {
+      ...n,
+      fill: n.add ? '#14251a' : n.op ? '#1a1f2b' : '#1c2029',
+      stroke: n.add ? '#2b5a3a' : n.id === 'attn' ? '#4a4370' : '#262b35',
+      color: n.add ? '#7ee2a8' : '#e6e9ef',
+    });
+  });
+  const main = nodes.filter((n) => !n.side);
+  for (let i = 0; i < main.length - 1; i++) {
+    arrow(svg, cx, main[i].y + main[i].h + 1, main[i + 1].y - 1, '#2f3541');
+  }
+  // residual bypasses
+  const resX = x - 20;
+  const resPath = (fromY, toY) => {
+    svgEl('path', { d: `M${x - 4},${fromY} H${resX} V${toY} H${x - 6}`, fill: 'none', stroke: '#3a5a44', 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, svg);
+    svgEl('path', { d: `M${x - 11},${toY - 4} L${x - 5},${toY} L${x - 11},${toY + 4}`, fill: 'none', stroke: '#3a5a44', 'stroke-width': 1.4 }, svg);
+  };
+  resPath(nodes[0].y + 15, 421);
+  resPath(421, 675);
+  // KV sharing callout
+  if (m.num_kv_shared_layers) {
+    const sx = x + bw + 26, sy = 256;
+    svgEl('rect', { x: sx, y: sy, width: 158, height: 76, rx: 8, fill: '#1b2230', stroke: '#43536b', 'stroke-width': 1, 'stroke-dasharray': '4 4' }, svg);
+    svgEl('text', { x: sx + 10, y: sy + 20, fill: '#c4b5fd', 'font-size': 10.5, 'font-weight': 600 }, svg).textContent = 'KV 共享（特殊结构）';
+    svgEl('text', { x: sx + 10, y: sy + 38, fill: '#9aa4b6', 'font-size': 10 }, svg).textContent = `${m.num_kv_shared_layers} 层复用已算好的 K/V`;
+    svgEl('text', { x: sx + 10, y: sy + 54, fill: '#9aa4b6', 'font-size': 10 }, svg).textContent = '减少 KV cache 与计算';
+    svgEl('text', { x: sx + 10, y: sy + 68, fill: '#5d6675', 'font-size': 9.5 }, svg).textContent = 'num_kv_shared_layers';
+    svgEl('line', { x1: x + bw, y1: sy + 38, x2: sx, y2: sy + 38, stroke: '#43536b', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+  }
+}
+
+function drawMicro(m) {
+  const a = m.attention || {};
+  const counts = m.layer_type_counts || {};
+  let mode = 'standard';
+  if (m.family === 'Gemma4' || counts.sliding_attention) mode = 'gemma4';
+  else if ((counts.linear_attention || 0) > 0) mode = 'hybrid';
+  if (mode === 'hybrid') {
+    const hp = hybridPattern(m);
+    $('m-blocktitle').textContent = `混合层组：每 ${hp.groupSize} 层 = ${hp.perGroupLinear}×linear + 1×full，共 ${hp.full} 组`;
+  } else if (mode === 'gemma4') {
+    $('m-blocktitle').textContent = `共 ${m.num_hidden_layers} 层：${counts.sliding_attention || 0}×滑窗 + ${counts.full_attention || 0}×全注意力 · 简化示意`;
+  } else {
+    $('m-blocktitle').textContent = `Transformer Block（共 ${m.num_hidden_layers} 层，逐层同构）`;
+  }
+  if (mode === 'hybrid') drawMicroHybrid(m);
+  else if (mode === 'gemma4') drawMicroGemma4(m);
+  else drawMicroStandard(m);
+}
+
+/* ---------------- hyperparameters ---------------- */
+function renderHParams(m) {
+  const a = m.attention || {};
+  const p = m.params || {};
+  const attnTxt = a.hybrid
+    ? `${a.linear_layers}L + ${a.full_layers}F`
+    : (a.type === 'MHA' ? `${a.heads}` : `${a.heads} / ${a.kv_heads}`);
+  const rope = m.rope_theta
+    ? `RoPE θ=${num(m.rope_theta)}${m.rope_type && m.rope_type !== 'default' ? ' · ' + m.rope_type : ''}${m.partial_rotary_factor ? ' · partial ' + m.partial_rotary_factor : ''}`
+    : '—';
+  const hps = [
+    ['层数', num(m.num_hidden_layers)],
+    ['隐藏维度', num(m.hidden_size)],
+    ['注意力头（Q / KV）', attnTxt],
+    ['head_dim', m.global_head_dim ? `${num(m.head_dim)} / ${num(m.global_head_dim)}` : num(m.head_dim)],
+    ['FFN 中间维度', num(m.intermediate_size)],
+    ['词表', num(m.vocab_size)],
+    ['部署上下文', num(m.max_model_len) + (m.max_model_len_source === 'live' ? '' : '<small> 原生</small>')],
+    ['原生最大位置', num(m.max_position_embeddings)],
+    ['位置编码', rope],
+    ['归一化', `${m.norm_type || '—'} · ε ${m.norm_eps ?? '—'}`],
+    ['激活函数', m.activation || '—'],
+    ['权重精度', m.dtype || '—'],
+  ];
+  if (m.num_kv_shared_layers) hps.push(['KV 共享层数', num(m.num_kv_shared_layers)]);
+  if (m.full_attention_interval) hps.push(['全注意力间隔', `每 ${m.full_attention_interval} 层`]);
+  if (m.mtp_num_hidden_layers) hps.push(['MTP 层数', num(m.mtp_num_hidden_layers)]);
+  if (a.attn_output_gate) hps.push(['注意力输出门控', '有']);
+  if (m.tie_word_embeddings) hps.push(['词嵌入共享', 'tied']);
+  $('hparams').innerHTML = hps.map(([k, v]) =>
+    `<div class="hp"><div class="l">${esc(k)}</div><div class="v">${v}</div></div>`).join('');
+}
+
+/* ---------------- parameters ---------------- */
+function renderParams(m) {
+  const p = m.params || {};
+  const card = $('params-card');
+  const hint = $('m-total-hint');
+  const measured = p.measured || null;
+  if (p.supported) {
+    const total = p.total;
+    const embedRow = p.rows.find((r) => r.kind === 'embed');
+    const attnRow = p.rows.find((r) => r.kind === 'attn');
+    const ffnRow = p.rows.find((r) => r.kind === 'ffn');
+    const otherRow = p.rows.find((r) => r.kind === 'norm');
+    const headRow = p.rows.find((r) => r.kind === 'head');
+    const segs = [
+      ['#22d3ee', embedRow ? embedRow.count : 0],
+      ['#4c8dff', attnRow ? attnRow.count : 0],
+      ['#a78bfa', ffnRow ? ffnRow.count : 0],
+      ['#5d6675', total - (embedRow ? embedRow.count : 0) - (attnRow ? attnRow.count : 0) - (ffnRow ? ffnRow.count : 0)],
+    ];
+    hint.textContent = `合计 ${fmtCount(total)} 参数（config 公式）· tied ${p.tied ? '是' : '否'}`;
+    const rows = p.rows.map((r) => `<tr>
+      <td>${esc(r.name)}</td>
+      <td class="mono" style="font-size:11px;white-space:normal">${esc(r.shape)}</td>
+      <td class="num">${fmtCount(r.count)}</td>
+      <td class="num">${(r.count / total * 100).toFixed(1)}%</td>
+    </tr>`).join('');
+    card.innerHTML = `
+      <div class="legend">
+        <span><b style="background:#22d3ee"></b>Embedding</span>
+        <span><b style="background:#4c8dff"></b>注意力</span>
+        <span><b style="background:#a78bfa"></b>FFN</span>
+        <span><b style="background:#5d6675"></b>Norm / 其他</span>
+      </div>
+      <div class="bar">${segs.map(([c, v]) => `<i style="width:${(v / total * 100).toFixed(3)}%;background:${c}"></i>`).join('')}</div>
+      <table>
+        <thead><tr><th>组件</th><th>形状</th><th>参数量</th><th>占比</th></tr></thead>
+        <tbody>${rows}
+          <tr><td><b>合计</b></td><td class="mono">—</td><td class="num"><b>${fmtCount(total)}</b></td><td class="num">100%</td></tr>
+        </tbody>
+      </table>
+      ${measured ? `<div class="muted" style="margin-top:10px">safetensors 实测权重总量 <b>${fmtCount(measured.total)}</b>（${fmtMeasured(measured)}）·
+        与公式差 ${pctDiff(measured.total, total)}${Math.abs(measured.total - total) / total > 0.02 ? '：含视觉塔 / MTP / 多模态投影等额外参数' : ''}</div>` : ''}`;
+    return;
+  }
+  // unsupported: show only exactly-known numbers
+  const embedExact = (m.vocab_size && m.hidden_size) ? m.vocab_size * m.hidden_size : null;
+  hint.textContent = '结构特殊，未做参数分解';
+  const cards = [];
+  if (measured) {
+    cards.push(`<div class="pc"><div class="l">实测权重参数（safetensors 头统计）</div>
+      <div class="v">${fmtCount(measured.total)}<small> · ${fmtMB(measured.mb)}</small></div>
+      <div class="s">${measured.shards} 个权重分片 · 精确统计，非估算</div></div>`);
+  }
+  if (embedExact) {
+    cards.push(`<div class="pc"><div class="l">Token Embedding（vocab × hidden）</div>
+      <div class="v">${fmtCount(embedExact)}</div>
+      <div class="s">${num(m.vocab_size)} × ${num(m.hidden_size)} · 由 config 精确计算</div></div>`);
+  }
+  cards.push(`<div class="pc"><div class="l">逐层参数分解</div>
+    <div class="v" style="color:var(--muted)">—</div>
+    <div class="s">每层形状不同 / 特殊结构，不做拆分</div></div>`);
+  card.innerHTML = `
+    <div class="param-cards">${cards.join('')}</div>
+    <div class="notice"><div><b>结构特殊，未做参数分解。</b> ${esc(p.reason || 'config 结构不在标准 dense Transformer 范围内。')}
+      <br>本页不做任何估算：上面的总量来自权重文件 safetensors 头，embedding 由 <code>vocab × hidden</code> 精确得出，其余逐层拆分留空。</div></div>`;
+}
+
+function fmtMeasured(measured) {
+  if (!measured) return '—';
+  return `${fmtMB(measured.mb)} · ${measured.shards} 分片`;
+}
+function pctDiff(a, b) {
+  if (!a || !b) return '—';
+  const d = (a - b) / b * 100;
+  return (d >= 0 ? '+' : '') + d.toFixed(2) + '%';
+}
+
+/* ---------------- differences table ---------------- */
+function renderDiff(m) {
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const counts = m.layer_type_counts || {};
+  const layerArrangement = Object.keys(counts).length > 1
+    ? Object.entries(counts).map(([k, v]) => `${v}×${k.replace('_attention', '')}`).join(' + ')
+      + (a.hybrid ? `（每 ${hybridPattern(m).groupSize} 层 = ${hybridPattern(m).perGroupLinear}×linear + 1×full，共 ${hybridPattern(m).full} 组）` : '')
+    : `逐层同构，共 ${m.num_hidden_layers} 层`;
+  let attn;
+  if (a.hybrid) attn = `混合注意力：${a.linear_layers}×门控线性注意力 + ${a.full_layers}×GQA 全注意力（${a.heads} Q / ${a.kv_heads} KV，head_dim ${a.head_dim}）`;
+  else if (a.type === 'MHA') attn = `MHA：${a.heads} 个 Q 头，每头独立 K/V`;
+  else if (a.type === 'MQA') attn = `MQA：${a.heads} 个 Q 头共享 1 组 K/V`;
+  else attn = `${a.type}：${a.heads} 个 Q 头 / ${a.kv_heads} 个 KV 头（每 ${a.groups || '?'} 个 Q 头共享 1 组 K/V）`;
+  if (m.sliding_window) attn += `；滑窗 ${m.sliding_window}`;
+  const position = m.rope_theta
+    ? `RoPE 旋转位置编码，θ=${num(m.rope_theta)}${m.rope_type && m.rope_type !== 'default' ? '（' + m.rope_type + '）' : ''}${m.partial_rotary_factor ? '，partial_rotary=' + m.partial_rotary_factor : ''}${m.mrope ? '，M-RoPE 多模态' : ''}${m.rope_theta_sliding ? '，滑窗层 θ=' + num(m.rope_theta_sliding) : ''}`
+    : (m.max_position_embeddings ? `绝对/学习位置编码（max ${num(m.max_position_embeddings)}）` : '—');
+  const rows = [
+    ['整体形态', 'Encoder–Decoder，6 + 6 层', `Decoder-only 因果语言模型，${m.num_hidden_layers} 层`],
+    ['层排布', '每层结构相同', layerArrangement],
+    ['归一化', 'Post-LN，LayerNorm', `Pre-Norm，${m.norm_type || '—'}（ε ${m.norm_eps ?? '—'}）`],
+    ['位置编码', '正弦绝对位置编码', position],
+    ['注意力', 'MHA，每个头独立 K/V', attn],
+    ['前馈网络', 'ReLU，中间维度 4d', `${f.type || '—'}${f.gated ? '（门控）' : ''}，中间维度 ${num(m.intermediate_size)}（${ratio(m.intermediate_size, m.hidden_size) ? ratio(m.intermediate_size, m.hidden_size).toFixed(2) + ' × d' : '?'}）`],
+    ['偏置 / dropout', '线性层带 bias，dropout 0.1', `${m.attention_bias ? '注意力线性层带 bias' : '无 bias'}，dropout ${m.attention_dropout ?? 0}`],
+    ['输出层', '独立输出投影', (m.tie_word_embeddings ? '与 Embedding 共享权重（tied）' : '独立 LM Head') + (m.final_logit_softcapping ? `；logit softcap ${m.final_logit_softcapping}` : '')],
+    ['多模态', '无', (m.vision || m.audio) ? [
+      m.vision ? `视觉编码器 ${(m.vision_config || {}).depth || '?'} 层（hidden ${(m.vision_config || {}).hidden_size || '?'}）` : '',
+      m.audio ? `音频编码器 ${(m.audio_config || {}).depth || '?'} 层` : '',
+      '经投影拼入 token 序列'].filter(Boolean).join('；') : '纯文本'],
+  ];
+  if (m.use_double_wide_mlp) rows.push(['FFN 宽度', '标准 4d FFN', '双宽 FFN（use_double_wide_mlp）']);
+  if (m.num_kv_shared_layers) rows.push(['KV 复用', '每层独立计算 K/V', `${m.num_kv_shared_layers} 层共享前面层的 K/V`]);
+  if (m.hidden_size_per_layer_input) rows.push(['层输入', '仅首层 embedding', '每层额外注入 ' + num(m.hidden_size_per_layer_input) + ' 维输入嵌入']);
+  if (m.mtp_num_hidden_layers) rows.push(['多 token 预测', '无', `MTP 模块 ${m.mtp_num_hidden_layers} 层（投机解码）`]);
+  $('diff-model').textContent = `${m.label}（${m.family}）`;
+  $('diff-body').innerHTML = rows.map(([k, old, now]) => `<tr><td>${esc(k)}</td><td>${esc(old)}</td><td>${esc(now)}</td></tr>`).join('');
+}
+
+/* ---------------- notes ---------------- */
+function renderNotes(m) {
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const notes = [];
+  if (a.hybrid) {
+    notes.push(`<b>混合注意力（${a.linear_layers}×linear + ${a.full_layers}×full）</b>：config 的 <code>layer_types</code> 给出逐层类型，` +
+      `每 ${a.full_layers ? Math.round((a.linear_layers + a.full_layers) / a.full_layers) : '?'} 层出现 1 层全注意力。线性注意力层用门控状态替代 KV cache，` +
+      `只有 ${a.full_layers} 层全注意力需要 KV cache。`);
+    const lin = m.linear || {};
+    const linBits = [];
+    if (lin.linear_num_key_heads) linBits.push(`key 头 ${lin.linear_num_key_heads}×${lin.linear_key_head_dim}`);
+    if (lin.linear_num_value_heads) linBits.push(`value 头 ${lin.linear_num_value_heads}×${lin.linear_value_head_dim}`);
+    if (lin.linear_conv_kernel_dim) linBits.push(`短卷积核 ${lin.linear_conv_kernel_dim}`);
+    if (linBits.length) notes.push(`线性注意力配置：${linBits.join('，')}（字段 <code>linear_*</code>，具体实现见模型 modeling 代码）。`);
+    if (m.attn_output_gate) notes.push('全注意力层带 <code>attn_output_gate</code>（输出门控），注意力的输出多一路门控调制。');
+    if (m.mtp_num_hidden_layers) notes.push(`另有 <code>mtp_num_hidden_layers=${m.mtp_num_hidden_layers}</code> 的 MTP 投机解码模块；参数总量里已包含它，逐层分解中未单列。`);
+  } else if (m.family === 'Gemma4') {
+    const counts = m.layer_type_counts || {};
+    notes.push(`<b>Gemma4 结构</b>：${counts.full_attention || 0} 层全注意力 + ${counts.sliding_attention || 0} 层滑窗注意力（window ${num(m.sliding_window)}）。` +
+      `全注意力层 head_dim ${num(m.global_head_dim)}，滑窗层 head_dim ${num(m.head_dim)}，均为 MQA（${a.heads} Q / ${a.kv_heads} KV）。`);
+    if (m.num_kv_shared_layers) notes.push(`<b>KV 共享</b>：<code>num_kv_shared_layers=${m.num_kv_shared_layers}</code>，部分层复用前面层已算好的 K/V，减少缓存与计算。`);
+    if (m.use_double_wide_mlp) notes.push('<b>双宽 MLP</b>：<code>use_double_wide_mlp=true</code>，FFN 宽度与标准 Transformer 不同。');
+    if (m.hidden_size_per_layer_input) notes.push(`<b>逐层输入嵌入</b>：<code>hidden_size_per_layer_input=${num(m.hidden_size_per_layer_input)}</code>，每层额外注入输入嵌入（Gemma4 特殊设计）。`);
+    if (m.final_logit_softcapping) notes.push(`<b>logit softcap ${m.final_logit_softcapping}</b>：末端 logits 做软截断，稳定生成。`);
+    notes.push('这些结构差异使「逐层参数 = 注意力 + FFN + Norm」的简单公式不成立，因此本页不提供参数分解。');
+  } else {
+    notes.push(`<b>标准 Transformer Block</b>：${m.norm_type || 'RMSNorm'} → ${attentionLabel(m, false)} → 残差 → ${m.norm_type || 'RMSNorm'} → ${f.type} FFN → 残差，重复 ${m.num_hidden_layers} 层。`);
+  }
+  if (m.vision || m.audio) {
+    const bits = [];
+    if (m.vision) bits.push(`视觉编码器 ${(m.vision_config || {}).depth || '?'} 层（hidden ${(m.vision_config || {}).hidden_size || '?'}，patch ${(m.vision_config || {}).patch_size || '?'}）`);
+    if (m.audio) bits.push(`音频编码器 ${(m.audio_config || {}).depth || '?'} 层（hidden ${(m.audio_config || {}).hidden_size || '?'}）`);
+    notes.push(`<b>多模态</b>：${bits.join('；')}。编码器输出经投影对齐到 d=${num(m.hidden_size)} 后与文本 token 同一序列进入 Transformer。`);
+  }
+  if (m.moe) notes.push(`<b>MoE</b>：${m.num_experts || '?'} 个专家，top-${m.moe_top_k || '?'}。`);
+  if (m.tie_word_embeddings) notes.push('<b>权重共享</b>：<code>tie_word_embeddings=true</code>，LM Head 复用 Token Embedding 权重，不额外占参数。');
+  notes.push(`权重文件：<code>${esc(m.path || '—')}</code> · 精度 ${esc(m.dtype || '—')} · config 键 <code>${m.text_model_type ? 'text_config.model_type=' + esc(m.text_model_type) : 'model_type=' + esc(m.model_type || '?')}</code>。`);
+  $('notes').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
+}
+
+/* ---------------- detail drawer data ---------------- */
+function buildDetails(m) {
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const p = m.params || {};
+  const hidden = m.hidden_size || 0;
+  const vocab = m.vocab_size || 0;
+  const heads = a.heads || 0, kv = a.kv_heads || 0, hd = a.head_dim || 0;
+  const inter = m.intermediate_size || 0;
+  const eps = m.norm_eps ?? '—';
+  const gated = !!f.gated;
+  const d = {};
+  d.ids = {
+    title: 'input_ids', tag: '(B, L) · int64',
+    paras: ['文本先被分词器切成子词，每个子词映射到词表里的一个整数 id；多模态模型还会插入图像/音频占位 token。',
+      `当前词表 ${num(vocab)} 个条目，Transformer 输入维度 ${hidden}。`],
+    kv: [['形状', '(batch, seq)'], ['词表', num(vocab)]],
+  };
+  d.embed = {
+    title: 'Token Embedding', tag: `${num(vocab)} × ${hidden}`,
+    formula: `x_t = E[token_id]\nE ∈ R^(${num(vocab)} × ${hidden})`,
+    paras: ['纯查表：token id 直接当行号，取出隐藏维向量，没有矩阵乘法。',
+      m.tie_word_embeddings ? '与 LM Head 共享同一份权重（tied），只算一次。' : '与 LM Head 相互独立，两份权重。'],
+    kv: [['参数量', (p.supported && p.rows[0]) ? fmtCount(p.rows[0].count) : fmtCount(vocab * hidden)],
+      ['权重共享', m.tie_word_embeddings ? '是（tied）' : '否']],
+  };
+  d.stack = {
+    title: `Transformer × ${m.num_hidden_layers}`, tag: p.supported ? `每层 ${fmtCount(p.per_layer)}` : '结构特殊',
+    paras: [`${m.num_hidden_layers} 层串联，隐藏维度 ${hidden}。`,
+      a.hybrid ? `混合层排布：${a.linear_layers} 层线性注意力 + ${a.full_layers} 层全注意力。`
+        : (m.layer_type_counts ? `层类型排布：${Object.entries(m.layer_type_counts).map(([k, v]) => v + '×' + k).join('，')}。` : '逐层同构。')],
+    kv: p.supported ? [['层数', m.num_hidden_layers], ['每层参数', fmtCount(p.per_layer)], ['堆叠合计', fmtCount(p.per_layer * p.layers)]]
+      : [['层数', m.num_hidden_layers], ['逐层分解', '结构特殊，未提供']],
+  };
+  d.norm = {
+    title: m.norm_type || 'RMSNorm', tag: `dim ${hidden} · ε ${eps}`,
+    formula: m.norm_type === 'LayerNorm'
+      ? 'y = (x - mean) / sqrt(var + ε) * g + b'
+      : 'RMS(x) = sqrt(mean(x²) + ε)\ny = (x / RMS(x)) ⊙ g',
+    paras: [m.norm_type === 'LayerNorm' ? 'LayerNorm 同时减均值、除标准差，再仿射变换。'
+      : '与 LayerNorm 的区别：不减均值，只按均方根缩放，少一次归约。',
+      `pre-norm：归一化放在子层入口，残差主干保持恒等映射，深层更容易训练。`,
+      `全模型共 ${(m.num_hidden_layers || 0) * 2 + 1} 个 ${m.norm_type || 'RMSNorm'}（${m.num_hidden_layers} 层 × 2 + 末端 1 个）。`],
+    kv: [['参数量/个', num(hidden)], ['ε', eps]],
+  };
+  d.head = {
+    title: 'LM Head', tag: `${num(vocab)} × ${hidden}${m.tie_word_embeddings ? ' · tied' : ''}`,
+    formula: 'logits = h · Eᵀ',
+    paras: [`把最后一层 ${hidden} 维隐状态投影到词表维度，得到 ${num(vocab)} 个分数。`,
+      m.tie_word_embeddings ? '权重与 Token Embedding 共享（tie_word_embeddings=true），不额外占参数。' : '独立输出投影，额外一份参数。',
+      m.final_logit_softcapping ? `输出前做 logit softcap ${m.final_logit_softcapping}。` : ''].filter(Boolean),
+    kv: [['额外参数', m.tie_word_embeddings ? '0（tied）' : fmtCount(vocab * hidden)], ['输出', `${num(vocab)} logits`]],
+  };
+  d.logits = {
+    title: 'logits → 采样', tag: `dim ${num(vocab)}`,
+    paras: ['logits 经 softmax 变为概率，再按 temperature / top-p / top-k 选出下一个 token。', '贪心解码等价于 argmax；temperature=0 时输出确定。'],
+  };
+  if (a.hybrid) {
+    d.lin_norm = { title: `${m.norm_type || 'RMSNorm'}（线性层）`, tag: `dim ${hidden}`, paras: ['线性注意力子层的 pre-norm。'], kv: [['参数量', num(hidden)], ['ε', eps]] };
+    d.lin_qkv = {
+      title: '线性注意力投影', tag: `${hidden} → q/k/v/gate`,
+      paras: ['把隐状态投影到线性注意力的 key/value 空间，并生成门控信号。',
+        (m.linear || {}).linear_conv_kernel_dim ? `带卷积核 ${m.linear.linear_conv_kernel_dim} 的短卷积（local conv）。` : ''],
+      kv: Object.entries(m.linear || {}).map(([k, v]) => [k, num(v)]),
+    };
+    d.lin_attn = {
+      title: '门控线性注意力', tag: 'constant memory state',
+      paras: ['用固定大小的状态矩阵代替逐 token KV cache，序列越长越省显存。', '门控决定状态的写入/遗忘；推理复杂度对序列长度线性。'],
+      kv: [['KV cache', '无（常数状态）'], ['层数', `${a.linear_layers} 层`]],
+    };
+    d.lin_out = { title: '线性层 out 投影', tag: `→ ${hidden}`, paras: ['把线性注意力输出投影回隐藏维度，然后进残差。'] };
+    d.lin_add = { title: '残差连接', tag: 'x + Sublayer(Norm(x))', paras: ['线性注意力子层的残差汇合点。'] };
+    d.full_norm = { title: `${m.norm_type || 'RMSNorm'}（全注意力层）`, tag: `dim ${hidden}`, kv: [['参数量', num(hidden)]] };
+    d.full_qkv = { title: 'Q / K / V 投影', tag: `GQA ${heads} / ${kv}`,
+      formula: `Q = x W_Q   ${hidden} → ${heads * hd}\nK = x W_K   ${hidden} → ${kv * hd}\nV = x W_V   ${hidden} → ${kv * hd}`,
+      paras: [`${heads} 个 Q 头，${kv} 个 K/V 头：每 ${a.groups || '?'} 个 Q 头共用一组 K/V，这就是分组查询注意力。`,
+        `head_dim ${hd}，K/V 宽度 ${kv * hd}。`, m.attn_output_gate ? '另有输出门控投影。' : ''],
+      kv: [['head_dim', num(hd)], ['Q/KV 头', `${heads} / ${kv}`]] };
+    d.full_attn = { title: 'GQA 自注意力', tag: `${heads} Q / ${kv} KV`,
+      formula: 'Attention(Q, K, V) = softmax(Q Kᵀ / √d) V',
+      paras: ['因果掩码保证第 t 个位置只能看到 ≤ t 的信息。', '推理时历史 K/V 进 KV cache，每步只算新 token 的 K/V。'],
+      kv: [['KV cache 相对 MHA', `${((a.kv_cache_ratio || 0) * 100).toFixed(0)}%`], ['占 KV cache 的层数', `${a.full_layers} / ${m.num_hidden_layers}`]] };
+    d.full_out = { title: 'O 投影', tag: `→ ${hidden}`, paras: ['注意力输出投影回隐藏维度；带输出门控时先乘门控。'] };
+    d.full_add = { title: '残差连接', tag: 'x + Sublayer(Norm(x))', paras: ['全注意力子层的残差汇合点。'] };
+  } else if (m.family === 'Gemma4') {
+    d.perlayer = { title: '逐层输入嵌入', tag: `${num(m.hidden_size_per_layer_input)} 维 / 层`,
+      paras: ['Gemma4 在每层额外注入一份输入信息的嵌入（per-layer input），让深层也能直接访问 token 级信息。',
+        `对应 config 键 hidden_size_per_layer_input = ${num(m.hidden_size_per_layer_input)}。`] };
+    d.attn = { title: '滑窗 / 全注意力（Gemma4）', tag: `${heads} Q / ${kv} KV`,
+      paras: [`${m.num_hidden_layers} 层中 ${(m.layer_type_counts || {}).sliding_attention || 0} 层是滑窗注意力（window ${num(m.sliding_window)}，head_dim ${num(hd)}），` +
+        `${(m.layer_type_counts || {}).full_attention || 0} 层是全注意力（head_dim ${num(m.global_head_dim || hd)}）。`,
+        m.num_kv_shared_layers ? `${m.num_kv_shared_layers} 层共享前面层算好的 K/V，减少重复计算。` : ''],
+      kv: [['层类型', JSON.stringify(m.layer_type_counts || {})], ['MQA', `${heads} Q / ${kv} KV`]] };
+    d.out = { title: 'O 投影', tag: `→ ${hidden}`, paras: ['注意力输出投影回隐藏维度。'] };
+    d.kvshare = { title: 'KV 共享', tag: `num_kv_shared_layers = ${m.num_kv_shared_layers}`,
+      paras: ['部分层直接复用前面层已算好的 K/V，不再单独投影，进一步压缩 KV cache。', '这也是 Gemma4 无法用标准逐层公式分解参数的原因之一。'] };
+    d.gate = { title: 'GeGLU 双宽 FFN', tag: `${hidden} → ${num(inter)} ×2 → ${hidden}`,
+      formula: `g = x W_gate\nh = gelu(g) ⊙ (x W_up)\ny = h W_down`,
+      paras: [`中间维度 ${num(inter)}（${ratio(inter, hidden) ? ratio(inter, hidden).toFixed(2) : '?'} × h），use_double_wide_mlp=true。`,
+        'GeLU 门控的 FFN，宽度与标准 4d FFN 不同。'] };
+  } else {
+    d.qkv = { title: 'Q / K / V 投影', tag: `${a.type} ${heads} / ${kv}`,
+      formula: `Q = x W_Q   ${hidden} → ${heads * hd}\nK = x W_K   ${hidden} → ${kv * hd}\nV = x W_V   ${hidden} → ${kv * hd}`,
+      paras: [`${heads} 个 Q 头，${kv} 个 K/V 头。`, `head_dim ${hd}，KV cache 相对 MHA 为 ${((a.kv_cache_ratio || 0) * 100).toFixed(0)}%。`],
+      kv: [['head_dim', num(hd)], ['Q/KV 头', `${heads} / ${kv}`]] };
+    d.attn = { title: `${a.type} 自注意力`, tag: `${heads} Q / ${kv} KV`,
+      formula: 'Attention(Q, K, V) = softmax(Q Kᵀ / √d) V',
+      paras: ['因果掩码保证第 t 个位置只能看到 ≤ t 的信息，这是自回归生成的前提。', '推理时历史 K/V 进 KV cache，每步只算新 token 的 K/V。'] };
+    d.gate = { title: `${f.type} 门控投影`, tag: `${hidden} → ${inter} ×2`,
+      formula: `g = x W_gate   ${hidden} → ${inter}\nu = x W_up     ${hidden} → ${inter}`,
+      paras: ['两个并行投影：一个做门控，一个提供内容，随后逐元素相乘。', `中间维度 ${num(inter)}。`] };
+    d.norm2 = { title: `${m.norm_type || 'RMSNorm'}（FFN Pre-Norm）`, tag: `dim ${hidden}`, kv: [['参数量', num(hidden)], ['ε', eps]] };
+    d.gate = { title: 'gate / up 投影', tag: `${hidden} → ${inter} ×2`, paras: ['FFN 门控投影。'] };
+    d.act = { title: `${f.type} 激活`, tag: gated ? 'gate 与 up 逐元素相乘' : '逐元素激活',
+      formula: f.type === 'GeGLU' ? 'h = GELU(g) ⊙ u' : 'h = SiLU(g) ⊙ u', paras: ['本步无参数，只有逐元素运算。'] };
+    d.down = { title: 'down 投影', tag: `${inter} → ${hidden}`, formula: `y = h W_down   ${inter} → ${hidden}`, paras: [`把 ${inter} 维 FFN 结果压回 ${hidden} 维，再与残差相加。`] };
+    d.add = { title: '残差连接', tag: 'x + Sublayer(Norm(x))', paras: ['子层输出加回输入，梯度可沿主干直接回传——深层 Transformer 能训起来的关键。'] };
+    d.add2 = d.add;
+    d.up = d.gate;
+  }
+  if (m.vision || m.audio) {
+    d.mm = { title: '多模态编码器', tag: 'vision / audio tower',
+      paras: [
+        m.vision ? `视觉编码器 ${(m.vision_config || {}).depth || '?'} 层，hidden ${(m.vision_config || {}).hidden_size || '?'}，patch ${(m.vision_config || {}).patch_size || '?'}。` : '',
+        m.audio ? `音频编码器 ${(m.audio_config || {}).depth || '?'} 层，hidden ${(m.audio_config || {}).hidden_size || '?'}。` : '',
+        `编码器输出投影到 d=${hidden} 后与文本 token 拼成同一序列。`].filter(Boolean),
+      kv: [['vision', m.vision ? '有' : '无'], ['audio', m.audio ? '有' : '无']] };
+  }
+  return d;
+}
+
+/* ---------------- flow demo ---------------- */
+let MODEL_NAME = '';
+function modelHealthy() { return !!(M && M.healthy); }
+function blockDesc() {
+  if (!M) return '';
+  const a = M.attention || {};
+  if (a.hybrid) {
+    const hp = hybridPattern(M);
+    return `混合注意力：每 ${hp.groupSize} 层 = ${hp.perGroupLinear}×linear + 1×full（共 ${hp.full} 组）`;
+  }
+  if (M.layer_type_counts && Object.keys(M.layer_type_counts).length > 1) return `${blockDescFromCounts()}`;
+  return `${M.norm_type || 'RMSNorm'} → ${a.type || ''} → ${(M.ffn || {}).type || ''}`;
+}
+function blockDescFromCounts() {
+  const c = M.layer_type_counts || {};
+  if (c.sliding_attention && c.full_attention) return `滑窗注意力 ${c.sliding_attention} 层 + 全注意力 ${c.full_attention} 层交替`;
+  return Object.entries(c).map(([k, v]) => `${v}×${k}`).join(' + ');
+}
+function setStage(n, on) { $('st' + n).classList.toggle('on', on); }
+function drawHeat(canvas, vec) {
+  const n = Math.ceil(Math.sqrt(vec.length));
+  canvas.width = n;
+  canvas.height = n;
+  const ctx = canvas.getContext('2d');
+  let maxAbs = 0;
+  for (const v of vec) maxAbs = Math.max(maxAbs, Math.abs(v));
+  maxAbs = maxAbs || 1;
+  vec.forEach((v, i) => {
+    const t = v / maxAbs;
+    const a = 0.08 + 0.92 * Math.min(1, Math.abs(t));
+    ctx.fillStyle = t >= 0 ? `rgba(255,120,90,${a})` : `rgba(76,141,255,${a})`;
+    ctx.fillRect(i % n, Math.floor(i / n), 1, 1);
+  });
+}
+async function runFlow(text) {
+  if (!M) return;
+  if (FLOW_BUSY) return;
+  FLOW_BUSY = true;
+  const btn = $('flow-run');
+  btn.disabled = true;
+  for (let i = 1; i <= 6; i++) { setStage(i, false); $('b' + i).innerHTML = '<span class="muted">—</span>'; }
+  if (!modelHealthy()) {
+    for (let i = 1; i <= 6; i++) {
+      setStage(i, true);
+      $('b' + i).innerHTML = `<span class="muted">模型 ${esc(M.label)} 不在线（:${M.port} 未通过健康探测），跳过。</span>`;
+    }
+    btn.disabled = false; FLOW_BUSY = false; return;
+  }
+  // 1 · text
+  setStage(1, true);
+  const bytes = new TextEncoder().encode(text).length;
+  $('b1').innerHTML = `<span class="tok"><span class="s">${esc(text)}</span></span>
+    <div class="muted" style="margin-top:6px">${text.length} 字符 · ${bytes} 字节</div>`;
+  await sleep(200);
+
+  // 2 · tokenize
+  setStage(2, true);
+  $('b2').innerHTML = '<span class="muted">调用所选模型的 /tokenize …</span>';
+  let toks = [];
+  try {
+    const t = await fetch('/tokenize', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODEL_NAME, prompt: text, return_token_strs: true }),
+    }).then((r) => r.json());
+    toks = t.tokens || [];
+    const chips = toks.map((id, i) => {
+      const shown = vis((t.token_strs && t.token_strs[i]) || '·').replace(/Ġ/g, '<span class="sp">␣</span>');
+      return `<span class="tok"><span class="s">${shown}</span><span class="i">${id}</span></span>`;
+    }).join('');
+    const nonAscii = /[^\x00-\x7F]/.test(text);
+    $('b2').innerHTML = `<div class="tokchips">${chips}</div>
+      <div class="muted" style="margin-top:6px">${toks.length} 个 token · 词表 ${num(M.vocab_size)} · 空格显示为 <span class="sp" style="color:#9aa4b6">·</span></div>
+      ${nonAscii ? '<div class="muted" style="margin-top:4px;color:#f0b429">检测到非 ASCII：该分词器可能按 UTF-8 字节切分（字节级 BPE 的模型会出现字节片段）</div>' : ''}`;
+  } catch (e) {
+    $('b2').innerHTML = `<span class="muted">分词失败：${esc(e)}</span>`;
+  }
+  await sleep(240);
+
+  // 3 · embedding
+  setStage(3, true);
+  flash('embed', 1200);
+  $('b3').innerHTML = '<span class="muted">读取权重矩阵…</span>';
+  try {
+    const cells = [];
+    for (const id of toks.slice(0, 8)) {
+      const e = await fetch('/study/api/embed?token_id=' + id + '&model=' + encodeURIComponent(MODEL_NAME)).then((r) => r.json());
+      if (e.vector) cells.push(e);
+    }
+    const first = cells[0];
+    $('b3').innerHTML = `<div class="heat">${cells.map((e, i) =>
+      `<div class="cell"><canvas data-i="${i}"></canvas><div class="cl">‖v‖ ${e.norm}</div></div>`).join('')}</div>
+      <div class="muted" style="margin-top:6px">色块 = ${first ? first.dim : num(M.hidden_size)} 个维度，蓝为负、红为正，越亮绝对值越大</div>
+      <div class="muted" style="margin-top:4px">每个 token 查出一个 ${first ? first.dim : num(M.hidden_size)} 维向量（从模型目录的 safetensors 实读）；首 token 均值 ${first ? first.mean : '—'}，标准差 ${first ? first.std : '—'}</div>`;
+    document.querySelectorAll('#b3 canvas').forEach((c) => drawHeat(c, cells[+c.dataset.i].vector));
+  } catch (e) {
+    $('b3').innerHTML = `<span class="muted">读取失败：${esc(e)}</span>`;
+  }
+  await sleep(240);
+
+  // 4 · layers
+  setStage(4, true);
+  flash('stack', 1700);
+  const L = M.num_hidden_layers || 0;
+  const ct = M.layer_type_counts || {};
+  const lin = ct.linear_attention || 0;
+  const sliding = ct.sliding_attention || 0;
+  const types = Array.isArray(M.layer_types) && M.layer_types.length ? M.layer_types : null;
+  let bars = '';
+  for (let i = 0; i < L; i++) {
+    const t = types ? (types[i] || '') : '';
+    const isLinear = types ? /linear/.test(t) : (lin > 0 && i % ((ct.linear_attention || 0) + 1) !== (ct.linear_attention || 0) - 1);
+    const isSliding = types ? /sliding/.test(t) : false;
+    bars += `<i class="${isLinear ? 'la' : isSliding ? 'sl' : ''}"></i>`;
+  }
+  const barLegend = lin ? '（紫色 = 线性注意力层，蓝色 = 全注意力层）'
+    : (sliding && ct.full_attention ? '（橙色 = 滑窗注意力层，蓝色 = 全注意力层）' : '');
+  $('b4').innerHTML = `<div class="layers" id="layerbar">${bars}</div>
+    <div class="muted" style="margin-top:6px">${L} 层依次前向：${esc(blockDesc())}${barLegend}</div>`;
+  for (const bar of document.querySelectorAll('#layerbar i')) { bar.classList.add('on'); await sleep(L > 40 ? 14 : 26); }
+
+  // 5 · LM Head
+  setStage(5, true);
+  flash('head', 1200);
+  const embCount = (M.params && M.params.supported) ? M.params.rows[0].count : (M.vocab_size * M.hidden_size);
+  $('b5').innerHTML = `<span class="muted">隐状态 ${num(M.hidden_size)} 维 → 词表 ${num(M.vocab_size)} 维 logits${M.tie_word_embeddings ? '（tied 权重，复用 embedding）' : ''} · 词表矩阵 ${fmtCount(embCount)} 参数</span>`;
+  await sleep(200);
+
+  // 6 · real completion
+  setStage(6, true);
+  flash('logits', 1200);
+  $('b6').innerHTML = '<span class="muted">请求模型续写…</span>';
+  try {
+    const c = await fetch('/v1/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODEL_NAME, prompt: text, max_tokens: 4, temperature: 0 }),
+    }).then((r) => r.json());
+    const ch = (c.choices && c.choices[0]) || {};
+    const txt = ch.text || '';
+    $('b6').innerHTML = `<div><span class="nexttok">${txt ? vis(txt) : '∅'}</span>
+      <span class="muted" style="margin-left:8px">← 模型续写（temperature=0，最多 4 个 token，finish=${ch.finish_reason || '?'}）</span></div>
+      <div class="muted" style="margin-top:6px">prompt ${c.usage ? c.usage.prompt_tokens : '?'} token → 生成 ${c.usage ? c.usage.completion_tokens : '?'} token · 路由到 :${M.port}</div>`;
+  } catch (e) {
+    $('b6').innerHTML = `<span class="muted">推理失败：${esc(e)}</span>`;
+  }
+  btn.disabled = false;
+  FLOW_BUSY = false;
+}
+
+/* ---------------- detail drawer ---------------- */
+function showDetail(id, g) {
+  const d = DETAIL[id];
+  if (!d) return;
+  document.querySelectorAll('.node.sel').forEach((n) => n.classList.remove('sel'));
+  if (g) g.classList.add('sel');
+  $('d-title').textContent = d.title;
+  $('d-tag').textContent = d.tag || '';
+  $('d-body').innerHTML =
+    (d.formula ? `<pre>${esc(d.formula)}</pre>` : '') +
+    (d.paras || []).map((p) => `<p>${p}</p>`).join('') +
+    (d.kv ? `<div style="margin-top:12px">${d.kv.map(([k, v]) =>
+      `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : '');
+  $('drawer').classList.add('on');
+}
+$('drawer-close').addEventListener('click', () => $('drawer').classList.remove('on'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('drawer').classList.remove('on'); });
+function openFromHash() {
+  const m = (location.hash || '').match(/^#node=(\w+)$/);
+  if (m && DETAIL[m[1]]) showDetail(m[1]);
+}
+window.addEventListener('hashchange', openFromHash);
+
+/* ---------------- selector / rendering ---------------- */
+function renderSelector(payload) {
+  const sel = $('model-select');
+  sel.innerHTML = MODELS.map((m) =>
+    `<option value="${esc(m.name)}">${esc(m.label)} · :${m.port}${m.healthy ? '' : ' · 未部署'}</option>`).join('');
+  sel.onchange = () => {
+    const idx = MODELS.findIndex((x) => x.name === sel.value);
+    if (idx >= 0) {
+      const url = new URL(location.href);
+      url.searchParams.set('model', MODELS[idx].name);
+      history.replaceState(null, '', url);
+      selectModel(idx);
+    }
+  };
+}
+
+function selectModel(idx) {
+  const m = MODELS[idx];
+  if (!m) return;
+  M = m;
+  MODEL_NAME = m.name;
+  DETAIL = buildDetails(m);
+  $('model-select').value = m.name;
+  const healthy = m.healthy;
+  $('m-health').className = 'dot ' + (healthy ? 'on' : 'off');
+  $('m-path').textContent = `${m.path || m.name} · ${m.dtype || '—'} · :${m.port} ${healthy ? '在线' : '未通过健康检查'}`;
+  const verdict = $('m-verdict');
+  verdict.textContent = verdictText(m) + (healthy ? '' : ` · ⚠ 该实例（:${m.port}）当前未部署`);
+  verdict.className = 'verdict' + (healthy ? '' : ' warn');
+  $('m-chips').innerHTML = chipsFor(m);
+  $('m-dtype').textContent = `${m.dtype || '—'}${m.params && m.params.measured ? ' · 权重 ' + fmtMB(m.params.measured.mb) : ''} · 最后刷新 ${new Date(payloadGeneratedAt).toLocaleTimeString('zh-CN')}`;
+  $('flow-note').textContent = `输入任意文本：可以看到它被切成哪些 token、每个 token 的真实 ${num(m.hidden_size)} 维向量（从所选模型 ${m.label} 的权重矩阵实读），以及模型续写的 token。中文 / emoji 会先按 UTF-8 字节拆分。`;
+  drawMacro(m);
+  drawMicro(m);
+  renderHParams(m);
+  renderParams(m);
+  renderDiff(m);
+  renderNotes(m);
+  openFromHash();
+  runFlow($('flow-text').value || 'Hello');
+}
+
+/* ---------------- boot ---------------- */
+let payloadGeneratedAt = Date.now();
+async function boot() {
+  let payload;
+  try {
+    payload = await fetch('/study/api/models', { cache: 'no-store' }).then((r) => r.json());
+  } catch (e) {
+    $('m-path').textContent = '无法读取 /study/api/models';
+    $('m-verdict').textContent = '模型信息不可用：网关未响应';
+    return;
+  }
+  MODELS = payload.models || [];
+  payloadGeneratedAt = (payload.generated_at || 0) * 1000 || Date.now();
+  if (!MODELS.length) {
+    $('m-path').textContent = '/study/api/models 返回空列表（model_registry.json 未配置？）';
+    $('m-verdict').textContent = '没有已注册的模型';
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get('model');
+  let idx = MODELS.findIndex((m) => m.name === wanted);
+  if (idx < 0) idx = MODELS.findIndex((m) => m.name === payload.default);
+  if (idx < 0) idx = MODELS.findIndex((m) => m.healthy);
+  if (idx < 0) idx = 0;
+  renderSelector(payload);
+  selectModel(idx);
+}
+
+$('anim-btn').addEventListener('click', () => {
+  const svg = $('macro');
+  const paused = svg.classList.toggle('paused');
+  $('anim-btn').textContent = paused ? '播放动画' : '暂停动画';
+});
+$('flow-run').addEventListener('click', () => runFlow($('flow-text').value || 'Hello'));
+$('flow-text').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runFlow($('flow-text').value || 'Hello');
+});
+
+boot();
+</script>
+</body>
+</html>

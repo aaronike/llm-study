@@ -1,0 +1,67 @@
+{
+ "id": "20261210_033028_8705",
+ "status": "cancelled",
+ "created_at": "2026-12-10T03:30:28+08:00",
+ "started_at": "2026-12-10T03:30:28+08:00",
+ "finished_at": "2026-12-10T03:30:29+08:00",
+ "duration_s": 1.0,
+ "params": {
+  "task": [
+   "ifeval"
+  ],
+  "limit": 4,
+  "num_fewshot": 0,
+  "batch_size": 2,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "temperature=0,max_gen_toks=256",
+  "model_base": "http://127.0.0.1:8001/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8001/v1",
+  "model_name": "qwen3.5-9b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 2304
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-9b,base_url=http://127.0.0.1:8001/v1/chat/completions,tokenizer_backend=None,num_concurrent=2,max_length=2304,timeout=1800",
+  "--tasks",
+  "ifeval",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_033028_8705",
+  "--limit",
+  "4",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "temperature=0",
+  "max_gen_toks=256",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 3.4,
+  "phase": "1/1",
+  "current_task": "ifeval",
+  "done": null,
+  "total": null,
+  "eta_seconds": null,
+  "elapsed_seconds": 1.0,
+  "source": "estimate"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "已取消（用户请求）",
+ "cancel_requested": true,
+ "output_json": null,
+ "exit_code": -15
+}

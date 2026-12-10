@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>/study/models · 模型谱系</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  /* ---------- nav ---------- */
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+
+  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;
+     font-weight:600;scroll-margin-top:66px}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
+  /* ---------- header ---------- */
+  header.top{padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .hrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hrow h1{font-size:24px;margin:0}
+  .hrow .en{font-size:11px;letter-spacing:1.6px;color:var(--muted);
+            font-family:ui-monospace,Consolas,monospace}
+  .hrow .spacer{flex:1}
+  .src{font-size:11px;color:var(--muted);border:1px solid var(--line);
+       border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  .src.live{color:var(--green);border-color:rgba(46,204,113,.35);background:rgba(46,204,113,.07)}
+  .src.off{color:var(--amber);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.07)}
+  .lead{margin:12px 0 0;font-size:15px;color:#cbd3e1;line-height:1.7}
+  .verdict{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--green);
+           border:1px solid rgba(46,204,113,.35);background:rgba(46,204,113,.08);
+           border-radius:999px;padding:5px 13px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .chips span{font-size:11px;color:var(--muted);border:1px solid var(--line);
+              border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+
+  /* ---------- card / grids ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+  .qline{font-size:13.5px;color:#cbd3e1;background:var(--panel2);border:1px solid var(--line);
+         border-left:3px solid var(--amber);border-radius:0 9px 9px 0;padding:10px 14px;line-height:1.75}
+  .tagq{font-size:10.5px;color:var(--amber);font-family:ui-monospace,Consolas,monospace;
+        letter-spacing:.5px;margin-right:8px}
+  .aline{margin-top:18px;font-size:11px;color:var(--green);font-family:ui-monospace,Consolas,monospace;
+         letter-spacing:.8px}
+  .big-answer{font-size:15px;line-height:1.85;margin:6px 0 16px;color:#eef1f6}
+  .big-answer b{color:#fff}
+  .mini{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+  .mini-hd{font-size:12px;font-weight:600;display:flex;justify-content:space-between;
+           color:#dfe4ec;margin-bottom:6px}
+  .mini-hd span{font-size:10px;color:var(--muted);font-weight:400;
+                font-family:ui-monospace,Consolas,monospace;letter-spacing:.8px}
+  .mini ul{margin:0;padding-left:16px}
+  .mini li{font-size:12px;color:#c3cbda;margin:4px 0}
+  .mini.same{border-color:rgba(46,204,113,.28)}
+  .mini.same .mini-hd{color:#7ee2a8}
+  .mini.diff{border-color:rgba(167,139,250,.28)}
+  .mini.diff .mini-hd{color:#c4b5fd}
+  .footline{font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.7}
+
+  /* ---------- skeleton ---------- */
+  .skel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px}
+  .sk-row{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+  .skn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+       font-size:12px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:104px}
+  .skn b{font-weight:600;font-size:12px}
+  .skn small{color:var(--muted);font-size:10px;font-family:ui-monospace,Consolas,monospace}
+  .skn.emb{border-color:#1d5566;background:#12212a;color:#67e8f9}
+  .skn.emb small{color:#4f8fa3}
+  .skn.head{border-color:#4b3f7a;background:#1d1a2e;color:#c4b5fd}
+  .skn.head small{color:#8d7cc4}
+  .skb{flex:1 1 440px;border:1px dashed #3a4a66;border-radius:10px;padding:10px 12px;background:#11151d;min-width:320px}
+  .skb-hd{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+          letter-spacing:.5px;margin-bottom:7px}
+  .skb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .skb-row + .skb-row{margin-top:9px;padding-top:9px;border-top:1px solid #1e2430}
+  .skb-lbl{font-size:10px;color:#5d6675;font-family:ui-monospace,Consolas,monospace;width:48px}
+  .skp{border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:11px;
+       background:var(--panel2);display:flex;flex-direction:column;line-height:1.4}
+  .skp small{font-size:9px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .skp.norm{color:#c3cbda}
+  .skp.attn{border-color:#2f4d7a;background:#111a2e;color:#93c5fd}
+  .skp.attn small{color:#5f86b8}
+  .skp.ffn{border-color:#4b3f7a;background:#1d1a2e;color:#c4b5fd}
+  .skp.ffn small{color:#8d7cc4}
+  .skp.add{border-color:#2b5a3a;background:#14251a;color:#7ee2a8;padding:5px 10px}
+  .ska{color:#5d6675;font-size:12px}
+  .sk-phases{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:760px){.sk-phases{grid-template-columns:1fr}}
+  .skph{border-radius:9px;padding:10px 13px;font-size:12px;border:1px solid var(--line);line-height:1.6}
+  .skph b{display:block;font-size:11px;letter-spacing:.6px;margin-bottom:2px;
+          font-family:ui-monospace,Consolas,monospace}
+  .skph.prefill{border-color:#2f4d7a;background:rgba(76,141,255,.07)}
+  .skph.prefill b{color:#93c5fd}
+  .skph.decode{border-color:#5b4a1f;background:rgba(240,180,41,.06)}
+  .skph.decode b{color:var(--amber)}
+
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:10.5px;letter-spacing:.3px;line-height:1.45}
+  tr:last-child td{border-bottom:0}
+  table.var td:first-child{color:var(--muted);white-space:nowrap}
+  table.var td{white-space:normal}
+  table.var td:nth-child(4){color:#7ee2a8}
+  table.var th:nth-child(4){width:27%}
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;
+        margin-top:14px;line-height:1.75}
+  .note b{color:var(--amber)}
+  .note.green{border-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.green b{color:var(--green)}
+
+  /* ---------- matrix ---------- */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .fbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+        border-radius:8px;padding:5px 12px;font-family:inherit;font-size:12px;cursor:pointer;
+        transition:.15s}
+  .fbtn:hover{color:var(--text);border-color:#3a4a66}
+  .fbtn.on{color:var(--text);border-color:var(--accent);background:rgba(76,141,255,.12)}
+  .toolbar .cnt{margin-left:auto;font-size:11px;color:var(--muted);
+                font-family:ui-monospace,Consolas,monospace}
+  table.cmp{width:100%;table-layout:fixed;font-size:11.5px}
+  table.cmp th{font-size:10px}
+  table.cmp th,table.cmp td{padding:8px 9px;border-bottom:1px solid var(--line);
+                            white-space:normal;vertical-align:top}
+  table.cmp td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;
+                   font-family:ui-monospace,Consolas,monospace}
+  table.cmp td.num .pv{white-space:nowrap}
+  table.cmp td.num .pa{display:block;color:var(--muted);font-size:9.5px;white-space:nowrap;line-height:1.5}
+  table.cmp .mname{font-size:12.5px;font-weight:600;line-height:1.4;color:#eef1f6}
+  table.cmp .mby{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+  table.cmp .diff{font-size:11px;color:#aab3c2;line-height:1.55}
+  table.cmp tr.baseline td{background:rgba(76,141,255,.055)}
+  table.cmp tr:hover td{background:rgba(255,255,255,.018)}
+  table.cmp tr.baseline:hover td{background:rgba(76,141,255,.08)}
+  .pill-local{display:inline-block;font-size:9px;font-weight:400;color:#93c5fd;
+              border:1px solid rgba(76,141,255,.4);background:rgba(76,141,255,.12);
+              border-radius:999px;padding:0 6px;margin-left:5px;vertical-align:1px;
+              font-family:ui-monospace,Consolas,monospace}
+  .badge{display:inline-block;font-size:10px;border-radius:5px;padding:1px 7px;
+         font-family:ui-monospace,Consolas,monospace}
+  .badge.yes{color:#c4b5fd;border:1px solid rgba(167,139,250,.35);background:rgba(167,139,250,.1)}
+  .badge.no{color:var(--muted);border:1px solid var(--line);background:var(--panel2)}
+
+  /* ---------- phases ---------- */
+  .phases{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:900px){.phases{grid-template-columns:1fr}}
+  .phase{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+         padding:15px 18px;position:relative;overflow:hidden}
+  .phase::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .phase.decode::before{background:var(--amber)}
+  .phase .ph-hd{display:flex;align-items:baseline;gap:9px;margin-bottom:4px}
+  .phase .ph-hd b{font-size:13px;letter-spacing:.6px;font-family:ui-monospace,Consolas,monospace}
+  .phase.prefill .ph-hd b{color:#93c5fd}
+  .phase.decode .ph-hd b{color:var(--amber)}
+  .phase .ph-hd span{font-size:11.5px;color:var(--muted)}
+  .phase .one{font-size:12.5px;color:#dfe4ec;margin:0 0 8px}
+  .phase ul{margin:0;padding-left:16px}
+  .phase li{font-size:12px;color:#b9c1cf;margin:4px 0;line-height:1.6}
+  .phase .formula{margin-top:9px;font-family:ui-monospace,Consolas,monospace;font-size:11px;
+                  color:#9ecbff;background:#0d1016;border:1px solid var(--line);
+                  border-radius:7px;padding:6px 9px;line-height:1.6}
+
+  .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media(max-width:1000px){.calc{grid-template-columns:repeat(2,1fr)}}
+  .cell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .cell .l{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
+  .cell .v{font-size:19px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;
+           color:#eef1f6;line-height:1.3}
+  .cell .v small{font-size:11px;color:var(--muted);font-weight:400}
+  .cell .f{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.55;
+           font-family:ui-monospace,Consolas,monospace}
+  .cell.hi .v{color:#93c5fd}
+  .cell.hi2 .v{color:#c4b5fd}
+  .measured{margin-top:12px;font-size:12px;color:#b9c1cf;line-height:1.7;
+            border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--panel2)}
+  .measured b{color:#7ee2a8}
+
+  /* ---------- budget ---------- */
+  .budget{display:flex;flex-direction:column;gap:8px}
+  .brow{display:grid;grid-template-columns:225px 132px 1fr 195px;gap:14px;align-items:center;
+        background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+  @media(max-width:860px){.brow{grid-template-columns:1fr 1fr;gap:8px}}
+  .brow .bname{font-size:12.5px;font-weight:600;line-height:1.45}
+  .brow .bname small{display:block;font-weight:400;color:var(--muted);font-size:10.5px;margin-top:1px}
+  .brow .bw{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#cbd3e1;line-height:1.5}
+  .brow .bw small{display:block;color:var(--muted);font-size:10px}
+  .minibar{height:7px;background:#0b0d11;border:1px solid var(--line);border-radius:5px;
+           overflow:hidden;margin-bottom:4px}
+  .minibar i{display:block;height:100%;border-radius:4px}
+  .brow .bn{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .bjudge{font-size:11px;text-align:right;color:var(--muted);line-height:1.5}
+  .bjudge.ok{color:#7ee2a8} .bjudge.warn{color:var(--amber)} .bjudge.bad{color:var(--red)}
+
+  .path{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:12px}
+  @media(max-width:1040px){.path{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.path{grid-template-columns:repeat(2,1fr)}}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .step .no{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+            letter-spacing:1px}
+  .step .sz{font-size:17px;font-weight:600;margin:1px 0 3px;color:#eef1f6}
+  .step .mdl{font-size:10.5px;color:#b9c1cf;line-height:1.5;min-height:31px}
+  .step .w{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-top:5px}
+  .step .judge{font-size:10.5px;margin-top:5px;color:#7ee2a8;line-height:1.45}
+  .step.final{border-color:#3a2a2a;background:rgba(255,107,107,.04)}
+  .step.final .judge{color:var(--red)}
+  .step.final .sz{color:#ffb3b3}
+  pre.cmd{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px 13px;
+          font-size:11.5px;line-height:1.7;color:#9ecbff;overflow-x:auto;margin:0}
+  pre.cmd .c{color:#5d6675}
+
+  /* ---------- links ---------- */
+  .links{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:10px}
+  @media(max-width:900px){.links{grid-template-columns:1fr 1fr}}
+  .lcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+         padding:14px 16px;text-decoration:none;transition:.15s}
+  .lcard:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-1px)}
+  .lcard .lt{font-size:13px;color:var(--text);font-weight:600}
+  .lcard .ld{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .lcard .lu{font-size:10.5px;color:var(--accent);font-family:ui-monospace,Consolas,monospace;margin-top:6px}
+  .lcard.big{border-color:#2f4d7a;background:linear-gradient(135deg,#17202e,#171a21)}
+  .lcard.big .lt{font-size:15px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models" class="active">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+  <header class="top" id="top">
+    <div class="hrow">
+      <h1>模型谱系</h1>
+      <span class="en">MODEL LINEAGE</span>
+      <span class="spacer"></span>
+      <span class="src" id="src-badge">读取 /study/api/model…</span>
+    </div>
+    <p class="lead">从 135M 到 671B：还有没有更大的模型，和现在这个在结构上没有本质差异？</p>
+    <div class="verdict">✔ 有 —— 2024–2026 主流 LLM 的骨架完全相同，差异只是规模与局部替换</div>
+    <div class="chips" id="hero-chips"></div>
+  </header>
+
+  <!-- ================= 1. 结论 ================= -->
+  <h2 id="verdict">结论 <span class="en">VERDICT</span>
+    <span class="hint">先回答那一句话</span>
+  </h2>
+
+  <section class="card">
+    <div class="qline">
+      <span class="tagq">问题</span>“还有没有更大的模型，和现在这个模型在结构上没有本质差异（都是 prefill + decode 两阶段）？”
+    </div>
+    <div class="aline">一句话结论</div>
+    <p class="big-answer">
+      有，而且几乎所有主流大模型都是。2024–2026 的 Llama、Qwen、Mistral、Gemma、Phi、DeepSeek、GPT-OSS、SmolLM
+      在骨架上是同一个东西：<b>Embedding → N × [RMSNorm → 注意力 → 残差, RMSNorm → FFN → 残差] → RMSNorm → LM Head</b>。
+      生成过程全部是 <b>prefill</b>（并行处理整段 prompt，大矩阵乘、算力受限）+ <b>decode</b>（逐 token 生成，低算术强度、显存带宽受限）。
+      从 134.5M 到 671B，变的是规模和可替换零件——注意力变体、FFN 变体、位置编码、归一化细节、是否 MoE——而不是计算范式。
+    </p>
+    <div class="grid2">
+      <div class="mini same">
+        <div class="mini-hd">相同的骨架 <span>INVARIANT</span></div>
+        <ul>
+          <li>decoder-only 因果 Transformer，token 自回归</li>
+          <li>pre-norm + 残差主干，每层两个子层：注意力、FFN</li>
+          <li>RMSNorm（或 LayerNorm）归一化，末端一层后接 LM Head</li>
+          <li>RoPE 系位置编码（或它的变体）</li>
+          <li>SwiGLU 系门控 FFN（MoE 只是把它换成多组专家）</li>
+          <li>KV cache 增量推理：prefill 一次填满，decode 每步追加</li>
+        </ul>
+      </div>
+      <div class="mini diff">
+        <div class="mini-hd">不同的零件 <span>VARIANT</span></div>
+        <ul>
+          <li>注意力：MHA / GQA / MQA / MLA / 滑动窗口 / 线性注意力混合</li>
+          <li>FFN：SwiGLU / GeGLU / MoE（路由 + 共享专家）</li>
+          <li>位置编码：RoPE θ 大小、YaRN 外推、iRoPE / NoPE 交织、部分维度旋转</li>
+          <li>归一化：Pre/Post、QK-Norm、Gemma 的 (1+w) 缩放</li>
+          <li>规模：16–94 层、2K–8K 宽、0.1B–671B</li>
+          <li>输出：tied / untied embedding，词表 32K–262K</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footline">
+      所以“更大的模型”不是另一种东西，而是同一张图：放大（更多层、更宽的向量），或者把某个方块换成更贵的版本（MLA、MoE、滑动窗口）。
+      只要还是自回归解码，prefill + decode 两阶段就成立。本机 135M 的逐层结构见
+      <a href="/study/model">/study/model 模型结构页</a>。
+    </p>
+  </section>
+
+  <!-- ================= 2. 统一骨架 ================= -->
+  <h2 id="skeleton">统一骨架 <span class="en">ONE SKELETON</span>
+    <span class="hint">彩色方块才是模型的“可换零件”</span>
+  </h2>
+
+  <div class="skel">
+    <div class="sk-row">
+      <div class="skn emb"><b>Token Embedding</b><small>vocab × d</small></div>
+      <div class="ska">→</div>
+      <div class="skb">
+        <div class="skb-hd">× N 层 · 每层结构完全相同（本机 N = <span id="sk-layers">30</span>）</div>
+        <div class="skb-row">
+          <span class="skb-lbl">子层 1</span>
+          <div class="skp norm">RMSNorm<small>pre-norm</small></div>
+          <span class="ska">→</span>
+          <div class="skp attn">注意力<small>MHA / GQA / MQA / MLA / SWA</small></div>
+          <span class="ska">→</span>
+          <div class="skp add">⊕ 残差</div>
+        </div>
+        <div class="skb-row">
+          <span class="skb-lbl">子层 2</span>
+          <div class="skp norm">RMSNorm<small>pre-norm</small></div>
+          <span class="ska">→</span>
+          <div class="skp ffn">FFN<small>SwiGLU / GeGLU / MoE</small></div>
+          <span class="ska">→</span>
+          <div class="skp add">⊕ 残差</div>
+        </div>
+      </div>
+      <div class="ska">→</div>
+      <div class="skn norm">RMSNorm<small>final</small></div>
+      <div class="ska">→</div>
+      <div class="skn head"><b>LM Head</b><small>d × vocab</small></div>
+    </div>
+    <div class="sk-phases">
+      <div class="skph prefill"><b>PREFILL</b>整段 prompt 并行喂入 → 每层 L 个 token 一起算 → 一次写满 KV cache · <span style="color:#93c5fd">算力受限</span></div>
+      <div class="skph decode"><b>DECODE</b>每次 1 个新 token → 读全部权重 + 增量 KV → 追加 KV cache · <span style="color:var(--amber)">带宽受限</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px;padding:6px 14px 2px">
+    <table class="var">
+      <thead><tr><th>维度</th><th>本机 SmolLM2-135M</th><th>2024–2026 的其他选择</th><th>骨架变了吗</th></tr></thead>
+      <tbody>
+        <tr><td>输入 / 输出</td><td class="mono">49152 词表 · tied LM Head</td><td>词表 32K–262K；tied 或 untied</td><td>否</td></tr>
+        <tr><td>注意力</td><td class="mono">GQA 9 Q / 3 KV · head_dim 64</td><td>MQA（1 个 KV 头）、GQA、滑动窗口、MLA（KV 压成潜向量）、线性注意力混合</td><td>否 · 仍是「隐状态 → 投影 Q/K/V → 加权求和」</td></tr>
+        <tr><td>位置编码</td><td class="mono">RoPE θ = 1e5</td><td>θ 放大到 1e6、YaRN 外推、iRoPE / NoPE 交替、部分维度旋转</td><td>否 · 只改 Q/K 的旋转方式</td></tr>
+        <tr><td>FFN</td><td class="mono">SwiGLU · 1536 · dense</td><td>GeGLU（Gemma）、MoE（16–256 专家 top-k + 共享专家）</td><td>否 · MoE = 多组 FFN + 路由</td></tr>
+        <tr><td>归一化</td><td class="mono">pre-RMSNorm × 2 / 层</td><td>QK-Norm、LayerNorm、Gemma 的 (1+w) 缩放</td><td>否</td></tr>
+        <tr><td>规模</td><td class="mono">30 层 · 576 维 · 134.5M</td><td>16–94 层、2K–8K 维、0.1B–671B</td><td>否</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>什么时候“本质相同”不成立？</b>
+    ① 扩散语言模型（LLaDA 一类）：一次去噪整段序列，没有 KV cache、没有逐 token 的 decode 循环；
+    ② 线性注意力 / 混合架构（Qwen3-Next、MiniMax-01、Kimi Linear）：decode 从“读不断增长的 KV”变成“更新常数大小的状态”，
+    但服务端仍然是 prefill + decode 两阶段调度。2024–2026 能下载到的开源权重模型绝大多数仍是自回归 Transformer，
+    所以“本质相同”对它们全部成立。
+  </div>
+
+  <!-- ================= 3. 横向对比 ================= -->
+  <h2 id="matrix">横向对比 <span class="en">MODEL MATRIX</span>
+    <span class="hint">14 个模型家族 · 同一副骨架，不同的换件方案</span>
+  </h2>
+
+  <div class="toolbar">
+    <button class="fbtn on" data-f="all">全部</button>
+    <button class="fbtn" data-f="small">≤ 4B</button>
+    <button class="fbtn" data-f="mid">7–30B</button>
+    <button class="fbtn" data-f="large">≥ 100B</button>
+    <button class="fbtn" data-f="moe">只看 MoE</button>
+    <span class="cnt" id="matrix-count"></span>
+  </div>
+
+  <div class="card" style="padding:6px 4px">
+    <table class="cmp">
+      <colgroup>
+        <col style="width:15.5%"><col style="width:8%"><col style="width:4%"><col style="width:5%">
+        <col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:8.5%">
+        <col style="width:5%"><col style="width:20%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>模型</th><th>参数量</th><th>层数</th><th>hidden</th>
+          <th>注意力（Q/KV）</th><th>FFN 类型</th><th>位置编码</th><th>上下文</th>
+          <th>MoE</th><th>与 SmolLM2-135M 的结构差异</th>
+        </tr>
+      </thead>
+      <tbody id="cmpbody"></tbody>
+    </table>
+  </div>
+  <p class="footline">
+    规格按官方 model card / HF config 整理并四舍五入；MoE 参数量为总参数，括号内为激活参数；标“≈”者请以官方为准。
+    这张表覆盖：Llama 3.2 / Llama 4、Qwen2.5 / Qwen3（含 MoE）、Mistral、Gemma 3、Phi-4、DeepSeek-V3/R1、GPT-OSS、SmolLM2 / SmolLM3。
+  </p>
+
+  <!-- ================= 4. prefill / decode ================= -->
+  <h2 id="phases">prefill / decode 的本质差异 <span class="en">TWO PHASES</span>
+    <span class="hint">同一张图，两种完全不同的硬件瓶颈</span>
+  </h2>
+
+  <div class="phases">
+    <div class="phase prefill">
+      <div class="ph-hd"><b>PREFILL</b><span>一次前向，把整段 prompt 变成首 token + KV cache</span></div>
+      <p class="one">并行处理 L 个 token，大矩阵乘，Tensor Core 友好。</p>
+      <ul>
+        <li>主算子：L×d @ d×d 的大 GEMM（M = L），并行度最高</li>
+        <li>权重只读一遍，FLOPs ≈ 2 · N · L</li>
+        <li>算术强度 ≈ L FLOP/字节 —— prompt 越长，越往算力受限区走</li>
+        <li>产出：首 token logits + 填满 KV cache</li>
+        <li>用户指标：TTFT；优化：chunked prefill、前缀缓存、更大 batch</li>
+      </ul>
+      <div class="formula">FLOPs ≈ 2 × N × L　　AI ≈ L FLOP/B</div>
+    </div>
+    <div class="phase decode">
+      <div class="ph-hd"><b>DECODE</b><span>每步只处理 1 个新 token，重复读全部权重</span></div>
+      <p class="one">GEMV / 小 GEMM，算力用不满，显存带宽吃满。</p>
+      <ul>
+        <li>主算子：M = 1 的 GEMV（并发时是 M = B 的小 GEMM）</li>
+        <li>每 token 读 2·N 字节权重，只做 2·N 次 MAC → 算术强度 ≈ 1（单流）/ ≈ B（批 B）FLOP/字节</li>
+        <li>带宽受限；kernel 启动开销占比高，小模型尤其明显</li>
+        <li>产出：下一个 token + 追加一条 KV</li>
+        <li>用户指标：ITL / 生成 tok/s；优化：continuous batching、量化、投机解码</li>
+      </ul>
+      <div class="formula">FLOPs ≈ 2 · N　　AI ≈ B FLOP/B（B = 并发批大小）</div>
+    </div>
+  </div>
+
+  <h2>用本机 135M 算一遍 <span class="en">ROOFLINE MATH</span>
+    <span class="hint">参数来自 /study/api/model · 带宽按 672 GB/s</span>
+  </h2>
+
+  <div class="card">
+    <div class="calc" id="calc"></div>
+    <div class="measured" id="measured">正在读取 /study/api/metrics …</div>
+    <div class="note green" style="margin-top:12px">
+      <b>结论：</b>prefill 吃算力、decode 吃带宽。本机 135M 的 decode 理论下限只有
+      <span class="mono" id="n-bound-mini">0.400</span> ms/token，但每 token 要过 30 层、每层多个 kernel，
+      实测 ITL 会高出一个数量级以上——小模型是 launch-bound，不是 bandwidth-bound。换成 7B：权重字节约 × 53，
+      decode 下限从 0.4 ms 涨到 22.6 ms/token（≈44 tok/s 单流），带宽项才真正变成主导。
+      这也解释了为什么量化对 decode 几乎线性收益、对 prefill 收益有限。
+    </div>
+  </div>
+
+  <!-- ================= 5. 16GB 现实 ================= -->
+  <h2 id="budget">16 GB 显存能跑多大 <span class="en">VRAM BUDGET</span>
+    <span class="hint">本机：RTX 4070 Ti SUPER 16 GB · 672 GB/s</span>
+  </h2>
+
+  <div class="card">
+    <p style="margin:0 0 12px;font-size:12.5px;color:#c3cbda;line-height:1.75">
+      16 GB 卡实际可用约 <b style="color:#e6e9ef">15.5 GB</b>（WDDM / WSL 会占一点）；
+      vLLM 默认 <code>--gpu-memory-utilization 0.90</code> 再预留 10%，
+      所以“权重 + KV cache + 激活/CUDA graph”的安全预算约 <b style="color:#e6e9ef">14 GB</b>。
+      经验阈值：权重 ≤ 10–11 GB 舒服，≤ 12.5 GB 能跑但 KV 很小，≥ 14 GB 基本 OOM。
+    </p>
+    <div class="budget" id="ladder"></div>
+    <div class="note" style="margin-top:12px">
+      <b>为什么 7B 是分水岭：</b>bf16 7B 权重 14.2–15.2 GB，已经吃掉全部安全预算，
+      装完权重后 KV cache 几乎为零，vLLM 大概率 OOM；只有在 int4（AWQ/GPTQ，约 4.3–4.8 GB）下才现实。
+      反过来，4B bf16 约 8.4 GB，还能留 5–6 GB 给 KV——这是 16 GB 卡上“不量化”的甜点。
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div style="font-size:12.5px;color:#dfe4ec;font-weight:600">升级路径：每次只跨一档，能力与显存一起长</div>
+    <div class="path">
+      <div class="step">
+        <div class="no">STEP 1</div><div class="sz">0.6B</div>
+        <div class="mdl">Qwen3-0.6B<br>SmolLM2-360M</div>
+        <div class="w">bf16 ≈ 1.2 GB</div>
+        <div class="judge">先验证“换模型只换 --model”，速度几乎不掉</div>
+      </div>
+      <div class="step">
+        <div class="no">STEP 2</div><div class="sz">1.7B</div>
+        <div class="mdl">SmolLM2-1.7B<br>（同代码放大 · MHA）</div>
+        <div class="w">bf16 ≈ 3.4 GB</div>
+        <div class="judge">舒适区，已经能写通顺短文</div>
+      </div>
+      <div class="step">
+        <div class="no">STEP 3</div><div class="sz">3B</div>
+        <div class="mdl">SmolLM3-3B<br>（同血统 · 64K ctx）</div>
+        <div class="w">bf16 ≈ 6.2 GB</div>
+        <div class="judge">体验跃迁最大的一档，仍留 8 GB 给 KV</div>
+      </div>
+      <div class="step">
+        <div class="no">STEP 4</div><div class="sz">4B</div>
+        <div class="mdl">Qwen3-4B<br>Gemma 3 4B</div>
+        <div class="w">bf16 ≈ 8.4 GB</div>
+        <div class="judge">16 GB 的甜点：不量化、上下文可以开到 16K+</div>
+      </div>
+      <div class="step">
+        <div class="no">STEP 5</div><div class="sz">7–8B</div>
+        <div class="mdl">Qwen2.5-7B-AWQ<br>Qwen3-8B-AWQ</div>
+        <div class="w">int4 ≈ 4.3–4.8 GB</div>
+        <div class="judge">bf16 已无可能；int4 后 decode 带宽收益明显，prefill 因反量化略慢</div>
+      </div>
+      <div class="step final">
+        <div class="no">STEP 6</div><div class="sz">14B+</div>
+        <div class="mdl">Phi-4 14B<br>Qwen3-30B-A3B</div>
+        <div class="w">bf16 29–61 GB</div>
+        <div class="judge">16 GB 到此为止，换 24 GB 卡或双卡再继续</div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">4B 甜点（16 GB 内最稳）</div>
+        <pre class="cmd">vllm serve Qwen/Qwen3-4B \
+  --max-model-len 16384 \
+  --gpu-memory-utilization 0.90</pre>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">7B 只有 int4 现实</div>
+        <pre class="cmd">vllm serve Qwen/Qwen2.5-7B-Instruct-AWQ \
+  --quantization awq \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.90</pre>
+      </div>
+    </div>
+    <p class="footline" style="margin-bottom:0">
+      其它可选项：GPT-OSS-20B 用 MXFP4 权重约 11–12 GB，16 GB 机器能跑但 KV 余量小、上下文要压到 8K 左右；
+      GPT-OSS-120B / Llama 4 Scout / DeepSeek-V3 需要服务器级显存。具体支持情况以 vLLM 的 architectures 列表为准。
+    </p>
+  </div>
+
+  <!-- ================= 6. 继续 ================= -->
+  <h2 id="next">继续阅读 <span class="en">NEXT</span>
+    <span class="hint">本页与模型结构页互链</span>
+  </h2>
+
+  <div class="links">
+    <a class="lcard big" href="/study/model">
+      <div class="lt">模型结构 →</div>
+      <div class="ld">本机 SmolLM2-135M 的逐层结构图、参数分布、真实 embedding 查表与数据流演示</div>
+      <div class="lu">/study/model</div>
+    </a>
+    <a class="lcard" href="/study">
+      <div class="lt">概览 →</div>
+      <div class="ld">实时 TTFT / ITL / 吞吐、压测、部署架构</div>
+      <div class="lu">/study</div>
+    </a>
+    <a class="lcard" href="/study/kvcache">
+      <div class="lt">KV Cache →</div>
+      <div class="ld">显存账本：page、占用率、能装多少 token</div>
+      <div class="lu">/study/kvcache</div>
+    </a>
+    <a class="lcard" href="/study/quant">
+      <div class="lt">量化 →</div>
+      <div class="ld">int4 / FP8 怎么选，为什么 decode 收益最大</div>
+      <div class="lu">/study/quant</div>
+    </a>
+  </div>
+
+  <footer>
+    <span>本机数字：<code>/study/api/model</code>（实时读取 config）</span>
+    <span>对比表：官方 model card / HF config（四舍五入）</span>
+    <span>RTX 4070 Ti SUPER 16 GB · 672 GB/s · vLLM 0.35.0 · bf16</span>
+    <span><a href="/study/model">← 模型结构</a></span>
+    <span><a href="#top">↑ 回到页首</a></span>
+  </footer>
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const GPU_BW = 672e9;      // RTX 4070 Ti SUPER: 672 GB/s 显存带宽
+  const GPU_TFLOPS = 85;     // BF16 张量算力峰值约 85 TFLOPS（稀疏前，规格值）
+  const BUDGET_GB = 14;      // 16 GB 卡扣掉 WDDM 与 vLLM 预留后的安全预算
+
+  const FALLBACK = {
+    dir: '/models/SmolLM2-135M-Instruct',
+    model_type: 'llama',
+    architectures: ['LlamaForCausalLM'],
+    dtype: 'bfloat16',
+    max_position: 8192,
+    rope_theta: 100000,
+    breakdown: {
+      total: 134515008, hidden: 576, inter: 1536, layers: 30,
+      heads: 9, kv_heads: 3, head_dim: 64, vocab: 49152,
+      tied: true, bf16_mb: 256.6
+    },
+  };
+
+  const STATE = { filter: 'all', weightBytes: 0, kvBytes: 0, ctx: 8192, total: 0 };
+  let LOCAL = null;
+  let LIVE = false;
+
+  /* ---------------- helpers ---------------- */
+  const num = (n) => Number(n).toLocaleString('en-US');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtM = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + 'B'
+                    : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M'
+                    : n >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : String(n));
+  const fmtTheta = (t) => {
+    if (!t) return '—';
+    return t.toExponential().replace('e+', 'e').replace(/e(-?)0*(\d)/, 'e$1$2');
+  };
+
+  function setText(id, txt) { const el = $(id); if (el) el.textContent = txt; }
+  function setBadge(kind) {
+    const el = $('src-badge');
+    if (!el) return;
+    el.className = 'src ' + kind;
+    el.textContent = kind === 'live' ? '● 实时 · /study/api/model'
+                    : kind === 'off' ? '○ 静态占位 · 接口未响应'
+                    : '读取 /study/api/model…';
+  }
+
+  /* ---------------- local model ---------------- */
+  function applyModel(cfg, live) {
+    LIVE = !!live;
+    const b = cfg.breakdown || FALLBACK.breakdown;
+    const total = +b.total || FALLBACK.breakdown.total;
+    const layers = +b.layers || 30;
+    const hidden = +b.hidden || 576;
+    const inter = +b.inter || 1536;
+    const heads = +b.heads || 9;
+    const kvh = +b.kv_heads || 3;
+    const hd = +b.head_dim || 64;
+    const vocab = +b.vocab || 49152;
+    const ctx = +cfg.max_position || 8192;
+    const dtype = cfg.dtype || 'bfloat16';
+    const bytesPerParam = (dtype === 'bfloat16' || dtype === 'float16') ? 2 : 4;
+    const name = String(cfg.dir || '').split('/').filter(Boolean).pop() || 'SmolLM2-135M-Instruct';
+    const attnType = heads === kvh ? 'MHA' : 'GQA';
+
+    const weightBytes = total * bytesPerParam;
+    const boundMs = weightBytes / GPU_BW * 1000;
+    const maxTps = GPU_BW / weightBytes;
+    const kvBytes = 2 * layers * kvh * hd * 2;
+    const kvFull = kvBytes * ctx;
+    const L = 2048;
+    const prefillGflop = 2 * total * L / 1e9;
+    const prefillMs = 2 * total * L / (GPU_TFLOPS * 1e12) * 1000;
+    const kvPool4G = 4 * 1024 ** 3;
+    const kvTokens = Math.floor(kvPool4G / kvBytes);
+    const kvSeqs = Math.floor(kvTokens / ctx);
+
+    STATE.total = total;
+    STATE.weightBytes = weightBytes;
+    STATE.kvBytes = kvBytes;
+    STATE.ctx = ctx;
+
+    LOCAL = {
+      name,
+      params: fmtM(total),
+      layers, hidden,
+      attn: `${attnType} ${heads}/${kvh}`,
+      ffn: `SwiGLU ${inter}`,
+      pos: `RoPE θ=${fmtTheta(cfg.rope_theta)}`,
+      ctx: num(ctx),
+      bytesGB: weightBytes / 1e9,
+    };
+
+    /* source badge */
+    setBadge(live ? 'live' : 'off');
+
+    /* hero chips */
+    const chips = [
+      `本机 · ${name}`,
+      `${LOCAL.params} 参数`,
+      `${layers} 层 · d=${hidden} · FFN ${inter}`,
+      `${attnType} ${heads} Q / ${kvh} KV · head_dim ${hd}`,
+      `vocab ${num(vocab)} · ctx ${num(ctx)}`,
+      `${dtype} · ${b.tied ? 'tied embedding' : 'untied embedding'}`,
+      'RTX 4070 Ti SUPER 16 GB · 672 GB/s',
+      'vLLM 0.35.0',
+    ];
+    $('hero-chips').innerHTML = chips.map((c) => `<span>${esc(c)}</span>`).join('');
+
+    setText('sk-layers', String(layers));
+
+    /* roofline cells */
+    const mb = (weightBytes / 1e6).toFixed(1);
+    const mib = (weightBytes / 2 ** 20).toFixed(1);
+    const cells = [
+      ['每 token 读取权重', `${mb} MB`, `2 × ${fmtM(total)} 参数 × ${bytesPerParam} B（= ${mib} MiB）`, ''],
+      ['带宽下限延迟', `${boundMs.toFixed(3)} ms`, '权重字节 ÷ 672 GB/s · 单流 batch=1 的理论下限', 'hi'],
+      ['单流吞吐上限', `${num(Math.round(maxTps))} tok/s`, '672 GB/s ÷ 权重字节 · 带宽打满时的理论上限', ''],
+      ['KV cache / token', `${num(kvBytes)} B`, `2 × ${layers} 层 × ${kvh} KV 头 × ${hd} × 2 B = ${(kvBytes / 1024).toFixed(1)} KiB`, 'hi2'],
+      ['满上下文 KV', `${(kvFull / 2 ** 20).toFixed(1)} MiB`, `${num(kvBytes)} B × ${num(ctx)} ctx`, ''],
+      ['4 GiB KV 池容量', `≈ ${(kvTokens / 10000).toFixed(1)} 万 token`, `4 GiB ÷ ${num(kvBytes)} B ≈ ${kvSeqs} 条 ${num(ctx)} 序列`, ''],
+      ['prefill FLOPs', `${prefillGflop.toFixed(0)} GFLOP`, `L = 2048：2 × N × 2048（prefill 每 token 2N）`, ''],
+      ['prefill 算力下限', `≥ ${prefillMs.toFixed(1)} ms`, `按 85 TFLOPS BF16 峰值；实际达成率通常 50–70%`, 'hi'],
+    ];
+    $('calc').innerHTML = cells.map(([l, v, f, cls]) => `
+      <div class="cell ${cls}">
+        <div class="l">${l}</div>
+        <div class="v">${v}</div>
+        <div class="f">${f}</div>
+      </div>`).join('');
+
+    setText('n-bound-mini', boundMs.toFixed(3));
+    renderTable();
+    renderLadder();
+  }
+
+  /* ---------------- model matrix ---------------- */
+  const MODEL_ROWS = [
+    {
+      name: 'SmolLM2-135M-Instruct', by: 'HuggingFace · 2024 · 本页基准', local: true,
+      group: 'small', moe: false,
+    },
+    {
+      name: 'SmolLM2-1.7B-Instruct', by: 'HuggingFace · 2024', group: 'small', moe: false,
+      params: '1.71B', layers: 24, hidden: 2048, attn: 'MHA 32/32', ffn: 'SwiGLU 8192',
+      pos: 'RoPE θ=1e5', ctx: '8,192',
+      diff: '同一套模型代码放大 12 倍；这里用 MHA（32 个 KV 头），没有 GQA',
+    },
+    {
+      name: 'SmolLM3-3B', by: 'HuggingFace · 2025', group: 'small', moe: false,
+      params: '3.08B', layers: 36, hidden: 2048, attn: 'GQA 16/4', ffn: 'SwiGLU 11008',
+      pos: 'RoPE + NoPE 交织', ctx: '64K',
+      diff: '同血统直接后代：GQA、词表 128K、上下文 64K；部分层改用 NoPE，其余不变',
+    },
+    {
+      name: 'Llama 3.2 3B', by: 'Meta · 2024', group: 'small', moe: false,
+      params: '3.21B', layers: 28, hidden: 3072, attn: 'GQA 24/8', ffn: 'SwiGLU 8192',
+      pos: 'RoPE θ=5e5', ctx: '128K',
+      diff: '更宽更深 + 128K 词表；GQA + SwiGLU + RoPE 的组合与 SmolLM2 完全一致',
+    },
+    {
+      name: 'Gemma 3 4B', by: 'Google · 2025', group: 'small', moe: false,
+      params: '≈4B', layers: 34, hidden: 2560, attn: 'GQA 8/4 · hd 256', ffn: 'GeGLU 10240',
+      pos: 'RoPE 1e4 / 1e6', ctx: '128K · SWA 1K',
+      diff: '激活换 GeGLU、head_dim 256、5:1 滑动窗口 + QK-Norm；还是同一个骨架',
+    },
+    {
+      name: 'Mistral 7B v0.3', by: 'Mistral AI · 2024', group: 'mid', moe: false,
+      params: '7.25B', layers: 32, hidden: 4096, attn: 'GQA 32/8', ffn: 'SwiGLU 14336',
+      pos: 'RoPE θ=1e6', ctx: '32K',
+      diff: '经典 dense GQA + SwiGLU，与 Llama 2 同构；v0.3 去掉滑动窗口、扩到 32K',
+    },
+    {
+      name: 'Qwen2.5-7B-Instruct', by: 'Alibaba · 2024', group: 'mid', moe: false,
+      params: '7.62B', layers: 28, hidden: 3584, attn: 'GQA 28/4', ffn: 'SwiGLU 18944',
+      pos: 'RoPE θ=1e6', ctx: '32K → YaRN 128K',
+      diff: 'dense GQA + SwiGLU；QKV 带 bias、输出不共享词表，差异只在细节',
+    },
+    {
+      name: 'Qwen3-8B', by: 'Alibaba · 2025', group: 'mid', moe: false,
+      params: '8.19B', layers: 36, hidden: 4096, attn: 'GQA 32/8 + QK-Norm', ffn: 'SwiGLU 12288',
+      pos: 'RoPE θ=1e6', ctx: '32K → YaRN 128K',
+      diff: '在注意力里加 QK-Norm；thinking 模式只改变生成长度，不改变结构',
+    },
+    {
+      name: 'Phi-4 14B', by: 'Microsoft · 2024', group: 'mid', moe: false,
+      params: '14.7B', layers: 40, hidden: 5120, attn: 'GQA 40/10', ffn: 'SwiGLU 17920',
+      pos: 'RoPE θ≈2.5e5', ctx: '16K',
+      diff: '更宽（40 层 × 5120），纯 dense，结构完全同构；上下文反而只有 16K',
+    },
+    {
+      name: 'GPT-OSS-20B', by: 'OpenAI · 2025', group: 'mid', moe: true,
+      params: '21B（激活 3.6B）', layers: 24, hidden: 2880, attn: 'GQA 64/8 + sink',
+      ffn: 'MoE 32E top-4', pos: 'RoPE θ=1.5e5 + YaRN', ctx: '128K · SWA 128',
+      diff: 'MoE + MXFP4 4.25bit 权重 + 隔层滑动窗口 128 + attention sink；骨架不变',
+    },
+    {
+      name: 'Qwen3-30B-A3B', by: 'Alibaba · 2025', group: 'mid', moe: true,
+      params: '30.5B（激活 3.3B）', layers: 48, hidden: 2048, attn: 'GQA 32/4 + QK-Norm',
+      ffn: 'MoE 128E top-8', pos: 'RoPE θ=1e6', ctx: '32K → YaRN 128K',
+      diff: 'MoE：显存按 30.5B 算，每 token 只算 3.3B；prefill / decode 两阶段不变',
+    },
+    {
+      name: 'Llama 4 Scout', by: 'Meta · 2025', group: 'large', moe: true,
+      params: '109B（激活 17B）', layers: 48, hidden: 5120, attn: 'GQA 40/8 · iRoPE',
+      ffn: 'MoE 16E + 1 共享', pos: 'iRoPE（RoPE/NoPE 交替）', ctx: '10M',
+      diff: 'MoE（top-1 + 共享专家）+ iRoPE 混入 NoPE 层 + 早期融合视觉；解码仍逐 token',
+    },
+    {
+      name: 'GPT-OSS-120B', by: 'OpenAI · 2025', group: 'large', moe: true,
+      params: '117B（激活 5.1B）', layers: 36, hidden: 2880, attn: 'GQA 64/8 + sink',
+      ffn: 'MoE 128E top-4', pos: 'RoPE θ=1.5e5 + YaRN', ctx: '128K · SWA 128',
+      diff: '与 20B 同构、只放大 MoE；MXFP4 权重让 117B 塞进单机，但 16 GB 仍然不够',
+    },
+    {
+      name: 'DeepSeek-V3 / R1', by: 'DeepSeek · 2024–25', group: 'large', moe: true,
+      params: '671B（激活 37B）', layers: 61, hidden: 7168, attn: 'MLA 128 头（KV 512+64）',
+      ffn: 'MoE 256E top-8 + 1 共享', pos: '解耦 RoPE（64 维）', ctx: '128K',
+      diff: '注意力换 MLA（KV 压成潜向量）+ 256 专家 MoE + MTP；仍是同一骨架的两阶段',
+    },
+  ];
+
+  function paramCell(s) {
+    const m = String(s).match(/^(.*?)（激活 (.*?)）$/);
+    if (m) return `<span class="pv">${esc(m[1])}</span><span class="pa">激活 ${esc(m[2])}</span>`;
+    return `<span class="pv">${esc(s)}</span>`;
+  }
+
+  function renderTable() {
+    if (!LOCAL) return;
+    const f = STATE.filter;
+    const list = MODEL_ROWS.filter((r) => {
+      if (f === 'all') return true;
+      if (f === 'moe') return r.moe;
+      return r.group === f;
+    });
+
+    $('cmpbody').innerHTML = list.map((r) => {
+      const isL = !!r.local;
+      const name = isL ? esc(LOCAL.name) : esc(r.name);
+      const by = isL ? 'HuggingFace · 2024 · 本页基准' : esc(r.by);
+      const params = isL ? LOCAL.params : r.params;
+      const layers = isL ? LOCAL.layers : r.layers;
+      const hidden = isL ? LOCAL.hidden : r.hidden;
+      const attn = isL ? LOCAL.attn : r.attn;
+      const ffn = isL ? LOCAL.ffn : r.ffn;
+      const pos = isL ? LOCAL.pos : r.pos;
+      const ctx = isL ? LOCAL.ctx : r.ctx;
+      const moe = isL ? false : r.moe;
+      const diff = isL
+        ? `本页基准：${LOCAL.layers} 层、${LOCAL.attn}、SwiGLU ${LOCAL.ffn.replace('SwiGLU ', '')}；后面所有模型都是它的放大或替换版`
+        : r.diff;
+      return `<tr class="${isL ? 'baseline' : ''}">
+        <td><div class="mname">${name}${isL ? '<span class="pill-local">本机</span>' : ''}</div>
+            <div class="mby">${by}</div></td>
+        <td class="num">${paramCell(params)}</td>
+        <td class="num">${layers}</td>
+        <td class="num">${num(hidden)}</td>
+        <td>${attn}</td>
+        <td>${ffn}</td>
+        <td class="mono">${pos}</td>
+        <td class="num">${ctx}</td>
+        <td><span class="badge ${moe ? 'yes' : 'no'}">${moe ? '是' : '否'}</span></td>
+        <td class="diff">${diff}</td>
+      </tr>`;
+    }).join('');
+
+    $('matrix-count').textContent = `${list.length} / ${MODEL_ROWS.length} 个模型`;
+  }
+
+  /* ---------------- vram ladder ---------------- */
+  const LADDER = [
+    { size: '135M', note: 'SmolLM2-135M · 当前部署', local: true, int4: null, judge: 'ok', text: '✅ 极宽松：KV 可以开很大' },
+    { size: '0.6B', note: 'Qwen3-0.6B / SmolLM2-360M', bf16: 1.2, int4: 0.4, judge: 'ok', text: '✅ 无压力' },
+    { size: '1.7B', note: 'SmolLM2-1.7B · Qwen2.5-1.5B', bf16: 3.4, int4: 1.0, judge: 'ok', text: '✅ 舒适：KV 余量充足' },
+    { size: '3B', note: 'SmolLM3-3B · Qwen2.5-3B', bf16: 6.2, int4: 1.9, judge: 'ok', text: '✅ 舒适，仍留 8 GB 给 KV' },
+    { size: '4B', note: 'Qwen3-4B · Gemma 3 4B', bf16: 8.4, int4: 2.5, judge: 'ok', text: '✅ 甜点：不量化，16K+ 上下文' },
+    { size: '7–8B', note: 'Qwen2.5-7B · Qwen3-8B', bf16: 15.2, int4: 4.5, judge: 'warn', text: '⚠️ bf16 擦边/OOM；int4 ✅' },
+    { size: '14B', note: 'Phi-4 14B', bf16: 29.4, int4: 8.5, judge: 'bad', text: '❌ bf16 不可能；int4 ⚠️ 可行但 KV 紧' },
+    { size: '21B MoE', note: 'GPT-OSS-20B · MXFP4', bf16: 11.2, int4: null, judge: 'warn', text: '⚠️ 可跑，上下文要压到 8K 左右', mxfp4: true },
+    { size: '30B MoE', note: 'Qwen3-30B-A3B', bf16: 61, int4: 17, judge: 'bad', text: '❌ 超出 14 GB 预算' },
+    { size: '109B', note: 'Llama 4 Scout', bf16: 218, int4: 60, judge: 'bad', text: '❌ 需要服务器 / 多卡' },
+    { size: '671B', note: 'DeepSeek-V3 / R1', bf16: 1342, int4: 380, judge: 'bad', text: '❌ 需要 8 卡 H100 级' },
+  ];
+
+  function renderLadder() {
+    if (!LOCAL) return;
+    const color = { ok: '#2ecc71', warn: '#f0b429', bad: '#ff6b6b' };
+    $('ladder').innerHTML = LADDER.map((r) => {
+      const gb = r.local ? LOCAL.bytesGB : r.bf16;
+      const pct = Math.max(1.5, Math.min(100, gb / BUDGET_GB * 100));
+      const wLabel = r.local ? `bf16 ${gb.toFixed(2)} GB` : (r.mxfp4 ? `MXFP4 ${gb} GB` : `bf16 ${gb} GB`);
+      const wSub = r.mxfp4 ? 'MXFP4 · 4.25 bit 权重'
+                  : r.int4 != null ? `int4 ≈ ${r.int4} GB`
+                  : r.local ? `bf16 · tied · ${LOCAL.params} 参数`
+                  : '—';
+      return `<div class="brow">
+        <div class="bname">${r.size}<small>${r.note}</small></div>
+        <div class="bw">${wLabel}<small>${wSub}</small></div>
+        <div>
+          <div class="minibar"><i style="width:${pct.toFixed(1)}%;background:${color[r.judge]}"></i></div>
+          <div class="bn">${gb <= BUDGET_GB ? `${((gb / BUDGET_GB) * 100).toFixed(0)}% of 14 GB 预算` : `超出 ${(((gb / BUDGET_GB) - 1) * 100).toFixed(0)}%`}</div>
+        </div>
+        <div class="bjudge ${r.judge}">${r.text}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------------- metrics ---------------- */
+  async function loadMetrics() {
+    const el = $('measured');
+    if (!el) return;
+    try {
+      const res = await fetch('/study/api/metrics', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const s = await res.json();
+      const itl = s && s.vllm && s.vllm.itl;
+      if (!itl || !itl.avg) throw new Error('no itl samples');
+      const avg = itl.avg * 1000;
+      const p50 = itl.p50 != null ? (itl.p50 * 1000).toFixed(2) + ' ms' : '—';
+      const eff = STATE.weightBytes / itl.avg / 1e9;
+      const ratio = (eff / 672) * 100;
+      el.innerHTML = `<b>本机实测</b>（最近窗口）：ITL 平均 <b>${avg.toFixed(2)} ms</b>、p50 ${p50}、样本 ${num(itl.count)} →
+        等效读带宽 ${eff.toFixed(1)} GB/s，只有 672 GB/s 的 ${ratio.toFixed(1)}%。
+        小模型 decode 的瓶颈是 kernel 启动与调度，不是纯显存带宽；模型越大，权重字节越多，带宽项才会主导。`;
+    } catch (e) {
+      el.innerHTML = `<b>实测不可用</b>：/study/api/metrics 未响应（页面其余内容不受影响，上面全部是规格估算值）。`;
+    }
+  }
+
+  /* ---------------- filters ---------------- */
+  document.querySelectorAll('.fbtn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach((b) => b.classList.toggle('on', b === btn));
+      STATE.filter = btn.dataset.f;
+      renderTable();
+    });
+  });
+
+  /* ---------------- hash deep link ---------------- */
+  function jumpToHash() {
+    const id = decodeURIComponent((location.hash || '').slice(1));
+    if (!id) return;
+    const el = $(id);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', jumpToHash);
+
+  /* ---------------- boot ---------------- */
+  applyModel(FALLBACK, false);
+
+  (async () => {
+    try {
+      const res = await fetch('/study/api/model', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      if (!d || !d.breakdown) throw new Error('no breakdown');
+      applyModel(d, true);
+    } catch (e) {
+      setBadge('off');
+    }
+    loadMetrics();
+    setTimeout(jumpToHash, 150);
+  })();
+})();
+</script>
+</body>
+</html>

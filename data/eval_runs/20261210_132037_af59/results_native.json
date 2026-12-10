@@ -1,0 +1,23 @@
+{
+ "results": {
+  "mmlu_pro": {
+   "name": "mmlu_pro",
+   "alias": "mmlu_pro",
+   "exact_match,native": 0.37,
+   "exact_match_stderr,native": 0.048280430818293245,
+   "sample_len": 100
+  }
+ },
+ "n-samples": {
+  "mmlu_pro": {
+   "original": 100,
+   "effective": 100
+  }
+ },
+ "configs": {
+  "mmlu_pro": {
+   "num_fewshot": 0,
+   "runner": "native"
+  }
+ }
+}

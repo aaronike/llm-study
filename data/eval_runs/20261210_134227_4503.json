@@ -1,0 +1,68 @@
+{
+ "id": "20261210_134227_4503",
+ "status": "error",
+ "created_at": "2026-12-10T13:42:27+08:00",
+ "started_at": "2026-12-10T13:42:27+08:00",
+ "finished_at": "2026-12-10T13:42:32+08:00",
+ "duration_s": 5.3,
+ "params": {
+  "task": [
+   "minerva_math"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "minerva_math",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_134227_4503",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 4.4,
+  "phase": "1/1",
+  "current_task": "minerva_math",
+  "done": null,
+  "total": null,
+  "eta_seconds": null,
+  "elapsed_seconds": 4.9,
+  "source": "estimate"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "运行失败（exit_code=1）\n    value = self.construct_mapping(node)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/yaml/constructor.py\", line 221, in construct_mapping\n    return super().construct_mapping(node, deep=deep)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/yaml/constructor.py\", line 143, in construct_mapping\n    value = self.construct_object(value_node, deep=deep)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/yaml/constructor.py\", line 100, in construct_object\n    data = constructor(self, node)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 22, in ctor\n    return _import_func_in_yml(spec, base_dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 109, in _import_func_in_yml\n    module = _load_module_with_cache(rel)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 88, in _load_module_with_cache\n    spec.loader.exec_module(module)  # type: ignore[arg-type]\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 995, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/minerva_math/utils.py\", line 25, in <module>\n    raise type(e)(\nModuleNotFoundError: `sympy`, `math_verify` and `antlr4-python3-runtime==4.11` are required for generating translation task prompt templates. Please install the required packages via pip install lm-eval[math] or pip install -e .[math]",
+ "cancel_requested": false,
+ "output_json": null,
+ "exit_code": 1
+}

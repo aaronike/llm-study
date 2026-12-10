@@ -1,0 +1,50 @@
+{
+ "id": "20261210_150629_8fab",
+ "status": "error",
+ "created_at": "2026-12-10T15:06:29+08:00",
+ "started_at": "2026-12-10T15:06:29+08:00",
+ "finished_at": "2026-12-10T15:06:31+08:00",
+ "duration_s": 1.3,
+ "params": {
+  "task": [
+   "gpqa_diamond_cot_zeroshot"
+  ],
+  "limit": 100,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）",
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": null,
+ "progress": {
+  "percent": 0.0,
+  "source": "native-loading",
+  "phase": "1/1",
+  "current_task": "gpqa_diamond_cot_zeroshot",
+  "done": null,
+  "total": null,
+  "elapsed_seconds": 0.0,
+  "eta_seconds": null
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "运行失败（exit_code=1）\n[eval_server] 2026-12-10T15:06:29+08:00 启动 native run 20261210_150629_8fab\n[eval_server] base=http://127.0.0.1:8002/v1 model=qwen3.5-0.8b thinking=False max_model_len=4096\n[warn] max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）\n[warn] native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制\n[native] 加载数据集 Idavidrein/gpqa (gpqa_diamond, gated?) …\n[native] 失败: DatasetNotFoundError: Dataset 'Idavidrein/gpqa' is a gated dataset on the Hub. Visit the dataset page at https://huggingface.co/datasets/Idavidrein/gpqa to ask for access.\n[native] Traceback (most recent call last):\n  File \"/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_server.py\", line 1817, in _native_worker\n    loaded[t] = _load_native_samples(NATIVE_TASK_KINDS[t], limit, run)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_server.py\", line 1684, in _load_native_samples\n    ds = load_dataset(\"Idavidrein/gpqa\", \"gpqa_diamond\", split=\"train\",\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/datasets/load.py\", line 1667, in load_dataset\n    builder_instance = load_dataset_builder(\n                       ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/datasets/load.py\", line 1290, in load_dataset_builder\n    dataset_module = dataset_module_factory(\n                     ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/datasets/load.py\", line 1176, in dataset_module_factory\n    raise e1 from None\n  File \"/opt/venv/lib/python3.12/site-packages/datasets/load.py\", line 1164, in dataset_module_factory\n    raise DatasetNotFoundError(message) from e\ndatasets.exceptions.DatasetNotFoundError: Dataset 'Idavidrein/gpqa' is a gated dataset on the Hub. Visit the dataset page at https://huggingface.co/datasets/Idavidrein/gpqa to ask for access.",
+ "cancel_requested": false,
+ "output_json": null,
+ "exit_code": 1
+}

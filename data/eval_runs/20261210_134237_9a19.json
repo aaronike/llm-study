@@ -1,0 +1,68 @@
+{
+ "id": "20261210_134237_9a19",
+ "status": "error",
+ "created_at": "2026-12-10T13:42:37+08:00",
+ "started_at": "2026-12-10T13:42:37+08:00",
+ "finished_at": "2026-12-10T13:52:13+08:00",
+ "duration_s": 576.6,
+ "params": {
+  "task": [
+   "global_piqa_generation"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "global_piqa_generation",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_134237_9a19",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 90.0,
+  "phase": "1/1",
+  "current_task": "global_piqa_generation",
+  "done": null,
+  "total": null,
+  "eta_seconds": null,
+  "elapsed_seconds": 575.6,
+  "source": "estimate"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "运行失败（exit_code=1）\n    ).resolve_path(url_or_filename)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/hf_file_system.py\", line 583, in resolve_path\n    repo_and_revision_exist, err = self._repo_and_revision_exist(parsed.type, parsed.id, revision)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/hf_file_system.py\", line 496, in _repo_and_revision_exist\n    self._api.repo_info(\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py\", line 89, in _inner_fn\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/hf_api.py\", line 3706, in repo_info\n    return method(\n           ^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py\", line 89, in _inner_fn\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/hf_api.py\", line 3456, in dataset_info\n    hf_raise_for_status(r)\n  File \"/opt/venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py\", line 1007, in hf_raise_for_status\n    raise _format(HfHubHTTPError, message, response) from e\nhuggingface_hub.errors.HfHubHTTPError: (Request ID: Root=1-6b1a3e0b-49ef1cad786e9f58635813ae;8efa5e3d-ed04-482e-a6c8-b242cef6cb72)\n429 Too Many Requests: you have reached your 'api' rate limit.\nRetry after 4 seconds (0/10000 requests remaining in current 300s window).\nUrl: https://hf-mirror.com/api/datasets/mrlbenchmarks/global-piqa-nonparallel/revision/7394a871c9257746234b2f189bc585734862aa18.\nWe had to rate limit you, you hit the quota of 10000 api requests per 5 minutes period. Enable \"Higher Hub rate limits\" in your organization's Network Security settings (https://huggingface.co/organizations/ci-org/settings/network-security) to get higher limits. See https://huggingface.co/docs/hub/rate-limits",
+ "cancel_requested": false,
+ "output_json": null,
+ "exit_code": 1
+}

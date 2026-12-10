@@ -1,0 +1,72 @@
+name: Snapshot live data (self-hosted runner)
+
+# 可选工作流：定时把「实时数据」导出为 docs/data/*.json 并提交回 main，
+# 让 GitHub Pages 的静态快照保持新鲜。
+#
+# ⚠️ 为什么必须用 self-hosted runner：
+#    本项目的 live 数据来自本机 127.0.0.1 上的 gateway(:8000) 与 eval_server(:8010)，
+#    GitHub 托管的 runner 在云端，访问不到这些服务，只能拿到连接失败。
+#    因此本工作流只能运行在「装有模型、服务和本仓库的这台机器」上注册的 runner。
+#
+# 启用步骤（一次性）：
+#    1. 在本机安装 GitHub Actions Runner，注册到本仓库：
+#       仓库 Settings -> Actions -> Runners -> New self-hosted runner（按提示执行）。
+#    2. 保证 :8000 gateway 与 :8010 eval_server 正在运行。
+#    3. 确认 runner 上有 python（Windows）或 python3（WSL/Linux），且能执行
+#       deploy/export_static.py（纯标准库，无第三方依赖）。
+#    4. 默认 cron 为每小时第 17 分钟；不想自动跑可以点 Actions 里手动 workflow_dispatch，
+#       或把 on.schedule 注释掉。
+#
+# 说明：本工作流提交的是 docs/data/ 与 docs/index.html，提交后会自动触发 pages.yml 重新部署。
+#       脚本在服务不可达时会保留旧 data 并 skip，不会破坏现有静态站。
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    # Windows runner（本机）；若改用 WSL runner，改成 [self-hosted, Linux] 并调整下面命令。
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure live services are reachable
+        shell: pwsh
+        run: |
+          foreach ($u in @('http://127.0.0.1:8000/health', 'http://127.0.0.1:8010/api/health')) {
+            try {
+              $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 $u
+              Write-Host "$u -> $($r.StatusCode)"
+            } catch {
+              Write-Error "$u 不可达，本次跳过快照（保留旧 docs/data）。"
+              exit 1
+            }
+          }
+
+      - name: Export static snapshots into docs/data
+        shell: pwsh
+        run: python deploy\export_static.py
+
+      - name: Commit and push if changed
+        shell: pwsh
+        run: |
+          git config user.name  "llm-study-snapshot-bot"
+          git config user.email "llm-study-snapshot@users.noreply.github.com"
+          git add docs/data docs/index.html
+          if (git diff --cached --quiet) {
+            Write-Host "no changes, skip commit"
+            exit 0
+          }
+          git commit -m "chore: refresh static snapshots"
+          git push

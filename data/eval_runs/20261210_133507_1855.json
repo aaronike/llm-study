@@ -1,0 +1,127 @@
+{
+ "id": "20261210_133507_1855",
+ "status": "done",
+ "created_at": "2026-12-10T13:35:07+08:00",
+ "started_at": "2026-12-10T13:35:07+08:00",
+ "finished_at": "2026-12-10T13:35:40+08:00",
+ "duration_s": 33.2,
+ "params": {
+  "task": [
+   "ifeval"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "ifeval",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_133507_1855",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "ifeval",
+  "done": 50,
+  "total": 50,
+  "eta_seconds": 0,
+  "elapsed_seconds": 32.6,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "ifeval": {
+    "prompt_level_strict_acc,none": 0.58,
+    "prompt_level_strict_acc_stderr,none": 0.07050835816716038,
+    "inst_level_strict_acc,none": 0.6447368421052632,
+    "prompt_level_loose_acc,none": 0.6,
+    "prompt_level_loose_acc_stderr,none": 0.06998542122237651,
+    "inst_level_loose_acc,none": 0.6447368421052632
+   }
+  },
+  "n_samples": {
+   "ifeval": {
+    "original": 541,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_133507_1855/qwen3.5-0.8b/results_2026-12-10T13-35-39.682654.json"
+ },
+ "comparison": [
+  {
+   "task": "ifeval",
+   "name": "IFEval",
+   "metric": "prompt_level_strict_acc",
+   "metric_filter": "none",
+   "score": 58.0,
+   "official_task": "IFEval",
+   "official_score": 91.5,
+   "official_source": null,
+   "delta": -33.5,
+   "samples": 50,
+   "category": "Instruction Following",
+   "comparability": "direct",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "ifeval",
+   "name": "IFEval",
+   "metric": "prompt_level_strict_acc",
+   "metric_filter": "none",
+   "score": 58.0,
+   "matched": true,
+   "official_task": "IFEval",
+   "official_score": 91.5,
+   "official_source": null,
+   "delta": -33.5,
+   "samples": 50,
+   "category": "Instruction Following",
+   "comparability": "direct",
+   "all_metrics": {
+    "prompt_level_strict_acc": 58.0,
+    "prompt_level_strict_acc_stderr": 7.05,
+    "inst_level_strict_acc": 64.47,
+    "prompt_level_loose_acc": 60.0,
+    "prompt_level_loose_acc_stderr": 7.0,
+    "inst_level_loose_acc": 64.47
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_133507_1855/qwen3.5-0.8b/results_2026-12-10T13-35-39.682654.json",
+ "exit_code": 0
+}

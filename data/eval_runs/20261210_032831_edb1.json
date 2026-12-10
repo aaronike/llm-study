@@ -1,0 +1,98 @@
+{
+ "id": "20261210_032831_edb1",
+ "status": "done",
+ "created_at": "2026-12-10T03:28:31+08:00",
+ "started_at": "2026-12-10T03:28:31+08:00",
+ "finished_at": "2026-12-10T03:28:46+08:00",
+ "duration_s": 15.0,
+ "params": {
+  "task": [
+   "ceval-valid"
+  ],
+  "limit": 6,
+  "num_fewshot": 0,
+  "batch_size": 2,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "temperature=0,max_gen_toks=256",
+  "model_base": "http://127.0.0.1:8001/v1",
+  "warnings": [
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8001/v1",
+  "model_name": "qwen3.5-9b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 2304
+ },
+ "command": null,
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "ceval-valid",
+  "done": 6,
+  "total": 6,
+  "elapsed_seconds": 15.0,
+  "source": "done",
+  "eta_seconds": null
+ },
+ "result": {
+  "results": {
+   "ceval-valid": {
+    "acc,native": 0.5,
+    "acc_stderr,native": 0.2041241452319315
+   }
+  },
+  "n_samples": {
+   "ceval-valid": {
+    "original": 6,
+    "effective": 6
+   }
+  },
+  "path": "eval_runs/20261210_032831_edb1/results_native.json"
+ },
+ "comparison": [
+  {
+   "task": "ceval-valid",
+   "name": "C-Eval",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 50.0,
+   "official_task": "C-Eval",
+   "official_score": 88.2,
+   "delta": -38.2,
+   "samples": 6,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "ceval-valid",
+   "name": "C-Eval",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 50.0,
+   "matched": true,
+   "official_task": "C-Eval",
+   "official_score": 88.2,
+   "delta": -38.2,
+   "samples": 6,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "all_metrics": {
+    "acc[native]": 50.0,
+    "acc_stderr[native]": 20.41
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_032831_edb1/results_native.json",
+ "exit_code": 0
+}

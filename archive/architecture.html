@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地 vLLM 部署架构</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1c2029; --line: #262b35;
+    --text: #e6e9ef; --muted: #8b93a3; --accent: #4c8dff;
+    --green: #2ecc71; --amber: #f0b429; --red: #ff6b6b; --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  header.top { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 32px; }
+  header.top h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: .3px; }
+  header.top .sub { color: var(--muted); font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px 11px; font-size: 12px; color: var(--muted);
+    margin-right: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px rgba(46,204,113,.6); }
+  .dot.off { background: var(--red); }
+
+  h2 { font-size: 17px; margin: 44px 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 3px; height: 16px; background: var(--accent); border-radius: 2px; }
+  h2 .en { color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: 1px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px 20px;
+  }
+
+  /* ---------- diagram ---------- */
+  .diagram { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .zone {
+    border: 1px dashed var(--line); border-radius: 14px;
+    padding: 16px 16px 14px; position: relative; background: rgba(255,255,255,.012);
+  }
+  .zone.windows { border-color: #2f3a4d; }
+  .zone.wsl     { border-color: #2b4a3d; }
+  .zone.gpu     { border-color: #4a3b2b; }
+  .zlabel {
+    font-size: 11px; letter-spacing: .6px;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .node {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 15px; display: flex; align-items: center; gap: 14px;
+  }
+  .node + .node { margin-top: 0; }
+  .node .icon { font-size: 18px; width: 22px; text-align: center; opacity: .9; }
+  .node .body { flex: 1; min-width: 0; }
+  .node .nt { font-weight: 600; font-size: 13.5px; }
+  .node .nd { color: var(--muted); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  .node .pid { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .node.hl { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(76,141,255,.25) inset; }
+  .node.gpu-node { border-color: #6b4f2a; background: linear-gradient(180deg, #241d14, #1c1811); }
+
+  .conn { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
+  .conn .line { width: 2px; height: 16px; background: var(--line); }
+  .conn .chip {
+    font-size: 11px; color: var(--muted); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .conn .arrow { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--line); }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: .4px; }
+  tr:last-child td { border-bottom: 0; }
+  code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    background: #12151b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px;
+  }
+  .k { color: var(--muted); }
+  .v { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+
+  /* ---------- steps ---------- */
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+  ol.steps li {
+    counter-increment: s; position: relative; padding: 0 0 18px 44px;
+    border-left: 1px solid var(--line); margin-left: 12px;
+  }
+  ol.steps li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: -13px; top: -2px;
+    width: 25px; height: 25px; border-radius: 50%; background: var(--panel2);
+    border: 1px solid var(--line); color: var(--accent);
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
+  }
+  ol.steps .st { font-weight: 600; font-size: 13.5px; }
+  ol.steps .sd { color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- meter ---------- */
+  .meter { height: 10px; border-radius: 6px; background: #12151b; overflow: hidden; display: flex; border: 1px solid var(--line); }
+  .meter span { display: block; height: 100%; }
+  .m-vllm { background: linear-gradient(90deg, #2f6fd0, #4c8dff); }
+  .m-other { background: linear-gradient(90deg, #7a5a2a, #b8863b); }
+  .m-free { background: #1d2229; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+  .note {
+    border-left: 3px solid var(--amber); background: rgba(240,180,41,.06);
+    border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 13px; color: #d8dde6;
+  }
+  .note b { color: var(--amber); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+
+  pre {
+    background: #12151b; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.7;
+    font-family: ui-monospace, Consolas, monospace; margin: 0; color: #cbd3e1;
+  }
+  pre .c { color: #5d6675; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>本地 vLLM 部署架构</h1>
+  <div class="sub">
+    <span class="badge"><span class="dot" id="dot"></span><span id="status">检测中…</span></span>
+    <span class="badge">模型 <span id="model" class="v">—</span></span>
+    <span class="badge">上下文 <span id="ctx" class="v">—</span></span>
+    <span class="badge">快照 2026-12-09 19:41</span>
+  </div>
+</header>
+
+<!-- ============ 全景 ============ -->
+<h2>全景图 <span class="en">OVERVIEW</span></h2>
+<div class="card">
+<div class="diagram">
+
+  <div class="zone windows">
+    <div class="zlabel">Windows 11 专业版 26200 · i7-14700KF · 63.8 GB RAM</div>
+    <div class="node">
+      <div class="icon">🌐</div>
+      <div class="body">
+        <div class="nt">浏览器（Chrome / Edge）</div>
+        <div class="nd">http://localhost:8080</div>
+      </div>
+      <div class="pid">用户态</div>
+    </div>
+  </div>
+
+  <div class="conn">
+    <div class="line"></div>
+    <div class="chip">localhost:8080 → WSL NAT 端口转发</div>
+    <div class="line"></div>
+    <div class="arrow"></div>
+  </div>
+
+  <div class="zone wsl">
+    <div class="zlabel">WSL2 · Ubuntu 24.04 LTS · 内核 5.15.167.4-microsoft-standard-WSL2</div>
+
+    <div class="node">
+      <div class="icon">💬</div>
+      <div class="body">
+        <div class="nt">chat_ui.py — 网页 + 同源代理</div>
+        <div class="nd">:8080 · GET / 返回 HTML · POST /api/chat 转发</div>
+      </div>
+      <div class="pid">pid 928 · 22 MB</div>
+    </div>
+
+    <div class="conn">
+      <div class="line"></div>
+      <div class="chip">POST /v1/chat/completions（127.0.0.1:8000）</div>
+      <div class="line"></div>
+      <div class="arrow"></div>
+    </div>
+
+    <div class="node hl">
+      <div class="icon">⚙️</div>
+      <div class="body">
+        <div class="nt">vLLM 0.35.0 — OpenAI 兼容推理服务</div>
+        <div class="nd">:8000 · FastAPI · V1 Engine · 25 条路由</div>
+      </div>
+      <div class="pid">pid 325 · 1.3 GB</div>
+    </div>
+
+    <div class="conn">
+      <div class="line"></div>
+      <div class="chip">EngineCore · tokenizer → scheduler → model runner</div>
+      <div class="line"></div>
+      <div class="arrow"></div>
+    </div>
+
+    <div class="node">
+      <div class="icon">🧠</div>
+      <div class="body">
+        <div class="nt">SmolLM2-135M-Instruct</div>
+        <div class="nd">0.25 GiB 权重 · bf16 · FlashAttention 2 · KV cache 4.39 GiB</div>
+      </div>
+      <div class="pid">/models</div>
+    </div>
+
+    <div class="conn">
+      <div class="line"></div>
+      <div class="chip">torch 2.14.0+cu130 · CUDA 13 · cuDNN</div>
+      <div class="line"></div>
+      <div class="arrow"></div>
+    </div>
+
+    <div class="node">
+      <div class="icon">🔌</div>
+      <div class="body">
+        <div class="nt">GPU 直通层</div>
+        <div class="nd">/dev/dxg + /usr/lib/wsl/lib/libcuda.so.1</div>
+      </div>
+      <div class="pid">内核态</div>
+    </div>
+  </div>
+
+  <div class="conn">
+    <div class="line"></div>
+    <div class="chip">dxgkrnl ↔ NVIDIA 内核驱动 621.47（PCIe）</div>
+    <div class="line"></div>
+    <div class="arrow"></div>
+  </div>
+
+  <div class="zone gpu">
+    <div class="zlabel">物理 GPU</div>
+    <div class="node gpu-node">
+      <div class="icon">🎛️</div>
+      <div class="body">
+        <div class="nt">NVIDIA GeForce RTX 4070 Ti SUPER</div>
+        <div class="nd">16 GB GDDR6X · Ada (sm_89) · 驱动 621.47 / CUDA UMD 13.5</div>
+      </div>
+      <div class="pid">PCIe 4.0</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============ 为什么这么分层 ============ -->
+<h2>为什么是这套分层 <span class="en">RATIONALE</span></h2>
+<div class="grid2">
+  <div class="card">
+    <div class="nt" style="font-weight:600;margin-bottom:6px">vLLM 只支持 Linux</div>
+    <div style="color:var(--muted);font-size:13px">
+      官方 wheel 仅发布 <code>manylinux</code> 版本，Windows 上没有原生支持。要在 Windows 上用，
+      WSL2 是唯一既能跑 Linux 二进制、又能拿到近乎原生 CUDA 性能的方式。
+    </div>
+  </div>
+  <div class="card">
+    <div class="nt" style="font-weight:600;margin-bottom:6px">GPU 不经模拟</div>
+    <div style="color:var(--muted);font-size:13px">
+      WSL2 通过 <code>/dev/dxg</code> 把 CUDA 调用直通到 Windows 驱动，没有虚拟 GPU 层。
+      WSL 内 <code>nvidia-smi</code> 与宿主看到的是同一块卡、同一份显存。
+    </div>
+  </div>
+</div>
+
+<!-- ============ 组件清单 ============ -->
+<h2>组件清单 <span class="en">COMPONENTS</span></h2>
+<div class="card" style="padding:6px 4px">
+<table>
+  <tr><th>层</th><th>组件</th><th>版本 / 规格</th><th>位置</th></tr>
+  <tr><td>宿主</td><td>Windows 11 专业版</td><td>Build 26200 · 63.8 GB RAM</td><td>—</td></tr>
+  <tr><td>虚拟化</td><td>WSL2</td><td>2.4.13.0 · 内核 5.15.167.4</td><td>—</td></tr>
+  <tr><td>发行版</td><td>Ubuntu 24.04 LTS</td><td>Python 3.12.3 · 28 vCPU · 31 GB RAM</td><td><code>C:\wsl\Ubuntu-24.04</code></td></tr>
+  <tr><td>运行时</td><td>Python venv</td><td>9.4 GB（含全部 CUDA 依赖）</td><td><code>/opt/venv</code></td></tr>
+  <tr><td>框架</td><td>vLLM</td><td>0.35.0 · torch 2.14.0+cu130</td><td><code>/opt/venv</code></td></tr>
+  <tr><td>模型</td><td>SmolLM2-135M-Instruct</td><td>135M 参数 · bf16 · 269 MB</td><td><code>/models/</code></td></tr>
+  <tr><td>前端</td><td>chat_ui.py</td><td>单文件 · 仅标准库 · 22 MB RSS</td><td><code>wsl-setup/</code></td></tr>
+  <tr><td>硬件</td><td>RTX 4070 Ti SUPER</td><td>16 GB · sm_89</td><td>PCIe</td></tr>
+</table>
+</div>
+
+<!-- ============ 端口 ============ -->
+<h2>端口与进程 <span class="en">PORTS</span></h2>
+<div class="card" style="padding:6px 4px">
+<table>
+  <tr><th>端口</th><th>进程</th><th>PID</th><th>监听</th><th>职责</th></tr>
+  <tr><td><code>8000</code></td><td>vllm serve</td><td class="v">325</td><td class="v">0.0.0.0</td><td>OpenAI 兼容 API + 管理接口</td></tr>
+  <tr><td><code>8080</code></td><td>chat_ui.py</td><td class="v">928</td><td class="v">0.0.0.0</td><td>网页 UI + 同源代理（规避 CORS）</td></tr>
+</table>
+</div>
+
+<!-- ============ 请求时序 ============ -->
+<h2>一次对话的完整路径 <span class="en">REQUEST FLOW</span></h2>
+<div class="card">
+<ol class="steps">
+  <li>
+    <div class="st">浏览器发起请求</div>
+    <div class="sd"><code>POST http://localhost:8080/api/chat</code>，body 为 <code>{messages, max_tokens, temperature}</code></div>
+  </li>
+  <li>
+    <div class="st">chat_ui.py 做同源转发</div>
+    <div class="sd">不改语义，直接以 <code>urllib</code> 发往 <code>127.0.0.1:8000/v1/chat/completions</code>。因为同源，浏览器不会触发 CORS 预检</div>
+  </li>
+  <li>
+    <div class="st">vLLM 前端校验</div>
+    <div class="sd">FastAPI + pydantic 校验请求；解析 <code>model</code>、采样参数，套用 chat template</div>
+  </li>
+  <li>
+    <div class="st">分词</div>
+    <div class="sd">tokenizer 把消息渲染成 prompt，本例 53 个 token；<code>/tokenize</code> 可单独验证</div>
+  </li>
+  <li>
+    <div class="st">V1 引擎调度</div>
+    <div class="sd">EngineCore 组装 batch → prefill（并行处理整段 prompt）→ decode（逐 token 循环），启用前缀缓存与 chunked prefill</div>
+  </li>
+  <li>
+    <div class="st">GPU 执行</div>
+    <div class="sd">FlashAttention 2 + CUDA Graphs 在 sm_89 上执行，KV 常驻显存 4.39 GiB</div>
+  </li>
+  <li>
+    <div class="st">采样与组装</div>
+    <div class="sd">logits → 采样 → detokenize，按 OpenAI 格式返回，带 <code>system_fingerprint: vllm-0.35.0-*</code></div>
+  </li>
+  <li>
+    <div class="st">回流到页面</div>
+    <div class="sd">代理原样返回 JSON，前端渲染气泡并显示 <code>finish_reason</code>、token 数与耗时</div>
+  </li>
+</ol>
+</div>
+
+<!-- ============ 显存 ============ -->
+<h2>显存预算 <span class="en">VRAM</span></h2>
+<div class="card">
+  <div class="meter">
+    <span class="m-vllm" style="width:29.4%" title="vLLM 预留 4.8 GB"></span>
+    <span class="m-other" style="width:33.8%" title="其他进程约 5.4 GB"></span>
+    <span class="m-free" style="width:36.8%" title="空闲约 5.9 GB"></span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#4c8dff"></i>vLLM 预留 4.8 GB（<code>--gpu-memory-utilization 0.30</code>）</span>
+    <span><i style="background:#b8863b"></i>其他进程 ≈5.4 GB（含游戏 <code>yysls</code>）</span>
+    <span><i style="background:#1d2229;border:1px solid #262b35"></i>空闲 ≈5.9 GB</span>
+  </div>
+  <div style="margin-top:16px;color:var(--muted);font-size:12.5px">
+    vLLM 预留的 4.8 GB 内部再分为：权重 <b>0.25 GiB</b> + KV cache <b>4.39 GiB</b> + 激活与临时缓冲。
+    上下文上限 2048，足够 135M 模型；换更大模型时需同步调高 <code>--max-model-len</code> 与显存比例。
+  </div>
+</div>
+
+<div class="note" style="margin-top:14px">
+  <b>注意：</b>实测吞吐 38–49 tok/s 偏低，原因是 <code>yysls.exe</code>（燕云十六声）长期占用 94% GPU，
+  WDDM 抢占调度把每个 CUDA kernel 的提交延迟拉高到约 0.74 ms（正常约 10 µs）。关闭游戏后重测会显著提升。
+</div>
+
+<!-- ============ API 面 ============ -->
+<h2>vLLM 暴露的接口 <span class="en">API SURFACE</span></h2>
+<div class="card" style="padding:6px 4px">
+<table>
+  <tr><th>类别</th><th>路由</th></tr>
+  <tr><td>OpenAI 兼容</td><td><code>/v1/models</code> <code>/v1/chat/completions</code> <code>/v1/completions</code> <code>/v1/responses</code> <code>/v1/embeddings</code>*</td></tr>
+  <tr><td>Anthropic 兼容</td><td><code>/v1/messages</code> <code>/v1/messages/count_tokens</code></td></tr>
+  <tr><td>vLLM 扩展</td><td><code>/tokenize</code> <code>/detokenize</code> <code>/health_generate</code> <code>/generative_scoring</code> <code>/version</code></td></tr>
+  <tr><td>运维 / 云集成</td><td><code>/health</code> <code>/metrics</code> <code>/load</code> <code>/ping</code> <code>/invocations</code> <code>/scale_elastic_ep</code></td></tr>
+</table>
+</div>
+<div style="color:var(--muted);font-size:12px;margin-top:8px">
+  * 是否需要 embedding 接口取决于所加载模型的任务类型；当前为纯生成模型，故无。完整列表见
+  <a href="http://localhost:8000/docs" style="color:var(--accent)">http://localhost:8000/docs</a>。
+</div>
+
+<!-- ============ 运维 ============ -->
+<h2>运维命令 <span class="en">OPERATIONS</span></h2>
+<div class="grid2">
+<pre><span class="c"># 启动全部服务</span>
+wsl -d Ubuntu-24.04 -u root -- \
+  bash &lt;workspace&gt;\wsl-setup\start-all.sh
+
+<span class="c"># 状态</span>
+curl http://localhost:8000/health
+curl http://localhost:8080/health</pre>
+
+<pre><span class="c"># 日志</span>
+wsl -d Ubuntu-24.04 -u root -- tail -f /root/vllm.log
+wsl -d Ubuntu-24.04 -u root -- tail -f /root/ui.log
+
+<span class="c"># 停止</span>
+wsl -d Ubuntu-24.04 -u root -- pkill -f 'vllm serve'
+wsl -d Ubuntu-24.04 -u root -- pkill -f chat_ui</pre>
+</div>
+
+<!-- ============ 落地过程 ============ -->
+<h2>构建过程与代价 <span class="en">BUILD</span></h2>
+<div class="card" style="padding:6px 4px">
+<table>
+  <tr><th>步骤</th><th>动作</th><th>耗时 / 体积</th></tr>
+  <tr><td>1</td><td>下载 Ubuntu 24.04 WSL 根文件系统并校验 SHA256</td><td>356 MB · 8 s</td></tr>
+  <tr><td>2</td><td><code>wsl --import</code> 注册发行版（无需管理员权限）</td><td>7.4 s · 0.98 GB</td></tr>
+  <tr><td>3</td><td>apt 换 USTC 源，装 python3-venv / pip</td><td>~26 s</td></tr>
+  <tr><td>4</td><td>pip 装 vLLM 0.35.0（走清华源）</td><td>~5 min · 9.4 GB</td></tr>
+  <tr><td>5</td><td>从 hf-mirror 拉模型权重</td><td>13 s · 269 MB</td></tr>
+  <tr><td>6</td><td>vLLM 冷启动（加载权重 + torch.compile + CUDA Graph 捕获）</td><td>~90 s</td></tr>
+</table>
+</div>
+
+<!-- ============ 限制 ============ -->
+<h2>已知限制 <span class="en">LIMITATIONS</span></h2>
+<div class="card">
+  <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.9">
+    <li><b style="color:var(--text)">模型能力：</b>135M 参数在中文上基本是复读与拼接，属模型规模决定，与链路无关。</li>
+    <li><b style="color:var(--text)">GPU 争抢：</b>游戏占卡时吞吐下降一个量级，且 vLLM 启动要求预留显存，游戏占满会直接启动失败。</li>
+    <li><b style="color:var(--text)">网络：</b>HuggingFace 直连不通，必须用 <code>HF_ENDPOINT=https://hf-mirror.com</code>；PyPI 直连慢，走国内镜像。</li>
+    <li><b style="color:var(--text)">持久化：</b>WSL 重启后服务不会自启，需手动跑 <code>start-all.sh</code>；也没有做开机自启与鉴权。</li>
+    <li><b style="color:var(--text)">单实例：</b>tensor_parallel=1，未做多卡/多副本；<code>--max-model-len 2048</code> 偏保守。</li>
+  </ul>
+</div>
+
+<footer>
+  由 DeepSeek Harness 于本机会话中搭建并验证 · vLLM 0.35.0 · Ubuntu 24.04 on WSL2 ·
+  <a href="/" style="color:var(--accent)">← 返回对话页</a>
+</footer>
+
+</div>
+
+<script>
+const dot = document.getElementById('dot');
+const status = document.getElementById('status');
+
+async function refresh() {
+  try {
+    const h = await fetch('/health');
+    if (!h.ok) throw new Error('bad');
+    const m = await (await fetch('/api/models')).json();
+    const info = m.data[0];
+    document.getElementById('model').textContent = info.id;
+    document.getElementById('ctx').textContent = info.max_model_len;
+    dot.className = 'dot on';
+    status.textContent = '服务在线';
+  } catch (e) {
+    dot.className = 'dot off';
+    status.textContent = '服务离线';
+  }
+}
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

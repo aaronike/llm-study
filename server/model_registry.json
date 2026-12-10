@@ -1,0 +1,49 @@
+{
+  "models": [
+    {
+      "name": "qwen3.5-9b",
+      "port": 8001,
+      "path": "/models/Qwen3.5-9B",
+      "label": "Qwen3.5-9B",
+      "launch": {
+        "ctx": 2048,
+        "gpu_util": 0.90,
+        "kv_cache_memory": 1200000000,
+        "quantization": "fp8_per_tensor",
+        "trust_remote_code": true,
+        "extra_args": ["-cc", "{\"cudagraph_mode\":\"PIECEWISE\",\"mode\":\"NONE\",\"cudagraph_capture_sizes\":[1]}"],
+        "note": "16GB 卡上 FP8 才能装下；ctx 2048 是可用上限"
+      }
+    },
+    {
+      "name": "qwen3.5-0.8b",
+      "port": 8002,
+      "path": "/models/Qwen3.5-0.8B",
+      "label": "Qwen3.5-0.8B",
+      "launch": {
+        "ctx": 4096,
+        "gpu_util": 0.18,
+        "kv_cache_memory": 600000000,
+        "quantization": null,
+        "trust_remote_code": true,
+        "extra_args": [],
+        "note": "bf16 原生精度"
+      }
+    },
+    {
+      "name": "nemotron-3.5-bolt-e2b",
+      "port": 8003,
+      "path": "/models/Nemotron-3.5-Bolt-E2B-BF16",
+      "label": "Nemotron-3.5-Bolt-E2B",
+      "launch": {
+        "ctx": 4096,
+        "gpu_util": 0.62,
+        "kv_cache_memory": 1000000000,
+        "quantization": null,
+        "trust_remote_code": true,
+        "extra_args": [],
+        "note": "Gemma4 架构，多模态；官方建议 chat 模板 + thinking"
+      }
+    }
+  ]
+}

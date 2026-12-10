@@ -1,0 +1,44 @@
+# ============================================================
+# llm-study/.gitignore
+# 注意：docs/ 是 GitHub Pages 的发布目录，docs/data/ 与
+# docs/assets/runtime.js 是静态站的数据与逻辑，必须提交，禁止忽略。
+# ============================================================
+
+# ---- 运行时产物与日志（保留 JSON 数据，不保留日志） ----
+data/logs/
+data/eval_runs/**/*.log
+*.pid
+
+# ---- 静态导出产物（旧版 export_static.py 的输出目录） ----
+site/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# ---- 临时文件 / 备份 ----
+*.tmp
+*.bak*
+*.orig
+*.rej
+*.swp
+*~
+
+# ---- 操作系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 本地覆盖（可选，放个人脚本/密钥，永不提交） ----
+.env
+.env.local
+
+# ---- 调试中间产物（下划线前缀：页面抽脚本/一次性分析，不入库） ----
+scripts/tools/_*
+# 浏览器 DOM/截图验证产物（页面静态化回归用，不入库）
+scripts/tools/chrome-test/

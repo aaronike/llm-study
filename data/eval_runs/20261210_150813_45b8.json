@@ -1,0 +1,113 @@
+{
+ "id": "20261210_150813_45b8",
+ "status": "done",
+ "created_at": "2026-12-10T15:08:13+08:00",
+ "started_at": "2026-12-10T15:08:13+08:00",
+ "finished_at": "2026-12-10T15:08:35+08:00",
+ "duration_s": 21.0,
+ "params": {
+  "task": [
+   "winogrande"
+  ],
+  "limit": 50,
+  "num_fewshot": null,
+  "batch_size": 4,
+  "apply_chat_template": false,
+  "thinking": false,
+  "runner": "lm_eval_completions",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/completions,num_concurrent=4,max_length=4096,timeout=1800,tokenizer=Qwen/Qwen3.5-9B,tokenizer_backend=huggingface",
+  "--tasks",
+  "winogrande",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_150813_45b8",
+  "--limit",
+  "50",
+  "--gen_kwargs",
+  "max_gen_toks=256"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "winogrande",
+  "done": 100,
+  "total": 100,
+  "eta_seconds": 0,
+  "elapsed_seconds": 20.6,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "winogrande": {
+    "acc,none": 0.64,
+    "acc_stderr,none": 0.06857142857142857
+   }
+  },
+  "n_samples": {
+   "winogrande": {
+    "original": 1267,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_150813_45b8/qwen3.5-0.8b/results_2026-12-10T15-08-34.554126.json"
+ },
+ "comparison": [
+  {
+   "task": "winogrande",
+   "name": "Winogrande",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 64.0,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "winogrande",
+   "name": "Winogrande",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 64.0,
+   "matched": true,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "all_metrics": {
+    "acc": 64.0,
+    "acc_stderr": 6.86
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_150813_45b8/qwen3.5-0.8b/results_2026-12-10T15-08-34.554126.json",
+ "exit_code": 0
+}

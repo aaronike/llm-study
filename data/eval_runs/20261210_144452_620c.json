@@ -1,0 +1,101 @@
+{
+ "id": "20261210_144452_620c",
+ "status": "done",
+ "created_at": "2026-12-10T14:44:52+08:00",
+ "started_at": "2026-12-10T14:44:52+08:00",
+ "finished_at": "2026-12-10T14:46:10+08:00",
+ "duration_s": 77.7,
+ "params": {
+  "task": [
+   "mmlu"
+  ],
+  "limit": 100,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8003/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）",
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8003/v1",
+  "model_name": "nemotron-3.5-bolt-e2b",
+  "tokenizer": null,
+  "max_model_len": 4096
+ },
+ "command": null,
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "mmlu",
+  "done": 100,
+  "total": 100,
+  "elapsed_seconds": 77.7,
+  "source": "done",
+  "eta_seconds": null
+ },
+ "result": {
+  "results": {
+   "mmlu": {
+    "acc,native": 0.57,
+    "acc_stderr,native": 0.04950757517794625
+   }
+  },
+  "n_samples": {
+   "mmlu": {
+    "original": 100,
+    "effective": 100
+   }
+  },
+  "path": "eval_runs/20261210_144452_620c/results_native.json"
+ },
+ "comparison": [
+  {
+   "task": "mmlu",
+   "name": "MMLU (经典 5-shot)",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 57.0,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 100,
+   "category": "Classic",
+   "comparability": "extra",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "mmlu",
+   "name": "MMLU (经典 5-shot)",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 57.0,
+   "matched": true,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 100,
+   "category": "Classic",
+   "comparability": "extra",
+   "all_metrics": {
+    "acc[native]": 57.0,
+    "acc_stderr[native]": 4.95
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_144452_620c/results_native.json",
+ "exit_code": 0
+}

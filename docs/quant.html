@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study/quant · FP8 量化覆盖与逐层漂移 · vLLM 控制台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;padding:0 22px;height:52px;background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+         border-bottom:1px solid var(--line);padding-bottom:16px}
+  h1{font-size:22px;margin:0}
+  h1 .sub{color:var(--muted);font-weight:400;font-size:14px}
+  header .chips{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+  .chip{font-size:11px;color:var(--muted);border:1px solid var(--line);
+        background:var(--panel);border-radius:999px;padding:2px 10px;
+        font-family:ui-monospace,Consolas,monospace}
+  .chip.good{color:var(--green);border-color:rgba(46,204,113,.35)}
+  .chip.warn{color:var(--amber);border-color:rgba(240,180,41,.35)}
+
+  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  h3{font-size:13px;margin:20px 0 8px;color:var(--text);font-weight:600}
+  h3 .en{color:var(--muted);font-size:10.5px;font-weight:400;letter-spacing:.8px;margin-left:6px}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px;display:flex;gap:5px;align-items:center}
+  .kpi .val{font-size:21px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+  .kpi.warn .val{color:var(--amber)} .kpi.bad .val{color:var(--red)}
+  .kpi.good .val{color:var(--green)} .kpi.acc .val{color:var(--accent)}
+
+  .verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media(max-width:980px){.verdicts{grid-template-columns:1fr}}
+  .verdict{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+           padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+  .verdict .q{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .verdict .q b{color:var(--text);font-size:13px;font-weight:600}
+  .verdict .q .ico{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+                   font-size:11px;background:rgba(76,141,255,.14);color:var(--accent);flex:none}
+  .verdict .a{font-size:12.5px;color:#cfd5e0;line-height:1.65}
+  .verdict .a b{color:var(--text)}
+  .verdict .a .hl{color:var(--amber)}
+  .verdict .a .good{color:var(--green)}
+  .verdict .a .bad{color:var(--red)}
+  .verdict .tag{margin-top:auto;font-size:11px;font-family:ui-monospace,Consolas,monospace;
+                color:var(--muted);border-top:1px dashed var(--line);padding-top:7px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card + .card{margin-top:12px}
+  .card .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .card .hd b{font-size:13px}
+  .card .hd .m{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .card .hd .r{margin-left:auto;font-size:11px;color:var(--muted)}
+
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;background:var(--panel2)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:rgba(76,141,255,.045)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+  td.mono,.mono{font-family:ui-monospace,Consolas,monospace}
+  td.dim{color:var(--muted)}
+  table.btable td:nth-child(2),table.btable td:nth-child(4){white-space:normal;min-width:185px}
+  tr.hl td{background:rgba(240,180,41,.07)}
+  .yes{color:var(--green);font-weight:600}
+  .no{color:var(--muted)}
+  .tagged{display:inline-block;font-size:10.5px;border-radius:6px;padding:1px 7px;
+          font-family:ui-monospace,Consolas,monospace;border:1px solid var(--line)}
+  .tagged.g{color:var(--green);border-color:rgba(46,204,113,.35);background:rgba(46,204,113,.08)}
+  .tagged.a{color:var(--amber);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.08)}
+  .tagged.b{color:var(--accent);border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.08)}
+  .tagged.p{color:var(--purple);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;color:#d8dde6;margin-top:10px}
+  .note b{color:var(--amber)}
+  .note.ok{border-left-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.ok b{color:var(--green)}
+  .note.info{border-left-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.info b{color:var(--accent)}
+
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
+       background:rgba(255,255,255,.045);border:1px solid var(--line);
+       border-radius:5px;padding:1px 5px;color:#dbe2ee}
+  pre.cmd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.62;
+          background:#0c0e12;border:1px solid var(--line);border-radius:9px;
+          padding:11px 13px;overflow-x:auto;color:#cfd6e2;margin:8px 0 2px;position:relative}
+  pre.cmd .c{color:#66708a} pre.cmd .k{color:var(--accent)}
+  pre.cmd .s{color:var(--green)} pre.cmd .a{color:var(--amber)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid-2-1{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+  @media(max-width:980px){.grid2,.grid3,.grid-2-1{grid-template-columns:1fr}}
+
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px 8px}
+  .chartbox .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .chartbox .hd b{font-size:13px}
+  .chartbox .hd .m{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .chartbox .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:5px 0 2px}
+  .chartbox .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  svg.chart{width:100%;display:block}
+  svg.chart text{font-family:ui-monospace,Consolas,monospace;fill:var(--muted)}
+
+  .minibars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+  .minibar{display:grid;grid-template-columns:132px 1fr 58px;gap:9px;align-items:center;font-size:11.5px}
+  .minibar .l{color:var(--muted)}
+  .minibar .bar{background:#12151b;border:1px solid var(--line);border-radius:5px;height:13px;overflow:hidden}
+  .minibar .bar i{display:block;height:100%;border-radius:4px}
+  .minibar .v{text-align:right;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--text)}
+
+  .step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+           font-size:11px;font-weight:600;background:rgba(76,141,255,.14);color:var(--accent);
+           border:1px solid rgba(76,141,255,.35);font-family:ui-monospace,Consolas,monospace}
+  .step .b{flex:1;min-width:0}
+  .step .b .t{font-size:12.5px;font-weight:600;margin-bottom:3px}
+  .step .b .d{font-size:12px;color:#c4cbd7;line-height:1.65}
+  .step .b .d b{color:var(--text)}
+  .step .b pre.cmd{margin:7px 0 3px}
+
+  .greedy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  @media(max-width:880px){.greedy{grid-template-columns:1fr}}
+  .gbox{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  .gbox .gl{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;
+            font-family:ui-monospace,Consolas,monospace;margin-bottom:4px}
+  .gbox .gt{font-size:12.5px;line-height:1.6;color:#dbe2ee}
+  .gbox .gt .same{color:var(--muted)}
+  .gbox .gt .diff{color:var(--amber);background:rgba(240,180,41,.1);border-radius:4px;padding:0 2px}
+  .gbox .gs{font-size:10.5px;color:var(--muted);margin-top:5px;font-family:ui-monospace,Consolas,monospace}
+  .gbox.bad .gt .diff{color:var(--red);background:rgba(255,107,107,.1)}
+
+  footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:11.5px;display:flex;gap:18px;flex-wrap:wrap;line-height:1.8}
+  footer a{color:var(--accent);text-decoration:none}
+  a{color:var(--accent)}
+  .src{font-size:11.5px;color:var(--muted);line-height:1.85}
+  .src b{color:#c4cbd7;font-weight:500}
+  .src .mono{font-size:11px;color:#b9c2d2}
+  .kv{display:grid;grid-template-columns:118px 1fr;gap:4px 12px;font-size:12px;margin-top:6px}
+  .kv .k{color:var(--muted)}
+  .kv .v{color:#cfd6e2}
+  .tiny{font-size:11px;color:var(--muted)}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant" class="active">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <h1>/study/quant <span class="sub">FP8 量化覆盖 · 混合精度 · 逐层漂移</span></h1>
+  <div class="chips">
+    <span class="chip">SmolLM2-135M-Instruct</span>
+    <span class="chip">vLLM 0.35.0</span>
+    <span class="chip">fp8_per_tensor_static</span>
+    <span class="chip good">120 / 122 linear 已量化</span>
+  </div>
+</header>
+
+<!-- ================= KPI ================= -->
+<div class="kpis" style="margin-top:16px">
+  <div class="kpi" title="30 层 × 4 个 fused linear 模块 = 120；embed_tokens / lm_head 保持 bf16">
+    <div class="lbl">量化覆盖</div>
+    <div class="val acc">120<small>/122</small></div>
+    <div class="sub">30 层 × 4 modules</div>
+  </div>
+  <div class="kpi good" title="embed_tokens 与 lm_head 共享同一份权重（tied embedding），RMSNorm 等非线性层全部不量化">
+    <div class="lbl">bf16 保留参数</div>
+    <div class="val good">28.31<small>M</small></div>
+    <div class="sub">embed + tied lm_head</div>
+  </div>
+  <div class="kpi" title="106.17M 个量化参数 fp8 + 28.31M embed bf16">
+    <div class="lbl">权重体积</div>
+    <div class="val">163<small>MB</small></div>
+    <div class="sub">269 → 163 MB · −39.5%</div>
+  </div>
+  <div class="kpi warn" title="每层 4 个 fused 模块各自的 per-tensor FP8 E4M3 权重量化误差（‖q−w‖/‖w‖）">
+    <div class="lbl">权重相对误差</div>
+    <div class="val warn">2.65<small>%</small></div>
+    <div class="sub">层间仅 2.63 – 2.66%</div>
+  </div>
+  <div class="kpi warn" title="W8A8 部署对应形态（权重 FP8 + 激活动态 per-token FP8）在 258 token 固定文本上的平均 KL">
+    <div class="lbl">logits KL(base‖fp8)</div>
+    <div class="val warn">2.28e-2</div>
+    <div class="sub">仅权重 1.60e-2</div>
+  </div>
+  <div class="kpi warn" title="W8A8：argmax 一致率；仅权重 FP8 为 93.8%">
+    <div class="lbl">top-1 一致率</div>
+    <div class="val warn">93.0<small>%</small></div>
+    <div class="sub">top-5 4.51 / 5</div>
+  </div>
+</div>
+
+<!-- ================= 结论 ================= -->
+<h2>结论 <span class="en">VERDICT</span>
+  <span class="hint">CPU 实测 + vLLM 0.35 源码/启动日志 · 无 GPU 占用</span>
+</h2>
+
+<div class="verdicts">
+  <div class="verdict">
+    <div class="q"><span class="ico">A</span><b>是不是量化了所有层？</b></div>
+    <div class="a">
+      <b class="hl">不是。</b>只量化 <b>120 / 122</b> 个 linear 模块 = 每层 4 个 fused 模块
+      <span class="mono">qkv_proj · o_proj · gate_up_proj · down_proj</span>。
+      <b>embed_tokens</b> 与 <b>lm_head</b> 保持 bf16；本模型 <span class="hl">tied embedding</span>，
+      lm_head 没有独立参数。全部 <b>RMSNorm / RoPE / softmax / 残差</b>不量化。
+    </div>
+    <div class="tag">证据：/root/vllm-fp8.log 12-10 01:37</div>
+  </div>
+  <div class="verdict">
+    <div class="q"><span class="ico">B</span><b>能否混合精度？</b></div>
+    <div class="a">
+      <b class="good">能，且当前部署无需重建 checkpoint。</b>vLLM 0.35 在线量化支持
+      <span class="mono">--quantization-config '{"ignore":[…]}</span> 按层/按模块跳过；
+      需要不同量化格式混用时用 <span class="mono">targets</span>。
+      持久化的 per-module 混合方案用 <b>compressed-tensors</b>（<span class="mono">format=mixed-precision</span>）
+      或 ModelOpt <span class="mono">modelopt_mixed</span>。
+      <span class="good">实测保留 L29/L8/L12/L9/L19 五层 bf16，KL 2.28e-2 → 1.38e-2（↓39.7%）。</span>
+    </div>
+    <div class="tag">在线 ignore / targets 已在本机解析验证</div>
+  </div>
+  <div class="verdict">
+    <div class="q"><span class="ico">C</span><b>逐层差异显著吗？</b></div>
+    <div class="a">
+      <b>输出级差异显著，但不按层号单调：</b>W8A8 逐层输出相对漂移 <b>0.71% – 8.26%</b>，
+      末层 <b class="hl">L29 最敏感（8.26%）</b>；而权重级误差几乎恒定（2.63–2.66%）。
+      关键坑：<b class="bad">逐层漂移排序 ≠ 保留 bf16 的收益排序</b>
+      （Spearman ρ≈0.06），L12/L11 漂移最小却收益排第 3/7 ——选层必须 leave-one-out 实测。
+    </div>
+    <div class="tag">30 层 leave-one-out · CPU 14s</div>
+  </div>
+</div>
+
+<!-- ================= A. 覆盖 ================= -->
+<h2 id="coverage">A · 量化覆盖了哪些模块 <span class="en">COVERAGE</span>
+  <span class="hint">120 / 122 · 106.17M 参数走 FP8</span>
+</h2>
+
+<div class="card">
+  <div class="tw">
+  <table>
+    <thead><tr>
+      <th>模块</th><th class="num">数量</th><th class="num">每层/每个参数量</th>
+      <th class="num">合计参数量</th><th>是否量化</th><th>量化方式 / 说明</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">model.layers.*.self_attn.qkv_proj</td><td class="num">30</td>
+        <td class="num">552,960</td><td class="num">16.59 M</td>
+        <td><span class="yes">✔</span> <span class="tagged b">fp8</span></td>
+        <td class="dim">fused q/k/v，fp8_e4m3 per-tensor static，Cutlass W8A8</td>
+      </tr>
+      <tr>
+        <td class="mono">model.layers.*.self_attn.o_proj</td><td class="num">30</td>
+        <td class="num">331,776</td><td class="num">9.95 M</td>
+        <td><span class="yes">✔</span> <span class="tagged b">fp8</span></td>
+        <td class="dim">同上</td>
+      </tr>
+      <tr>
+        <td class="mono">model.layers.*.mlp.gate_up_proj</td><td class="num">30</td>
+        <td class="num">1,769,472</td><td class="num">53.08 M</td>
+        <td><span class="yes">✔</span> <span class="tagged b">fp8</span></td>
+        <td class="dim">fused gate/up，fp8_e4m3 per-tensor static</td>
+      </tr>
+      <tr>
+        <td class="mono">model.layers.*.mlp.down_proj</td><td class="num">30</td>
+        <td class="num">884,736</td><td class="num">26.54 M</td>
+        <td><span class="yes">✔</span> <span class="tagged b">fp8</span></td>
+        <td class="dim">同上</td>
+      </tr>
+      <tr style="border-top:1px solid var(--line)">
+        <td class="mono">model.embed_tokens</td><td class="num">1</td>
+        <td class="num">28,311,552</td><td class="num">28.31 M</td>
+        <td><span class="no">✘</span> <span class="tagged">bf16</span></td>
+        <td class="dim">vLLM 日志：<span class="mono">unquantized [w=bfloat16]</span></td>
+      </tr>
+      <tr>
+        <td class="mono">lm_head</td><td class="num">1</td>
+        <td class="num">0 独立</td><td class="num">—</td>
+        <td><span class="no">✘</span> <span class="tagged">bf16</span></td>
+        <td class="dim"><b>tied</b>：共享 <span class="mono">embed_tokens.weight</span>，没有独立 head 参数</td>
+      </tr>
+      <tr>
+        <td class="mono">RMSNorm ×61（含 final norm）</td><td class="num">61</td>
+        <td class="num">576</td><td class="num">0.035 M</td>
+        <td><span class="no">✘</span> <span class="tagged">f32/bf16</span></td>
+        <td class="dim">元素级归一化，不走 GEMM，vLLM 不做量化</td>
+      </tr>
+      <tr>
+        <td class="mono">RoPE / softmax / 残差 / SiLU</td><td class="num">—</td>
+        <td class="num">—</td><td class="num">—</td>
+        <td><span class="no">✘</span> <span class="tagged">f32/bf16</span></td>
+        <td class="dim">非线性/元素级算子，保持原精度</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note info" style="margin-top:12px">
+    <b>“122 个 linear”怎么来的：</b>120 个被量化的真实 linear + vLLM 后端统计里把
+    <span class="mono">model.embed_tokens</span> 与 <span class="mono">lm_head</span> 也归入 linear 类（2 个，
+    保持 bf16）。由于 <b>tied embedding</b>，这两者其实是同一份参数，因此<b>独立参数张量只有 121 个</b>；
+    量化后权重 269 MB → 163 MB（全模型 −39.5%，linear 权重 −50%）。
+  </div>
+  <div class="src" style="margin-top:10px">
+    <b>日志原文（/root/vllm-fp8.log）：</b><br>
+    <span class="mono">Quantizing 120 layers of types: mlp.down_proj: 30 (from linear: fp8_per_tensor_static); mlp.gate_up_proj: 30; self_attn.o_proj: 30; self_attn.qkv_proj: 30</span><br>
+    <span class="mono">linear | 2 | unquantized [w=bfloat16] | model.embed_tokens, lm_head</span><br>
+    <span class="mono">linear | 120 | CutlassFP8ScaledMMLinearKernel | model.layers.[0-29].self_attn.{o_proj,qkv_proj}, model.layers.[0-29].mlp.{down_proj,gate_up_proj}</span>
+  </div>
+</div>
+
+<!-- ================= B. 混合精度 ================= -->
+<h2 id="mixed">B · 混合精度可行路径 <span class="en">MIXED PRECISION</span>
+  <span class="hint">vLLM 0.35 · 在线配置 / 离线 checkpoint / W4A16</span>
+</h2>
+
+<div class="card">
+  <div class="tw">
+  <table class="btable">
+    <thead><tr>
+      <th>方案</th><th>怎么配（本模型可直接用）</th><th>新 ckpt</th>
+      <th>粒度 · 代价 · 限制</th><th>本模型实测精度</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><b>现状：全层在线 FP8</b><br><span class="tiny">当前 :8002 的形态</span></td>
+        <td class="mono">--quantization fp8_per_tensor</td>
+        <td><span class="no">否</span></td>
+        <td class="dim">整模型 120 个 linear；速度/显存最好，本模型质量有可见漂移</td>
+        <td><span class="tagged a">KL 2.28e-2</span> <span class="tagged a">top-1 93.0%</span></td>
+      </tr>
+      <tr class="hl">
+        <td><b>在线 FP8 + 按层排除</b><br><span class="tiny">推荐先落地</span></td>
+        <td class="mono">--quantization fp8_per_tensor<br>
+            --quantization-config<br>
+            &nbsp;'{"ignore":["model.layers.29.*", …]}'</td>
+        <td><span class="no">否</span></td>
+        <td class="dim">层 / 模块（fused 名或 shard 名）；top5 层 +17.7 MB 权重；只能整模块跳过，tied lm_head 不参与 FP8</td>
+        <td><span class="tagged g">top5 层：KL 1.38e-2（↓39.7%）</span><br>
+            <span class="tagged g">top3 层：1.64e-2（↓28%）</span></td>
+      </tr>
+      <tr>
+        <td><b>在线 targets（多格式混用）</b></td>
+        <td class="mono">--quantization online<br>
+            --quantization-config<br>
+            &nbsp;'{"targets":{<br>
+            &nbsp;"re:.*self_attn\\.qkv_proj": "fp8_per_tensor",<br>
+            &nbsp;"re:.*mlp\\.down_proj": "fp8_per_block"}}'</td>
+        <td><span class="no">否</span></td>
+        <td class="dim">任意层可指定不同 scheme；未命中的层保持 bf16；targets 与 linear/moe 互斥，一层只能命中一个 pattern</td>
+        <td class="dim">本机已验证 CLI / 配置可解析（未逐一测精度）</td>
+      </tr>
+      <tr>
+        <td><b>compressed-tensors 混合 ckpt</b><br><span class="tiny">llm-compressor 产线方案</span></td>
+        <td class="mono">config_groups + ignore → save_compressed<br>
+            vllm serve &lt;ckpt&gt;（自动识别 mixed-precision）</td>
+        <td><span class="tagged a">是</span> ~163 MB</td>
+        <td class="dim">任意 per-module / config_group；需 GPU 校准/量化、版本耦合，可跨框架复用</td>
+        <td class="dim">本机无 GPU 尚未产出；schema 已用 compressed-tensors 0.20.1 验证</td>
+      </tr>
+      <tr>
+        <td><b>ModelOpt mixed</b><br><span class="tiny">modelopt_mixed / MIXED_PRECISION</span></td>
+        <td class="mono">--quantization modelopt_mixed<br>（quantized_layers 逐层指定<br>FP8 / NVFP4 / INT8）</td>
+        <td><span class="tagged a">是</span></td>
+        <td class="dim">逐层、逐算法；需 nvidia-modelopt + NVIDIA GPU PTQ；135M 小模型上投入产出比低</td>
+        <td class="dim">未实测；vLLM 0.35 已注册该 method</td>
+      </tr>
+      <tr>
+        <td><b>W4A16（INT4 RTN 估算）</b></td>
+        <td class="mono">llm-compressor W4A16 group-64<br>或 --quantization nvfp4_weight_only</td>
+        <td><span class="tagged a">是</span> ~110 MB</td>
+        <td class="dim">权重 4-bit、激活 16-bit；必须 GPTQ/AWQ/act-order + 校准后再评，显存最省但风险最高</td>
+        <td><span class="tagged p" style="color:var(--red)">KL 0.370 · top-1 68.2%</span><br><span class="tiny">naive RTN，不可接受</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note" style="margin-top:12px">
+    <b>版本细节：</b>vLLM 0.35 里 <code>--quantization fp8</code> 只作为<b>在线量化的 deprecated 别名</b>
+    存在（日志会提示“use <code>--quantization fp8_per_tensor</code>”，随后等价改写）；
+    离线 <code>fp8</code> checkpoint 的 <code>Fp8Config</code> 才支持
+    <code>ignored_layers / modules_to_not_convert</code>。
+    <b>在线 <code>ignore</code> 只对在线量化生效</b>，它不会改动 checkpoint 自身的 ignore 策略。
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+  <div class="card">
+    <div class="hd"><b>B1 · 在线按层排除：唯一要改的是启动参数</b><span class="r">无需重新量化</span></div>
+    <pre class="cmd"><span class="c"># 保留 leave-one-out 实测收益最高的 5 层为 bf16</span>
+<span class="k">vllm</span> serve /models/SmolLM2-135M-Instruct \
+  <span class="k">--served-model-name</span> smollm2-135m-fp8-mixed \
+  <span class="k">--port</span> 8002 --max-model-len 2048 \
+  <span class="k">--gpu-memory-utilization</span> 0.15 \
+  <span class="k">--quantization</span> fp8_per_tensor \
+  <span class="k">--quantization-config</span> <span class="s">'{"ignore":[
+      "model.layers.29.*","model.layers.8.*",
+      "model.layers.12.*","model.layers.9.*",
+      "model.layers.19.*"]}'</span></pre>
+    <div class="note ok" style="margin-top:10px">
+      <b>已验证（CPU，无 engine）：</b><code>resolve_quantization_config("fp8_per_tensor", {"ignore": …})</code>
+      保留 ignore 列表；<code>should_ignore_layer()</code> 对
+      <code>model.layers.29.self_attn.qkv_proj</code> 等真实 fused 名称返回 True，
+      支持 <b>exact / <code>re:</code> 正则 / fnmatch</b>（<code>model.layers.*.mlp.down_proj</code>）。
+      日志应显示 <b>100 层</b>被量化（120 − 5×4）。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><b>B2 · 哪些层值得保留 bf16：判据与实测</b><span class="r">KL / 字节</span></div>
+    <div class="minibars">
+      <div class="minibar"><span class="l">qkv 全部 bf16（30 模块）</span>
+        <span class="bar"><i style="width:62%;background:linear-gradient(90deg,#2f6fd0,#4c8dff)"></i></span>
+        <span class="v">↓21.9%</span></div>
+      <div class="minibar"><span class="l">gate_up 全部 bf16（30）</span>
+        <span class="bar"><i style="width:48%;background:linear-gradient(90deg,#2f6fd0,#4c8dff)"></i></span>
+        <span class="v">↓16.8%</span></div>
+      <div class="minibar"><span class="l">o_proj 全部 bf16（30）</span>
+        <span class="bar"><i style="width:7%;background:var(--muted)"></i></span>
+        <span class="v">↓2.5%</span></div>
+      <div class="minibar"><span class="l">down 全部 bf16（30）</span>
+        <span class="bar"><i style="width:6%;background:var(--red)"></i></span>
+        <span class="v" style="color:var(--red)">↑3.5%</span></div>
+      <div class="minibar"><span class="l">首层+末层（8 模块）</span>
+        <span class="bar"><i style="width:13%;background:var(--muted)"></i></span>
+        <span class="v">↓4.6%</span></div>
+      <div class="minibar"><span class="l">LOO top5 层（20 模块）</span>
+        <span class="bar"><i style="width:100%;background:linear-gradient(90deg,#1f9d55,#2ecc71)"></i></span>
+        <span class="v" style="color:var(--green)">↓39.7%</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>判据（按可信度排序）：</b><br>
+      ① <b>不要用权重误差排序</b> —— 2.63–2.66%，四类模块几乎一样，没有区分度；<br>
+      ② <b>逐层输出漂移</b>可作廉价粗筛（30 层 × 1 次前向，CPU 秒级），但 ρ≈0.06，不能直接当选层依据；<br>
+      ③ <b>leave-one-out ΔKL 是实测判据</b>：把该层 4 个模块保持 bf16 再前向一次，CPU 上 30 层共 14s；
+      按 ΔKL/字节 排序选层（<code>quant_drift.py</code> 已内置）；<br>
+      ④ 模块类型上 <b>qkv 最划算</b>（16.6MB → ↓21.9%KL），<b>down/o 单独保留不值得</b>；<br>
+      ⑤ 组合实测：top3 层（+10.6MB）↓28.0%，top5 层（+17.7MB）↓39.7%，top10 层（+35.4MB）↓47.2%——收益递减。
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="hd"><b>B3 · 离线检查点方案（要 per-module 粒度时的产线做法）</b>
+    <span class="m">compressed-tensors 0.20.1 / llm-compressor</span></div>
+  <div class="grid2">
+    <div>
+      <h3>① llm-compressor 产出 mixed-precision checkpoint<span class="en">RECIPE</span></h3>
+      <pre class="cmd"><span class="k">from</span> llmcompressor <span class="k">import</span> oneshot
+<span class="k">from</span> llmcompressor.modifiers.quantization <span class="k">import</span> QuantizationModifier
+
+recipe = QuantizationModifier(
+  ignore=[<span class="s">"lm_head"</span>, <span class="s">"re:.*layers\\.(8|9|12|19|29)\\..*"</span>],
+  config_groups={
+    <span class="s">"fp8_group"</span>: {
+      <span class="s">"targets"</span>: [<span class="s">"Linear"</span>],
+      <span class="s">"weights"</span>: {<span class="s">"num_bits"</span>: 8, <span class="s">"type"</span>: <span class="s">"float"</span>,
+                   <span class="s">"strategy"</span>: <span class="s">"tensor"</span>, <span class="s">"symmetric"</span>: True,
+                   <span class="s">"dynamic"</span>: False},
+      <span class="s">"input_activations"</span>: {<span class="s">"num_bits"</span>: 8, <span class="s">"type"</span>: <span class="s">"float"</span>,
+                   <span class="s">"strategy"</span>: <span class="s">"tensor"</span>, <span class="s">"symmetric"</span>: True,
+                   <span class="s">"dynamic"</span>: True}}})
+oneshot(model=model, recipe=recipe, dataset=<span class="s">"..."</span>,
+        num_calibration_samples=…)
+model.save_pretrained(out, save_compressed=True)</pre>
+      <div class="note info" style="margin-top:8px">
+        <b>schema 已在本机验证：</b><code>compressed_tensors.quantization.QuantizationConfig</code>
+        能解析 <code>format="mixed-precision"</code> + <code>config_groups</code> + <code>ignore</code>（正则）。
+        vLLM 侧加载：<code>vllm serve &lt;out&gt;</code>（config.json 里
+        <code>quant_method=compressed-tensors</code>，自动识别；也可显式
+        <code>--quantization compressed-tensors</code>）。
+      </div>
+    </div>
+    <div>
+      <h3>② ModelOpt MIXED_PRECISION<span class="en">VLLM 0.35 已注册</span></h3>
+      <pre class="cmd"><span class="c"># config.json / hf_quant_config.json</span>
+{
+  <span class="s">"quantization"</span>: {
+    <span class="s">"quant_algo"</span>: <span class="s">"MIXED_PRECISION"</span>,
+    <span class="s">"quantized_layers"</span>: {
+      <span class="s">"model.layers.0.self_attn.q_proj"</span>: {<span class="s">"quant_algo"</span>: <span class="s">"FP8"</span>},
+      <span class="s">"model.layers.29.mlp.down_proj"</span>: <span class="s">"FP8"</span>,
+      <span class="s">"model.layers.8…"</span>: <span class="s">"W4A16_NVFP4"</span>
+    }}}
+<span class="c"># 加载：逐层按 quantized_layers 选算法，未列出的层保持 bf16</span>
+<span class="k">vllm</span> serve &lt;modelopt-ckpt&gt; --quantization modelopt_mixed</pre>
+      <div class="note" style="margin-top:8px">
+        <b>适合谁：</b>已有 NVIDIA ModelOpt 工具链、需要 FP8/NVFP4/INT8 在同一模型里逐层混用的产线。
+        对本部署（135M 小模型 + 单卡）<b>投入产出比低</b>，且需 GPU 侧 PTQ；本机未安装 modelopt 未实测，
+        仅确认 vLLM 0.35 注册了 <code>modelopt_mixed / modelopt / modelopt_fp4 / modelopt_int8</code>。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="hd"><b>B4 · W4A16 的实测警示</b><span class="m">naive RTN · int4 group-64 · 权重 4-bit + 激活 bf16</span></div>
+  <div class="grid-2-1">
+    <div class="tw">
+      <table>
+        <thead><tr><th>配置</th><th class="num">权重量化误差</th><th class="num">logits KL</th>
+          <th class="num">top-1 一致</th><th class="num">logits 相对误差</th><th class="num">greedy 首分歧</th></tr></thead>
+        <tbody>
+          <tr><td>在线 FP8 W8A8（部署对应）</td><td class="num">2.65%</td><td class="num">2.28e-2</td>
+            <td class="num">93.0%</td><td class="num">8.82%</td><td class="num">token 4</td></tr>
+          <tr><td>仅权重 FP8</td><td class="num">2.65%</td><td class="num">1.60e-2</td>
+            <td class="num">93.8%</td><td class="num">6.56%</td><td class="num">token 18</td></tr>
+          <tr><td>仅激活 FP8（权重 bf16）</td><td class="num">—</td><td class="num">1.05e-2</td>
+            <td class="num">94.2%</td><td class="num">5.50%</td><td class="num">token 10</td></tr>
+          <tr class="hl"><td>W4A16 naive RTN g64</td><td class="num">11.31%</td><td class="num" style="color:var(--red)">3.70e-1</td>
+            <td class="num" style="color:var(--red)">68.2%</td><td class="num" style="color:var(--red)">37.65%</td><td class="num">token 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="note" style="margin-top:0">
+        <b>结论：</b>朴素 RTN INT4（无 GPTQ/AWQ、无 act-order）在 135M 小模型上<b>不可接受</b>：
+        greedy 第 1 个 token 就分叉，top-1 只剩 68%。W4A16 只有在
+        <b>GPTQ/AWQ/act-order + 校准</b>后才有讨论价值；即便如此也必须用本页同样的
+        LOO/回归流程实测后再上。显存收益确实大：整模型 163 MB(fp8) → 110 MB(int4)。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= C. 逐层漂移 ================= -->
+<h2 id="drift">C · 逐层漂移实测 <span class="en">PER-LAYER DRIFT</span>
+  <span class="hint">258 token 固定文本 · float32 CPU · 真 E4M3 舍入</span>
+</h2>
+
+<div class="chartbox">
+  <div class="hd">
+    <b>每层输出相对漂移 ‖Δh‖/‖h‖（%）</b>
+    <span class="m">柱 = W8A8 · 折线 = 仅权重 / 仅激活</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:linear-gradient(180deg,#5b9bff,#2f6fd0)"></i>W8A8（权重+激活 FP8，部署对应）</span>
+    <span><i style="background:#8b93a3"></i>仅权重 FP8（激活 bf16）</span>
+    <span><i style="background:#a78bfa"></i>仅激活 FP8（权重 bf16）</span>
+    <span><i style="background:rgba(240,180,41,.9)"></i>LOO 收益 top5 层</span>
+  </div>
+  <div id="chart-layers"></div>
+</div>
+
+<div class="grid-2-1" style="margin-top:12px">
+  <div class="chartbox">
+    <div class="hd"><b>逐层 leave-one-out：该层 4 个模块保持 bf16 后 KL 下降（%）</b>
+      <span class="m">正值=有帮助 · 负值=噪声/抵消</span></div>
+    <div id="chart-loo"></div>
+    <div class="tiny" style="margin:2px 0 6px">
+      30 次前向 = CPU 14 秒。<b>L29 单独保留即让 KL 下降 19.4%</b>；L12（输出漂移仅 0.73%、排名倒数第 2）
+      却能让 KL 下降 10.1%——这正是“漂移排序不能替代收益排序”的直接证据。
+    </div>
+  </div>
+  <div class="chartbox">
+    <div class="hd"><b>漂移 vs 收益</b><span class="m">Spearman ρ ≈ 0.06</span></div>
+    <div id="chart-scatter"></div>
+    <div class="tiny" style="margin:2px 0 6px">
+      横轴=逐层输出漂移(%)，纵轴=保持该层 bf16 后 KL 下降(%)。若漂移能代表收益，点应沿右上方向排列；
+      实际上几乎无相关（ρ=0.063 / symKL 0.044 / logits 误差 0.034）。
+    </div>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+  <div class="card">
+    <div class="hd"><b>按输出漂移排序 top-10</b><span class="r">W8A8</span></div>
+    <div class="tw"><table>
+      <thead><tr><th class="num">#</th><th class="num">层</th><th class="num">输出 rel_err</th>
+        <th class="num">cos</th><th class="num">该层 bf16 的 KL 下降</th><th class="num">收益排名</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="num">1</td><td class="num">L29</td><td class="num">8.26%</td><td class="num">0.996698</td><td class="num" style="color:var(--green)">19.4%</td><td class="num">1</td></tr>
+        <tr><td class="num">2</td><td class="num">L28</td><td class="num">5.74%</td><td class="num">0.998416</td><td class="num" style="color:var(--green)">2.9%</td><td class="num">16</td></tr>
+        <tr><td class="num">3</td><td class="num">L10</td><td class="num">5.20%</td><td class="num">0.998647</td><td class="num" style="color:var(--green)">2.5%</td><td class="num">17</td></tr>
+        <tr><td class="num">4</td><td class="num">L9</td><td class="num">4.98%</td><td class="num">0.998761</td><td class="num" style="color:var(--green)">9.6%</td><td class="num">4</td></tr>
+        <tr><td class="num">5</td><td class="num">L8</td><td class="num">4.54%</td><td class="num">0.998970</td><td class="num" style="color:var(--green)">12.6%</td><td class="num">2</td></tr>
+        <tr><td class="num">6</td><td class="num">L7</td><td class="num">4.47%</td><td class="num">0.999002</td><td class="num" style="color:var(--red)">−0.9%</td><td class="num">25</td></tr>
+        <tr><td class="num">7</td><td class="num">L6</td><td class="num">4.32%</td><td class="num">0.999068</td><td class="num" style="color:var(--green)">5.7%</td><td class="num">10</td></tr>
+        <tr><td class="num">8</td><td class="num">L5</td><td class="num">4.05%</td><td class="num">0.999179</td><td class="num" style="color:var(--red)">−4.1%</td><td class="num">28</td></tr>
+        <tr><td class="num">9</td><td class="num">L0</td><td class="num">3.88%</td><td class="num">0.999268</td><td class="num" style="color:var(--red)">−1.0%</td><td class="num">26</td></tr>
+        <tr><td class="num">10</td><td class="num">L4</td><td class="num">3.84%</td><td class="num">0.999265</td><td class="num" style="color:var(--green)">5.7%</td><td class="num">9</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tiny" style="margin-top:6px">ΔKL 为“仅保留该层 bf16”相对全层 FP8 的 KL 变化（负=KL 变小=有帮助）。</div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><b>按 bf16 收益排序 top-10</b><span class="r">leave-one-out 实测</span></div>
+    <div class="tw"><table>
+      <thead><tr><th class="num">#</th><th class="num">层</th><th class="num">KL 下降</th>
+        <th class="num">symKL 下降</th><th class="num">输出漂移</th><th class="num">漂移排名</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="num">1</td><td class="num">L29</td><td class="num" style="color:var(--green)">19.4%</td><td class="num">18.8%</td><td class="num">8.26%</td><td class="num">1</td></tr>
+        <tr><td class="num">2</td><td class="num">L8</td><td class="num" style="color:var(--green)">12.6%</td><td class="num">11.9%</td><td class="num">4.54%</td><td class="num">5</td></tr>
+        <tr><td class="num">3</td><td class="num">L12</td><td class="num" style="color:var(--green)">10.1%</td><td class="num">9.3%</td><td class="num">0.73%</td><td class="num">29</td></tr>
+        <tr><td class="num">4</td><td class="num">L9</td><td class="num" style="color:var(--green)">9.6%</td><td class="num">8.9%</td><td class="num">4.98%</td><td class="num">4</td></tr>
+        <tr><td class="num">5</td><td class="num">L19</td><td class="num" style="color:var(--green)">7.9%</td><td class="num">7.8%</td><td class="num">1.07%</td><td class="num">22</td></tr>
+        <tr><td class="num">6</td><td class="num">L22</td><td class="num">6.3%</td><td class="num">5.9%</td><td class="num">1.48%</td><td class="num">19</td></tr>
+        <tr><td class="num">7</td><td class="num">L11</td><td class="num">5.9%</td><td class="num">6.3%</td><td class="num">0.71%</td><td class="num">30</td></tr>
+        <tr><td class="num">8</td><td class="num">L14</td><td class="num">5.7%</td><td class="num">4.8%</td><td class="num">0.79%</td><td class="num">27</td></tr>
+        <tr><td class="num">9</td><td class="num">L4</td><td class="num">5.7%</td><td class="num">4.0%</td><td class="num">3.84%</td><td class="num">10</td></tr>
+        <tr><td class="num">10</td><td class="num">L6</td><td class="num">5.7%</td><td class="num">4.9%</td><td class="num">4.32%</td><td class="num">7</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tiny" style="margin-top:6px">负的 ΔKL = KL 减少（有帮助）。头两列是收益排序，后两列是同一层在漂移榜的位置。</div>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:12px">
+  <div class="card">
+    <div class="hd"><b>为什么漂移排序会“失真”</b><span class="r">massive activations</span></div>
+    <div class="src">
+      基线逐层统计显示：<b>第 11 层起出现 massive activation</b>——单元素最大幅值约
+      <span class="mono">24,100</span>，而每层 hidden 的 L2 范数只有
+      <span class="mono">232 → 856</span>（L11→L27），远小于该最大值。
+      这些离群维度把“相对误差”的分母（‖h‖）抬得很大，导致
+      <b>L11–L27 的相对漂移看起来只有 0.7%–2.8%</b>，但误差落在非离群维度上时对 logits 的实际伤害并不小
+      （L12 输出漂移 0.73%，保留它 bf16 却能让 KL 降 10.1%）。<br>
+      这也是本页<b>主推 leave-one-out 实测</b>而不是相对漂移排序的原因；如果只看 ‖Δh‖/‖h‖，
+      会系统性地低估中后段的敏感层。
+    </div>
+    <div class="kv" style="margin-top:10px">
+      <span class="k">L11 输出范数</span><span class="v mono">232（L10 仅 140）</span>
+      <span class="k">L11–L27 max abs</span><span class="v mono">≈ 24,000</span>
+      <span class="k">L28 / L29 max abs</span><span class="v mono">8,309 / 2,983（开始回落）</span>
+      <span class="k">末层 L29 漂移</span><span class="v mono">8.26%，全层最大</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="hd"><b>权重级误差：平得没有信息量</b><span class="r">E4M3 per-tensor</span></div>
+    <div class="minibars">
+      <div class="minibar"><span class="l">qkv · 16.59M</span>
+        <span class="bar"><i style="width:23.4%;background:var(--accent)"></i></span><span class="v">2.649%</span></div>
+      <div class="minibar"><span class="l">o_proj · 9.95M</span>
+        <span class="bar"><i style="width:23.4%;background:var(--accent)"></i></span><span class="v">2.646%</span></div>
+      <div class="minibar"><span class="l">gate_up · 53.08M</span>
+        <span class="bar"><i style="width:23.4%;background:var(--accent)"></i></span><span class="v">2.650%</span></div>
+      <div class="minibar"><span class="l">down · 26.54M</span>
+        <span class="bar"><i style="width:23.4%;background:var(--accent)"></i></span><span class="v">2.651%</span></div>
+    </div>
+    <div class="note ok" style="margin-top:10px">
+      <b>结论：</b>per-tensor E4M3 的相对误差几乎只由权重分布形状决定，与层号/模块类型无关
+      （全模型 2.63–2.66%，cos 0.99965）。所以“逐层对比权重误差”无法识别敏感层；
+      有意义的逐层对比只能看<b>激活/输出漂移</b>和<b>端到端指标</b>。
+    </div>
+    <div class="note info" style="margin-top:8px">
+      <b>顺带一个方法论坑：</b>若用 <code>clamp(round(x/scale),±448)</code> 近似 FP8，
+      本模型权重误差只有 <b>0.99%</b>，看起来“几乎无损”；但它是 897 级均匀网格，
+      <b>不是 E4M3</b>。真 E4M3 舍入的误差是 <b>2.65%</b> —— 差 2.7 倍。本页全部用真 E4M3。
+    </div>
+  </div>
+</div>
+
+<!-- ================= D. 端到端 ================= -->
+<h2 id="e2e">D · 端到端影响 <span class="en">END TO END</span>
+  <span class="hint">固定 258 token · greedy 生成 20 token</span>
+</h2>
+
+<div class="card">
+  <div class="tw">
+    <table>
+      <thead><tr><th>配置</th><th>权重</th><th>激活</th><th class="num">KL(base‖q) 均值</th>
+        <th class="num">KL p95</th><th class="num">symKL</th><th class="num">top-1 一致</th>
+        <th class="num">top-5 重叠</th><th class="num">logits 相对误差</th><th class="num">greedy 首分歧</th></tr></thead>
+      <tbody>
+        <tr><td>bf16 基线</td><td>bf16</td><td>bf16</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+          <td class="num">100%</td><td class="num">5.00</td><td class="num">0</td><td class="num">—</td></tr>
+        <tr><td>仅权重 FP8</td><td>fp8 per-tensor</td><td>bf16</td><td class="num">1.60e-2</td><td class="num">4.18e-2</td>
+          <td class="num">1.61e-2</td><td class="num">93.8%</td><td class="num">4.60</td><td class="num">6.56%</td><td class="num">18 / 20</td></tr>
+        <tr><td>仅激活 FP8</td><td>bf16</td><td>dyn per-token</td><td class="num">1.05e-2</td><td class="num">3.21e-2</td>
+          <td class="num">1.05e-2</td><td class="num">94.2%</td><td class="num">4.65</td><td class="num">5.50%</td><td class="num">10 / 20</td></tr>
+        <tr class="hl"><td><b>W8A8（部署对应）</b></td><td>fp8 per-tensor</td><td>dyn per-token</td>
+          <td class="num" style="color:var(--amber)">2.28e-2</td><td class="num">6.76e-2</td><td class="num">2.27e-2</td>
+          <td class="num" style="color:var(--amber)">93.0%</td><td class="num">4.51</td><td class="num">8.82%</td><td class="num">4 / 20</td></tr>
+        <tr><td>W4A16 naive RTN</td><td>int4 g64</td><td>bf16</td><td class="num" style="color:var(--red)">3.70e-1</td>
+          <td class="num">9.57e-1</td><td class="num">4.05e-1</td><td class="num" style="color:var(--red)">68.2%</td>
+          <td class="num">3.53</td><td class="num">37.65%</td><td class="num">1 / 20</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <div>
+      <div class="note" style="margin-top:0">
+        <b>误差可加性：</b>仅权重 1.60e-2 + 仅激活 1.05e-2 ≈ 2.65e-2，而 W8A8 实测 2.28e-2
+        ——两者大致可加、略低于简单相加。<b>激活量化贡献约 40%</b> 的 KL，
+        只模拟权重量化会明显低估真实部署漂移（这也是本页额外做 W8A8 模式的原因）。
+      </div>
+      <div class="note info" style="margin-top:8px">
+        <b>KL 集中度：</b>最大单点位置只占总 KL 的 <b>3.0%</b>，top-5 位置占 9.8%，
+        top-10 占 17.1%（共 258 个位置）——漂移是<b>分布式</b>的，不是个别 token 的离群；
+        同时 top-1 一致率 93% 意味着约 18/258 个位置 argmax 翻转，属于“平稳变差”而非局部崩坏。
+      </div>
+    </div>
+    <div>
+      <div class="hd" style="margin-bottom:6px"><b>KL 最大的 5 个位置</b>
+        <span class="m" style="font-size:11px;color:var(--muted)">W8A8</span></div>
+      <div class="tw"><table>
+        <thead><tr><th class="num">pos</th><th>token</th><th>上下文</th><th class="num">KL</th><th class="num">累计占比</th></tr></thead>
+        <tbody>
+          <tr><td class="num">69</td><td class="mono">" of"</td><td class="mono dim">, and the capital of</td><td class="num">0.179</td><td class="num">3.0%</td></tr>
+          <tr><td class="num">35</td><td class="mono">" high"</td><td class="mono dim">. Quantization maps high</td><td class="num">0.108</td><td class="num">4.9%</td></tr>
+          <tr><td class="num">3</td><td class="mono">" fox"</td><td class="mono dim">The quick brown fox</td><td class="num">0.102</td><td class="num">6.6%</td></tr>
+          <tr><td class="num">142</td><td class="mono">" by"</td><td class="mono dim">… statement by</td><td class="num">0.100</td><td class="num">8.3%</td></tr>
+          <tr><td class="num">105</td><td class="mono">" degrees"</td><td class="mono dim">boils at one hundred degrees</td><td class="num">0.090</td><td class="num">9.8%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="hd"><b>greedy 输出变化示例</b><span class="m">prompt: "The capital of France is" · 20 new tokens · temperature 0</span></div>
+  <div class="greedy">
+    <div class="gbox">
+      <div class="gl"><span>bf16 基线</span><span>token 0–19</span></div>
+      <div class="gt"><span class="same"> Paris. Paris is the largest city in France and the capital of the French department of the Espace</span></div>
+      <div class="gs">top-1 一致 100% · 参照</div>
+    </div>
+    <div class="gbox">
+      <div class="gl"><span>仅权重 FP8</span><span>首分歧 token 18 / 20</span></div>
+      <div class="gt"><span class="same"> Paris. Paris is the largest city in France and the capital of the French department of the </span><span class="diff">same name</span></div>
+      <div class="gs">token 匹配 90% · KL 1.60e-2 · 语义基本保持</div>
+    </div>
+    <div class="gbox">
+      <div class="gl"><span>W8A8（部署对应）</span><span>首分歧 token 4 / 20</span></div>
+      <div class="gt"><span class="same"> Paris. Paris is </span><span class="diff">a major city</span><span class="same"> in France, known for its historical landmarks, culture, and cultural</span></div>
+      <div class="gs">token 匹配 35% · KL 2.28e-2 · 语义仍通顺但表述漂移</div>
+    </div>
+    <div class="gbox bad">
+      <div class="gl"><span>W4A16 naive RTN（对照）</span><span>首分歧 token 1 / 20</span></div>
+      <div class="gt"><span class="same"> Paris,</span><span class="diff"> and the city is home to many famous landmarks, including the Eiffel Tower, the Lou</span></div>
+      <div class="gs">token 匹配 10% · KL 3.70e-1 · 明显劣化</div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:10px">
+    <b>怎么读：</b>W8A8 与“仅权重”都能保持流畅英文，但 <b>20 token 内即出现事实性表述变化</b>
+    （largest city → a major city / same name → Espace）。对这种小模型，FP8 的 KL 2.3e-2
+    已经足以让 greedy 输出在付尾处改写，<b>不能只看“输出还通顺”就认为无损</b>；
+    混合精度把 KL 压到 1.4e-2 后，greedy 前缀会明显更靠近 bf16（可用同一套 prompt 回归验证）。
+  </div>
+</div>
+
+<!-- ================= E. 落地 ================= -->
+<h2 id="deploy">E · 在本部署落地混合精度 <span class="en">RUNBOOK</span>
+  <span class="hint">只改启动参数即可 · 不动 8001/8000/8080</span>
+</h2>
+
+<div class="card">
+  <div class="step">
+    <div class="n">0</div>
+    <div class="b">
+      <div class="t">先固化基线</div>
+      <div class="d">:8001 是 bf16 参照（<code>smollm2-135m</code>），:8002 是 FP8 实验位。
+        用固定 prompt 集（建议 20–50 条）记录 <b>greedy 文本 / top-1 token / logprobs</b>，作为回归金标。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">1</div>
+    <div class="b">
+      <div class="t">在 CPU 上产出“保留 bf16”的候选层</div>
+      <div class="d">
+        <pre class="cmd"><span class="k">wsl</span> -d Ubuntu-24.04 -u root -- <span class="k">bash</span> -lc \
+  <span class="s">"cd /mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup \
+   &amp;&amp; /opt/venv/bin/python quant_drift.py"</span></pre>
+        输出 <code>quant_data.json</code> 里的 <code>sensitivity.loo_benefit_rank</code> 即实测收益排序；
+        不重跑的话，当前模型的最优 5 层是 <b>L29, L8, L12, L9, L19</b>（top3 为 L29/L8/L12）。
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">2</div>
+    <div class="b">
+      <div class="t">改启动参数（不改权重、不重建 checkpoint）</div>
+      <div class="d">
+        <pre class="cmd"><span class="k">vllm</span> serve /models/SmolLM2-135M-Instruct \
+  <span class="k">--served-model-name</span> smollm2-135m-fp8-mixed \
+  <span class="k">--port</span> 8002 --max-model-len 2048 \
+  <span class="k">--gpu-memory-utilization</span> 0.15 \
+  <span class="k">--quantization</span> fp8_per_tensor \
+  <span class="k">--quantization-config</span> <span class="s">'{"ignore":[
+    "model.layers.29.*","model.layers.8.*","model.layers.12.*",
+    "model.layers.9.*","model.layers.19.*"]}'</span></pre>
+        <span class="tiny">注意：<code>07-fp8.sh</code> 里旧的 <code>--quantization fp8</code> 仍可用但已 deprecated；
+        显式写 <code>fp8_per_tensor</code> 更稳。</span>
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">3</div>
+    <div class="b">
+      <div class="t">看日志确认 ignore 生效</div>
+      <div class="d">
+        期望：<code>Quantizing 100 layers of types: … mlp.down_proj: 25 …</code>（120 − 5×4 = 100），
+        且后端表出现 <code>linear | 20 | unquantized [w=bfloat16] | model.layers.{8,9,12,19,29}.…</code>。
+        若仍显示 120 层，说明 pattern 没匹配：vLLM 的层名带 <code>model.</code> 前缀、
+        qkv/gate_up 是 <b>fused 名</b>（也可用三个 shard 名匹配）。
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">4</div>
+    <div class="b">
+      <div class="t">用 /study 压测，对比三档</div>
+      <div class="d">
+        <pre class="cmd"><span class="c"># 同参数分别打 bf16 :8001 / 全 FP8 :8002 / 混合 FP8 :8002（换模型名或端口）</span>
+<span class="k">curl</span> -s localhost:8000/study/api/bench -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"concurrency":4,"num_requests":16,"max_tokens":128,"prompt_tokens":256}'</span></pre>
+        重点看 <b>TTFT / TPOT / 吞吐</b>是否被 20 个 bf16 模块拖慢（权重 +17.7 MB，KV cache 不变）。
+        135M 模型在单卡上极可能“几乎无感”，但要数据说话。
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">5</div>
+    <div class="b">
+      <div class="t">样本回归：验证质量确实回到 bf16 附近</div>
+      <div class="d">
+        用同一批固定 prompt（greedy + logprobs）分别打三档，计算
+        <b>top-1 一致率 / KL / 文本 diff</b>。目标：混合档的 KL 明显低于全 FP8（本页实测
+        2.28e-2 → 1.38e-2），并且 greedy 前缀更接近 bf16。若未达预期，回到步骤 1 扩大 LOO 候选集，
+        或按“qkv 全部 bf16”（+16.6 MB，KL ↓21.9%）这种模块级方案。
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">6</div>
+    <div class="b">
+      <div class="t">（可选）要固定 per-module 格式或跨框架复用时，走离线 checkpoint</div>
+      <div class="d">
+        llm-compressor <code>QuantizationModifier(config_groups=…, ignore=[…])</code> →
+        <code>save_pretrained(save_compressed=True)</code> → <code>vllm serve &lt;out&gt;</code>。
+        见 <b>B3</b> 的配方；产出 checkpoint 约 163 MB。适合“一次量化、长期部署”，
+        但引入 GPU 量化流程与版本耦合。
+      </div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n">7</div>
+    <div class="b">
+      <div class="t">回滚</div>
+      <div class="d">删掉 <code>--quantization-config</code> 即回到全层 FP8；改端口/模型名即回到 :8001 bf16。
+        本页所有改动都只涉及启动参数，<b>没有修改任何权重文件</b>。</div>
+    </div>
+  </div>
+</div>
+
+<div class="note" style="margin-top:-6px">
+  <b>三个容易踩的限制：</b>
+  ① 在线 <code>ignore</code> 只能按整个模块跳过，<b>不能只保留 fused 模块的一半</b>
+  （qkv / gate_up 是 fused 的）；② 本模型 <b>tied lm_head 不参与 FP8 在线量化</b>（vLLM 只对 lm_head 专用的 int4/int8 weight-only 格式例外），
+  embed/lm_head 只能保持 bf16；③ 混合后同一模型里 <b>bf16 linear 与 Cutlass FP8 两种 kernel 并存</b>，
+  建议看一眼启动日志的 backend 表，再用压测确认没有意外的 kernel 退化。
+</div>
+
+<!-- ================= 方法 ================= -->
+<h2 id="method">方法与复现 <span class="en">METHOD</span>
+  <span class="hint">quant_drift.py · CPU · 31s · 258 token</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="hd"><b>模拟口径</b><span class="r">与 vLLM 内核对齐</span></div>
+    <div class="src">
+      <b>权重：</b>per-tensor <code>scale = max_abs / 448</code> → <code>torch.float8_e4m3fn</code>
+      真 E4M3 舍入 → 反量化回 fp32。<b>fused scale</b>：按 vLLM 的
+      <code>qkv_proj / gate_up_proj</code> 融合顺序，用融合后的整体 max_abs 作为共享 scale。<br>
+      <b>激活：</b>W8A8 模式用 <b>dynamic per-token</b> E4M3（每 token 一行一个 scale），
+      对应 <code>Fp8PerTensorOnlineLinearMethod.activation_quant_key = kFp8DynamicTokenSym</code>
+      （Cutlass 路径，本部署日志正是 CutlassFP8ScaledMMLinearKernel）。<br>
+      <b>基线：</b>同一 checkpoint 以 float32 在 CPU 加载，未改任何前向逻辑；hook 记录每层 block 输出与 logits。
+      共四个模式：仅权重（下界）/ 仅激活 / W8A8（部署近似）/ W4A16（naive RTN，风险上界）。<br>
+      <b>指标：</b>输出 <code>‖q−b‖/‖b‖</code> 与 cosine；logits 用 <code>KL(base‖q)</code>、
+      对称 KL、p95、top-1 一致率、top-5 重叠；greedy 20 token 对齐首分歧位置。
+    </div>
+  </div>
+  <div class="card">
+    <div class="hd"><b>局限（照实说）</b><span class="r">结论按方向性使用</span></div>
+    <div class="src">
+      ① CPU float32 模拟 ≠ GPU bf16 kernel：量化误差方向一致，但 bf16 舍入/累加顺序会带来 ±数个百分点级别的差异；
+      真实漂移请以 :8002 实例实测为准。<br>
+      ② 单条 258-token 文本；KL/一致率对文本分布敏感，选层请在业务样本上复跑
+      <code>quant_drift.py</code>（可改 <code>TEXT</code> 或传参扩展）。<br>
+      ③ 激活量化只模拟到“线性层输入”，不含 KV cache 量化（本部署 <code>kv_cache_dtype=auto</code>，未量化）。<br>
+      ④ W4A16 行是 <b>naive RTN</b> 估算（无 GPTQ/AWQ/act-order），只用于说明“为什么不能直接上 INT4”，
+      不代表 GPTQ/AWQ 的真实水平。<br>
+      ⑤ LOO 的负收益（如 L5 使 KL 上升 4.1%）由量化噪声相互抵消/度量噪声导致，属于该方法的已知噪声，
+      建议取 top-k 后再整体实测，而不是逐层加总。
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="hd"><b>复现命令</b><span class="m">全程 CPU，不启动 vLLM，不占 GPU</span></div>
+  <pre class="cmd"><span class="c"># 1) 运行漂移分析（约 31s，CPU）</span>
+<span class="k">wsl</span> -d Ubuntu-24.04 -u root -- <span class="k">bash</span> -lc \
+  <span class="s">"cd /mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup \
+   &amp;&amp; /opt/venv/bin/python quant_drift.py"</span>
+
+<span class="c"># 2) 产物</span>
+quant_data.json   <span class="c"># 全部原始指标：120 模块权重量化误差、逐层漂移、LOO、greedy</span>
+quant.html        <span class="c"># 本页（数据已内联，无外部依赖）</span></pre>
+  <div class="kv" style="margin-top:10px">
+    <span class="k">运行环境</span><span class="v mono">WSL2 Ubuntu-24.04 · /opt/venv · torch 2.14.0+cu130(CPU) · transformers 5.25.1 · vLLM 0.35.0</span>
+    <span class="k">文本</span><span class="v mono">258 token 英文固定文本（含常识/叙述/指令混合句）</span>
+    <span class="k">耗时</span><span class="v mono">30.7 s（含 30 层 LOO + 双向 sweep + 3 次 greedy 生成）</span>
+    <span class="k">设备</span><span class="v mono">CPU only，未启动 vLLM 实例，未触碰 GPU</span>
+    <span class="k">校验</span><span class="v mono">权重恢复后 max|Δlogit| = 0；all_fp8 sweep 与主结果 KL 差 = 0</span>
+  </div>
+</div>
+
+<!-- ================= 证据 ================= -->
+<h2>证据与出处 <span class="en">EVIDENCE</span></h2>
+<div class="card">
+  <div class="src">
+    <b>实测日志</b>：<span class="mono">/root/vllm-fp8.log</span>（vLLM 0.35.0，12-10 01:37，:8002）
+    —— “Quantizing 120 layers … fp8_per_tensor_static”、
+    “linear | 2 | unquantized [w=bfloat16] | model.embed_tokens, lm_head”、
+    “linear | 120 | CutlassFP8ScaledMMLinearKernel”。<br>
+    <b>vLLM 0.35 源码</b>（<span class="mono">/opt/venv/lib/python3.12/site-packages/vllm/</span>）：
+    <span class="mono">config/quantization.py</span>（<code>QuantizationConfigArgs.ignore/targets</code>、在线 shorthand）、
+    <span class="mono">model_executor/layers/quantization/online/base.py</span>
+    （<code>ignored_layers</code> + fnmatch <code>should_ignore_layer</code>）、
+    <span class="mono">…/online/fp8.py</span>（<code>activation_quant_key=kFp8DynamicTokenSym</code>）、
+    <span class="mono">model_executor/model_loader/weight_utils.py</span>（<code>fp8 → fp8_per_tensor</code> 别名）、
+    <span class="mono">…/quantization/fp8.py</span>（离线 checkpoint 的 <code>ignored_layers / modules_to_not_convert</code>）、
+    <span class="mono">…/quantization/modelopt.py</span>（<code>modelopt_mixed</code> / <code>quantized_layers</code>）。<br>
+    <b>文档</b>：
+    <a href="https://docs.vllm.ai/en/latest/features/quantization/online/" target="_blank" rel="noopener">vLLM Online Quantization</a> ·
+    <a href="https://docs.vllm.ai/en/stable/features/quantization/modelopt/" target="_blank" rel="noopener">vLLM NVIDIA ModelOptimizer</a> ·
+    <a href="https://github.com/vllm-project/llm-compressor/blob/main/examples/quantization_non_uniform/quantization_nvfp4_fp8.py" target="_blank" rel="noopener">llm-compressor 非均匀量化示例</a> ·
+    <a href="https://pypi.org/project/compressed-tensors/" target="_blank" rel="noopener">compressed-tensors</a>。
+  </div>
+</div>
+
+<footer>
+  <span>/study/quant · FP8 量化覆盖与逐层漂移</span>
+  <span>数据：<span class="mono">quant_data.json</span></span>
+  <span>脚本：<span class="mono">quant_drift.py</span></span>
+  <span>生成：2026-12-10 02:28 (UTC+08:00) · vLLM 0.35.0 · CPU</span>
+  <span>全程 CPU · 未启动 vLLM 实例</span>
+</footer>
+
+</div><!-- /wrap -->
+
+<script src="assets/runtime.js"></script>
+<script>
+(function () {
+  "use strict";
+  var Q = null;
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) { if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, opts) {
+    var t = el("text", { x: x, y: y, "font-size": (opts && opts.size) || 9,
+                         "text-anchor": (opts && opts.anchor) || "middle",
+                         fill: (opts && opts.fill) || "#8b93a3" }, parent);
+    if (opts && opts.rotate) t.setAttribute("transform", "rotate(-90 " + x + " " + y + ")");
+    t.textContent = s;
+    return t;
+  }
+  function niceMax(v) {
+    var steps = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30];
+    for (var i = 0; i < steps.length; i++) if (steps[i] >= v) return steps[i];
+    return Math.ceil(v);
+  }
+
+  /* ---------------- chart 1: per-layer drift bars + 2 lines ---------------- */
+  function chartLayers() {
+    var host = document.getElementById("chart-layers");
+    if (!host || !Q.drift) return;
+    var W = 1140, H = 300, ml = 46, mr = 12, mt = 12, mb = 34;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var n = Q.layers.length;
+    var maxY = 9;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "chart" }, host);
+    var g = el("g", { transform: "translate(" + ml + "," + mt + ")" }, svg);
+
+    function y(v) { return ih - (v / maxY) * ih; }
+    // grid
+    for (var t = 0; t <= maxY; t += 3) {
+      el("line", { x1: 0, y1: y(t), x2: iw, y2: y(t), stroke: "#262b35",
+                   "stroke-width": t === 0 ? 1 : 0.7, "stroke-dasharray": t === 0 ? "" : "3 4" }, g);
+      txt(g, -7, y(t) + 3, t + "%", { anchor: "end", size: 9 });
+    }
+    var bw = iw / n, barw = Math.max(4, bw * 0.56);
+    var hi = (Q.looHighlight || []);
+    Q.layers.forEach(function (layer, i) {
+      var x = i * bw + (bw - barw) / 2;
+      var v = Q.drift.w8a8[i] || 0;
+      var h = y(v) - 0;
+      var rect = el("rect", { x: x, y: ih - (v / maxY) * ih, width: barw,
+                              height: Math.max(0, (v / maxY) * ih),
+                              fill: "url(#barGrad)", "fill-opacity": 0.52, rx: 2 }, g);
+      if (hi.indexOf(layer) >= 0) {
+        rect.setAttribute("stroke", "rgba(240,180,41,.95)");
+        rect.setAttribute("stroke-width", "1.4");
+      }
+      var title = el("title", {}, rect);
+      title.textContent = "L" + layer + " · W8A8 漂移 " + v.toFixed(2) + "%";
+      txt(g, i * bw + bw / 2, ih + 13, String(layer), { size: 8.5 });
+    });
+    // gradient
+    var defs = el("defs", {}, svg);
+    var lg = el("linearGradient", { id: "barGrad", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el("stop", { offset: "0%", "stop-color": "#5b9bff" }, lg);
+    el("stop", { offset: "100%", "stop-color": "#2f6fd0" }, lg);
+
+    function poly(data, color, dash) {
+      var pts = data.map(function (v, i) {
+        return (i * bw + bw / 2) + "," + y(v);
+      }).join(" ");
+      el("polyline", { points: pts, fill: "none", stroke: color, "stroke-width": 2.2,
+                       "stroke-linejoin": "round", "stroke-dasharray": dash || "" }, g);
+      data.forEach(function (v, i) {
+        var c = el("circle", { cx: i * bw + bw / 2, cy: y(v), r: 2.2, fill: color,
+                               stroke: "#0f1115", "stroke-width": .6 }, g);
+        var t = el("title", {}, c);
+        t.textContent = "L" + i + " · " + v.toFixed(2) + "%";
+      });
+    }
+    poly(Q.drift.weight_only || [], "#c3cad8", "5 3");
+    poly(Q.drift.only_act || [], "#b9a8ff", "2 2");
+
+    txt(g, iw / 2, ih + 30, "transformer layer（0 → 29）", { anchor: "middle", size: 10 });
+    var ax = txt(g, -36, 10, "相对漂移", { anchor: "start", size: 10 });
+    ax.setAttribute("transform", "rotate(-90 -2 10)");
+  }
+
+  /* ---------------- chart 2: leave-one-out ΔKL bars ---------------- */
+  function chartLoo() {
+    var host = document.getElementById("chart-loo");
+    if (!host || !Q.loo) return;
+    var W = 700, H = 250, ml = 44, mr = 10, mt = 10, mb = 30;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var data = Q.loo;
+    var n = data.length;
+    var lo = -22, hi = 22;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "chart" }, host);
+    var g = el("g", { transform: "translate(" + ml + "," + mt + ")" }, svg);
+    function y(v) { return ih - ((v - lo) / (hi - lo)) * ih; }
+    [-20, -10, 0, 10, 20].forEach(function (t) {
+      el("line", { x1: 0, y1: y(t), x2: iw, y2: y(t),
+                   stroke: t === 0 ? "#3a4150" : "#262b35", "stroke-width": t === 0 ? 1 : 0.7,
+                   "stroke-dasharray": t === 0 ? "" : "3 4" }, g);
+      txt(g, -6, y(t) + 3.5, t + "%", { anchor: "end", size: 10 });
+    });
+    var bw = iw / n, barw = Math.max(5, bw * 0.6);
+    var top = Q.looHighlight || [];
+    data.forEach(function (d, i) {
+      var v = d.kl;
+      var x = i * bw + (bw - barw) / 2;
+      var y0 = y(0), y1 = y(v);
+      var rect = el("rect", {
+        x: x, y: Math.min(y0, y1), width: barw, height: Math.max(1, Math.abs(y1 - y0)),
+        fill: v >= 0 ? "rgba(46,204,113,.82)" : "rgba(255,107,107,.72)", rx: 2 }, g);
+      if (top.indexOf(d.layer) >= 0) {
+        rect.setAttribute("stroke", "rgba(240,180,41,.95)");
+        rect.setAttribute("stroke-width", "1.2");
+      }
+      var t = el("title", {}, rect);
+      t.textContent = "L" + d.layer + " · 保持 bf16 后 KL 下降 " + v.toFixed(1) + "%";
+      txt(g, i * bw + bw / 2, ih + 14, String(d.layer), { size: 9.5 });
+    });
+    txt(g, iw / 2, ih + 28, "保留该层 4 个模块为 bf16（layer 0 → 29）", { anchor: "middle", size: 10 });
+    var lab = txt(g, -34, 8, "KL 下降（%）", { anchor: "start", size: 10 });
+    lab.setAttribute("transform", "rotate(-90 -2 8)");
+  }
+
+  /* ---------------- chart 3: drift vs benefit scatter ---------------- */
+  function chartScatter() {
+    var host = document.getElementById("chart-scatter");
+    if (!host || !Q.loo) return;
+    var W = 470, H = 280, ml = 46, mr = 14, mt = 12, mb = 34;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var xs = Q.drift.w8a8, ys = Q.loo.map(function (d) { return d.kl; });
+    var xMax = 9.5, yLo = -22, yHi = 22;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "chart" }, host);
+    var g = el("g", { transform: "translate(" + ml + "," + mt + ")" }, svg);
+    function px(v) { return (v / xMax) * iw; }
+    function py(v) { return ih - ((v - yLo) / (yHi - yLo)) * ih; }
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var v = f * yHi;
+      el("line", { x1: 0, y1: py(v), x2: iw, y2: py(v), stroke: "#262b35",
+                   "stroke-width": 0.7, "stroke-dasharray": "3 4" }, g);
+      txt(g, -6, py(v) + 3.5, Math.round(v) + "%", { anchor: "end", size: 10 });
+    });
+    el("line", { x1: 0, y1: py(0), x2: iw, y2: py(0), stroke: "#3a4150", "stroke-width": 1 }, g);
+    for (var xv = 0; xv <= xMax; xv += 3) {
+      el("line", { x1: px(xv), y1: 0, x2: px(xv), y2: ih, stroke: "#262b35",
+                   "stroke-width": 0.6, "stroke-dasharray": "3 4" }, g);
+      txt(g, px(xv), ih + 14, xv + "%", { size: 10 });
+    }
+    var top = Q.looHighlight || [];
+    Q.loo.forEach(function (d, i) {
+      var cx = px(xs[i]), cy = py(d.kl);
+      var isTop = top.indexOf(d.layer) >= 0;
+      var c = el("circle", { cx: cx, cy: cy, r: isTop ? 4.5 : 3.2,
+                             fill: isTop ? "#f0b429" : (d.kl >= 0 ? "#2ecc71" : "#ff6b6b"),
+                             "fill-opacity": 0.92 }, g);
+      var t = el("title", {}, c);
+      t.textContent = "L" + d.layer + " · 漂移 " + xs[i].toFixed(2) + "% · KL 下降 " + d.kl.toFixed(1) + "%";
+      if (isTop) {
+        txt(g, cx + 7, cy + 3.5, "L" + d.layer, { anchor: "start", size: 10, fill: "#f0b429" });
+      }
+    });
+    // annotate counterexample L12
+    var i12 = Q.loo.findIndex(function (d) { return d.layer === 12; });
+    if (i12 >= 0) {
+      var cx12 = px(xs[i12]), cy12 = py(Q.loo[i12].kl);
+      el("line", { x1: cx12 + 3, y1: cy12 - 3, x2: cx12 + 30, y2: cy12 - 26,
+                   stroke: "rgba(240,180,41,.6)", "stroke-width": 1, "stroke-dasharray": "2 2" }, g);
+      txt(g, cx12 + 64, cy12 - 30, "L12 漂移最小·收益第3", { anchor: "middle", size: 9.5, fill: "#f0b429" });
+    }
+    txt(g, iw / 2, ih + 29, "逐层输出漂移（%）", { anchor: "middle", size: 10 });
+    var lab = txt(g, -34, 8, "KL 下降（%）", { anchor: "start", size: 10 });
+    lab.setAttribute("transform", "rotate(-90 -2 8)");
+  }
+
+  function boot() {
+    try { chartLayers(); } catch (e) { console.error(e); }
+    try { chartLoo(); } catch (e) { console.error(e); }
+    try { chartScatter(); } catch (e) { console.error(e); }
+  }
+  function dataMissing(err) {
+    var wrap = document.querySelector('.wrap') || document.body;
+    var box = document.createElement('div');
+    box.id = 'data-empty';
+    box.style.cssText = 'margin:18px 0;padding:14px 16px;border:1px solid rgba(240,180,41,.45);'
+      + 'background:rgba(240,180,41,.08);border-radius:10px;color:#f0b429;'
+      + 'font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
+    box.textContent = '◐ 无数据：data/quant.json 加载失败（'
+      + ((err && err.message) || err) + '）。静态部署请先运行 deploy/export_static.py。';
+    wrap.insertBefore(box, wrap.children[1] || wrap.firstChild);
+    console.warn('[quant] data/quant.json unavailable:', err);
+  }
+
+  function load() {
+    /* 图表数据来自 data/quant.json；静态页面与 live 均可用 */
+    fetch('data/quant.json', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) { Q = d; boot(); })
+      .catch(dataMissing);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", load);
+  } else { load(); }
+})();
+</script>
+</body>
+</html>

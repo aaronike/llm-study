@@ -1,0 +1,117 @@
+{
+ "id": "20261210_150642_3e31",
+ "status": "done",
+ "created_at": "2026-12-10T15:06:42+08:00",
+ "started_at": "2026-12-10T15:06:42+08:00",
+ "finished_at": "2026-12-10T15:07:31+08:00",
+ "duration_s": 48.3,
+ "params": {
+  "task": [
+   "hellaswag"
+  ],
+  "limit": 50,
+  "num_fewshot": null,
+  "batch_size": 4,
+  "apply_chat_template": false,
+  "thinking": false,
+  "runner": "lm_eval_completions",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/completions,num_concurrent=4,max_length=4096,timeout=1800,tokenizer=Qwen/Qwen3.5-9B,tokenizer_backend=huggingface",
+  "--tasks",
+  "hellaswag",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_150642_3e31",
+  "--limit",
+  "50",
+  "--gen_kwargs",
+  "max_gen_toks=256"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "hellaswag",
+  "done": 200,
+  "total": 200,
+  "eta_seconds": 0,
+  "elapsed_seconds": 47.8,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "hellaswag": {
+    "acc,none": 0.36,
+    "acc_stderr,none": 0.06857142857142857,
+    "acc_norm,none": 0.54,
+    "acc_norm_stderr,none": 0.07119963311072636
+   }
+  },
+  "n_samples": {
+   "hellaswag": {
+    "original": 10042,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_150642_3e31/qwen3.5-0.8b/results_2026-12-10T15-07-30.730532.json"
+ },
+ "comparison": [
+  {
+   "task": "hellaswag",
+   "name": "HellaSwag",
+   "metric": "acc_norm",
+   "metric_filter": "none",
+   "score": 54.0,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "hellaswag",
+   "name": "HellaSwag",
+   "metric": "acc_norm",
+   "metric_filter": "none",
+   "score": 54.0,
+   "matched": true,
+   "official_task": null,
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": 50,
+   "category": "Classic",
+   "comparability": "extra",
+   "all_metrics": {
+    "acc": 36.0,
+    "acc_stderr": 6.86,
+    "acc_norm": 54.0,
+    "acc_norm_stderr": 7.12
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_150642_3e31/qwen3.5-0.8b/results_2026-12-10T15-07-30.730532.json",
+ "exit_code": 0
+}

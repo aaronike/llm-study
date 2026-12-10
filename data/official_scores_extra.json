@@ -1,0 +1,29 @@
+{
+  "Qwen3.5-0.8B": {
+    "C-Eval": 46.4,
+    "MMLU-Pro": 29.7
+  },
+  "Nemotron-3.5-Bolt-E2B": {
+    "C-Eval": null,
+    "MMLU-Pro": null
+  },
+  "_meta": {
+    "Qwen3.5-0.8B": {
+      "source": "https://hf-mirror.com/Qwen/Qwen3.5-0.8B/raw/main/README.md -> Benchmark Results -> Language 表，Qwen3.5-0.8B 列",
+      "protocol": "取官方 Language 表的 Non-Thinking Mode 行。表下注：top_p=0.95, top_k=20, presence_penalty=1.5, temperature=1.0；few-shot 数与提示词未披露（Qwen 内部评测栈）。",
+      "notes": [
+        "C-Eval=46.4 / MMLU-Pro=29.7 均为 Non-Thinking 列；同表 Thinking 列为 50.5 / 42.3，本文件取值范围是 Non-Thinking。",
+        "Qwen3.5-0.8B model card 明确默认即 non-thinking 模式。",
+        "本项目用 native runner 0-shot 贪心解码复现，低于官方分数属正常（shot 数与 harness 不同）。"
+      ]
+    },
+    "Nemotron-3.5-Bolt-E2B": {
+      "source": "https://hf-mirror.com/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16/raw/main/README.md -> Benchmarks 表",
+      "protocol": "官方只发布 agent/指令/长文类英文评测：MultiChallenge、RoleBench Custom、RoleMRC、EQ-Bench v3、Brevity、BFCL-v3、When2Call、ToolSandbox、Tau2-Bench、IHEval、AgentIF、StructEval-T、IFBench、InverseIFEval、RULER(64K)、LongMemEval、LongBench v2(48K)、SysBench、GaRAGe、RAGTruth、RelyToolBench；除 RoleBench Custom、EQ-Bench v3、RULER(64K) 外均为 reasoning mode。",
+      "notes": [
+        "该 model card 未发布 C-Eval / MMLU-Pro 分数（BF16 与 Q4_K_M 两个 README 均已核对），故对应官方分记 null。",
+        "不可把 base 模型 google/gemma-4-E2B-it 的分数（其 card 也未发布 C-Eval/MMLU-Pro）当作本模型官方分。"
+      ]
+    }
+  }
+}

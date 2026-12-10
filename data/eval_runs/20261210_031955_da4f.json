@@ -1,0 +1,98 @@
+{
+ "id": "20261210_031955_da4f",
+ "status": "done",
+ "created_at": "2026-12-10T03:19:55+08:00",
+ "started_at": "2026-12-10T03:19:55+08:00",
+ "finished_at": "2026-12-10T03:20:03+08:00",
+ "duration_s": 7.9,
+ "params": {
+  "task": [
+   "mmlu_pro"
+  ],
+  "limit": 8,
+  "num_fewshot": 0,
+  "batch_size": 2,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "temperature=0,max_gen_toks=256",
+  "model_base": "http://127.0.0.1:8001/v1",
+  "warnings": [
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8001/v1",
+  "model_name": "qwen3.5-9b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 2304
+ },
+ "command": null,
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "mmlu_pro",
+  "done": 8,
+  "total": 8,
+  "elapsed_seconds": 7.9,
+  "source": "done",
+  "eta_seconds": null
+ },
+ "result": {
+  "results": {
+   "mmlu_pro": {
+    "exact_match,native": 0.875,
+    "exact_match_stderr,native": 0.11692679333668567
+   }
+  },
+  "n_samples": {
+   "mmlu_pro": {
+    "original": 8,
+    "effective": 8
+   }
+  },
+  "path": "eval_runs/20261210_031955_da4f/results_native.json"
+ },
+ "comparison": [
+  {
+   "task": "mmlu_pro",
+   "name": "MMLU-Pro",
+   "metric": "exact_match",
+   "metric_filter": "native",
+   "score": 87.5,
+   "official_task": "MMLU-Pro",
+   "official_score": 82.5,
+   "delta": 5.0,
+   "samples": 8,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "mmlu_pro",
+   "name": "MMLU-Pro",
+   "metric": "exact_match",
+   "metric_filter": "native",
+   "score": 87.5,
+   "matched": true,
+   "official_task": "MMLU-Pro",
+   "official_score": 82.5,
+   "delta": 5.0,
+   "samples": 8,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "all_metrics": {
+    "exact_match[native]": 87.5,
+    "exact_match_stderr[native]": 11.69
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_031955_da4f/results_native.json",
+ "exit_code": 0
+}

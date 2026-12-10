@@ -1,0 +1,68 @@
+{
+ "id": "20261210_141713_36dd",
+ "status": "cancelled",
+ "created_at": "2026-12-10T14:17:13+08:00",
+ "started_at": "2026-12-10T14:17:13+08:00",
+ "finished_at": "2026-12-10T14:24:18+08:00",
+ "duration_s": 425.5,
+ "params": {
+  "task": [
+   "global_piqa_generation"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "global_piqa_generation",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_141713_36dd",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 90.0,
+  "phase": "1/1",
+  "current_task": "global_piqa_generation",
+  "done": null,
+  "total": null,
+  "eta_seconds": null,
+  "elapsed_seconds": 425.5,
+  "source": "estimate"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "已取消（用户请求）",
+ "cancel_requested": true,
+ "output_json": null,
+ "exit_code": -15
+}

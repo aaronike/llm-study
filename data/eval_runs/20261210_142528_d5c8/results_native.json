@@ -1,0 +1,23 @@
+{
+ "results": {
+  "gsm8k": {
+   "name": "gsm8k",
+   "alias": "gsm8k",
+   "exact_match,native": 0.1,
+   "exact_match_stderr,native": 0.030000000000000002,
+   "sample_len": 100
+  }
+ },
+ "n-samples": {
+  "gsm8k": {
+   "original": 100,
+   "effective": 100
+  }
+ },
+ "configs": {
+  "gsm8k": {
+   "num_fewshot": 0,
+   "runner": "native"
+  }
+ }
+}

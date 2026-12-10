@@ -1,0 +1,234 @@
+# 本地 vLLM 多模型推理 · 监控 · 评测控制台
+
+在 **Windows 11 + WSL2（Ubuntu 24.04）+ RTX 4070 Ti SUPER 16GB** 上从零搭起来的本地大模型实验平台：
+
+- **多模型推理**：vLLM 0.35 同时托管 Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B（9B 可单独切换），统一走 OpenAI 兼容的 `/v1` 接口；
+- **监控 / 教学页面**：8 个零外部依赖的静态页面，覆盖运行架构、模型结构、模型谱系、调优手册、KV Cache、FP8 量化漂移、评测；
+- **评测控制台**：lm-eval 0.4.13 + 自研 native runner，13 个可跑测试集 × 3 个模型，页面发起、实时进度、历史 78 个 run；
+- **可静态发布**：页面与数据分离，导出为纯静态站后可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
+
+> 模型权重不在本仓库内（`/models`，约 40GB）；本仓库只保留代码、页面、评测数据与截图。
+
+## 页面速览
+
+| 监控总览 / 多模型 | 评测总览矩阵 |
+|---|---|
+| ![监控总览](assets/screenshots/shot-study-mm.png) | ![评测总览](assets/screenshots/final-eval-overview.png) |
+
+| 调优手册 | 部署架构（算子级） |
+|---|---|
+| ![调优](assets/screenshots/shot-tuning.png) | ![架构](assets/screenshots/shot-arch.png) |
+
+完整截图（43 张）见 [`assets/screenshots/`](assets/screenshots/)。
+
+## 快速开始
+
+### 0. 前置条件
+
+- Windows 11 + WSL2，发行版 `Ubuntu-24.04`（本项目用 `wsl --import` 导入 rootfs 创建，见 [`notes/SESSION_HANDOFF.md`](notes/SESSION_HANDOFF.md)）；
+- WSL 内 `/opt/venv`：Python 3.12 + **vLLM 0.35.0** + torch（cu128）+ **lm-eval 0.4.13**；
+- 模型已下载到 `/models`：`Qwen3.5-9B`、`Qwen3.5-0.8B`、`Nemotron-3.5-Bolt-E2B-BF16`；
+- HuggingFace 走镜像：`HF_ENDPOINT=https://hf-mirror.com`、`HF_HOME=/models/.hf`、`HF_HUB_DISABLE_XET=1`。
+
+### 1. 启动推理实例（WSL，root）
+
+```bash
+wsl -d Ubuntu-24.04 -u root
+cd /mnt/c/Users/admin/Documents/llm-study
+
+# 当前默认组合：0.8B(:8002) + Nemotron(:8003)，两个实例共占约 15.9GB 显存
+bash scripts/start-model.sh qwen3.5-0.8b
+bash scripts/start-model.sh nemotron-3.5-bolt-e2b
+```
+
+`start-model.sh` 从 [`server/model_registry.json`](server/model_registry.json) 读取端口、上下文、量化等启动参数，自动探活（首次启动约 2–3 分钟，含 CUDA Graph 捕获）。
+
+### 2. 启动控制台服务（gateway / chat / eval）
+
+```bash
+bash scripts/start-services.sh     # gateway:8000 + chat:8080 + eval:8010
+```
+
+服务日志与 pid 在 `data/logs/`。停止：
+
+```bash
+bash scripts/stop-services.sh
+bash scripts/stop-model.sh qwen3.5-0.8b
+bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
+```
+
+### 3. 打开页面
+
+| 地址 | 内容 |
+|---|---|
+| <http://localhost:8000/study> | 监控总览：TTFT/ITL/吞吐/KV 占用实时曲线 + 页面内压测 |
+| <http://localhost:8000/study/model> | 当前模型结构（按已部署模型动态渲染，可切换） |
+| <http://localhost:8000/study/models> | 模型谱系与横向对比 |
+| <http://localhost:8000/study/arch> | 部署架构：算子 → kernel → 指令 → 硬件单元 |
+| <http://localhost:8000/study/tuning> | 调优手册（20 项优化手段与本部署状态） |
+| <http://localhost:8000/study/kvcache> | KV Cache 诊断与容量账本 |
+| <http://localhost:8000/study/quant> | FP8 量化覆盖与逐层漂移 |
+| <http://localhost:8000/study/eval> | 评测控制台：总览矩阵、测试集说明、逐模型细节 |
+| <http://localhost:8080> | 对话页（经网关转发到 vLLM） |
+| <http://localhost:8000/v1> | OpenAI 兼容 API（`/v1/models`、`/v1/chat/completions`、`/v1/completions`、`/metrics`） |
+| <http://localhost:8010/api/health> | 评测后端 API（`/api/tasks`、`/api/overview`、`/api/runs` …，也可经 `:8000/api/*` 访问） |
+
+`/v1` 请求按 JSON 里的 `"model"` 字段路由到对应实例；未知模型名回落到第一个健康实例。例如：
+
+```bash
+curl -s http://localhost:8000/v1/models
+curl -s http://localhost:8000/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3.5-0.8b","messages":[{"role":"user","content":"你好"}],"max_tokens":32}'
+```
+
+### 4. 切换到 9B（显存独占）
+
+16GB 卡一次只能放 9B **或** 两个小模型。恢复 9B 前必须先停掉两个小实例：
+
+```bash
+bash scripts/stop-model.sh qwen3.5-0.8b
+bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
+bash scripts/start-model.sh qwen3.5-9b     # FP8 在线量化，ctx 2048，单流约 55 tok/s
+```
+
+## 目录结构
+
+```text
+llm-study/
+├── README.md                     # 本文件
+├── docs/                         # GitHub Pages 发布目录（8 个静态页面 + 静态数据）
+│   ├── index.html                # 入口（study 页副本，由 deploy/export_static.py 生成）
+│   ├── study.html  model.html  models.html  arch.html
+│   ├── tuning.html kvcache.html quant.html eval.html
+│   ├── assets/runtime.js         # 静态模式：拦截 API → docs/data/*.json、重写导航链接
+│   └── data/*.json               # 静态快照（metrics/models/overview/runs/benchmarks/...）
+├── server/                       # 控制台后端（纯标准库，无第三方 Web 框架）
+│   ├── gateway.py                # :8000 网关：页面托管 + /v1 多模型路由 + /study/api/*
+│   ├── eval_server.py            # :8010 评测后端：lm-eval / native runner、run 管理、历史
+│   ├── chat_ui.py                # :8080 极简对话页（经网关转发）
+│   └── model_registry.json       # 模型注册表：名称/端口/路径/启动参数
+├── data/                         # 评测与可视化数据（JSON 入库，日志不入库）
+│   ├── official_scores.json      # Qwen3.5-9B 官方 26 项分数（model card 解析）
+│   ├── official_scores_extra.json# 0.8B 官方分 + Nemotron 无官方分说明
+│   ├── benchmarks_meta.json      # 6 模型官方对比表 / SOTA / 测试集说明
+│   ├── batch_eval_results.json   # 批量评测汇总（含失败项）
+│   ├── quant_data.json           # 量化逐层漂移分析数据
+│   ├── kvcache_data.json         # KV Cache 实验数据
+│   └── eval_runs/                # 78 个评测 run（* <run_id>.json + .log + 结果子目录）
+├── scripts/
+│   ├── start-services.sh stop-services.sh   # gateway/chat/eval 三件套
+│   ├── start-model.sh  stop-model.sh        # 按注册表启停 vLLM 实例
+│   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
+│   └── tools/                    # 15 个探针/压测/评测辅助脚本
+├── deploy/
+│   └── export_static.py          # 静态导出：抓 live API → docs/data/*.json + docs/index.html
+├── assets/screenshots/           # 43 张页面/评测截图
+├── notes/
+│   ├── SESSION_HANDOFF.md        # ★ 会话交接：时间线、当前状态、决策与踩坑、后续建议
+│   ├── EVAL_RESULTS.md           # 评测方法与结果（runner、样本量、口径、结果表）
+│   └── deploy_2models.md         # 双小模型部署与评测简报（2026-12-10）
+├── archive/architecture.html     # 早期单文件架构页（历史版本，保留追溯）
+└── .github/workflows/            # GitHub Pages 部署 + 可选的自托管数据快照
+```
+
+## 评测
+
+- 入口：页面 <http://localhost:8000/study/eval>；后端 `:8010`；历史 run 落盘在 `data/eval_runs/`。
+- 方法、runner 差异、样本量与完整结果表见 **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**。
+- 命令行发起一个 run（评测后端同一时刻只允许 1 个 run，并发提交返回 409）：
+
+```bash
+curl -s -X POST http://localhost:8010/api/runs -H 'Content-Type: application/json' -d '{
+  "task": ["ceval-valid"], "limit": 100, "thinking": false,
+  "runner": "native", "model_base": "http://127.0.0.1:8002/v1"
+}'
+curl -s http://localhost:8010/api/runs/<run_id>          # 进度 / 结果
+curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
+```
+
+## GitHub Pages 静态部署
+
+`docs/` 就是发布目录：页面在浏览器里自动判断「有后端 → 实时模式，无后端 → 静态模式」，
+静态模式读取提交到仓库的 `docs/data/*.json`，写操作（压测/发起评测/对话）会提示不可用。
+
+1. 推送仓库（默认分支 `main`）：
+
+   ```bash
+   git remote add origin https://github.com/<用户名>/<仓库名>.git
+   git push -u origin main
+   ```
+
+2. 打开仓库 **Settings → Pages → Build and deployment**：
+   - **Source 选 `GitHub Actions`（推荐）**：`.github/workflows/pages.yml` 会在 push 到 `main` 或手动
+     `workflow_dispatch` 时，把 `docs/` 作为 artifact 发布；
+   - 也可以选 `Deploy from a branch` → 分支 `main` → 目录 `/docs`。
+3. 站点地址形如 **`https://<用户名>.github.io/<仓库名>/`**（入口是 `docs/index.html`）。
+   项目站点是子路径，**页面里所有资源/数据引用必须用相对路径**（如 `assets/runtime.js`、`data/overview.json`）；
+   导航链接由 `docs/assets/runtime.js` 在静态模式下重写为扁平的 `study.html` 等相对链接，不要手工改回绝对 `/study/...`。
+4. 更新静态数据：在本机服务运行时执行导出，然后提交 `docs/data/` 与 `docs/index.html`：
+
+   ```bash
+   cd /mnt/c/Users/admin/Documents/llm-study
+   python3 deploy/export_static.py      # 需要 :8000 与 :8010 在跑；无服务时保留旧数据并 skip
+   git add docs && git commit -m "chore: refresh static snapshots" && git push
+   ```
+
+5. 可选：`.github/workflows/snapshot.yml` 演示用**自托管 runner** 定时抓取实时数据。
+   GitHub 托管的 runner 访问不到本机 `127.0.0.1` 服务，必须把 runner 装在这台模型机上，
+   并在仓库 Settings → Actions → Runners 中注册后该工作流才会真正执行。
+
+## 环境要求
+
+| 项目 | 本机实测值 |
+|---|---|
+| OS | Windows 11 26200 + WSL2（kernel 5.15.167.4）+ Ubuntu 24.04（`wsl --import`） |
+| GPU | NVIDIA RTX 4070 Ti SUPER 16GB（Ada sm_89），驱动 621.47 / CUDA UMD 13.5 |
+| CPU / 内存 | i7-14700KF（20C/28T）/ 64GB |
+| 推理栈 | vLLM 0.35.0、torch cu128、Python 3.12（`/opt/venv`） |
+| 评测栈 | lm-eval 0.4.13、math_verify、antlr4-python3-runtime==4.11 |
+| 模型 | `/models/Qwen3.5-9B`（18GB bf16）、`/models/Qwen3.5-0.8B`（1.7GB）、`/models/Nemotron-3.5-Bolt-E2B-BF16`（9.7GB） |
+| 磁盘 | `/models` 1007GB（评测期占用 47GB）；本仓库约 14MB（不含模型/截图外的产物） |
+
+## 常见问题
+
+**Q1. HuggingFace 连不上 / 下载 429？**
+设置 `HF_ENDPOINT=https://hf-mirror.com`、`HF_HUB_DISABLE_XET=1` 再下载；镜像有速率限制
+（API 约 1 万次/5 分钟），首次拉数据集会 20–60s 重试，`hf download` 自带 retry，不要并发狂刷。
+
+**Q2. 9B 启动失败（`No available memory for the cache blocks` / `To serve at least one request...`）？**
+16GB 放不下 bf16 的 9B，必须 FP8 在线量化 + 小上下文：启动参数已固化在
+`server/model_registry.json`（`quantization=fp8_per_tensor`、`ctx=2048`、`kv_cache_memory=1200000000`、
+CUDA Graph 仅捕获 batch=1）。先用 `stop-model.sh` 停掉两个小模型，并确认没有游戏/桌面程序占用 GPU。
+
+**Q3. 显存莫名不够 / 吞吐突然很低？**
+WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢占显存与算力。用 `nvidia-smi` 确认；
+曾有游戏占用 93% 导致 135M 模型只有 38 tok/s，关掉后恢复 2400+ tok/s。
+
+**Q4. 端口被占用 / 服务起不来？**
+端口：`:8000` 网关、`:8080` 对话、`:8010` 评测、`:8001/:8002/:8003` 推理实例。
+先 `bash scripts/stop-services.sh`、`bash scripts/stop-model.sh <name>`，
+再用 `ss -ltnp` 或 `data/logs/*.pid` 排查残留进程；启动日志在 `data/logs/`。
+
+**Q5. 打开页面显示「xxx.html 尚未生成」（503）？**
+`docs/` 缺页或网关启动时页面未就绪；确认 8 个 HTML 存在。GitHub Pages 上出现白屏/数据为空，
+通常是静态数据未提交（`docs/data/*.json` 不应被 .gitignore 排除）或引用了绝对路径 `/assets/...`。
+
+**Q6. 评测里 loglikelihood 类任务（HellaSwag/ARC/Winogrande/TruthfulQA/INCLUDE）报 400？**
+这类任务必须关闭 chat template：请求参数用 `"apply_chat_template": false` + `"runner": "lm_eval_completions"`。
+
+**Q7. Nemotron 跑 loglik 报「无法推断 tokenizer」？**
+它的 served name 无法映射回 HF 仓库，需显式传本地路径：
+`"tokenizer": "/models/Nemotron-3.5-Bolt-E2B-BF16"`。
+
+**Q8. GPQA 为什么一直失败？**
+数据集 `Idavidrein/gpqa` 是 **gated**，无 HF token 会在 1–2 秒内失败；需要登录同意条款并配置 `HF_TOKEN`。
+
+**Q9. 同时提交两个评测 run 返回 409？**
+`eval_server` 同一时刻只允许一个 run，等前一个结束或先取消。
+
+## 相关文档
+
+- **[notes/SESSION_HANDOFF.md](notes/SESSION_HANDOFF.md)**：★ 新会话/新目录接手必读——完整时间线、当前部署状态、
+  关键决策与 12 个踩坑、评测矩阵、未完成项、下一步建议。
+- **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**：评测方法（3 种 runner）、官方分来源、样本量、3 模型 × 13 测试集结果表。
+- **[notes/deploy_2models.md](notes/deploy_2models.md)**：0.8B + Nemotron 双实例部署与首轮评测简报。

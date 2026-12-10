@@ -1,0 +1,189 @@
+{
+ "id": "20261210_141315_09be",
+ "status": "done",
+ "created_at": "2026-12-10T14:13:15+08:00",
+ "started_at": "2026-12-10T14:13:15+08:00",
+ "finished_at": "2026-12-10T14:17:04+08:00",
+ "duration_s": 229.4,
+ "params": {
+  "task": [
+   "minerva_math"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "minerva_math",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_141315_09be",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "minerva_math",
+  "done": 350,
+  "total": 350,
+  "eta_seconds": 0,
+  "elapsed_seconds": 228.2,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "minerva_math_algebra": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.42,
+    "math_verify_stderr,none": 0.07050835816716038
+   },
+   "minerva_math_counting_and_prob": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.1,
+    "math_verify_stderr,none": 0.04285714285714286
+   },
+   "minerva_math_geometry": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.14,
+    "math_verify_stderr,none": 0.0495695759225642
+   },
+   "minerva_math_intermediate_algebra": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.02,
+    "math_verify_stderr,none": 0.02
+   },
+   "minerva_math_num_theory": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.02,
+    "math_verify_stderr,none": 0.02
+   },
+   "minerva_math_prealgebra": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.3,
+    "math_verify_stderr,none": 0.06546536707079771
+   },
+   "minerva_math_precalc": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.1,
+    "math_verify_stderr,none": 0.04285714285714286
+   },
+   "minerva_math": {
+    "exact_match,none": 0.0,
+    "exact_match_stderr,none": 0.0,
+    "math_verify,none": 0.15714285714285714,
+    "math_verify_stderr,none": 0.018175872716908015
+   }
+  },
+  "n_samples": {
+   "minerva_math_algebra": {
+    "original": 1187,
+    "effective": 50
+   },
+   "minerva_math_counting_and_prob": {
+    "original": 474,
+    "effective": 50
+   },
+   "minerva_math_geometry": {
+    "original": 479,
+    "effective": 50
+   },
+   "minerva_math_intermediate_algebra": {
+    "original": 903,
+    "effective": 50
+   },
+   "minerva_math_num_theory": {
+    "original": 540,
+    "effective": 50
+   },
+   "minerva_math_prealgebra": {
+    "original": 871,
+    "effective": 50
+   },
+   "minerva_math_precalc": {
+    "original": 546,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_141315_09be/qwen3.5-0.8b/results_2026-12-10T14-17-03.281198.json"
+ },
+ "comparison": [
+  {
+   "task": "minerva_math",
+   "name": "Minerva MATH (HMMT 替代)",
+   "metric": "exact_match",
+   "metric_filter": "none",
+   "score": 0.0,
+   "official_task": "HMMT Feb 25 / HMMT Nov 25",
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": null,
+   "category": "Reasoning & Coding",
+   "comparability": "extra",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "minerva_math",
+   "name": "Minerva MATH (HMMT 替代)",
+   "metric": "exact_match",
+   "metric_filter": "none",
+   "score": 0.0,
+   "matched": true,
+   "official_task": "HMMT Feb 25 / HMMT Nov 25",
+   "official_score": null,
+   "official_source": null,
+   "delta": null,
+   "samples": null,
+   "category": "Reasoning & Coding",
+   "comparability": "extra",
+   "all_metrics": {
+    "exact_match": 0.0,
+    "exact_match_stderr": 0.0,
+    "math_verify": 15.71,
+    "math_verify_stderr": 1.82
+   },
+   "fewshot": null
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_141315_09be/qwen3.5-0.8b/results_2026-12-10T14-17-03.281198.json",
+ "exit_code": 0
+}

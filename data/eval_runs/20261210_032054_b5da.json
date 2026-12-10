@@ -1,0 +1,67 @@
+{
+ "id": "20261210_032054_b5da",
+ "status": "error",
+ "created_at": "2026-12-10T03:20:54+08:00",
+ "started_at": "2026-12-10T03:20:54+08:00",
+ "finished_at": "2026-12-10T03:21:04+08:00",
+ "duration_s": 9.9,
+ "params": {
+  "task": [
+   "ifeval"
+  ],
+  "limit": 8,
+  "num_fewshot": 0,
+  "batch_size": 2,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "temperature=0,max_gen_toks=384",
+  "model_base": "http://127.0.0.1:8001/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8001/v1",
+  "model_name": "qwen3.5-9b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 2304
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-9b,base_url=http://127.0.0.1:8001/v1/chat/completions,tokenizer_backend=None,num_concurrent=2,max_length=2304,timeout=1800",
+  "--tasks",
+  "ifeval",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_032054_b5da",
+  "--limit",
+  "8",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "temperature=0",
+  "max_gen_toks=384",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 31.1,
+  "phase": "1/1",
+  "current_task": "ifeval",
+  "done": null,
+  "total": null,
+  "eta_seconds": null,
+  "elapsed_seconds": 9.3,
+  "source": "estimate"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "运行失败（exit_code=1）\n    value = self.construct_object(value_node, deep=deep)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/yaml/constructor.py\", line 100, in construct_object\n    data = constructor(self, node)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 22, in ctor\n    return _import_func_in_yml(spec, base_dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 109, in _import_func_in_yml\n    module = _load_module_with_cache(rel)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/_yaml_loader.py\", line 88, in _load_module_with_cache\n    spec.loader.exec_module(module)  # type: ignore[arg-type]\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 995, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/ifeval/utils.py\", line 4, in <module>\n    from lm_eval.tasks.ifeval import instructions_registry\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/ifeval/instructions_registry.py\", line 17, in <module>\n    from lm_eval.tasks.ifeval import instructions\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/ifeval/instructions.py\", line 38, in <module>\n    from lm_eval.tasks.ifeval import instructions_util\n  File \"/opt/venv/lib/python3.12/site-packages/lm_eval/tasks/ifeval/instructions_util.py\", line 23, in <module>\n    import immutabledict\nModuleNotFoundError: No module named 'immutabledict'",
+ "cancel_requested": false,
+ "output_json": null,
+ "exit_code": 1
+}

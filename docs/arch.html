@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study/arch · 部署架构（算子级）</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+
+  header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+             padding-bottom:16px;border-bottom:1px solid var(--line)}
+  header.top h1{font-size:23px;margin:0}
+  header.top h1 .thin{color:var(--muted);font-weight:400;font-size:14.5px;margin-left:8px}
+  .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+  .dot.on{background:var(--green);box-shadow:0 0 9px rgba(46,204,113,.7)}
+  .dot.off{background:var(--red)}
+  .spacer{flex:1}
+  .upd{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+
+  .verdict{display:inline-block;margin-top:14px;font-size:12.5px;color:#9fd4b5;
+           border:1px solid rgba(46,204,113,.3);background:rgba(46,204,113,.07);
+           border-radius:999px;padding:5px 13px;line-height:1.9}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .chips span{font-size:11px;color:var(--muted);border:1px solid var(--line);
+              border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  .chips span b{color:#c8d0dd;font-weight:500}
+
+  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card.pad0{padding:12px 14px 8px}
+  .subhd{display:flex;align-items:baseline;gap:9px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .subhd b{color:var(--text);font-weight:500;font-size:13px}
+  .subhd .sp{flex:1}
+  .muted{color:var(--muted)}
+  .mono,code,.num{font-family:ui-monospace,Consolas,monospace}
+  code{font-size:11.5px;background:#12151b;border:1px solid var(--line);border-radius:5px;
+       padding:1px 5px;color:#9ecbff;white-space:nowrap}
+
+  /* ---------- topology ---------- */
+  .topo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 8px}
+  .topo svg{display:block;width:100%;height:auto}
+  .topo .t{fill:#d7deea;font-size:12.5px;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .topo .s{fill:#7e8798;font-size:10.5px;font-family:ui-monospace,Consolas,monospace}
+  .topo .g{fill:#5d6675;font-size:10px;letter-spacing:1.4px;font-family:ui-monospace,Consolas,monospace}
+  .topo .hop{fill:#6f7a8c;font-size:10px;font-family:ui-monospace,Consolas,monospace}
+  .topo .bx{transition:filter .15s}
+  .topo .bx:hover{filter:brightness(1.22)}
+  @keyframes dashmove{to{stroke-dashoffset:-24}}
+  .topo .flow{stroke-dasharray:5 5;animation:dashmove 1.6s linear infinite}
+
+  /* ---------- op chain ---------- */
+  .chaingroups{display:flex;flex-direction:column;gap:11px;margin:2px 0 0}
+  .cg{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:start}
+  .cg .cap{font-size:11.5px;color:var(--muted);padding-top:7px;text-align:right;
+           font-family:ui-monospace,Consolas,monospace;line-height:1.45}
+  .cg .cap b{display:block;color:#c8d0dd;font-weight:500;font-size:12px}
+  .chain{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center}
+  .op{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);
+      border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap}
+  .op .n{font-size:9.5px;color:#5d6675;font-family:ui-monospace,Consolas,monospace}
+  .op.attn{border-color:rgba(76,141,255,.32);background:rgba(76,141,255,.07)}
+  .op.ffn{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.06)}
+  .op.io{border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.05)}
+  .arrow{color:#3d4552;font-size:11px;font-family:ui-monospace,Consolas,monospace}
+  .u{font-size:9px;border-radius:4px;padding:0 4px;letter-spacing:.3px;line-height:1.6}
+  .u.t{color:#c4b5fd;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.32)}
+  .u.c{color:#93c5fd;background:rgba(76,141,255,.12);border:1px solid rgba(76,141,255,.3)}
+  .u.s{color:#fcd34d;background:rgba(240,180,41,.11);border:1px solid rgba(240,180,41,.3)}
+  .u.m{color:#67e8f9;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3)}
+  .facts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .facts span{font-size:10.5px;color:var(--muted);border:1px dashed var(--line);
+              border-radius:6px;padding:3px 9px;font-family:ui-monospace,Consolas,monospace}
+
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  td.nw{white-space:nowrap}
+  td.opc{color:#c8d0dd;font-size:12px}
+  td.opc .i{color:#5d6675;font-family:ui-monospace,Consolas,monospace;font-size:10px;margin-right:5px}
+  tbody tr:hover td{background:rgba(76,141,255,.035)}
+  .dim{color:var(--muted)}
+  .tag2{display:inline-block;font-size:9.5px;border-radius:4px;padding:0 5px;line-height:1.8;
+        border:1px solid var(--line);color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .tag2.t{color:#c4b5fd;border-color:rgba(167,139,250,.32)}
+  .tag2.m{color:#67e8f9;border-color:rgba(34,211,238,.3)}
+  .tag2.c{color:#93c5fd;border-color:rgba(76,141,255,.3)}
+  .tag2.s{color:#fcd34d;border-color:rgba(240,180,41,.3)}
+  .tag2.g{color:#7ee2a8;border-color:rgba(46,204,113,.3)}
+
+  /* ---------- specs ---------- */
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:980px){.specs{grid-template-columns:repeat(2,1fr)}}
+  .spec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+  .spec .l{font-size:11px;color:var(--muted)}
+  .spec .v{font-size:17.5px;font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+  .spec .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+  .spec.hi{border-color:rgba(167,139,250,.3)}
+  .spec.hi .v{color:#c4b5fd}
+  .spec .s{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-top:1px}
+
+  /* ---------- kpis ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media(max-width:1080px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .lbl{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center}
+  .kpi .val{font-size:20px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:10.5px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
+  .kpi.k1 .val{color:var(--cyan)} .kpi.k2 .val{color:var(--green)}
+  .kpi.k3 .val{color:var(--amber)} .kpi.k4 .val{color:#c4b5fd}
+  .kpi.k5 .val{color:#93c5fd} .kpi.k6 .val{color:var(--amber)}
+
+  .two{display:grid;grid-template-columns:1.12fr .88fr;gap:12px;align-items:stretch}
+  @media(max-width:1000px){.two{grid-template-columns:1fr}}
+  .card.fill{display:flex;flex-direction:column}
+  .card.fill .push{margin-top:auto}
+
+  /* ---------- formulas ---------- */
+  .formulas{background:#0c0e13;border:1px solid var(--line);border-radius:10px;
+            padding:12px 14px;overflow-x:auto}
+  .formulas .row{display:grid;grid-template-columns:168px 1fr auto;gap:12px;
+                 padding:7px 0;border-bottom:1px dashed rgba(38,43,53,.9);align-items:start}
+  .formulas .row:last-child{border-bottom:0}
+  .formulas .k{font-size:11.5px;color:var(--muted)}
+  .formulas .k b{display:block;color:#c8d0dd;font-weight:500;font-size:12px;margin-bottom:1px}
+  .formulas .f{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9ecbff;line-height:1.5}
+  .formulas .f em{display:block;color:#6f7a8c;font-style:normal;font-size:10.5px;margin-top:2px}
+  .formulas .v{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;
+               color:#7ee2a8;text-align:right;white-space:nowrap}
+  .rule{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .rule span{font-size:11.5px;border-radius:999px;padding:4px 11px;border:1px solid var(--line);
+             color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .rule span b{font-weight:600}
+  .rule .mem{color:#93c5fd;border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.07)}
+  .rule .cmp{color:#c4b5fd;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07)}
+  .rule .warn{color:#fcd34d;border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.06)}
+
+  /* ---------- comparison ---------- */
+  .cmp td.th{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cmp .gap{color:var(--amber)}
+  .bar2{height:7px;border-radius:5px;background:#12151b;border:1px solid var(--line);overflow:hidden;margin-top:5px}
+  .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#2f6fd0,#22d3ee)}
+
+  /* ---------- kv / quant ---------- */
+  .kvbox{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+  .kvcell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  .kvcell .l{font-size:10.5px;color:var(--muted)}
+  .kvcell .v{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .kvcell .v small{font-size:10.5px;color:var(--muted);font-weight:400;margin-left:2px}
+  .kvcell .s{font-size:10px;color:#6f7a8c;font-family:ui-monospace,Consolas,monospace}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
+  .note b{color:var(--amber)}
+  .note.blue{border-left-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.blue b{color:#93c5fd}
+  .note.green{border-left-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.green b{color:#7ee2a8}
+
+  .gaps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  @media(max-width:900px){.gaps{grid-template-columns:1fr}}
+  .gapcard.wide{grid-column:1 / -1}
+  .gapcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .gapcard .h{font-size:12.5px;font-weight:600;margin-bottom:3px;display:flex;gap:8px;align-items:center}
+  .gapcard .h i{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:10px;
+                color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+  .gapcard p{margin:0;font-size:12px;color:#aeb6c4;line-height:1.7}
+
+  /* ---------- roofline ---------- */
+  .roofwrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px}
+  .roofwrap .hd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+  .roofwrap .hd b{font-size:13px;font-weight:500}
+  .roofwrap .hd .sp{flex:1}
+  .roofwrap .hd span{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  canvas#roof{display:block;width:100%;height:380px}
+  .rlegend{display:flex;gap:18px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+  .rlegend span{display:inline-flex;align-items:center;gap:6px}
+  .rlegend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .rlegend i.line{width:16px;height:2px;border-radius:1px}
+
+  .two2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:900px){.two2{grid-template-columns:1fr}}
+  .phase{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+  .phase.pre{border-top:2px solid var(--purple)}
+  .phase.dec{border-top:2px solid var(--cyan)}
+  .phase h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .phase h3 .en{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:1px}
+  .phase .rowkv{display:grid;grid-template-columns:88px 1fr;gap:8px;font-size:12px;padding:4px 0;
+                border-bottom:1px dashed rgba(38,43,53,.9)}
+  .phase .rowkv:last-child{border-bottom:0}
+  .phase .rowkv span:first-child{color:var(--muted);font-size:11.5px}
+  .phase .rowkv span:last-child{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#c8d0dd}
+
+  /* ---------- links ---------- */
+  .links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:900px){.links{grid-template-columns:repeat(2,1fr)}}
+  .lc{display:block;text-decoration:none;color:inherit;background:var(--panel);
+      border:1px solid var(--line);border-radius:11px;padding:12px 15px;transition:.15s}
+  .lc:hover{border-color:var(--accent);background:var(--panel2)}
+  .lc .t{font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px}
+  .lc .t i{font-style:normal;font-size:10.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .lc .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .lc .u{font-size:10px;color:#5d6675;font-family:ui-monospace,Consolas,monospace;margin-top:5px}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch" class="active">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+<header class="top">
+  <h1>部署架构<span class="thin">算子级 · 从 HTTP 到 HMMA</span></h1>
+  <span class="live"><span class="dot" id="dot"></span><span id="src">读取 /study/api/model…</span></span>
+  <span class="spacer"></span>
+  <span class="upd" id="upd">vLLM 0.35.0 · V1 · sm_89</span>
+</header>
+
+<div class="verdict" id="verdict">✔ 已确认：注意力走 FlashAttention 2 · linear 走 vLLM 自定义 bf16 kernel · CUDA Graph 开启（enforce-eager=False）</div>
+<div class="chips" id="chips"></div>
+
+<!-- ============================================================ -->
+<h2>端到端拓扑 <span class="en">END-TO-END TOPOLOGY</span>
+  <span class="hint">浏览器 → 网关 → vLLM → WSL 直通 → dxgkrnl → GPU</span>
+</h2>
+
+<div class="topo">
+<svg viewBox="0 0 1120 700" role="img" aria-label="vLLM 部署端到端拓扑">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5262"/>
+    </marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4c8dff"/>
+    </marker>
+  </defs>
+
+  <!-- gutter labels -->
+  <text class="g" x="44" y="50" text-anchor="middle" transform="rotate(-90 44 50)">客户端 / 宿主机</text>
+  <text class="g" x="44" y="150" text-anchor="middle" transform="rotate(-90 44 150)">HTTP 服务</text>
+  <text class="g" x="44" y="275" text-anchor="middle" transform="rotate(-90 44 275)">推理引擎</text>
+  <text class="g" x="44" y="425" text-anchor="middle" transform="rotate(-90 44 425)">WSL2 用户态</text>
+  <text class="g" x="44" y="535" text-anchor="middle" transform="rotate(-90 44 535)">Windows 内核</text>
+  <text class="g" x="44" y="655" text-anchor="middle" transform="rotate(-90 44 655)">GPU 硬件</text>
+
+  <!-- A: clients -->
+  <rect class="bx" x="148" y="20" width="300" height="54" rx="9" fill="#131c26" stroke="#26506e"/>
+  <text class="t" x="298" y="42" text-anchor="middle">浏览器 · 对话页</text>
+  <text class="s" x="298" y="60" text-anchor="middle">http://localhost:8080</text>
+
+  <rect class="bx" x="536" y="20" width="544" height="54" rx="9" fill="#131c26" stroke="#26506e"/>
+  <text class="t" x="808" y="42" text-anchor="middle">脚本 / curl / OpenAI SDK</text>
+  <text class="s" x="808" y="60" text-anchor="middle">http://localhost:8000（或直连 :8001）</text>
+
+  <!-- B: services -->
+  <rect class="bx" x="148" y="116" width="300" height="62" rx="9" fill="#171a21" stroke="#2b3240"/>
+  <text class="t" x="298" y="139" text-anchor="middle">:8080 chat_ui.py</text>
+  <text class="s" x="298" y="158" text-anchor="middle">对话页 + 同源代理 → :8000</text>
+
+  <rect class="bx" x="536" y="116" width="544" height="62" rx="9" fill="#171a21" stroke="#2b3240"/>
+  <text class="t" x="808" y="139" text-anchor="middle">:8000 gateway.py（网关）</text>
+  <text class="s" x="808" y="158" text-anchor="middle">/study* 页面 · /v1 反代 · /metrics · /tokenize · /study/api/*</text>
+
+  <!-- C: vLLM -->
+  <rect x="136" y="216" width="956" height="112" rx="12" fill="#151a24" stroke="#3a3350"/>
+  <text class="s" x="152" y="237">:8001 vLLM 0.35.0 · V1 引擎（--enforce-eager=False）</text>
+
+  <rect class="bx" x="148" y="246" width="246" height="68" rx="8" fill="#1b2130" stroke="#38445c"/>
+  <text class="t" x="271" y="269" text-anchor="middle">API Server</text>
+  <text class="s" x="271" y="288" text-anchor="middle">OpenAI 兼容 HTTP</text>
+  <text class="s" x="271" y="303" text-anchor="middle">tokenize / 流式响应</text>
+
+  <rect class="bx" x="414" y="246" width="290" height="68" rx="8" fill="#1b2130" stroke="#38445c"/>
+  <text class="t" x="559" y="269" text-anchor="middle">EngineCore</text>
+  <text class="s" x="559" y="288" text-anchor="middle">调度 · 前缀缓存（sha256）</text>
+  <text class="s" x="559" y="303" text-anchor="middle">chunked prefill · 块表</text>
+
+  <rect class="bx" x="724" y="246" width="356" height="68" rx="8" fill="#1b2130" stroke="#38445c"/>
+  <text class="t" x="902" y="269" text-anchor="middle">GPU Worker（模型前向）</text>
+  <text class="s" x="902" y="288" text-anchor="middle">FlashAttention 2 · bf16 GEMM</text>
+  <text class="s" x="902" y="303" text-anchor="middle">FULL / PIECEWISE CUDA Graph</text>
+
+  <!-- D: WSL -->
+  <rect x="136" y="382" width="956" height="80" rx="12" fill="#1a1a15" stroke="#4a3f22"/>
+  <text class="s" x="152" y="400">WSL2 · Ubuntu 24.04（GPU-PV 半虚拟化直通）</text>
+  <rect class="bx" x="180" y="408" width="360" height="40" rx="8" fill="#1f1e19" stroke="#4a3f22"/>
+  <text class="t" x="360" y="434" text-anchor="middle">libcuda.so / CUDA UMD 13.5</text>
+  <text class="hop" x="564" y="434" text-anchor="middle" font-size="14">→</text>
+  <rect class="bx" x="588" y="408" width="360" height="40" rx="8" fill="#1f1e19" stroke="#4a3f22"/>
+  <text class="t" x="768" y="434" text-anchor="middle">/dev/dxg（ioctl · dma-buf）</text>
+
+  <!-- E: kernel -->
+  <rect x="136" y="500" width="956" height="64" rx="12" fill="#1e1914" stroke="#4a3522"/>
+  <text class="t" x="614" y="524" text-anchor="middle">dxgkrnl.sys（WSL GPU 半虚拟化内核组件） · NVIDIA 驱动 621.47</text>
+  <text class="s" x="614" y="544" text-anchor="middle">WDDM 提交 / DMA 建页 / 中断回传</text>
+
+  <!-- F: GPU -->
+  <rect x="136" y="610" width="956" height="80" rx="12" fill="#14201a" stroke="#2c5138"/>
+  <text class="t" x="614" y="636" text-anchor="middle">NVIDIA GeForce RTX 4070 Ti SUPER · 16 GB GDDR6X（Ada, sm_89）</text>
+  <text class="s" x="614" y="657" text-anchor="middle">66 SM · 264 Tensor Core（4/SM）· 8,448 FP32 CUDA Core · 48 MB L2 · 672.3 GB/s</text>
+  <text class="hop" x="614" y="674" text-anchor="middle">第 4 代 Tensor Core · HMMA.16816.F32.BF16 · 驱动 621.47 / CUDA UMD 13.5</text>
+
+  <!-- arrows -->
+  <line x1="298" y1="74" x2="298" y2="112" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="hop" x="306" y="99">HTTP :8080</text>
+  <line x1="808" y1="74" x2="808" y2="112" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="hop" x="816" y="99">HTTP :8000</text>
+  <line x1="448" y1="147" x2="532" y2="147" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="hop" x="490" y="140" text-anchor="middle">同源代理</text>
+  <line x1="808" y1="178" x2="808" y2="212" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="hop" x="816" y="199">HTTP · 127.0.0.1:8001</text>
+  <line x1="394" y1="280" x2="410" y2="280" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="704" y1="280" x2="720" y2="280" stroke="#4a5262" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="614" y1="328" x2="614" y2="378" stroke="#4c8dff" stroke-width="1.4" class="flow" marker-end="url(#arb)"/>
+  <text class="hop" x="622" y="357">CUDA Runtime API（H2D · kernel 提交）</text>
+  <line x1="614" y1="462" x2="614" y2="496" stroke="#4c8dff" stroke-width="1.4" class="flow" marker-end="url(#arb)"/>
+  <text class="hop" x="622" y="483">GPU-PV 提交（ioctl / 共享内存）</text>
+  <line x1="614" y1="564" x2="614" y2="606" stroke="#4c8dff" stroke-width="1.4" class="flow" marker-end="url(#arb)"/>
+  <text class="hop" x="622" y="590">PCIe · 显存读写（HBM / L2）</text>
+</svg>
+</div>
+
+<div class="note blue">
+  <b>读图：</b>HTTP 段（A→B→C）每次请求只走一次；<code>C→D→E→F</code> 这段是<b>每个 CUDA kernel 提交都要重复</b>一遍——
+  一次 decode 步约 300 个 kernel/图节点，WSL 的 <code>libcuda → /dev/dxg → dxgkrnl</code> 比原生 Linux 多一跳，
+  所以 kernel 密集的小算子负载对主机侧提交路径格外敏感。
+</div>
+
+<!-- ============================================================ -->
+<h2>一次前向的算子序列 <span class="en">OPERATOR SEQUENCE</span>
+  <span class="hint">编号与下一节「算子 → kernel」表一致</span>
+</h2>
+
+<div class="card">
+  <div class="chaingroups">
+    <div class="cg">
+      <div class="cap"><b>输入</b>input_ids → 隐状态</div>
+      <div class="chain">
+        <span class="op io"><span class="n">01</span>Embedding gather <span class="u c">gather</span></span>
+      </div>
+    </div>
+    <div class="cg">
+      <div class="cap"><b>× 30 层</b>注意力子层</div>
+      <div class="chain">
+        <span class="op"><span class="n">02</span>RMSNorm <span class="u c">reduce</span></span><span class="arrow">→</span>
+        <span class="op attn"><span class="n">03</span>QKV GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op attn"><span class="n">04</span>RoPE <span class="u s">sin/cos</span></span><span class="arrow">→</span>
+        <span class="op attn"><span class="n">05</span>FlashAttention <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op attn"><span class="n">06</span>o_proj GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op"><span class="n">07</span>残差加 <span class="u c">FADD</span></span>
+      </div>
+    </div>
+    <div class="cg">
+      <div class="cap"><b>× 30 层</b>SwiGLU FFN 子层</div>
+      <div class="chain">
+        <span class="op"><span class="n">08</span>RMSNorm <span class="u c">reduce</span></span><span class="arrow">→</span>
+        <span class="op ffn"><span class="n">09</span>gate/up GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op ffn"><span class="n">10</span>SiLU ⊙ 逐元素乘 <span class="u s">MUFU.EX2</span></span><span class="arrow">→</span>
+        <span class="op ffn"><span class="n">11</span>down GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op"><span class="n">12</span>残差加 <span class="u c">FADD</span></span>
+      </div>
+    </div>
+    <div class="cg">
+      <div class="cap"><b>输出</b>隐状态 → 概率</div>
+      <div class="chain">
+        <span class="op"><span class="n">13</span>末端 RMSNorm <span class="u c">reduce</span></span><span class="arrow">→</span>
+        <span class="op"><span class="n">14</span>LM Head GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
+        <span class="op io"><span class="n">15</span>采样 <span class="u s">SFU/reduce</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <span>FlashAttention 2 · 30 层</span>
+    <span>qkv_proj 已融合（1 个 GEMM）</span>
+    <span>gate_up_proj 已融合</span>
+    <span>122 个 unquantized bf16 linear</span>
+    <span>decode：FULL CUDA Graph</span>
+    <span>prefill：PIECEWISE CUDA Graph</span>
+  </div>
+</div>
+
+<div class="card pad0" style="margin-top:12px">
+<table id="opseq">
+  <thead><tr>
+    <th style="width:26px">#</th><th style="width:148px">算子</th>
+    <th>prefill（L 个 token 并行）</th><th>decode（1 token/步）</th><th style="width:27%">关键差异</th>
+  </tr></thead>
+  <tbody id="opseq-body"></tbody>
+</table>
+</div>
+
+<div class="note">
+  <b>一句话：</b>同一张计算图，<b>prefill 把 L 个 token 堆成矩阵的 M 维</b>（大 GEMM + causal 注意力的 L² 块），
+  <b>decode 的 M 恒为 1</b>（GEMM 退化成 GEMV，注意力每步要读完整历史 KV）。
+  算子不变，但每次被执行单元/瓶颈完全不同——这就是下面所有数字的来源。
+</div>
+
+<!-- ============================================================ -->
+<h2>算子 → kernel → GPU 指令 → 执行单元 → 瓶颈 <span class="en">KERNEL × INSTRUCTION × UNIT</span>
+  <span class="hint">指令名为 SASS 层代表指令（PTX 等价：mma.sync.aligned.m16n8k16.f32.bf16.bf16.f32）</span>
+</h2>
+
+<div class="specs">
+  <div class="spec"><div class="l">SM 数量</div><div class="v">66</div><div class="s">AD103 · 启用 66 / 80 SM</div></div>
+  <div class="spec hi"><div class="l">Tensor Core（第 4 代）</div><div class="v">264<small>4 / SM</small></div><div class="s">bf16 峰值 ≈176.5 TFLOPS</div></div>
+  <div class="spec"><div class="l">FP32 CUDA Core</div><div class="v">8,448</div><div class="s">128 / SM · FP32 ≈44.35 TFLOPS</div></div>
+  <div class="spec"><div class="l">显存带宽</div><div class="v">672.3<small>GB/s</small></div><div class="s">16 GB GDDR6X · 256-bit · 21 Gbps</div></div>
+  <div class="spec"><div class="l">L2 缓存</div><div class="v">48<small>MB</small></div><div class="s">CUDA 探得 50,331,648 B</div></div>
+  <div class="spec"><div class="l">共享内存 / SM</div><div class="v">100<small>KB</small></div><div class="s">每 block 上限 48 KB（默认）</div></div>
+  <div class="spec"><div class="l">SM 最高频率</div><div class="v">3,105<small>MHz</small></div><div class="s">boost 2,610 MHz · 285 W</div></div>
+  <div class="spec hi"><div class="l">Roofline 拐点</div><div class="v">262.5<small>FLOP/B</small></div><div class="s">176.5 TFLOPS ÷ 672.3 GB/s</div></div>
+</div>
+<div class="muted" style="font-size:10.5px;margin:7px 2px 12px;line-height:1.7">
+  规格取自 NVIDIA / TechPowerUp 公开参数；SM 数与 L2 已用 CUDA <code>cudaDeviceProp</code> 在本机复核（66 SM / 48 MiB）——<b>以官方规格为准</b>。
+  「4 / SM」指每 SM 4 个第 4 代 Tensor Core（每个含 4 个 MMA 单元）。
+</div>
+
+<div class="card pad0">
+<table id="optable">
+  <thead><tr>
+    <th style="width:26px">#</th><th style="width:150px">算子（每层次数）</th>
+    <th style="width:31%">vLLM 实现 / kernel</th><th style="width:24%">关键 GPU 指令</th>
+    <th style="width:13%">执行单元</th><th>主瓶颈（prefill / decode）</th>
+  </tr></thead>
+  <tbody id="optable-body"></tbody>
+</table>
+</div>
+
+<div class="note green">
+  <b>为什么矩阵乘全是 <code>HMMA</code>：</b>sm_89 的矩阵乘全部落到第 4 代 Tensor Core 的
+  <code>HMMA.16816.F32.BF16</code>（m16n8k16，FP32 累加）；RMSNorm / RoPE / 残差 / SiLU / 采样这些<b>非矩阵</b>运算
+  由 FP32 CUDA Core 与 SFU 承担（<code>FFMA</code>、<code>MUFU.RSQ</code>、<code>MUFU.EX2</code>、<code>SHFL</code> 归约），
+  权重与 KV 的搬运由 LSU 的 <code>LDG/LDS</code> 完成。真实 SASS 由 cuBLASLt / CUTLASS / FlashAttention 模板生成，
+  具体指令配比以 <code>cuobjdump -sass</code> 反汇编为准。
+</div>
+
+<!-- ============================================================ -->
+<h2>本模型动态定量分析 <span class="en">DYNAMIC ANALYSIS</span>
+  <span class="hint">全部由 <code>/study/api/model</code> 返回的 breakdown 在浏览器内实时计算</span>
+</h2>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="two" style="margin-top:12px">
+  <div class="card">
+    <div class="subhd"><b>计算过程</b><span>L = prompt 长度 · C = 上下文 token 数 · N = total 参数</span><span class="sp"></span></div>
+    <div class="formulas" id="formulas"></div>
+    <div class="rule" id="rules"></div>
+  </div>
+
+  <div class="card fill">
+    <div class="subhd"><b>本机实测 vs 理论下限</b><span class="sp"></span><span>实测值取自本机 /study 压测</span></div>
+    <table class="cmp" id="cmpt"></table>
+    <div id="budget"></div>
+    <div class="push"></div>
+    <div class="note blue" style="margin-top:16px">
+      <b>关于 2 FLOP/byte 的说法：</b>算术强度 = 2N ÷ (2N 字节) 恰为 <b>1 FLOP/B</b>（bf16）。
+      只有当权重压到 <b>8 bit</b>（1 B/参数）时才是 2 FLOP/B —— 这也正是「把 decode 推离带宽墙」最直接的手段，
+      见下方精度对照与 <a href="/study/quant">/study/quant</a>。
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>差距 3.5–4.5×</b>全部来自「理论下限只算了权重字节」：kernel 启动/图节点调度、采样尾巴、
+      EngineCore 的 Python 调度、WSL 的提交路径、以及没有 batch 可摊薄。
+    </div>
+  </div>
+</div>
+
+<div class="two" style="margin-top:12px">
+  <div class="card">
+    <div class="subhd"><b>KV cache 账本</b><span class="sp"></span><span id="kv-source">按公式推算</span></div>
+    <div class="kvbox" id="kvbox"></div>
+    <div class="note" id="kvnote" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="subhd"><b>如果换精度（仅权重带宽下限）</b><span class="sp"></span><span>与 bf16 对照</span></div>
+    <table class="cmp" id="quantt"></table>
+    <div class="note" style="margin-top:10px">
+      下限只随<b>字节数</b>线性下降；实际还受反量化 kernel、KV cache 精度、算子效率约束，
+      拐点所需的 batch 也随之减半 —— 详见 <a href="/study/quant">量化页</a>。
+    </div>
+  </div>
+</div>
+
+<h3 style="font-size:13px;font-weight:600;margin:22px 0 0;color:#c8d0dd">理论下限之外，1.4 ms 里还有什么</h3>
+<div class="gaps" id="gaps"></div>
+
+<!-- ============================================================ -->
+<h2>Roofline：prefill 与 decode 不在同一象限 <span class="en">ROOFLINE POSITIONING</span>
+  <span class="hint">双对数坐标 · 斜线 = 带宽墙，横线 = bf16 Tensor Core 屋顶</span>
+</h2>
+
+<div class="roofwrap">
+  <div class="hd">
+    <b>本模型的阶段定位</b>
+    <span class="sp"></span>
+    <span id="roof-note">—</span>
+  </div>
+  <canvas id="roof"></canvas>
+  <div class="rlegend">
+    <span><i class="line" style="background:#a78bfa"></i>计算屋脊 · bf16 TC 176.5 TFLOPS</span>
+    <span><i class="line" style="background:#3f6ea8"></i>FP32 屋脊 · 44.35 TFLOPS</span>
+    <span><i class="line" style="background:#4c8dff"></i>带宽墙 · 672.3 GB/s</span>
+    <span><i style="background:#f0b429"></i>拐点 ≈262.5 FLOP/B</span>
+    <span><i style="background:#22d3ee"></i>decode（AI≈1）</span>
+    <span><i style="background:#2ecc71"></i>decode 实测</span>
+    <span><i style="background:#a78bfa"></i>prefill 各 L</span>
+  </div>
+</div>
+
+<div class="two2">
+  <div class="phase pre">
+    <h3>prefill <span class="en">PREFILL / 预填充</span></h3>
+    <div class="rowkv"><span>屋脊位置</span><span id="p1">—</span></div>
+    <div class="rowkv"><span>算术强度</span><span id="p2">—</span></div>
+    <div class="rowkv"><span>判定</span><span id="p3">—</span></div>
+    <div class="rowkv"><span>瓶颈单元</span><span id="p4">—</span></div>
+    <div class="rowkv"><span>优化杠杆</span><span id="p5">—</span></div>
+    <p style="font-size:12px;color:#aeb6c4;margin:10px 0 0;line-height:1.72">
+      大 M 的 GEMM 让 Tensor Core 有活干；注意力是 O(L²)，FlashAttention 2 用 causal 分块 + 在线 softmax 把中间矩阵留在 SMEM/寄存器里。
+      这条链优化的是<b>算力效率</b>与 <b>TTFT</b>：chunked prefill 切块平滑首 token 延迟，prefix caching 直接跳过重复前缀。
+    </p>
+  </div>
+  <div class="phase dec">
+    <h3>decode <span class="en">DECODE / 逐 token</span></h3>
+    <div class="rowkv"><span>屋脊位置</span><span id="d1">—</span></div>
+    <div class="rowkv"><span>算术强度</span><span id="d2">—</span></div>
+    <div class="rowkv"><span>判定</span><span id="d3">—</span></div>
+    <div class="rowkv"><span>瓶颈单元</span><span id="d4">—</span></div>
+    <div class="rowkv"><span>优化杠杆</span><span id="d5">—</span></div>
+    <p style="font-size:12px;color:#aeb6c4;margin:10px 0 0;line-height:1.72">
+      M=1 让 GEMM 退化成 GEMV：Tensor Core 的 16 行里 15 行空转，真正决定速度的是<b>把 269 MB 权重从 HBM 搬完</b>。
+      这条链优化的是<b>字节效率</b>与 <b>ITL</b>：连续批处理把 batch 当 M 用（batch=B → AI≈B，仍 &lt; 262）、
+      KV cache 量化、GQA（已是 MHA 的 1/3）、投机解码、CUDA Graph 摊薄启动。
+    </p>
+  </div>
+</div>
+
+<div class="note">
+  <b>为什么同一条链路要分别优化：</b>prefill 与 decode 共用同一批权重和同一批 kernel，但
+  <b>M 维度把两者推到 roofline 的两侧</b>——prefill 在计算屋顶上，decode 在带宽墙上。
+  任何「优化」必须指明服务哪一段：提高 Tensor Core 利用率对 decode 几乎无用（它只有 0.4% 的时间在算），
+  而降低权重字节（量化）、提高 batch、减少 kernel 数量才是 decode 的正解。chunked prefill 则是两者之间的
+  调度折中：把长 prefill 切碎插入 decode 步，牺牲一点 TTFT 换更稳的 ITL。
+</div>
+
+<!-- ============================================================ -->
+<h2>继续深入 <span class="en">EXPLORE</span></h2>
+<div class="links">
+  <a class="lc" href="/study"><div class="t">实时概览 <i>/study</i></div>
+    <div class="d">TTFT / ITL / 吞吐 / KV 占用，每 2 秒刷新</div><div class="u">→ 本页所有「实测」的出处</div></a>
+  <a class="lc" href="/study/model"><div class="t">模型结构 <i>/study/model</i></div>
+    <div class="d">30 层 Llama 结构的逐模块拆解与参数账本</div><div class="u">→ breakdown 数据来源</div></a>
+  <a class="lc" href="/study/models"><div class="t">模型谱系 <i>/study/models</i></div>
+    <div class="d">SmolLM2 家族与同级小模型的横向对比</div><div class="u">→ 选型参照</div></a>
+  <a class="lc" href="/study/tuning"><div class="t">调优 <i>/study/tuning</i></div>
+    <div class="d">batch / max-model-len / CUDA Graph / eager 的取舍</div><div class="u">→ 影响本页 ITL 的旋钮</div></a>
+  <a class="lc" href="/study/kvcache"><div class="t">KV Cache <i>/study/kvcache</i></div>
+    <div class="d">块表、前缀缓存、显存账本与并发上限</div><div class="u">→ 23 KB/token 的去向</div></a>
+  <a class="lc" href="/study/quant"><div class="t">量化 <i>/study/quant</i></div>
+    <div class="d">bf16 → FP8 → INT4 的字节、精度与吞吐</div><div class="u">→ 把 decode 推离带宽墙</div></a>
+</div>
+
+<footer>
+  <span>数据源：<code>/study/api/model</code>（breakdown）· <code>/study/api/metrics</code>（KV 容量 / 前缀命中）· <code>/v1/models</code>（部署上下文）</span>
+  <span>实测口径：BF16 单流、temperature=0、固定生成长度，取自本机 /study 压测</span>
+  <span>GPU 规格以 NVIDIA 官方为准</span>
+</footer>
+
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 默认值（API 不可用时优雅降级） ---------------- */
+  var DEF = {
+    dir: '/models/SmolLM2-135M-Instruct',
+    dtype: 'bfloat16',
+    model_type: 'llama',
+    architectures: ['LlamaForCausalLM'],
+    activation: 'silu',
+    rope_theta: 100000,
+    max_position: 8192,
+    breakdown: {
+      layers: 30, heads: 9, kv_heads: 3, head_dim: 64,
+      hidden: 576, inter: 1536, vocab: 49152,
+      total: 134515008, per_layer: 3540096,
+      attention: 884736, mlp: 2654208,
+      tied: true, bf16_mb: 256.6
+    }
+  };
+  var DEPLOY_CTX = 2048;        // 部署值，/v1/models 的 max_model_len 可覆盖
+  var NATIVE_CTX = 8192;
+
+  /* ---------------- 硬件常量（官方规格，CUDA 复核） ---------------- */
+  var HW = {
+    bw: 672.3e9,          // B/s
+    tc: 176.5e12,         // bf16 dense FLOP/s
+    fp32: 44.35e12,
+    sm: 66, tcPerSm: 4, tcTotal: 264, cuda: 8448, l2: 48 * 1024 * 1024,
+    kvBlocksDefault: 2816, kvBlockSizeDefault: 64
+  };
+
+  /* ---------------- 本机实测（用户给定口径） ---------------- */
+  var MEASURED = null;   /* 本机实测数据：读取 data/arch.json（无数据时降级） */
+  var ARCH_DATA_OK = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (x, d) {
+    d = (d === undefined) ? 2 : d;
+    return Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  var int = function (x) { return Number(Math.round(x)).toLocaleString('en-US'); };
+  var mb = function (bytes) { return fmt(bytes / 1e6, 2) + ' MB'; };
+  var kib = function (bytes) { return fmt(bytes / 1024, 1) + ' KiB'; };
+  var gib = function (bytes) { return fmt(bytes / (1024 * 1024 * 1024), 2) + ' GiB'; };
+
+  var RUNTIME = null;   // /study/api/metrics 解析结果
+  var M = null;         // 计算结果
+  var MODEL = DEF;
+
+  /* ---------------- 抓数据 ---------------- */
+  function parseRuntime(j) {
+    try {
+      var info = (j.vllm && j.vllm.cache_info && j.vllm.cache_info[0] && j.vllm.cache_info[0][0]) || '';
+      var g = function (k) {
+        var m = info.match(new RegExp(k + '="([^"]*)"'));
+        return (m && m[1] !== 'None') ? m[1] : null;
+      };
+      return {
+        kvTokens: +g('kv_cache_size_tokens') || null,
+        blocks: +g('num_gpu_blocks') || null,
+        blockSize: +g('block_size') || null,
+        prefixHit: (j.vllm && typeof j.vllm.prefix_hit_rate === 'number') ? j.vllm.prefix_hit_rate : null
+      };
+    } catch (e) { return null; }
+  }
+
+  /* 本机实测数据（data/arch.json）是否可用；缺失时相关区块显示「无数据」 */
+  function hasMeasured() {
+    return !!(MEASURED && isFinite(MEASURED.tps) && isFinite(MEASURED.itlMin) && isFinite(MEASURED.itlMax));
+  }
+
+  function archDataMissing(err) {
+    var wrap = document.querySelector('.wrap') || document.body;
+    var box = document.createElement('div');
+    box.id = 'data-empty';
+    box.style.cssText = 'margin:18px 0;padding:14px 16px;border:1px solid rgba(240,180,41,.45);'
+      + 'background:rgba(240,180,41,.08);border-radius:10px;color:#f0b429;'
+      + 'font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
+    box.textContent = '◐ 无数据：data/arch.json 加载失败（' + ((err && err.message) || err)
+      + '）。本机实测对照与 ITL 预算条将显示 —；静态部署请先运行 deploy/export_static.py。';
+    wrap.insertBefore(box, wrap.children[1] || wrap.firstChild);
+    console.warn('[arch] data/arch.json unavailable:', err);
+  }
+
+  function boot() {
+    var jobs = [
+      fetch('/study/api/model', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      }),
+      fetch('/study/api/metrics', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      }),
+      fetch('/v1/models', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      }),
+      /* 本机实测数据与 API 并行加载；缺失时页面降级并提示「无数据」 */
+      fetch('data/arch.json', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      })
+    ];
+
+    Promise.allSettled(jobs).then(function (res) {
+      var live = false;
+      if (res[0].status === 'fulfilled' && res[0].value && res[0].value.breakdown) {
+        MODEL = res[0].value; live = true;
+      }
+      if (res[1].status === 'fulfilled') { RUNTIME = parseRuntime(res[1].value); }
+      if (res[2].status === 'fulfilled' && res[2].value && res[2].value.data && res[2].value.data[0] && res[2].value.data[0].max_model_len) {
+        DEPLOY_CTX = res[2].value.data[0].max_model_len;
+      }
+      if (MODEL.max_position) NATIVE_CTX = MODEL.max_position;
+
+      if (res[3] && res[3].status === 'fulfilled' && res[3].value && res[3].value.measured) {
+        MEASURED = res[3].value.measured;
+        ARCH_DATA_OK = true;
+      } else {
+        MEASURED = { tps: null, itlMin: null, itlMax: null };
+        archDataMissing(res[3] && res[3].reason);
+      }
+
+      $('dot').className = 'dot ' + (live ? 'on' : '');
+      $('src').textContent = live
+        ? '数据源 /study/api/model · 已连接 · ' + MODEL.dtype
+        : '降级：内置默认值（/study/api/model 不可用）';
+      render(MODEL, live);
+    });
+  }
+
+  /* ---------------- 计算 ---------------- */
+  function compute(b) {
+    var N = b.total;
+    var wBytes = N * 2;                                   // 每 token 权重读取（bf16）
+    var kvTok = 2 * b.layers * b.kv_heads * b.head_dim * 2; // 每 token KV cache 字节
+    var lat = wBytes / HW.bw;                             // 理论下限 ITL（s）
+    var tpsTheo = 1 / lat;
+    var flopsTok = 2 * N;                                 // decode 每 token FLOPs
+    var ai = flopsTok / wBytes;                           // 算术强度（权重流）
+    var kvCtx = kvTok * DEPLOY_CTX;                       // 满上下文 KV
+    var latCtx = (wBytes + kvCtx) / HW.bw;
+    var aiCtx = flopsTok / (wBytes + kvCtx);
+    var knee = HW.tc / HW.bw;
+    var kneeFp32 = HW.fp32 / HW.bw;
+    var pf = function (L) {
+      return { L: L, ai: L, flops: flopsTok * L, tCom: flopsTok * L / HW.tc, tMem: wBytes / HW.bw };
+    };
+    var effBw = hasMeasured() ? wBytes * MEASURED.tps : null; // 实测等效带宽 B/s（无实测数据时为空）
+    var kvTokens = (RUNTIME && RUNTIME.kvTokens) ? RUNTIME.kvTokens : HW.kvBlocksDefault * HW.kvBlockSizeDefault;
+    var blocks = (RUNTIME && RUNTIME.blocks) ? RUNTIME.blocks : HW.kvBlocksDefault;
+    var blockSize = (RUNTIME && RUNTIME.blockSize) ? RUNTIME.blockSize : HW.kvBlockSizeDefault;
+    return {
+      b: b, N: N, wBytes: wBytes, kvTok: kvTok, lat: lat, tpsTheo: tpsTheo,
+      flopsTok: flopsTok, ai: ai, kvCtx: kvCtx, latCtx: latCtx, aiCtx: aiCtx,
+      knee: knee, kneeFp32: kneeFp32, prefill: pf,
+      effBw: effBw, kvTokens: kvTokens, blocks: blocks, blockSize: blockSize,
+      kvCapacity: kvTokens * kvTok,
+      prefixHit: RUNTIME ? RUNTIME.prefixHit : null
+    };
+  }
+
+  /* ---------------- 渲染：头部 ---------------- */
+  function renderHead(d, live) {
+    var b = d.breakdown;
+    var arch = (d.architectures && d.architectures[0]) || d.model_type || '—';
+    var bits = [
+      d.dir, d.dtype,
+      b.layers + ' 层', 'd=' + b.hidden,
+      'GQA ' + b.heads + '/' + b.kv_heads, 'head_dim ' + b.head_dim,
+      'vocab ' + int(b.vocab), 'FFN ' + b.inter,
+      'ctx ' + DEPLOY_CTX + ' / 原生 ' + NATIVE_CTX,
+      'RoPE θ=' + (d.rope_theta || '—'),
+      b.tied ? 'tied embedding' : 'untied',
+      arch
+    ];
+    $('chips').innerHTML = bits.filter(Boolean).map(function (t) {
+      return '<span>' + esc(t) + '</span>';
+    }).join('');
+    $('upd').textContent = 'vLLM 0.35.0 · V1 · sm_89 · ' + (live ? 'API 已连接' : '默认值');
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  /* ---------------- 渲染：算子序列表 ---------------- */
+  function renderOpSeq(m) {
+    var b = m.b, H = b.hidden, I = b.inter, V = b.vocab, kvw = b.kv_heads * b.head_dim;
+    var qkvOut = b.heads * b.head_dim + 2 * kvw;
+    var rows = [
+      ['01', 'Embedding gather', '×1',
+        '取 (L, ' + H + ')：L 行词向量',
+        '取 (1, ' + H + ')：1 行',
+        '只查表不算矩阵；decode 只有 1 行，成本可忽略'],
+      ['02', 'RMSNorm（attn 前）', '×1/层',
+        '归一化 L × ' + H,
+        '归一化 1 × ' + H,
+        '归约长度恒为 ' + H + '，只是行数不同'],
+      ['03', 'QKV GEMM', '×1/层（qkv_proj 融合）',
+        '(L,' + H + ') × (' + H + ',' + qkvOut + ')，M=L 大 GEMM',
+        '(1,' + H + ') × (' + H + ',' + qkvOut + ')，M=1 GEMV',
+        '同组权重：prefill 吃 Tensor Core，decode 吃 HBM 带宽'],
+      ['04', 'RoPE', '×1/层',
+        'L 个位置查 cos/sin 并做复数旋转',
+        '1 个位置',
+        '逐元素；decode 只有一次，kernel 启动占比反而更高'],
+      ['05', 'FlashAttention', '×1/层（FA2）',
+        'causal：L 个 query 分块并行，Q·Kᵀ 与本块 V 全程留在 SMEM/寄存器',
+        '每步 1 个 query，按 block_table 读全部历史 K/V（C 个 token）',
+        'prefill O(L²) 算力密集；decode O(C·d) 带宽密集'],
+      ['06', 'o_proj GEMM', '×1/层',
+        '(L,' + H + ') × (' + H + ',' + H + ')',
+        '(1,' + H + ') × (' + H + ',' + H + ')，M=1',
+        'decode 仍要把整块权重读完'],
+      ['07', '残差加（attn）', '×1/层',
+        'L 行 FADD',
+        '1 行 FADD',
+        '与 08 的 RMSNorm 融合为 fused_add_rms_norm'],
+      ['08', 'RMSNorm（FFN 前）', '×1/层',
+        '归一化 L × ' + H,
+        '归一化 1 × ' + H,
+        '与残差加融合在同一个 kernel'],
+      ['09', 'gate / up GEMM', '×1/层（gate_up_proj 融合）',
+        '(L,' + H + ') × (' + H + ',' + (2 * I) + ')',
+        '(1,' + H + ') × (' + H + ',' + (2 * I) + ')，M=1',
+        '本模型最大权重块（' + fmt(2 * H * I * 2 / 1e6, 2) + ' MB/层）'],
+      ['10', 'SiLU ⊙ 逐元素乘', '×1/层',
+        'L × ' + (2 * I) + ' → L × ' + I,
+        '1 × ' + (2 * I) + ' → 1 × ' + I,
+        'SFU 做 exp，再乘另一路（silu_and_mul 融合核）'],
+      ['11', 'down GEMM', '×1/层',
+        '(L,' + I + ') × (' + I + ',' + H + ')',
+        '(1,' + I + ') × (' + I + ',' + H + ')，M=1',
+        '权重 ' + fmt(I * H * 2 / 1e6, 2) + ' MB/层'],
+      ['12', '残差加（FFN）', '×1/层',
+        'L 行 FADD',
+        '1 行 FADD',
+        '回到主干，进入下一层'],
+      ['13', '末端 RMSNorm', '×1',
+        '归一化 L × ' + H,
+        '归一化 1 × ' + H,
+        '全模型只做一次'],
+      ['14', 'LM Head GEMM', '×1',
+        '(L,' + H + ') × (' + H + ',' + int(V) + ')，M=L 很大',
+        '(1,' + H + ') × (' + H + ',' + int(V) + ')',
+        'tied 不省带宽：每 token 仍读 ' + fmt(V * H * 2 / 1e6, 2) + ' MB 词表矩阵'],
+      ['15', '采样', '×1',
+        '每请求取最后一个位置的 logits',
+        '每步 1 次，token id 回传主机',
+        'softmax / top-p / top-k；decode 的串行尾巴']
+    ];
+    $('opseq-body').innerHTML = rows.map(function (r) {
+      return '<tr>' +
+        '<td class="num dim">' + r[0] + '</td>' +
+        '<td class="opc"><b>' + esc(r[1]) + '</b><div class="dim" style="font-size:10.5px">' + esc(r[2]) + '</div></td>' +
+        '<td>' + esc(r[3]) + '</td>' +
+        '<td>' + esc(r[4]) + '</td>' +
+        '<td class="dim">' + esc(r[5]) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  /* ---------------- 渲染：kernel 表 ---------------- */
+  function renderKernels(m) {
+    var b = m.b, H = b.hidden, I = b.inter, V = b.vocab;
+    var qkvW = (b.heads + 2 * b.kv_heads) * b.head_dim;   // 960
+    var gateW = 2 * I;
+    function row(n, op, impl, insn, unit, bottleneck) {
+      return '<tr>' +
+        '<td class="num dim">' + n + '</td>' +
+        '<td class="opc">' + op + '</td>' +
+        '<td>' + impl + '</td>' +
+        '<td>' + insn + '</td>' +
+        '<td>' + unit + '</td>' +
+        '<td class="dim">' + bottleneck + '</td>' +
+        '</tr>';
+    }
+    var rows = [
+      row('01', 'Embedding gather', 'vocab_embedding · index_select（CUDA Core 算行地址，LSU 取行数据）',
+        '<code>LDG.E.128</code>（按行 gather）+ 索引计算',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 m">LSU</span>',
+        '读入仅 L×' + H + '×2 B；行分散 → 依赖 L2 命中'),
+      row('02', 'RMSNorm', 'vLLM native <code>rms_norm</code>',
+        '<code>FFMA</code> 平方和 · <code>SHFL</code> 归约 · <code>MUFU.RSQ</code> · <code>FMUL</code>',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 s">SFU</span>',
+        '读+写 L×' + H + ' bf16；算力占用低，访存主导'),
+      row('03', 'QKV GEMM（已融合 ' + H + '→' + qkvW + '）', '<code>qkv_proj</code> · QKVParallelLinear → vLLM 自定义 bf16 linear kernel（CUTLASS / cuBLASLt 生成）',
+        '<code>HMMA.16816.F32.BF16</code> · <code>LDGSTS</code>/<code>LDSM</code> 分块',
+        '<span class="tag2 t">Tensor Core</span>',
+        'prefill：M=L → TC 密集；decode：M=1 → GEMV，HBM 带宽'),
+      row('04', 'RoPE', 'vLLM native <code>rotary_embedding</code>（cos/sin 查表）',
+        '<code>FMUL</code>/<code>FFMA</code> 复数旋转；现算时用 <code>MUFU.SIN/COS</code>',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 s">SFU</span>',
+        '逐元素、小张量；kernel 启动开销 &gt; 算力'),
+      row('05', 'FlashAttention（prefill）', 'FlashAttention 2 <code>flash_fwd</code>（causal）',
+        '<code>HMMA.16816</code> QKᵀ+PV · <code>MUFU.EX2</code> 在线 softmax · <code>LDSM</code> 复用 tile',
+        '<span class="tag2 t">Tensor Core</span><span class="tag2 c">CUDA Core</span>',
+        'O(L²) 计算密集；softmax/掩码打断 MMA 流水'),
+      row('06', 'FlashAttention（decode）', 'FA2 paged-KV 变体（block_table 寻址；新 K/V append 写回页）',
+        '<code>HMMA.16816</code>（M 维=1，16 行空转 15 行）· <code>LDG.E.128</code> 拉 KV 页 · <code>STG</code> 写新页',
+        '<span class="tag2 t">Tensor Core</span><span class="tag2 m">LSU/L2</span>',
+        '显存带宽：每步读全部历史 K/V（C=' + int(DEPLOY_CTX) + ' 时 ≈' + fmt(m.kvCtx / 1e6, 1) + ' MB/步），L2 装不下整段历史'),
+      row('07', 'o_proj GEMM', '<code>o_proj</code> bf16 GEMM ' + H + '→' + H,
+        '<code>HMMA.16816.F32.BF16</code>',
+        '<span class="tag2 t">Tensor Core</span>',
+        'decode 整块权重仍要读（' + fmt(H * H * 2 / 1e6, 2) + ' MB/层）'),
+      row('08', '残差加', '融合进 <code>fused_add_rms_norm</code>',
+        '<code>FADD</code>/<code>FFMA</code> 向量化 · <code>LDG</code>+<code>STG</code>',
+        '<span class="tag2 c">CUDA Core</span>',
+        '只碰 hidden 维（小），访存为主'),
+      row('09', 'RMSNorm（FFN 前）', '同 02，与残差加融合',
+        '<code>FFMA</code> + <code>SHFL</code> + <code>MUFU.RSQ</code>',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 s">SFU</span>',
+        '小张量、启动开销敏感'),
+      row('10', 'gate/up GEMM（已融合 ' + H + '→' + gateW + '）', '<code>gate_up_proj</code> · MergedColumnParallelLinear',
+        '<code>HMMA.16816.F32.BF16</code>（K=' + H + '，N=' + gateW + '）',
+        '<span class="tag2 t">Tensor Core</span>',
+        '本模型最大权重块（' + fmt(2 * H * I * 2 / 1e6, 2) + ' MB/层）→ decode 全带宽读出'),
+      row('11', 'SiLU ⊙ 逐元素乘', '<code>silu_and_mul</code> 融合核',
+        '<code>MUFU.EX2</code>（eˣ）→ <code>FADD</code>/<code>FFMA</code> → <code>FMUL</code>（⊙）',
+        '<span class="tag2 s">SFU</span><span class="tag2 c">CUDA Core</span>',
+        '读 2×L×' + I + '、写 L×' + I + ' bf16；纯逐元素'),
+      row('12', 'down GEMM', '<code>down_proj</code> ' + I + '→' + H,
+        '<code>HMMA.16816.F32.BF16</code>',
+        '<span class="tag2 t">Tensor Core</span>',
+        fmt(I * H * 2 / 1e6, 2) + ' MB/层 → decode HBM'),
+      row('13', '末端 RMSNorm', 'vLLM native <code>rms_norm</code>',
+        '同 02',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 s">SFU</span>',
+        '全模型 1 次，可忽略'),
+      row('14', 'LM Head GEMM', '<code>lm_head</code> ' + H + '→' + int(V) + '（tied 权重）',
+        '<code>HMMA.16816</code>；N=' + int(V) + ' 极大 → tile 多',
+        '<span class="tag2 t">Tensor Core</span>',
+        'decode 读 ' + fmt(V * H * 2 / 1e6, 2) + ' MB（单 token 流量 ' + fmt(V * H * 2 / m.wBytes * 100, 1) + '%）'),
+      row('15', '采样', 'vLLM native top-k/top-p（FlashInfer sampler 不可用，日志已确认）',
+        'softmax <code>MUFU.EX2</code> · top-p 前缀和 <code>RED</code> · 取 token CUB reduce',
+        '<span class="tag2 c">CUDA Core</span><span class="tag2 s">SFU</span>',
+        'logits 读回、算子小；受启动延迟与 CPU 同步影响')
+    ];
+    $('optable-body').innerHTML = rows.join('');
+  }
+
+  /* ---------------- 渲染：KPI / 公式 / 对照 ---------------- */
+  function renderNumbers(m) {
+    var b = m.b;
+    var measured = hasMeasured();
+    var itlFactorMin = measured ? MEASURED.itlMin / (m.lat * 1000) : null;
+    var itlFactorMax = measured ? MEASURED.itlMax / (m.lat * 1000) : null;
+    var tpsPct = measured ? MEASURED.tps / m.tpsTheo * 100 : null;
+
+    $('kpis').innerHTML = [
+      ['k1', '权重读取 / token', fmt(m.wBytes / 1e6, 2), 'MB', 'total × 2 B（bf16）'],
+      ['k2', 'KV cache / token', fmt(m.kvTok / 1024, 1), 'KiB', '2 × ' + b.layers + ' × ' + b.kv_heads + ' × ' + b.head_dim + ' × 2 B'],
+      ['k3', '理论下限 ITL', fmt(m.lat * 1000, 3), 'ms', fmt(m.wBytes / 1e6, 2) + ' MB ÷ 672.3 GB/s'],
+      ['k4', '理论峰值吞吐', int(m.tpsTheo), 'tok/s', '672.3 GB/s ÷ 权重字节'],
+      ['k5', '每 token FLOPs', fmt(m.flopsTok / 1e9, 3), 'GFLOP', '2 × total（decode）'],
+      ['k6', '算术强度', fmt(m.ai, 2), 'FLOP/B', '拐点 ' + fmt(m.knee, 1) + ' → 仅 ' + fmt(m.ai / m.knee * 100, 1) + '%']
+    ].map(function (r) {
+      return '<div class="kpi ' + r[0] + '"><div class="lbl">' + r[1] + '</div>' +
+        '<div class="val">' + r[2] + '<small>' + r[3] + '</small></div>' +
+        '<div class="sub">' + esc(r[4]) + '</div></div>';
+    }).join('');
+
+    function frow(k, sub, formula, val) {
+      return '<div class="row">' +
+        '<span class="k"><b>' + k + '</b>' + sub + '</span>' +
+        '<span class="f">' + formula + '</span>' +
+        '<span class="v">' + val + '</span></div>';
+    }
+    var L = DEPLOY_CTX;
+    var pf = m.prefill(L);
+    var fp8Bytes = m.N * 1, int4Bytes = m.N * 0.5;
+    $('formulas').innerHTML = [
+      frow('权重读取 / token', 'bf16 权重只读一次',
+        'total × 2 B<em>' + int(m.N) + ' × 2 B</em>', mb(m.wBytes)),
+      frow('每 token KV cache', 'K 与 V、每层、每个 KV 头',
+        '2 × layers × kv_heads × head_dim × 2 B<em>2 × ' + b.layers + ' × ' + b.kv_heads + ' × ' + b.head_dim + ' × 2 B</em>',
+        int(m.kvTok) + ' B'),
+      frow('理论下限 ITL', '权重字节 ÷ 带宽',
+        '权重字节 ÷ 672.3 GB/s<em>' + mb(m.wBytes) + ' ÷ 672.3 GB/s</em>', fmt(m.lat * 1000, 3) + ' ms'),
+      frow('理论峰值吞吐', '带宽 ÷ 每 token 字节',
+        '672.3 GB/s ÷ 权重字节<em>单向顺序读，100% 带宽</em>', int(m.tpsTheo) + ' tok/s'),
+      frow('decode FLOPs / token', '一次 MAC = 2 FLOPs',
+        '2 × total<em>2 × ' + int(m.N) + '</em>', fmt(m.flopsTok / 1e9, 3) + ' GFLOP'),
+      frow('prefill FLOPs', 'L=' + int(L) + ' 一次性',
+        '2 × total × L<em>2 × ' + int(m.N) + ' × ' + int(L) + '</em>',
+        fmt(pf.flops / 1e9, 1) + ' GFLOP'),
+      frow('算术强度（decode）', 'FLOPs ÷ 字节',
+        'FLOPs ÷ 字节<em>' + fmt(m.flopsTok / 1e9, 3) + ' GFLOP ÷ ' + fmt(m.wBytes / 1e6, 2) + ' MB</em>',
+        fmt(m.ai, 2) + ' FLOP/B'),
+      frow('算术强度（prefill）', '权重被 L 个 token 共享',
+        '2·total·L ÷ 2·total = L<em>L=' + int(L) + '</em>', int(L) + ' FLOP/B'),
+      frow('Roofline 拐点', 'Tensor Core 峰值 ÷ 带宽',
+        '176.5 TFLOPS ÷ 672.3 GB/s<em>bf16 稠密、FP32 累加</em>', fmt(m.knee, 1) + ' FLOP/B')
+    ].join('');
+
+    $('rules').innerHTML =
+      '<span class="mem">decode：AI ' + fmt(m.ai, 2) + ' ≪ ' + fmt(m.knee, 1) + ' → <b>memory-bound</b></span>' +
+      '<span class="cmp">prefill L=' + int(L) + '：AI ' + int(L) + ' ≫ ' + fmt(m.knee, 1) + ' → <b>compute-bound</b></span>' +
+      '<span class="warn">交叉点 L ≈ ' + int(Math.ceil(m.knee)) + ' token</span>';
+
+    /* 实测对照 */
+    if (measured) {
+      $('cmpt').innerHTML =
+        '<thead><tr><th>指标</th><th class="num">理论下限</th><th class="num">本机实测</th><th class="num">差距</th></tr></thead><tbody>' +
+        '<tr><td>单流 ITL</td><td class="num th">' + fmt(m.lat * 1000, 3) + ' ms</td>' +
+        '<td class="num th">' + fmt(MEASURED.itlMin, 1) + '–' + fmt(MEASURED.itlMax, 1) + ' ms</td>' +
+        '<td class="num gap">' + fmt(itlFactorMin, 1) + '–' + fmt(itlFactorMax, 1) + '×</td></tr>' +
+        '<tr><td>单流吞吐</td><td class="num th">' + int(m.tpsTheo) + ' tok/s</td>' +
+        '<td class="num th">' + int(MEASURED.tps) + ' tok/s</td>' +
+        '<td class="num gap">' + fmt(100 - tpsPct, 0) + '% 损耗</td></tr>' +
+        '<tr><td>等效带宽</td><td class="num th">672.3 GB/s</td>' +
+        '<td class="num th">' + fmt(m.effBw / 1e9, 0) + ' GB/s</td>' +
+        '<td class="num gap">' + fmt(100 - m.effBw / HW.bw * 100, 0) + '% 未用满</td></tr>' +
+        '<tr><td>每 token 算力</td><td class="num th">' + fmt(m.flopsTok / 1e9, 3) + ' GFLOP</td>' +
+        '<td class="num th">' + fmt(m.flopsTok / (MEASURED.itlMax / 1000) / 1e9, 1) + '–' +
+        fmt(m.flopsTok / (MEASURED.itlMin / 1000) / 1e9, 1) + ' GFLOP/s</td>' +
+        '<td class="num gap">' + fmt(m.ai / m.knee * 100, 1) + '% 峰值</td></tr>' +
+        '</tbody>';
+    } else {
+      $('cmpt').innerHTML =
+        '<thead><tr><th>指标</th><th class="num">理论下限</th><th class="num">本机实测</th><th class="num">差距</th></tr></thead>' +
+        '<tbody><tr><td colspan="4" style="color:var(--amber);padding:14px">' +
+        '◐ 无数据：data/arch.json 未加载，本机实测对照不可用（理论下限仍按模型配置计算）</td></tr></tbody>';
+    }
+
+    /* ITL 预算条 */
+    var theoryMs = m.lat * 1000;
+    if (measured) {
+      var theoryPct = Math.min(100, theoryMs / MEASURED.itlMin * 100);
+      $('budget').innerHTML =
+        '<div class="muted" style="font-size:11px;margin-top:14px">ITL 预算（按实测 ' + fmt(MEASURED.itlMin, 1) + ' ms 拆分）</div>' +
+        '<div class="bar2" style="height:11px;display:flex;margin-top:5px">' +
+        '<i style="width:' + fmt(theoryPct, 1) + '%;background:linear-gradient(90deg,#2ecc71,#7ee2a8)"></i>' +
+        '<i style="width:' + fmt(100 - theoryPct, 1) + '%;background:linear-gradient(90deg,#c98f13,#f0b429)"></i>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--muted);' +
+        'font-family:ui-monospace,Consolas,monospace;margin-top:5px;flex-wrap:wrap">' +
+        '<span style="color:#7ee2a8">权重读取 ' + fmt(theoryMs, 3) + ' ms · ' + fmt(theoryPct, 0) + '%</span>' +
+        '<span style="color:#fcd34d">其余开销 ' + fmt(MEASURED.itlMin - theoryMs, 2) + ' ms · ' + fmt(100 - theoryPct, 0) + '%</span>' +
+        '</div>';
+    } else {
+      $('budget').innerHTML =
+        '<div class="muted" style="font-size:11px;margin-top:14px;color:var(--amber)">' +
+        '◐ 无数据：data/arch.json 未加载，无法按实测 ITL 拆分预算</div>';
+    }
+
+    /* KV 账本 */
+    var kvCapacityFromMetrics = (RUNTIME && RUNTIME.kvTokens) ? RUNTIME.kvTokens : null;
+    var kvRows = [
+      ['每 token', int(m.kvTok) + ' B', kib(m.kvTok) + ' · K+V 各半'],
+      ['单请求 ' + int(DEPLOY_CTX) + ' ctx', fmt(m.kvCtx / 1e6, 2) + ' MB', '占满上下文时的 KV'],
+      ['本机 KV 容量', int(m.kvTokens) + ' tokens', int(m.blocks) + ' 块 × ' + int(m.blockSize)],
+      ['→ 折算显存', gib(m.kvCapacity), '× ' + int(m.kvTok) + ' B/token']
+    ];
+    $('kvbox').innerHTML = kvRows.map(function (r) {
+      return '<div class="kvcell"><div class="l">' + r[0] + '</div>' +
+        '<div class="v">' + r[1] + '</div><div class="s">' + esc(r[2]) + '</div></div>';
+    }).join('');
+    $('kv-source').textContent = kvCapacityFromMetrics
+      ? '容量取自 /study/api/metrics'
+      : '按 block 数默认值推算';
+    $('kvnote').innerHTML = 'decode 时 KV 也要计入字节：' + mb(m.wBytes) + ' 权重 + ' + mb(m.kvCtx) +
+      ' KV → 算术强度从 ' + fmt(m.ai, 2) + ' 降到 <b>' + fmt(m.aiCtx, 2) + ' FLOP/B</b>，理论下限从 ' +
+      fmt(m.lat * 1000, 3) + ' ms 抬到 ' + fmt(m.latCtx * 1000, 3) + ' ms。' +
+      (m.prefixHit !== null ? ' 前缀缓存命中率 ' + fmt(m.prefixHit * 100, 1) + '%：重复前缀的 prefill 被整段跳过。' : '');
+
+    /* 量化对照 */
+    var qrows = [
+      ['bf16', m.wBytes, m.lat, 1],
+      ['FP8', fp8Bytes, fp8Bytes / HW.bw, 2],
+      ['INT4', int4Bytes, int4Bytes / HW.bw, 4]
+    ];
+    $('quantt').innerHTML =
+      '<thead><tr><th>精度</th><th class="num">权重 / token</th><th class="num">下限 ITL</th><th class="num">相对 bf16</th><th class="num">拐点 batch</th></tr></thead><tbody>' +
+      qrows.map(function (r) {
+        var ai = m.flopsTok / r[1];
+        var batch = Math.ceil(m.knee / ai);
+        return '<tr><td>' + r[0] + (r[0] === 'bf16' ? '（当前）' : '') + '</td>' +
+          '<td class="num th">' + mb(r[1]) + '</td>' +
+          '<td class="num th">' + fmt(r[2] * 1000, 3) + ' ms</td>' +
+          '<td class="num">' + (r[0] === 'bf16' ? '1.00×' : '≈' + fmt(m.wBytes / r[1], 2) + '×') + '</td>' +
+          '<td class="num dim">' + int(batch) + '</td></tr>';
+      }).join('') + '</tbody>';
+
+    /* 差距来源 */
+    var gaps = [
+      ['i', 'kernel 启动 / 图节点',
+        '一条 decode 步 ≈ 30 层 × ~10 个 op ≈ <b>300 次 kernel</b>。FULL CUDA Graph 回放已把 CPU 侧 launch 摊平，' +
+        '但 GPU 侧节点之间的间隙（~1–2 µs 量级）仍会累计出数百 µs。'],
+      ['ii', '采样与 logits 尾巴',
+        int(b.vocab) + ' 维 logits 的 softmax / top-p 是纯串行收尾；且 FlashInfer sampler 在本机不可用' +
+        '（缺 flashinfer-cubin / nvcc），回退到原生实现，比理想路径更慢。'],
+      ['iii', 'EngineCore 的 Python 调度',
+        '每步要做块表更新、前缀缓存 sha256 查找、batch 组装与输出拷贝；单请求时没有 batch 可以摊薄这些固定成本。'],
+      ['iv', 'WSL 提交路径',
+        '每个 kernel 提交经 <code>libcuda → /dev/dxg ioctl → dxgkrnl → 驱动</code>，比原生 Linux 多一跳；' +
+        'kernel 越碎、提交越频繁，这部分越显性。'],
+      ['v', '带宽本身没被喂满',
+        '权重 269 MB 是 48 MB L2 的 <b>5.6 倍</b>，几乎全部从 HBM 流出；单流既无 batch 摊薄，也无 L2 复用，' +
+        '实测等效带宽只有峰值的三成。']
+    ];
+    $('gaps').innerHTML = gaps.map(function (g, i) {
+      return '<div class="gapcard' + (i === gaps.length - 1 ? ' wide' : '') + '"><div class="h">' + g[0] + ' · ' + g[1] + '</div><p>' + g[2] + '</p></div>';
+    }).join('');
+  }
+
+  /* ---------------- 渲染：roofline ---------------- */
+  function renderPhases(m) {
+    var L = DEPLOY_CTX;
+    var pf = m.prefill(L);
+    var aiDecPct = m.ai / m.knee * 100;
+    $('p1').textContent = 'AI = L（1 → ' + int(DEPLOY_CTX) + '）';
+    $('p2').textContent = 'L=' + int(L) + ' → ' + int(L) + ' FLOP/B';
+    $('p3').textContent = 'compute-bound（L ≥ ' + int(Math.ceil(m.knee)) + '）';
+    $('p4').textContent = 'Tensor Core（HMMA）+ softmax 的 SFU';
+    $('p5').textContent = 'FA2 分块 / chunked prefill / prefix cache';
+    $('d1').textContent = 'AI ≈ 1（权重流）';
+    $('d2').textContent = fmt(m.ai, 2) + ' FLOP/B（ctx ' + int(DEPLOY_CTX) + ' 时 ' + fmt(m.aiCtx, 2) + '）';
+    $('d3').textContent = 'memory-bound（仅拐点的 ' + fmt(aiDecPct, 1) + '%）';
+    $('d4').textContent = 'HBM 带宽（LSU / L2）';
+    $('d5').textContent = '连续批处理 / KV 量化 / GQA / 投机解码';
+    $('roof-note').textContent = 'prefill ' + int(L) + ' token 算力下限 ' + fmt(pf.tCom * 1000, 2) +
+      ' ms（' + fmt(pf.flops / 1e9, 1) + ' GFLOP @ 176.5 TFLOPS）；decode 下限 ' + fmt(m.lat * 1000, 3) + ' ms';
+  }
+
+  function drawRoofline(m) {
+    var cv = $('roof');
+    if (!cv) return;
+    var W = cv.clientWidth || 1040, H = 380;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + 'px';
+    var g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    var Lp = 82, Rp = 26, Tp = 26, Bp = 50;
+    var X0 = Lp, X1 = W - Rp, Y0 = Tp, Y1 = H - Bp;
+    var xmin = Math.log10(0.4), xmax = Math.log10(5000);
+    var ymin = Math.log10(1e10), ymax = Math.log10(1e15);
+    var X = function (v) { return X0 + (Math.log10(v) - xmin) / (xmax - xmin) * (X1 - X0); };
+    var Y = function (v) { return Y1 - (Math.log10(v) - ymin) / (ymax - ymin) * (Y1 - Y0); };
+
+    g.fillStyle = '#12151b';
+    g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+
+    var xk = X(m.knee);
+    g.fillStyle = 'rgba(76,141,255,.075)';
+    g.fillRect(X0, Y0, xk - X0, Y1 - Y0);
+    g.fillStyle = 'rgba(167,139,250,.075)';
+    g.fillRect(xk, Y0, X1 - xk, Y1 - Y0);
+
+    /* 网格 */
+    g.strokeStyle = '#232833'; g.lineWidth = 1;
+    var xi, yi, v;
+    for (xi = 0; xi <= 3; xi++) {
+      v = Math.pow(10, xi);
+      if (v < 0.4 || v > 5000) continue;
+      g.beginPath(); g.moveTo(X(v), Y0); g.lineTo(X(v), Y1); g.stroke();
+      g.fillStyle = '#6f7a8c'; g.font = '10.5px ui-monospace,Consolas,monospace';
+      g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillText(xi === 0 ? '1' : (xi === 1 ? '10' : (xi === 2 ? '100' : '1000')), X(v), Y1 + 7);
+    }
+    for (yi = 10; yi <= 15; yi++) {
+      v = Math.pow(10, yi);
+      g.beginPath(); g.moveTo(X0, Y(v)); g.lineTo(X1, Y(v)); g.stroke();
+      g.fillStyle = '#6f7a8c'; g.font = '10.5px ui-monospace,Consolas,monospace';
+      g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.fillText(yi === 10 ? '10 GF' : (yi === 11 ? '100 GF' : (yi === 12 ? '1 TF' : (yi === 13 ? '10 TF' : (yi === 14 ? '100 TF' : '1 PF')))), X0 - 8, Y(v));
+    }
+    /* 轴标题 */
+    g.fillStyle = '#8b93a3'; g.font = '11.5px -apple-system,Segoe UI,Microsoft YaHei,sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText('算术强度  FLOP / Byte  →', (X0 + X1) / 2, Y1 + 26);
+    g.save();
+    g.translate(19, (Y0 + Y1) / 2); g.rotate(-Math.PI / 2);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('可达算力  FLOP/s  →', 0, 0);
+    g.restore();
+
+    /* 屋顶线 */
+    function roof(peak, color, dash, width) {
+      var kx = peak / HW.bw;                 // knee of this roof
+      g.strokeStyle = color; g.lineWidth = width;
+      g.setLineDash(dash);
+      g.beginPath();
+      g.moveTo(X(0.4), Y(0.4 * HW.bw));
+      g.lineTo(X(kx), Y(peak));
+      g.lineTo(X(5000), Y(peak));
+      g.stroke();
+      g.setLineDash([]);
+      return kx;
+    }
+    roof(HW.fp32, '#3f6ea8', [5, 4], 1.4);
+    roof(HW.tc, '#a78bfa', [], 2);
+
+    /* 屋脊标注 */
+    g.fillStyle = '#c4b5fd'; g.font = '10.5px ui-monospace,Consolas,monospace';
+    g.textAlign = 'right'; g.textBaseline = 'bottom';
+    g.fillText('TC 176.5 TFLOPS', X1 - 6, Y(HW.tc) - 3);
+    g.fillStyle = '#7f9dc8';
+    g.fillText('FP32 44.35 TFLOPS', X1 - 6, Y(HW.fp32) - 3);
+    g.fillStyle = '#93c5fd'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillText('带宽墙 672.3 GB/s', X(0.52), Y(0.52 * HW.bw) - 3);
+
+    /* 拐点 */
+    g.strokeStyle = '#f0b429'; g.lineWidth = 1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(xk, Y0); g.lineTo(xk, Y1); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#f0b429'; g.font = '10.5px ui-monospace,Consolas,monospace';
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText('拐点 ' + fmt(m.knee, 1) + ' FLOP/B', xk, Y0 + 3);
+
+    /* 点 */
+    function dot(ai, fl, color, hollow) {
+      var px = X(ai), py = Y(fl);
+      g.beginPath(); g.arc(px, py, hollow ? 4.4 : 4, 0, Math.PI * 2);
+      if (hollow) { g.fillStyle = '#12151b'; g.fill(); g.strokeStyle = color; g.lineWidth = 2; g.stroke(); }
+      else { g.fillStyle = color; g.fill(); }
+      return { x: px, y: py };
+    }
+    function label(px, py, text, color, align, dy) {
+      g.fillStyle = color; g.font = '10.5px ui-monospace,Consolas,monospace';
+      g.textAlign = align || 'left'; g.textBaseline = 'middle';
+      g.fillText(text, px + (align === 'right' ? -8 : 8), py + (dy || 0));
+    }
+
+    /* decode 理论点：AI=1, 吞吐 = 1 × 带宽 */
+    var pDec = dot(m.ai, m.flopsTok / m.lat, '#22d3ee', false);
+    label(pDec.x, pDec.y, 'decode 理论', '#67e8f9', 'left', -13);
+    /* decode 实测（无实测数据时跳过该点） */
+    if (hasMeasured()) {
+      var pMeas = dot(m.ai, m.flopsTok * MEASURED.tps, '#2ecc71', true);
+      label(pMeas.x, pMeas.y, '实测 ' + int(MEASURED.tps) + ' tok/s', '#7ee2a8', 'left', 14);
+    }
+    /* prefill 各 L */
+    var Ls = [64, 128, 512, 2048];
+    var plabels = ['L=64', 'L=128', 'L=512', 'L=2048'];
+    var pdy = [-14, -14, 14, 14];
+    for (var i = 0; i < Ls.length; i++) {
+      var Lv = Ls[i];
+      var fl = Math.min(HW.bw * Lv, HW.tc);
+      var p = dot(Lv, fl, '#a78bfa', false);
+      g.beginPath();
+      g.moveTo(p.x, p.y - 3.4); g.lineTo(p.x + 3.4, p.y); g.lineTo(p.x, p.y + 3.4); g.lineTo(p.x - 3.4, p.y);
+      g.closePath(); g.fillStyle = '#a78bfa'; g.fill();
+      label(p.x, p.y, plabels[i], '#c4b5fd', 'center', pdy[i]);
+    }
+    /* 拐点小注：prefill 越过拐点即 compute-bound */
+    g.fillStyle = '#6f7a8c'; g.font = '10px ui-monospace,Consolas,monospace';
+    g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillText('← memory-bound', X0 + 8, Y1 - 6);
+    g.textAlign = 'right';
+    g.fillText('compute-bound →', X1 - 8, Y1 - 6);
+  }
+
+  /* ---------------- 主渲染 ---------------- */
+  function render(d, live) {
+    var b = d.breakdown;
+    if (!b || !b.total) { b = DEF.breakdown; d = DEF; }
+    MODEL = d;
+    M = compute(b);
+    renderHead(d, live);
+    renderOpSeq(M);
+    renderKernels(M);
+    renderNumbers(M);
+    renderPhases(M);
+    drawRoofline(M);
+  }
+
+  window.addEventListener('resize', function () {
+    if (M) { drawRoofline(M); }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

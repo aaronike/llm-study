@@ -1,0 +1,173 @@
+{
+ "id": "20261210_150920_5073",
+ "status": "done",
+ "created_at": "2026-12-10T15:09:20+08:00",
+ "started_at": "2026-12-10T15:09:20+08:00",
+ "finished_at": "2026-12-10T15:10:36+08:00",
+ "duration_s": 76.6,
+ "params": {
+  "task": [
+   "include_base_44_chinese"
+  ],
+  "limit": 50,
+  "num_fewshot": null,
+  "batch_size": 4,
+  "apply_chat_template": false,
+  "thinking": false,
+  "runner": "lm_eval_completions",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/completions,num_concurrent=4,max_length=4096,timeout=1800,tokenizer=Qwen/Qwen3.5-9B,tokenizer_backend=huggingface",
+  "--tasks",
+  "include_base_44_chinese",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_150920_5073",
+  "--limit",
+  "50",
+  "--gen_kwargs",
+  "max_gen_toks=256"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "include_base_44_chinese",
+  "done": 1464,
+  "total": 1464,
+  "eta_seconds": 0,
+  "elapsed_seconds": 75.7,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "include_base_44_chinese_applied_science": {
+    "acc,none": 0.34,
+    "acc_stderr,none": 0.0676726816132972
+   },
+   "include_base_44_chinese_health_oriented_education": {
+    "acc,none": 0.34,
+    "acc_stderr,none": 0.0676726816132972
+   },
+   "include_base_44_chinese_arts_humanities": {
+    "acc,none": 0.4,
+    "acc_stderr,none": 0.06998542122237651
+   },
+   "include_base_44_chinese_stem": {
+    "acc,none": 0.3125,
+    "acc_stderr,none": 0.11967838846954226
+   },
+   "include_base_44_chinese_business_commerce": {
+    "acc,none": 0.32,
+    "acc_stderr,none": 0.06663945022680343
+   },
+   "include_base_44_chinese_professional_certification": {
+    "acc,none": 0.32,
+    "acc_stderr,none": 0.06663945022680343
+   },
+   "include_base_44_chinese_driving_license": {
+    "acc,none": 0.48,
+    "acc_stderr,none": 0.0713714056959817
+   },
+   "include_base_44_chinese_social_science": {
+    "acc,none": 0.4,
+    "acc_stderr,none": 0.06998542122237651
+   },
+   "include_base_44_chinese": {
+    "acc,none": 0.36885245901639346,
+    "acc_stderr,none": 0.02533734601878491
+   }
+  },
+  "n_samples": {
+   "include_base_44_chinese_applied_science": {
+    "original": 71,
+    "effective": 50
+   },
+   "include_base_44_chinese_health_oriented_education": {
+    "original": 87,
+    "effective": 50
+   },
+   "include_base_44_chinese_arts_humanities": {
+    "original": 87,
+    "effective": 50
+   },
+   "include_base_44_chinese_stem": {
+    "original": 16,
+    "effective": 16
+   },
+   "include_base_44_chinese_business_commerce": {
+    "original": 71,
+    "effective": 50
+   },
+   "include_base_44_chinese_professional_certification": {
+    "original": 71,
+    "effective": 50
+   },
+   "include_base_44_chinese_driving_license": {
+    "original": 71,
+    "effective": 50
+   },
+   "include_base_44_chinese_social_science": {
+    "original": 71,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_150920_5073/qwen3.5-0.8b/results_2026-12-10T15-10-35.641116.json"
+ },
+ "comparison": [
+  {
+   "task": "include_base_44_chinese",
+   "name": "INCLUDE (中文子集)",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 36.89,
+   "official_task": "INCLUDE",
+   "official_score": 75.6,
+   "official_source": null,
+   "delta": -38.71,
+   "samples": null,
+   "category": "Multilingualism",
+   "comparability": "partial",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "include_base_44_chinese",
+   "name": "INCLUDE (中文子集)",
+   "metric": "acc",
+   "metric_filter": "none",
+   "score": 36.89,
+   "matched": true,
+   "official_task": "INCLUDE",
+   "official_score": 75.6,
+   "official_source": null,
+   "delta": -38.71,
+   "samples": null,
+   "category": "Multilingualism",
+   "comparability": "partial",
+   "all_metrics": {
+    "acc": 36.89,
+    "acc_stderr": 2.53
+   },
+   "fewshot": null
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_150920_5073/qwen3.5-0.8b/results_2026-12-10T15-10-35.641116.json",
+ "exit_code": 0
+}

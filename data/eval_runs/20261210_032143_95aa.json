@@ -1,0 +1,67 @@
+{
+ "id": "20261210_032143_95aa",
+ "status": "error",
+ "created_at": "2026-12-10T03:21:43+08:00",
+ "started_at": "2026-12-10T03:21:43+08:00",
+ "finished_at": "2026-12-10T03:23:06+08:00",
+ "duration_s": 83.4,
+ "params": {
+  "task": [
+   "ifeval"
+  ],
+  "limit": 8,
+  "num_fewshot": 0,
+  "batch_size": 2,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "temperature=0,max_gen_toks=384",
+  "model_base": "http://127.0.0.1:8001/v1",
+  "warnings": [],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8001/v1",
+  "model_name": "qwen3.5-9b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 2304
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-9b,base_url=http://127.0.0.1:8001/v1/chat/completions,tokenizer_backend=None,num_concurrent=2,max_length=2304,timeout=1800",
+  "--tasks",
+  "ifeval",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_032143_95aa",
+  "--limit",
+  "8",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "temperature=0",
+  "max_gen_toks=384",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 99.5,
+  "phase": "1/1",
+  "current_task": "ifeval",
+  "done": 8,
+  "total": 8,
+  "eta_seconds": 0,
+  "elapsed_seconds": 82.5,
+  "source": "tqdm"
+ },
+ "result": null,
+ "comparison": [],
+ "result_rows": [],
+ "error": "运行失败（exit_code=1）\n  File \"/opt/venv/lib/python3.12/site-packages/nltk/tokenize/punkt.py\", line 1812, in __init__\n    self.load_lang(lang)\n  File \"/opt/venv/lib/python3.12/site-packages/nltk/tokenize/punkt.py\", line 1821, in load_lang\n    lang_dir = find(f\"tokenizers/punkt_tab/{lang}/\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/nltk/data.py\", line 1636, in find\n    raise exc\nLookupError: \n**********************************************************************\n  Resource 'punkt_tab' not found.\n  Please use the NLTK Downloader to obtain the resource:\n  >>> import nltk\n  >>> nltk.download('punkt_tab')\n  For more information see: https://www.nltk.org/data.html\n  Attempted to load 'tokenizers/punkt_tab/english/'\n  Searched in:\n    - '/root/nltk_data'\n    - '/opt/venv/nltk_data'\n    - '/opt/venv/share/nltk_data'\n    - '/opt/venv/lib/nltk_data'\n    - '/usr/share/nltk_data'\n    - '/usr/local/share/nltk_data'\n    - '/usr/lib/nltk_data'\n    - '/usr/local/lib/nltk_data'\n**********************************************************************",
+ "cancel_requested": false,
+ "output_json": null,
+ "exit_code": 1
+}

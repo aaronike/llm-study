@@ -1,0 +1,101 @@
+{
+ "id": "20261210_131846_e524",
+ "status": "done",
+ "created_at": "2026-12-10T13:18:46+08:00",
+ "started_at": "2026-12-10T13:18:46+08:00",
+ "finished_at": "2026-12-10T13:19:29+08:00",
+ "duration_s": 43.0,
+ "params": {
+  "task": [
+   "ceval-valid"
+  ],
+  "limit": 100,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "native",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）",
+   "native runner：直接让模型输出答案（非 CoT），0-shot；thinking 由 chat_template_kwargs 控制"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": null,
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "ceval-valid",
+  "done": 100,
+  "total": 100,
+  "elapsed_seconds": 43.0,
+  "source": "done",
+  "eta_seconds": null
+ },
+ "result": {
+  "results": {
+   "ceval-valid": {
+    "acc,native": 0.43,
+    "acc_stderr,native": 0.04950757517794625
+   }
+  },
+  "n_samples": {
+   "ceval-valid": {
+    "original": 100,
+    "effective": 100
+   }
+  },
+  "path": "eval_runs/20261210_131846_e524/results_native.json"
+ },
+ "comparison": [
+  {
+   "task": "ceval-valid",
+   "name": "C-Eval",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 43.0,
+   "official_task": "C-Eval",
+   "official_score": 46.4,
+   "official_source": "Qwen3.5-0.8B",
+   "delta": -3.4,
+   "samples": 100,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "ceval-valid",
+   "name": "C-Eval",
+   "metric": "acc",
+   "metric_filter": "native",
+   "score": 43.0,
+   "matched": true,
+   "official_task": "C-Eval",
+   "official_score": 46.4,
+   "official_source": "Qwen3.5-0.8B",
+   "delta": -3.4,
+   "samples": 100,
+   "category": "Knowledge & STEM",
+   "comparability": "direct",
+   "all_metrics": {
+    "acc[native]": 43.0,
+    "acc_stderr[native]": 4.95
+   },
+   "fewshot": 0
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_131846_e524/results_native.json",
+ "exit_code": 0
+}

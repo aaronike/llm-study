@@ -1,0 +1,227 @@
+{
+ "id": "20261210_133542_9c09",
+ "status": "done",
+ "created_at": "2026-12-10T13:35:42+08:00",
+ "started_at": "2026-12-10T13:35:42+08:00",
+ "finished_at": "2026-12-10T13:42:23+08:00",
+ "duration_s": 401.8,
+ "params": {
+  "task": [
+   "mmlu_prox_en"
+  ],
+  "limit": 50,
+  "num_fewshot": 0,
+  "batch_size": 4,
+  "apply_chat_template": true,
+  "thinking": false,
+  "runner": "lm_eval_chat",
+  "gen_kwargs": "",
+  "model_base": "http://127.0.0.1:8002/v1",
+  "warnings": [
+   "max_model_len=4096，自动使用 0-shot（few-shot 会挤爆上下文）"
+  ],
+  "temperature_note": "默认贪心 temperature=0；thinking 通过 chat_template_kwargs.enable_thinking 控制"
+ },
+ "model": {
+  "base_url": "http://127.0.0.1:8002/v1",
+  "model_name": "qwen3.5-0.8b",
+  "tokenizer": "Qwen/Qwen3.5-9B",
+  "max_model_len": 4096
+ },
+ "command": [
+  "/opt/venv/bin/lm_eval",
+  "run",
+  "--model",
+  "local-chat-completions",
+  "--model_args",
+  "model=qwen3.5-0.8b,base_url=http://127.0.0.1:8002/v1/chat/completions,tokenizer_backend=None,num_concurrent=4,max_length=4096,timeout=1800",
+  "--tasks",
+  "mmlu_prox_en",
+  "--output_path",
+  "/mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup/eval_runs/20261210_133542_9c09",
+  "--limit",
+  "50",
+  "--num_fewshot",
+  "0",
+  "--gen_kwargs",
+  "max_gen_toks=512",
+  "chat_template_kwargs={\"enable_thinking\": False}",
+  "--apply_chat_template"
+ ],
+ "progress": {
+  "percent": 100.0,
+  "phase": "1/1",
+  "current_task": "mmlu_prox_en",
+  "done": 700,
+  "total": 700,
+  "eta_seconds": 0,
+  "elapsed_seconds": 401.3,
+  "source": "done"
+ },
+ "result": {
+  "results": {
+   "mmlu_prox_en_biology": {
+    "exact_match,custom-extract": 0.24,
+    "exact_match_stderr,custom-extract": 0.06101187572589322
+   },
+   "mmlu_prox_en_business": {
+    "exact_match,custom-extract": 0.12,
+    "exact_match_stderr,custom-extract": 0.0464230765979198
+   },
+   "mmlu_prox_en_chemistry": {
+    "exact_match,custom-extract": 0.04,
+    "exact_match_stderr,custom-extract": 0.02799416848895062
+   },
+   "mmlu_prox_en_computer_science": {
+    "exact_match,custom-extract": 0.12,
+    "exact_match_stderr,custom-extract": 0.0464230765979198
+   },
+   "mmlu_prox_en_economics": {
+    "exact_match,custom-extract": 0.26,
+    "exact_match_stderr,custom-extract": 0.06266203485560373
+   },
+   "mmlu_prox_en_engineering": {
+    "exact_match,custom-extract": 0.06,
+    "exact_match_stderr,custom-extract": 0.0339266916772512
+   },
+   "mmlu_prox_en_health": {
+    "exact_match,custom-extract": 0.04,
+    "exact_match_stderr,custom-extract": 0.027994168488950623
+   },
+   "mmlu_prox_en_history": {
+    "exact_match,custom-extract": 0.04,
+    "exact_match_stderr,custom-extract": 0.027994168488950623
+   },
+   "mmlu_prox_en_law": {
+    "exact_match,custom-extract": 0.02,
+    "exact_match_stderr,custom-extract": 0.019999999999999993
+   },
+   "mmlu_prox_en_math": {
+    "exact_match,custom-extract": 0.44,
+    "exact_match_stderr,custom-extract": 0.07091242083423345
+   },
+   "mmlu_prox_en_other": {
+    "exact_match,custom-extract": 0.14,
+    "exact_match_stderr,custom-extract": 0.04956957592256418
+   },
+   "mmlu_prox_en_philosophy": {
+    "exact_match,custom-extract": 0.16,
+    "exact_match_stderr,custom-extract": 0.052372293656638154
+   },
+   "mmlu_prox_en_physics": {
+    "exact_match,custom-extract": 0.16,
+    "exact_match_stderr,custom-extract": 0.052372293656638154
+   },
+   "mmlu_prox_en_psychology": {
+    "exact_match,custom-extract": 0.16,
+    "exact_match_stderr,custom-extract": 0.052372293656638154
+   },
+   "mmlu_prox_en": {
+    "exact_match,custom-extract": 0.14285714285714285,
+    "exact_match_stderr,custom-extract": 0.012692499433033643
+   }
+  },
+  "n_samples": {
+   "mmlu_prox_en_biology": {
+    "original": 717,
+    "effective": 50
+   },
+   "mmlu_prox_en_business": {
+    "original": 789,
+    "effective": 50
+   },
+   "mmlu_prox_en_chemistry": {
+    "original": 1132,
+    "effective": 50
+   },
+   "mmlu_prox_en_computer_science": {
+    "original": 410,
+    "effective": 50
+   },
+   "mmlu_prox_en_economics": {
+    "original": 844,
+    "effective": 50
+   },
+   "mmlu_prox_en_engineering": {
+    "original": 969,
+    "effective": 50
+   },
+   "mmlu_prox_en_health": {
+    "original": 687,
+    "effective": 50
+   },
+   "mmlu_prox_en_history": {
+    "original": 381,
+    "effective": 50
+   },
+   "mmlu_prox_en_law": {
+    "original": 959,
+    "effective": 50
+   },
+   "mmlu_prox_en_math": {
+    "original": 1351,
+    "effective": 50
+   },
+   "mmlu_prox_en_other": {
+    "original": 924,
+    "effective": 50
+   },
+   "mmlu_prox_en_philosophy": {
+    "original": 499,
+    "effective": 50
+   },
+   "mmlu_prox_en_physics": {
+    "original": 1299,
+    "effective": 50
+   },
+   "mmlu_prox_en_psychology": {
+    "original": 798,
+    "effective": 50
+   }
+  },
+  "path": "eval_runs/20261210_133542_9c09/qwen3.5-0.8b/results_2026-12-10T13-42-23.358537.json"
+ },
+ "comparison": [
+  {
+   "task": "mmlu_prox_en",
+   "name": "MMLU-ProX (英文子集)",
+   "metric": "exact_match",
+   "metric_filter": "custom-extract",
+   "score": 14.29,
+   "official_task": "MMLU-ProX",
+   "official_score": 76.3,
+   "official_source": null,
+   "delta": -62.01,
+   "samples": null,
+   "category": "Multilingualism",
+   "comparability": "partial",
+   "matched": true
+  }
+ ],
+ "result_rows": [
+  {
+   "task": "mmlu_prox_en",
+   "name": "MMLU-ProX (英文子集)",
+   "metric": "exact_match",
+   "metric_filter": "custom-extract",
+   "score": 14.29,
+   "matched": true,
+   "official_task": "MMLU-ProX",
+   "official_score": 76.3,
+   "official_source": null,
+   "delta": -62.01,
+   "samples": null,
+   "category": "Multilingualism",
+   "comparability": "partial",
+   "all_metrics": {
+    "exact_match[custom-extract]": 14.29,
+    "exact_match_stderr[custom-extract]": 1.27
+   },
+   "fewshot": null
+  }
+ ],
+ "error": null,
+ "cancel_requested": false,
+ "output_json": "eval_runs/20261210_133542_9c09/qwen3.5-0.8b/results_2026-12-10T13-42-23.358537.json",
+ "exit_code": 0
+}

@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study/tuning · 调优手册 · vLLM 控制台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  /* ---------- nav（与其他页保持一致） ---------- */
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1}
+  @media(max-width:900px){nav.tabs{overflow-x:auto;white-space:nowrap}nav.tabs::-webkit-scrollbar{height:0}}
+
+  .wrap{max-width:1260px;margin:0 auto;padding:28px 22px 80px}
+  header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+             padding-bottom:14px;border-bottom:1px solid var(--line)}
+  header.top h1{font-size:23px;margin:0}
+  header.top h1 .p{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+  header.top .sub{color:var(--muted);font-size:12px;font-family:ui-monospace,Consolas,monospace}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .chips span{font-size:11px;color:var(--muted);border:1px solid var(--line);
+              border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  .chips span.hi{color:#9ecbff;border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.07)}
+  .lead{margin-top:14px;font-size:13px;color:#cbd3e1;line-height:1.8}
+  .lead .m{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#9ecbff}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+  .legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+
+  /* ---------- 布局：左侧目录 + 正文 ---------- */
+  .doc{display:grid;grid-template-columns:218px minmax(0,1fr);gap:26px;margin-top:22px}
+  @media(max-width:1000px){
+    .doc{grid-template-columns:1fr}
+    aside.toc{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+  }
+  @media(max-width:560px){aside.toc{grid-template-columns:1fr}}
+  aside.toc{position:sticky;top:68px;align-self:start;max-height:calc(100vh - 86px);
+            overflow:auto;background:var(--panel);border:1px solid var(--line);
+            border-radius:12px;padding:12px 10px;font-size:12.5px}
+  aside.toc .tt{font-size:10.5px;color:var(--muted);letter-spacing:1.2px;padding:0 8px 8px}
+  aside.toc a{display:flex;gap:9px;padding:4px 8px;border-radius:7px;color:var(--muted);
+              text-decoration:none;line-height:1.45;transition:.12s}
+  aside.toc a:hover{background:var(--panel2);color:var(--text)}
+  aside.toc a.on{color:var(--text);background:rgba(76,141,255,.12);box-shadow:inset 2px 0 0 var(--accent)}
+  aside.toc a i{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;
+                color:#5d6675;min-width:18px;padding-top:1px}
+  aside.toc a.on i{color:var(--accent)}
+  aside.toc .grp{padding:9px 8px 3px;font-size:10px;color:#5d6675;letter-spacing:1px}
+
+  /* ---------- 标题 ---------- */
+  h2.big{font-size:16px;margin:34px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2.big::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2.big .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2.big .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  h2.big:first-child{margin-top:0}
+
+  /* ---------- 总览表 ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .tblwrap{overflow:auto;max-height:760px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .tblwrap.flat{overflow:visible}
+  .tblwrap.flat th{position:static}
+  table{width:100%;border-collapse:collapse;font-size:12.3px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:10.8px;letter-spacing:.4px;white-space:nowrap;
+     position:sticky;top:0;background:var(--panel);z-index:1}
+  tr:last-child td{border-bottom:0}
+  td.nw,th.nw{white-space:nowrap}
+  td.mono,.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.6px}
+  table.q{font-size:11.9px;margin:6px 0 12px}
+  table.q th{position:static;background:transparent;font-size:10.5px}
+  table.q td,table.q th{padding:5px 8px}
+  table.q td:first-child{white-space:nowrap}
+  .ty{font-size:10.3px;border-radius:5px;padding:1px 6px;border:1px solid;white-space:nowrap}
+  .ty.calc{color:#8ab4ff;border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.08)}
+  .ty.mem{color:#22d3ee;border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.07)}
+  .ty.sched{color:#c4b5fd;border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.07)}
+  .ty.sys{color:#f0b429;border-color:rgba(240,180,41,.3);background:rgba(240,180,41,.07)}
+  .mat{font-size:10.8px;color:var(--muted)}
+  .mat.trial{color:#8ab4ff}
+  .mat.new{color:#f0b429}
+  .badge{font-size:10.8px;border-radius:999px;padding:1px 8px;border:1px solid;white-space:nowrap}
+  .badge.on{color:var(--green);border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.08)}
+  .badge.opt{color:var(--amber);border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.08)}
+  .badge.na{color:var(--muted);border-color:var(--line);background:#12151b}
+  .badge.trial{color:#9ecbff;border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.07)}
+
+  /* ---------- 基线 KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .kpi .lbl{font-size:10.5px;color:var(--muted);letter-spacing:.2px}
+  .kpi .val{font-size:19px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:11px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:10.5px;color:var(--muted);margin-top:1px;font-family:ui-monospace,Consolas,monospace}
+  .kpi.good .val{color:var(--green)} .kpi.warn .val{color:var(--amber)}
+  .kpi.blue .val{color:#9ecbff} .kpi.cyan .val{color:var(--cyan)}
+
+  /* ---------- 章节卡 ---------- */
+  section.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+              padding:16px 19px 15px;margin:13px 0;scroll-margin-top:66px}
+  .sechd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+  .sechd .num{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--accent);
+              border:1px solid rgba(76,141,255,.35);background:rgba(76,141,255,.08);
+              border-radius:7px;padding:1px 7px}
+  .sechd h3{font-size:15.5px;margin:0;font-weight:600}
+  .sechd h3 .en{color:var(--muted);font-size:10.8px;font-weight:400;letter-spacing:1px;margin-left:8px}
+  .sechd .badge{margin-left:auto}
+  .def{color:#cbd3e1;background:var(--panel2);border:1px dashed var(--line);
+       border-radius:9px;padding:8px 13px;font-size:12.8px;margin:9px 0 12px}
+  .def b{color:var(--text);font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:10px 0}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .box{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  .box h4{margin:0 0 5px;font-size:11px;color:var(--muted);letter-spacing:.6px;font-weight:500}
+  .box ul{margin:0;padding-left:17px}
+  .box li{font-size:12.3px;color:#c8d0dd;margin:3px 0}
+  .box.fit h4{color:#7ee2a8}
+  .box.unfit h4{color:#ffb1b1}
+  .box.effect h4{color:#9ecbff}
+  .box.cost h4{color:var(--amber)}
+  .box li em{font-style:normal;color:#9ecbff}
+  .block{margin:11px 0 2px}
+  .block h4{margin:0 0 5px;font-size:11px;color:var(--muted);letter-spacing:.6px;font-weight:500}
+  pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:9px 12px;
+      font-family:ui-monospace,Consolas,monospace;font-size:11.7px;color:#9ecbff;
+      overflow-x:auto;margin:5px 0 10px;line-height:1.6}
+  pre .c{color:#5d6675}
+  pre .k{color:#f0b429}
+  pre .v{color:#7ee2a8}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:11.8px;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .status{border-left:3px solid;border-radius:0 9px 9px 0;padding:9px 14px;
+          font-size:12.5px;background:rgba(93,102,117,.08)}
+  .status.on{border-color:var(--green);background:rgba(46,204,113,.06)}
+  .status.opt{border-color:var(--amber);background:rgba(240,180,41,.06)}
+  .status.na{border-color:#5d6675;background:rgba(93,102,117,.09)}
+  .status.trial{border-color:var(--accent);background:rgba(76,141,255,.06)}
+  .status b{color:var(--text)}
+  .status .how{margin-top:4px;font-family:ui-monospace,Consolas,monospace;font-size:11.3px;color:#9ecbff;word-break:break-word}
+  .status .why{color:#c8d0dd}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;color:#d8dde6;margin:12px 0}
+  .note b{color:var(--amber)}
+  .note.blue{border-color:var(--accent);background:rgba(76,141,255,.07)}
+  .note.blue b{color:#9ecbff}
+  .note.red{border-color:var(--red);background:rgba(255,107,107,.06)}
+  .note.red b{color:#ffb1b1}
+  .note ul{margin:5px 0 0;padding-left:18px}
+  .note li{font-size:12.3px;margin:2px 0}
+
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 6px}
+  @media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+  .flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .flow .step .n{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--accent)}
+  .flow .step .t{font-size:12.5px;font-weight:600;margin:2px 0 3px}
+  .flow .step .d{font-size:11.3px;color:var(--muted);line-height:1.55}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);
+        border:1px solid var(--line);border-radius:999px;padding:2px 9px;
+        font-family:ui-monospace,Consolas,monospace;margin:2px 3px 2px 0}
+  .pill.ok{color:#7ee2a8;border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.05)}
+  .pill.no{color:#ffb1b1;border-color:rgba(255,107,107,.28);background:rgba(255,107,107,.05)}
+  .pill.warn{color:#f0b429;border-color:rgba(240,180,41,.28)}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  a{color:var(--accent)}
+  ::selection{background:rgba(76,141,255,.35)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning" class="active">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+<header class="top">
+  <h1>调优手册<span class="p">/study/tuning</span></h1>
+  <span class="sub" id="gen">静态手册 · 面向本机部署 · 覆盖至 2026-12</span>
+</header>
+
+<div class="chips">
+  <span class="hi">vLLM 0.35.0</span><span>V1 引擎</span><span>torch 2.14.0+cu130</span>
+  <span>SmolLM2-135M-Instruct</span><span>134.5M · 30 层 · GQA 9/3 · bf16</span>
+  <span class="hi">RTX 4070 Ti SUPER 16 GB</span><span>Ada sm_89 · 单卡 · 无 NVLink</span>
+  <span>WSL2 Ubuntu 24.04</span><span>ctx 部署值 2048</span>
+</div>
+
+<div class="lead">
+  每个优化一个章节，统一结构：<b>一句话定义 → 适用 / 不适用 → 怎么启用 → 预期效果 → 代价 → 本部署状态</b>。
+  所有 flag 都按本机实际安装的 <span class="m">vllm 0.35.0</span> 核对过（<span class="m">vllm serve --help=all</span>，349 个 flag），
+  预期效果给出的是<b>公开经验区间</b>，同一优化在不同负载下可能正负翻转，一律标注「取决于负载」。
+  不确定的写「约 / 待核实」，不编造参数名。
+</div>
+
+<div class="legend">
+  <span><b style="background:#2ecc71"></b>已启用（默认或显式）</span>
+  <span><b style="background:#f0b429"></b>可启用（给改法，需重启）</span>
+  <span><b style="background:#9ecbff"></b>可试验（收益不确定）</span>
+  <span><b style="background:#5d6675"></b>不适用（单卡 / 小模型 / Ada 不支持）</span>
+</div>
+
+<div class="doc">
+
+<aside class="toc" id="toc">
+  <div class="tt">CONTENTS · 目录</div>
+  <a href="#overview"><i>总</i>总览表</a>
+  <a href="#baseline"><i>基</i>本部署当前基线</a>
+  <div class="grp">一、计算与显存</div>
+  <a href="#s1"><i>01</i>Continuous batching</a>
+  <a href="#s2"><i>02</i>PagedAttention</a>
+  <a href="#s3"><i>03</i>Prefix caching</a>
+  <a href="#s4"><i>04</i>Chunked prefill</a>
+  <a href="#s5"><i>05</i>CUDA Graphs</a>
+  <a href="#s6"><i>06</i>torch.compile</a>
+  <a href="#s7"><i>07</i>投机解码</a>
+  <a href="#s8"><i>08</i>权重量化</a>
+  <a href="#s9"><i>09</i>KV cache 量化</a>
+  <a href="#s10"><i>10</i>注意力后端</a>
+  <a href="#s11"><i>11</i>算子融合</a>
+  <div class="grp">二、并行与架构</div>
+  <a href="#s12"><i>12</i>并行策略</a>
+  <a href="#s13"><i>13</i>P/D 分离</a>
+  <a href="#s14"><i>14</i>KV 卸载 / 共享</a>
+  <div class="grp">三、调度与服务</div>
+  <a href="#s15"><i>15</i>调度与批处理参数</a>
+  <a href="#s16"><i>16</i>多 LoRA</a>
+  <a href="#s17"><i>17</i>结构化解码</a>
+  <a href="#s18"><i>18</i>采样优化</a>
+  <a href="#s19"><i>19</i>CPU offload / pinned</a>
+  <a href="#s20"><i>20</i>服务层优化</a>
+  <div class="grp">附录</div>
+  <a href="#extra"><i>+</i>0.35 新旋钮速查</a>
+  <a href="#roadmap"><i>路</i>调优 + 评测一体</a>
+  <a href="#sources"><i>源</i>核实来源与待核实</a>
+</aside>
+
+<main>
+
+<!-- ================= 总览 ================= -->
+<h2 class="big" id="overview">总览 <span class="en">MATRIX</span>
+  <span class="hint">20 项主优化 · 类型 / 成熟度 / 本部署状态</span>
+</h2>
+
+<div class="tblwrap flat" style="max-height:none">
+<table>
+  <thead>
+    <tr><th class="nw">#</th><th>优化项</th><th class="nw">类型</th><th class="nw">成熟度</th><th class="nw">本部署状态</th><th>一句话结论</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="mono">01</td><td class="nw">Continuous batching（V1 scheduler）</td><td><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>V1 默认连续批处理 + async scheduling，无需配置，是吞吐地基。</td></tr>
+    <tr><td class="mono">02</td><td class="nw">PagedAttention / 块管理</td><td><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>默认，本部署 block_size=64，2,816 块 / 180,224 token。基本不用动。</td></tr>
+    <tr><td class="mono">03</td><td class="nw">Prefix caching 前缀缓存</td><td><span class="ty mem">显存</span><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>V1 默认开；压测日志命中率约 79–85%，本部署收益最大的默认项之一。</td></tr>
+    <tr><td class="mono">04</td><td class="nw">Chunked prefill</td><td><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>V1 默认开，配合 2,048 token 预算；长 prompt 时把 ITL 抖动摊平。</td></tr>
+    <tr><td class="mono">05</td><td class="nw">CUDA Graphs（decode 图捕获）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>O2 默认 FULL_AND_PIECEWISE + 1..512 捕获；小模型 decode 收益明显，代价是 40 s 启动和 0.42 GiB 显存。</td></tr>
+    <tr><td class="mono">06</td><td class="nw">torch.compile / Inductor</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>O2 + VLLM_COMPILE + inductor；编译 7.4 s，有磁盘缓存。启动慢可用 -O1 换。</td></tr>
+    <tr><td class="mono">07</td><td class="nw">投机解码（EAGLE-3 / n-gram / MTP）</td><td><span class="ty calc">计算</span></td><td><span class="mat trial">试验</span></td><td><span class="badge trial">可试验</span></td><td>n-gram 零成本可试；EAGLE-3/Medusa 需要对 SmolLM2 自训草稿头（无公开权重）；MTP 模型无此结构。</td></tr>
+    <tr><td class="mono">08</td><td class="nw">权重量化（W8A8 / W4A16 / W4A8 / FP4）</td><td><span class="ty calc">计算</span><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">可启用</span></td><td>FP8 W8A8 在 Ada 可用（在线量化），但权重只占 0.25 GiB，收益有限；W4A16 需自备量化权重；FP4 系 Ada 不适用。</td></tr>
+    <tr><td class="mono">09</td><td class="nw">KV cache 量化（FP8 KV）</td><td><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">可启用</span></td><td>Ada 上 FA2 不支持 FP8 KV，vLLM 会自动回退 TRITON_ATTN；容量×2，但解码内核可能变慢，需 A/B。</td></tr>
+    <tr><td class="mono">10</td><td class="nw">注意力后端（FA2/FA3/FlashInfer/Triton）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">FA2 已启用</span></td><td>FA3 仅 sm90 / FA4 仅 sm90+，Ada 用不了；FlashInfer 因缺 cubin/nvcc 被禁用，装依赖后可选。</td></tr>
+    <tr><td class="mono">11</td><td class="nw">算子融合（RMSNorm+残差 / RoPE / SiLU·Mul）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>QKV/gate_up 权重融合 + RMSNorm CustomOp + Inductor 融合，日志可验证；无需手动开。</td></tr>
+    <tr><td class="mono">12</td><td class="nw">并行策略 TP / PP / DP / EP</td><td><span class="ty calc">计算</span><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge na">不适用</span></td><td>只有 1 张 GPU、模型 0.25 GiB，任何并行都无收益且需要更多设备。</td></tr>
+    <tr><td class="mono">13</td><td class="nw">Prefill / Decode 分离部署</td><td><span class="ty sys">系统</span><span class="ty sched">调度</span></td><td><span class="mat trial">试验</span></td><td><span class="badge na">不适用</span></td><td>需要至少两个实例与高速 KV 传输；单卡 135M 场景复杂度远大于收益。</td></tr>
+    <tr><td class="mono">14</td><td class="nw">KV cache 卸载 / 远端共享（LMCache、connector）</td><td><span class="ty mem">显存</span><span class="ty sys">系统</span></td><td><span class="mat trial">试验</span></td><td><span class="badge trial">可试验</span></td><td>0.35 有原生 CPU 卸载与 LMCache/NIXL 连接器；单机无跨实例共享需求，收益低，可留作实验。</td></tr>
+    <tr><td class="mono">15</td><td class="nw">调度与批处理参数（max-num-seqs 等）</td><td><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">建议调</span></td><td>当前只显式给了 2 个参数；把 gpu-memory-utilization 从 0.30 提到 0.50–0.60 是性价比最高的改动。</td></tr>
+    <tr><td class="mono">16</td><td class="nw">多 LoRA 服务</td><td><span class="ty sys">系统</span><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">可启用</span></td><td>V1 LoRA 成熟，本机显存余量足够；当前没有适配体需求，属于「随时可加」。</td></tr>
+    <tr><td class="mono">17</td><td class="nw">结构化 / 受控解码（xgrammar）</td><td><span class="ty calc">计算</span><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">可启用</span></td><td>xgrammar 0.2.9 已装，请求带 schema 即生效；小模型上会明显拉高 TTFT，适合做数据管线验证。</td></tr>
+    <tr><td class="mono">18</td><td class="nw">采样优化（FlashInfer sampler / 流式间隔）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">已回退</span></td><td>FlashInfer top-p/top-k 因缺 cubin 不可用，已回退原生采样器；装依赖可启用，另有 batch-sharded sampling（需 TP&gt;1，不适用）。</td></tr>
+    <tr><td class="mono">19</td><td class="nw">CPU offload / pinned host memory</td><td><span class="ty mem">显存</span><span class="ty sys">系统</span></td><td><span class="mat trial">试验</span></td><td><span class="badge na">不适用</span></td><td>模型太小，offload 只会加 H2D 延迟；WSL 默认关 pinned，需要时用 <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span> 打开。</td></tr>
+    <tr><td class="mono">20</td><td class="nw">服务层优化（网关 / 连接复用 / SSE / 超时）</td><td><span class="ty sys">系统</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">部分已启用</span></td><td>网关 HTTP/1.1 + 流式直通已在；上游无连接池、无 SSE 心跳，属于低风险可改项。</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note blue">
+  <b>阅读建议：</b>先看下面的「本部署当前基线」，了解这台机器已经吃到哪些默认红利；
+  再按需跳读章节。标 <span class="badge on">已启用</span> 的章节主要是「知道为什么快 + 别误关」，
+  标 <span class="badge opt">可启用</span> / <span class="badge trial">可试验</span> 的才是可执行任务。
+</div>
+
+<!-- ================= 基线 ================= -->
+<h2 class="big" id="baseline">本部署当前基线 <span class="en">BASELINE AS-IS</span>
+  <span class="hint">实际参数 + 引擎启动日志解析（2026-12-09 21:41）</span>
+</h2>
+
+<div class="kpis">
+  <div class="kpi blue"><div class="lbl">显存预算（请求值）</div><div class="val">4.8<small>GiB</small></div><div class="sub">gpu-memory-utilization 0.30</div></div>
+  <div class="kpi good"><div class="lbl">KV Cache</div><div class="val">3.87<small>GiB</small></div><div class="sub">2,816 blocks × 64 tok</div></div>
+  <div class="kpi cyan"><div class="lbl">KV token 容量</div><div class="val">180,224</div><div class="sub">@2048 ctx → 88.0× 并发</div></div>
+  <div class="kpi"><div class="lbl">模型权重</div><div class="val">0.25<small>GiB</small></div><div class="sub">bf16 · 134.5M</div></div>
+  <div class="kpi warn"><div class="lbl">启动耗时</div><div class="val">53.4<small>s</small></div><div class="sub">编译 7.4s · 图捕获 40s</div></div>
+  <div class="kpi"><div class="lbl">前缀缓存命中</div><div class="val">~80<small>%</small></div><div class="sub">压测日志 79–85%</div></div>
+</div>
+
+<div class="two" style="margin-top:12px">
+  <div class="box">
+    <h4>实际启动命令（04-serve.sh）</h4>
+    <pre><span class="c"># 实际生效的启动参数只有 5 个 flag（其余全部是 vLLM 0.35.0 默认值）</span>
+vllm serve /models/SmolLM2-135M-Instruct \
+  --served-model-name smollm2-135m \
+  --host 0.0.0.0 --port 8001 \
+  <span class="k">--max-model-len</span> <span class="v">2048</span> \
+  <span class="k">--gpu-memory-utilization</span> <span class="v">0.30</span>
+<span class="c"># 其余全部走 vLLM 0.35.0 默认值</span></pre>
+  </div>
+  <div class="box">
+    <h4>启动日志确认的引擎内部状态</h4>
+    <ul>
+      <li>引擎：<span class="mono">V1 LLM engine (v0.35.0)</span>，dtype <span class="mono">torch.bfloat16</span>，TP/PP/DP = 1/1/1，DCP = 1</li>
+      <li>调度：<span class="mono">enable_prefix_caching=True</span>、<span class="mono">enable_chunked_prefill=True</span>、async scheduling 默认开</li>
+      <li>编译：<span class="mono">mode=VLLM_COMPILE</span>、<span class="mono">backend=inductor</span>、<span class="mono">custom_ops=['none']</span>、<span class="mono">-O2</span></li>
+      <li>CUDA Graph：<span class="mono">cudagraph_mode=FULL_AND_PIECEWISE</span>，decode 请求数 1..256、prefill token 1..512</li>
+      <li>注意力：30/30 层 <span class="mono">FLASH_ATTN</span>，日志 <span class="mono">Using FlashAttention version 2</span></li>
+      <li>KV：<span class="mono">LBNHC</span> layout；<span class="mono">180,224 token × 23,040 B ≈ 3.87 GiB</span>（每 token 22.5 KiB）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="two">
+  <div class="box fit">
+    <h4>已经吃到 / 已启用的手段</h4>
+    <div style="margin-top:2px">
+      <span class="pill ok">V1 连续批处理</span><span class="pill ok">async scheduling</span>
+      <span class="pill ok">PagedAttention（block 64）</span><span class="pill ok">prefix caching</span>
+      <span class="pill ok">chunked prefill</span><span class="pill ok">CUDA Graphs（FULL+PIECEWISE）</span>
+      <span class="pill ok">torch.compile / Inductor</span><span class="pill ok">FlashAttention 2</span>
+      <span class="pill ok">QKV / gate_up 融合</span><span class="pill ok">RMSNorm CustomOp</span>
+      <span class="pill ok">extensible KV cache（0.35 默认）</span><span class="pill ok">HTTP/1.1 网关 + SSE 直通</span>
+    </div>
+  </div>
+  <div class="box cost">
+    <h4>还缺什么 / 被卡住的地方</h4>
+    <ul>
+      <li><b>显存只用了 4.8 / 16 GiB</b>：KV 仅 3.87 GiB，是最明显的浪费（见 15）。</li>
+      <li><b>ctx 2048 &lt; 模型原生 8192</b>：长 prompt 会被拒/截断；提高后并发按 1/ctx 下降。</li>
+      <li><b>FlashInfer 被禁用</b>：缺 <span class="mono">flashinfer-cubin</span> + nvcc/ninja，采样器回退；注意力后端也少一个选项。</li>
+      <li><b>WSL pinned memory 默认关闭</b>：vLLM 0.35 对 WSL2 主动关闭，CPU offload / UVA 类特性要手动开。</li>
+      <li><b>未量化</b>：权重 0.25 GiB，W8A8 收益有限；FP8 KV 才有明显容量收益但 Ada 上要换 Triton 后端。</li>
+      <li><b>未用投机解码 / 结构化输出 / LoRA / offload / P/D</b>：多数属于不适用或收益 &lt; 复杂度。</li>
+      <li><b>网关无上游连接池</b>：每个请求新建 TCP 连接；高 QPS 下是隐藏成本（见 20）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  <b>两条启动告警（本页会反复引用）：</b>
+  <ul>
+    <li><span class="mono">Pinned host memory is not available on this platform; UVA buffers fall back to pageable host memory with explicit host-to-device copies.</span>
+        —— WSL2 上 vLLM 主动关闭 pinned memory，可用 <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span> 打开（内核 5.15.167.4 满足 ≥4.19.121 的要求）。</li>
+    <li><span class="mono">FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back.</span>
+        —— 缺 <span class="mono">flashinfer-cubin</span> 且无 nvcc/ninja，采样器回退原生实现；可用 <span class="mono">VLLM_USE_FLASHINFER_SAMPLER=0</span> 静音。</li>
+  </ul>
+</div>
+
+<div class="note red">
+  <b>先记住一条物理约束：</b>本部署每 token 的 KV 开销约
+  <span class="mono">2（K,V）× 30 层 × 3 个 kv-head × 64 head-dim × 2 B = 23,040 B ≈ 22.5 KiB/token</span>。
+  所以「context 长度 × 并发数 × 22.5 KiB」就是 KV 需求，16 GiB 卡上一切都绕不开这个乘法。
+  模型权重只有 0.25 GiB，本部署的瓶颈是 <b>KV 显存 / decode 带宽 / 启动开销</b>，不是权重显存。
+</div>
+
+<!-- ================= 01 ================= -->
+<section class="sec" id="s1">
+  <div class="sechd">
+    <span class="num">01</span>
+    <h3>Continuous batching <span class="en">V1 SCHEDULER</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>调度器每一个 iteration 都重新组 batch —— 新请求按 token 预算随时加入、已完成的请求立即退出，而不是等一整批跑完。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>任何在线 serving（<span class="mono">/v1/chat/completions</span>、压测、对话页），并发 ≥ 2 就能吃到。</li>
+      <li>长短请求混合的流量：短请求跑完即走，不必陪长请求排队。</li>
+      <li>希望用同一份 KV 预算把吞吐拉满的部署（本部署就是）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 别误用</h4><ul>
+      <li>单请求、纯粹测单流延迟的基准（收益≈0，只多调度开销）。</li>
+      <li>要求 bit-level 可复现的数值回放：动态 batch 顺序会改变 kernel 归约顺序（如需用 batch-invariant 模式，代价是放弃部分优化）。</li>
+      <li>不要指望它突破 KV 上限：并发被 KV token 数卡住时，再调大 batch 只会排队。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># V1 引擎默认开启连续批处理，没有「打开它」的 flag。
+# 下面这些是控制「批多大、谁先上」的旋钮（全部可选）：</span>
+--max-num-seqs 128                 <span class="c"># 每步最多序列数（默认 128；本部署实际受 KV 限制 ~88）</span>
+--max-num-batched-tokens 2048      <span class="c"># 每步 token 预算（默认受 max-model-len 约束）</span>
+--max-num-scheduled-tokens 2048    <span class="c"># 0.35：调度器每步最多发多少 token（默认为上者）</span>
+--max-num-active-seqs 16           <span class="c"># 0.35：只限制 RUNNING 中的请求数，不缩小 runner/图的容量</span>
+--scheduling-policy fcfs           <span class="c"># 或 priority（需要请求带 priority 字段）</span>
+--max-num-queued-reqs 256          <span class="c"># 0.35：队列上限，满了直接回 HTTP 503（QoS 阀）</span>
+--max-num-queued-tokens 131072     <span class="c"># 0.35：prefill 积压 token 上限，用于 TTFT QoS</span>
+--async-scheduling                 <span class="c"># 0.35 单卡默认开；--no-async-scheduling 可关</span>
+--async-scheduling-depth 2         <span class="c"># 在飞步数，默认 2</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>相对静态 batch：吞吐 <em>+2~10×</em>（高并发、短输出、请求长度不均时最明显）。</li>
+      <li>TTFT：不直接改变单请求的 prefill 成本，但排队时间随 batch 策略变化，可能更好也可能更差。</li>
+      <li>async scheduling 通过重叠 host 调度与 GPU 计算，通常再带来几个百分点的吞吐（<em>取决于负载</em>）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>KV 不足时触发 preemption（抢占后重算），日志/指标里 <span class="mono">preemptions</span> 会涨，p99 变差。</li>
+      <li>batch 越大 ITL 越高：吞吐与单流延迟天然对立，调参就是在这条曲线上选点。</li>
+      <li>FCFS 下长请求会拖尾；混部时优先用 <span class="mono">--max-num-active-seqs</span> 给 decode 限流，而不是靠祈祷。</li>
+      <li>async scheduling 会引入步间流水，数值上有微差（不属于精度问题，但复现实验时要固定）。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（V1 默认 + async scheduling 自动开启）。</b>
+    <span class="why">默认 <span class="mono">max_num_seqs=128</span>，但 2048 ctx 下 KV 只够 88 路并发，实际由显存决定。一般不需要动；若压测发现 ITL p95 抖动，先试 <span class="mono">--max-num-active-seqs 16</span>（限制同时 decode 的请求数）而不是关 batching。</span>
+    <div class="how">改法：重启时加 <span class="mono">--max-num-active-seqs 16</span>；队列保护用 <span class="mono">--max-num-queued-reqs 256</span>。</div>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="sec" id="s2">
+  <div class="sechd">
+    <span class="num">02</span>
+    <h3>PagedAttention / 块管理 <span class="en">BLOCK MANAGE</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把每条序列的 KV cache 切成固定大小的 block（本部署 64 token/块）按需分配，用 block table 做「逻辑块 → 物理块」映射，从而消灭显存碎片并支持 block 级复用/共享。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>所有 transformer 稠密模型（本模型 LlamaForCausalLM，标准 GQA，完全适配）。</li>
+      <li>并发高、序列长短不一 → 分页比预分配省大量显存，直接换成并发容量。</li>
+      <li>要与 prefix caching / KV 量化 / KV 卸载组合时，都建立在 block 抽象上。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 别乱动</h4><ul>
+      <li>block_size 不是越大越好：块越大，每条序列尾部浪费越多（平均半块），但 block table 与调度开销越小。</li>
+      <li>不要为了「看起来对齐」强行改 block_size：注意力后端/量化 KV/连接器对它有约束（如 Triton 要求 block_size % 16 == 0）。</li>
+      <li>本部署 KV 只有 2,816 块，调块大小等于重算整个容量，必须重启并重新压测。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 默认即为分页 KV，无需开关。可调项：</span>
+--block-size 64                            <span class="c"># auto → 本部署解析为 64（由 180,224 tok / 2,816 块反推）</span>
+--kv-cache-memory-bytes 4123456789         <span class="c"># 0.35：显式指定 KV 显存，替代按比例切分</span>
+--num-gpu-blocks-override N                <span class="c"># 仅测试 preemption 用，人为压块数</span>
+--enable-extensible-kv-cache               <span class="c"># 0.35 CUDA 默认开：先预留虚拟地址，warmup 后按实际空闲 commit</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>相对 contiguous 预分配：同显存下可服务并发 <em>+1.5~3×</em>（序列长度方差越大收益越大）。</li>
+      <li>本部署 180,224 token 的容量已经是分页后的结果；碎片开销只剩每序列末尾平均半个块。</li>
+      <li>extensible KV cache（0.35 默认）把「按 profiling 估值切」换成「按 warmup 后实际空闲 commit」，减少估错导致的浪费/浪费显存两难。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>block_size 改动会改变可用块数与 CUDA Graph/内核工作区，必须重启并重测；对 135M 模型收益极小。</li>
+      <li>block table 是间接访存，极端小 batch 下 attention 内核有固定开销。</li>
+      <li>extensible KV 会预留一大段虚拟地址（不是物理显存），与「显存监控看起来没变」的现象有关，别误判泄漏。</li>
+      <li>显式 <span class="mono">--kv-cache-memory-bytes</span> 与 <span class="mono">--gpu-memory-utilization</span> 二选一，同时给会以显式值为准。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（默认）。</b>
+    <span class="why">block_size=64、2,816 块、3.87 GiB、180,224 token、2048 ctx 下最大并发 88.0×（引擎日志 <span class="mono">Maximum concurrency for 2,048 tokens per request: 88.00x</span>）。</span>
+    <div class="how">不建议改。若想精确控制 KV 大小：重启用 <span class="mono">--kv-cache-memory-bytes</span>（0.35 日志也会直接给出建议值，如 <span class="mono">4107754087</span>）。</div>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="sec" id="s3">
+  <div class="sechd">
+    <span class="num">03</span>
+    <h3>Prefix caching <span class="en">前缀缓存</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>对请求的 token 前缀做哈希，命中时直接复用已有 block 的 KV，跳过这段 prefill（以及它的算力与显存分配）。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>系统提示固定、多轮对话、模板化 prompt、RAG 的同一段上下文；重复压测同一 prompt（本部署日志命中率 79–85% 就是这种）。</li>
+      <li>长前缀 + 短补全：命中 1,800 token 的前缀，TTFT 基本只剩增量 prefill 的时间。</li>
+      <li>与 chunked prefill 天然互补：命中 token 不进 prefill 计算预算。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 副作用</h4><ul>
+      <li>请求前缀彼此不同（如每次都是全新文档）→ 命中率≈0，纯多付哈希成本。</li>
+      <li>KV 已被活跃请求占满时，缓存块会被挤掉，命中率随负载骤降。</li>
+      <li>对「必须保证每次 run 冷启动」的基准测试要显式 <span class="mono">--disable-prefix-caching</span>，否则测出来偏乐观。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># V1 默认就是开的（CacheConfig.enable_prefix_caching=True）</span>
+--enable-prefix-caching                    <span class="c"># 显式开启（默认）</span>
+--disable-prefix-caching                   <span class="c"># 关闭（做冷启动基准时）</span>
+--prefix-caching-hash-algo xxhash          <span class="c"># {sha256,sha256_cbor,xxhash,xxhash_cbor}，默认 sha256；xxhash CPU 更省</span>
+--prefix-match-unit 16                     <span class="c"># 0.35：命中粒度（token），可细于物理 block</span>
+--cache-aware-admission-window 16          <span class="c"># 0.35：让「已有前缀」的排队请求优先上，减少互相驱逐</span>
+--cache-aware-admission-threshold 0.5     <span class="c"># 缓存使用率过半才启用重排</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>TTFT：命中前缀越占比越大，<em>-30%~-80%</em> 很常见；本部署重复前缀压测下命中率 <em>79–85%</em>，属于主要 TTFT 来源。</li>
+      <li>吞吐：<em>+10%~+50%</em>（取决于前缀复用率，重复率越高越接近理论上限）。</li>
+      <li>长上下文场景（如 8K ctx）收益放大，因为 KV 分配与 prefill 计算都被省掉。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>哈希计算在 CPU：<span class="mono">sha256</span> 对长 prompt 有可见开销，换 <span class="mono">xxhash</span> 可降低（需重启并实测 CPU 是否成为瓶颈）。</li>
+      <li>缓存驱逐：命中率与「缓存保留策略」相关；KV 紧张时先驱逐最久未用块。</li>
+      <li>指标：<span class="mono">prefix_cache_hit_rate</span>（/metrics 与 /study 页面都能看到），不要用日志里的百分比猜。</li>
+      <li>隐私：跨请求共享的是 KV 状态而非返回文本，但共享前缀意味着同前缀请求会互相影响缓存布局，隔离要求高的多租户场景需评估。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（默认开）。</b>
+    <span class="why">引擎日志 <span class="mono">enable_prefix_caching=True</span>；压测期间命中率 <span class="mono">79.4%–85.3%</span>（重复 prompt 场景，见 /root/vllm.log）。这是本部署已吃到的最划算的默认优化之一。</span>
+    <div class="how">可试验：<span class="mono">--prefix-caching-hash-algo xxhash</span>（省 CPU）；<span class="mono">--cache-aware-admission-window 16</span>（高并发混部时减少驱逐，需 prefix caching + fcfs）。</div>
+  </div>
+</section>
+
+<!-- ================= 04 ================= -->
+<section class="sec" id="s4">
+  <div class="sechd">
+    <span class="num">04</span>
+    <h3>Chunked prefill <span class="en">分块预填</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把一条长 prompt 的 prefill 切成多个 token 块，分几个 iteration 算完，让 prefill 和 decode 混在同一批里，避免 decode 被大 prefill 长时间打断。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>prompt 长度 > 每步 token 预算（本部署 2,048），例如 4K/8K 文档问答。</li>
+      <li>在线混部：有人发长文、有人聊天，希望聊天双方的 ITL 不被长 prefill 卡住。</li>
+      <li>与 prefix caching 配合：命中部分直接跳过，只对未命中部分分块。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 副作用</h4><ul>
+      <li>单请求延迟基准：关闭 chunked prefill 时该请求的 TTFT 通常更低（一次算完），但会牺牲其他人的 ITL。</li>
+      <li>块切得太碎（<span class="mono">--max-num-batched-tokens</span> 太小）→ 调度次数增加、kernel 起停开销上升，吞吐反而降。</li>
+      <li>不要在「只跑离线 batch」的场景保留默认分块：一次算完更大块通常更快。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># V1 默认开启（SchedulerConfig.enable_chunked_prefill=True）</span>
+--enable-chunked-prefill               <span class="c"># 显式开启（默认）</span>
+--disable-chunked-prefill              <span class="c"># 关闭：大 prefill 独占，decode 会卡</span>
+--max-num-batched-tokens 2048          <span class="c"># 每步 token 预算，也就是「块」的上限</span>
+--long-prefill-token-threshold 0       <span class="c"># 0.35：长 prefill 判定阈值</span>
+--long-prefill-token-threshold-adaptive  <span class="c"># 0.35：自适应阈值</span>
+--scheduler-reserve-full-isl           <span class="c"># 0.35 默认开：准入时检查整条 ISL 放得下，避免超卖</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>ITL p95 抖动显著变小（长 prefill 不再一次性阻塞 decode），混合负载下体感最明显。</li>
+      <li>长 prompt 的 TTFT 略升（被切成多步），短 prompt 几乎不变。</li>
+      <li>吞吐变化 <em>±5%~20%</em>，方向取决于负载结构（<em>取决于负载</em>）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>默认实现已很成熟，但「块大小」和 <span class="mono">max-num-batched-tokens</span> 绑定，调这个参数等于同时调吞吐与 ITL。</li>
+      <li>与 speculative decoding / 结构化输出组合时，每步 token 预算还要容纳 draft/verify token，注意别把预算压得太死。</li>
+      <li>关闭它通常不是「优化」，而是为特定基准（单请求 TTFT）做的取舍。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（默认开）。</b>
+    <span class="why">日志 <span class="mono">enable_chunked_prefill=True</span>；当前每步 2,048 token 预算，意味着 4K prompt 分两步、8K 分四步。本部署 ctx 只有 2048，所以实际上「一条请求最多也就 2,048 token」，chunk 主要服务于并发混部。</span>
+    <div class="how">想降低 ITL 抖动：<span class="mono">--max-num-batched-tokens 1024</span>。想减少调度次数/提升大 prefill 吞吐：<span class="mono">--max-num-batched-tokens 4096</span>（需重启并压测对比）。</div>
+  </div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="sec" id="s5">
+  <div class="sechd">
+    <span class="num">05</span>
+    <h3>CUDA Graphs <span class="en">DECODE 图捕获</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把 decode（以及部分 prefill）的一串 CUDA kernel 启动序列捕获成一张 CUDA Graph，推理时一次 replay 代替逐 kernel launch，砍掉 host 侧启动开销和 kernel 间隙。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>小 batch decode、kernel launch 开销占比高（小模型 + Ada 尤其明显）；本部署 135M 模型单步 decode 计算量很小，launch 开销占比大。</li>
+      <li>追求低 ITL / 低 p99 抖动的在线服务（默认 FULL_AND_PIECEWISE 把 decode 整段和图段都覆盖）。</li>
+      <li>批大小在捕获尺寸集合内稳定时收益最大。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 副作用</h4><ul>
+      <li>批大小频繁超出捕获集合 → 回退 eager 或 padding 到更大图，收益打折、显存变多。</li>
+      <li>需要逐 kernel 调试/数值定位时，图会让问题难查（可临时 <span class="mono">-cc.mode=none -cc.cudagraph-mode=none</span>）。</li>
+      <li>显存极紧时，图的 workspace 与捕获 buffer 是固定成本（本部署 0.42 GiB）。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 默认开启：只要不加 --enforce-eager，V1 就会在 warmup 后捕获</span>
+--enforce-eager                                   <span class="c"># 关闭图 + 关闭 compile（等价 -cc.mode=none -cc.cudagraph-mode=none）</span>
+-cc.cudagraph-mode FULL_AND_PIECEWISE             <span class="c"># 默认；可选 {NONE,PIECEWISE,FULL,FULL_DECODE_ONLY,FULL_AND_PIECEWISE}</span>
+-cc.cudagraph-capture-sizes 1 2 4 8 ...           <span class="c"># 自定义捕获尺寸（0.35 语义 = token 数）</span>
+-cc.max-cudagraph-capture-size 256                <span class="c"># 最大捕获，默认 512（数据中心 Blackwell 1024）</span>
+-cc.max-decode-cudagraph-capture-requests 128     <span class="c"># 0.35：decode 图覆盖的最大请求数（默认 256）</span>
+-cc.max-prefill-cudagraph-capture-tokens 512      <span class="c"># 0.35：prefill 图覆盖的最大 token 数</span>
+--cudagraph-metrics                               <span class="c"># 观测 padded/unpadded 命中频率</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>低 batch decode：ITL <em>-10%~-30%</em>（小模型、kernel launch 密集时更高）。</li>
+      <li>本部署日志：捕获 PIECEWISE 51 张 + FULL 35 张，耗时 40 s、占 0.42 GiB；这是启动时间的大头，但换来的是 decode 低延迟。</li>
+      <li>batch 落进捕获尺寸之外时，padding 会造成算力浪费；可用 <span class="mono">--cudagraph-metrics</span> 观察。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>启动时间：本部署 53.4 s 总启动里约 40 s 是图捕获；冷启动敏感可减少捕获尺寸或降优化级别。</li>
+      <li>显存：图 buffer 固定占用（本部署 0.42 GiB），与 KV cache 抢预算。</li>
+      <li>动态 shape（如不同 prompt 长度）会让部分图退化成分段执行，仍比纯 eager 快但不如理想。</li>
+      <li>与 LoRA / 结构化输出 / 投机解码组合时，图可能需要重新捕获或特化，压测前先看日志有没有 warning。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（默认 FULL_AND_PIECEWISE）。</b>
+    <span class="why">日志 <span class="mono">cudagraph_mode=FULL_AND_PIECEWISE</span>；decode 捕获请求数 1..256、prefill 捕获 token 1..512、<span class="mono">max_cudagraph_capture_size=512</span>、图捕获占用 0.42 GiB / 40 s。对 135M 模型这是低延迟的关键，<b>不建议关</b>。</span>
+    <div class="how">可选：<span class="mono">-cc.max-decode-cudagraph-capture-requests 128 -cc.max-prefill-cudagraph-capture-tokens 256</span> 缩短启动；要绝对干净地对比数值用 <span class="mono">--enforce-eager</span>（但性能会明显下降，仅调试）。</div>
+  </div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="sec" id="s6">
+  <div class="sechd">
+    <span class="num">06</span>
+    <h3>torch.compile / Inductor 编译 <span class="en">TORCH.COMPILE</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>用 TorchDynamo 抓取模型前向图，交给 Inductor 生成融合的 Triton kernel，并把 attention 等不透明算子切成「分段编译 + CUDA Graph」的区间。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>V1 默认就开（-O2）；形状相对固定、批量运算多的模型收益最大。</li>
+      <li>prefill 阶段（M 大、GEMM 占主导）通常比 decode 更能吃到编译融合。</li>
+      <li>希望减少 kernel 数与 Python 开销的部署（本部署 0.25 GiB 小模型，host 开销占比更高）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 别急着动</h4><ul>
+      <li>冷启动极敏感：编译 + 图捕获占本部署 53 s 的一半以上；调试时用 <span class="mono">-O0</span> 快起。</li>
+      <li>动态 shape/动态控制流多的模型（recompile 触发后更慢）；本模型固定 2048 ctx 相对友好。</li>
+      <li>不要用环境变量硬关来「排除故障」以外的目的，关掉通常是净亏。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 默认 -O2 = Dynamo+Inductor + Full/Piecewise CUDA Graph</span>
+--optimization-level 2          <span class="c"># -O0..-O3；0=全关，1=编译+piecewise，2=再加 full 图，3 目前等同 2</span>
+-cc.mode 3                      <span class="c"># 0=none 1=stock torch.compile 2=dynamo trace once 3=vLLM compile（默认）</span>
+-cc.backend inductor            <span class="c"># 编译后端（默认）</span>
+-cc.compile-sizes 2048          <span class="c"># 为特定 token 数编译（默认按 ranges 自动）</span>
+-cc.dynamic-shapes-config ...   <span class="c"># 动态 shape 策略（默认 backed）</span>
+-cc.cache-dir / -cc.local-cache-dir   <span class="c"># 编译缓存位置（默认 /root/.cache/vllm）</span>
+--performance-mode balanced     <span class="c"># 0.35：{balanced,interactivity,throughput}</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>相对 eager：e2e <em>+5%~+20%</em>（模型越小、形状越固定，host/launch 占比越高，收益越容易显现）。</li>
+      <li>本部署实测启动：Dynamo 6.14 s、编译 0.36 s/图、编译+profiling 7.39 s，之后落盘缓存复用。</li>
+      <li><span class="mono">--performance-mode throughput</span> 偏向大图/大 batch；<span class="mono">interactivity</span> 偏向小 batch 细粒度图，二者按场景取舍。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>首次启动编译时间与磁盘缓存（本部署 cache 在 <span class="mono">/root/.cache/vllm/torch_compile_cache/</span>）；升级 vLLM/torch 后缓存失效会再编一次。</li>
+      <li>动态 shape 触发重编译会让 p99 抖动；固定 <span class="mono">max-model-len</span> 与批量尺寸可规避。</li>
+      <li>与自定义 op / 量化 / LoRA 的组合可能编译失败或退化，改这些配置时要看日志。</li>
+      <li>-O0 是「快速起服务/排查」开关，不是性能选项。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（VLLM_COMPILE + inductor + -O2）。</b>
+    <span class="why">日志：<span class="mono">compilation_config={'mode': VLLM_COMPILE, 'backend': 'inductor', ...}</span>，<span class="mono">custom_ops=['none']</span>（因此 Inductor 负责生成融合 kernel），编译+profiling 共 7.39 s。</span>
+    <div class="how">可试验：<span class="mono">--performance-mode interactivity</span>（压测 c=1 看 ITL）或 <span class="mono">throughput</span>（压测 c=16+ 看总吞吐）；冷启动调试用 <span class="mono">--optimization-level 0</span>（性能不可用于交付）。</div>
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="sec" id="s7">
+  <div class="sechd">
+    <span class="num">07</span>
+    <h3>投机解码 <span class="en">SPECULATIVE DECODING</span></h3>
+    <span class="badge trial">可试验</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>用便宜的草稿（小模型 / 训练过的 EAGLE 头 / n-gram 查表）先猜出 k 个候选 token，再让目标模型一次前向并行验证，猜对的 token 直接接受，从而用一次大模型 forward 产出多个 token。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>decode 受限、batch 较小、输出可预测（代码补全、模板文本、RAG 复制粘贴）—— 接受率高时收益最大。</li>
+      <li>大模型 + 小草稿：草稿算力远小于目标模型时最划算。</li>
+      <li>n-gram / prompt-lookup 类方法无需训练、零额外权重，适合先做低成本验证。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 本部署的坑</h4><ul>
+      <li><b>目标模型 135M 已经很快</b>：单步 decode 计算极小，验证开销可能吃掉全部收益（必须先压测对比）。</li>
+      <li>高并发：批量已满时，验证 token 让每步算力线性上涨，吞吐可能倒退。</li>
+      <li>EAGLE-2/3、Medusa 都需要与目标模型匹配的<b>草稿头权重</b>；SmolLM2-135M 没有公开的 EAGLE-3 head，自训成本远超收益。</li>
+      <li>MTP 需要模型本身带多 token 预测层；SmolLM2 没有（<span class="mono">mtp</span> 方法会校验失败）。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag；n-gram 示例）</h4>
+<pre><span class="c"># n-gram 草稿：不需要额外模型，先试这个</span>
+--speculative-config '{"method":"ngram","num_speculative_tokens":5,"prompt_lookup_min":2,"prompt_lookup_max":5}'
+<span class="c"># 等价短参数</span>
+--spec-method ngram --spec-tokens 5
+
+<span class="c"># EAGLE / EAGLE-3：必须提供匹配的草稿头/权重
+# EAGLE-2 旧草稿头通常走 --spec-method eagle；EAGLE-3 走 eagle3（头格式/字段按版本核对）</span>
+--spec-method eagle3 --spec-model /models/xxx-eagle3 --spec-tokens 3
+--speculative-config '{"method":"eagle3","subfolder":"eagle3"}'
+
+<span class="c"># 模型自带 MTP（本模型没有）</span>
+--spec-method mtp --spec-tokens 1
+
+<span class="c"># 0.35 的 --spec-method 全量选项含：ngram / ngram_gpu / suffix / draft_model /
+# eagle / eagle3 / mtp / dfly / dflash / dspark / deepseek_mtp / qwen3_next_mtp ...（40+）
+# 注意：0.35 的列表里没有 medusa —— V1 未保留 Medusa，写进配置会报错，别照抄旧教程</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>接受率高 + batch 小时：ITL <em>-20%~-50%</em>，输出吞吐 <em>+10%~+100%</em>。</li>
+      <li>高并发（c≥16）或接受率低时：可能 <em>-10%~+10%</em>，甚至倒退（验证 token 的额外代价）。</li>
+      <li>n-gram 对重复文本（JSON、代码、复读）特别有效，对自由创作几乎无效。<em>取决于负载</em>。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>草稿模型/头的显存与算力（EAGLE 头一般小，但需要与目标模型 hidden 对齐）。</li>
+      <li>接受率依赖数据分布；greedy 与采样的接受率也不同（vLLM 有拒绝采样保证分布无损，但实现复杂度上升）。</li>
+      <li>与 prefix caching、chunked prefill、结构化输出组合时，调度与 CUDA Graph 需要额外适配，压测前先看启动日志有无降级 warning。</li>
+      <li>本部署 16 GB 显存足够加载草稿，但 KV 预算会被草稿的 KV 进一步压缩（草稿模型越大越明显）。</li>
+    </ul></div>
+  </div>
+  <div class="status trial"><b>本部署状态：可试验（推荐先只试 n-gram）。</b>
+    <span class="why">症状判断：135M 模型的 decode 已是「launch-bound」而非算力-bound，投机解码主要省 decode 步数，但每步验证的 token 数增加；是否净赚必须用 /study 压测 A/B（c=1、c=4、c=8）。EAGLE-3/Medusa：无公开头，不推荐；MTP：不适用（模型无 MTP 结构）。</span>
+    <div class="how">改法（需重启）：<span class="mono">--speculative-config '{"method":"ngram","num_speculative_tokens":5,"prompt_lookup_min":2,"prompt_lookup_max":5}'</span>，然后用 /study 对比 TTFT / ITL / 吞吐。</div>
+  </div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section class="sec" id="s8">
+  <div class="sechd">
+    <span class="num">08</span>
+    <h3>量化 <span class="en">W8A8 / W4A16 / W4A8 / FP4</span></h3>
+    <span class="badge opt">可启用（收益有限）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把权重（有时也含激活）用 FP8 / INT4 等低精度存储与计算，减少显存占用和权重读取带宽，并在支持的硬件上换更快的低精度 GEMM。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>权重显存是瓶颈（大模型、多副本、显存小）；本模型权重只有 0.25 GiB，<b>不是</b>这个场景。</li>
+      <li>计算是瓶颈的大 batch prefill（W8A8 在 sm89+ 有原生 FP8 tensor core）。</li>
+      <li>需要把省下的显存让给 KV cache / 更大并发。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 本部署的判断</h4><ul>
+      <li>小模型 + 小 batch decode：反量化/量化开销可能让 ITL 变差，收益≈0 甚至负。</li>
+      <li>W4A16 需要<b>预量化好的 checkpoint</b>（AWQ/GPTQ），SmolLM2-135M 没有官方量化权重，自量化要校准数据。</li>
+      <li>W4A8 的 <span class="mono">w4afp8</span> 主要面向 MoE checkpoint；dense 小模型不适用。</li>
+      <li>MXFP4/NVFP4 原生路径在 Hopper/Blackwell（sm90/sm100）；Ada 不在原生支持范围（模拟路径需按版本核对）。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># W8A8 FP8：0.35 支持“在线量化”——直接从 bf16 checkpoint 转，无需预量化文件</span>
+--quantization fp8_per_tensor      <span class="c"># 也可 fp8_per_channel / fp8_per_block（对应不同 scale 粒度）</span>
+<span class="c"># 预量化 FP8 checkpoint</span>
+--quantization fp8
+<span class="c"># W4A16：AWQ / GPTQ，需要对应的量化 checkpoint</span>
+--quantization awq_marlin          <span class="c"># 或 gptq_marlin；0.35 由内核自动选 Marlin/Machete</span>
+<span class="c"># 统一内核选择（0.35 新增，量化和非量化都走它）</span>
+--linear-backend auto | cutlass | marlin | machete | triton | emulation
+<span class="c"># 精度/兼容兜底</span>
+--allow-deprecated-quantization    <span class="c"># 仅当使用已弃用方法时</span>
+--quantization-config '{...}'      <span class="c"># 按层/按 MoE 的细粒度量化配置（0.35）</span></pre>
+  </div>
+  <table class="q">
+    <thead><tr><th>方案</th><th>本机 Ada 可用性</th><th>本部署结论</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>W8A8 FP8</td><td>✅ sm89 原生（Cutlass/Marlin FP8 要求 SM89+）</td><td><span class="badge opt">可启用</span></td><td>权重 0.25→0.13 GiB；prefill 可能 +，decode 小 batch 可能 −；需实测</td></tr>
+      <tr><td>W4A16 AWQ/GPTQ/Marlin</td><td>✅（AWQ min cap 75 / GPTQ 60；Marlin 走 sm80+）</td><td><span class="badge trial">需自备权重</span></td><td>权重 ÷4（≈0.06 GiB），对总量意义很小；Machete 内核仅 sm90</td></tr>
+      <tr><td>W4A8（w4afp8）</td><td>✅ 但面向 MoE checkpoint</td><td><span class="badge na">不适用</span></td><td>本模型是 dense Llama，无 routed experts</td></tr>
+      <tr><td>MXFP4 / NVFP4</td><td>⚠️ 原生需 sm90/sm100；Ada 无原生 FP4 tensor core</td><td><span class="badge na">不适用</span></td><td>在线 W4A16 NVFP4 模拟路径存在但只在小规模/特定内核验证，需按版本核对</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>W8A8：权重显存 <em>-50%</em>；批量 prefill GEMM <em>+10%~+30%</em>；小 batch decode <em>±10%</em>（方向不定）。</li>
+      <li>W4A16：权重 <em>-75%</em>；带宽受限的 decode <em>+10%~+30%</em>，但小模型常因反量化开销抵消。</li>
+      <li>本部署权重只有 0.25 GiB：省下的显存相对 KV 的 3.87 GiB 很小，<em>收益主要在 prefill 吞吐</em>（取决于负载）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>精度：小模型对量化更敏感，必须用质量对比（本仓库有 <span class="mono">quality_cmp.py</span> 的雏形）确认输出不退化。</li>
+      <li>W4A16 需要校准/量化流程与额外磁盘；tied embeddings（本模型 <span class="mono">tie_word_embeddings=true</span>）的 lm_head 处理要核对。</li>
+      <li>量化会改变 CUDA Graph/torch.compile 的编译路径，启动更慢、可调试性变差。</li>
+      <li>在线 FP8 量化在加载时做转换，首次启动更慢；显卡驱动/内核升级后需重新验证。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：可启用（仅建议试 FP8 W8A8，且预期收益有限）。</b>
+    <span class="why">当前 <span class="mono">quantization=None</span>。本部署的瓶颈是 KV 显存和 launch 开销，不是权重显存；FP8 W8A8 更可能改善的是大批量 prefill 的 TTFT/吞吐。W4A16 需要自备量化 checkpoint（无官方权重，自量化成本高）；W4A8 取决于 MoE，不适用；MXFP4/NVFP4 在 Ada 无原生支持。</span>
+    <div class="how">改法（需重启）：<span class="mono">--quantization fp8_per_tensor</span>；用 /study 压测 + <span class="mono">quality_cmp.py</span>-style 对比确认无退化。不建议为此改启动脚本长期启用。</div>
+  </div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section class="sec" id="s9">
+  <div class="sechd">
+    <span class="num">09</span>
+    <h3>KV cache 量化 <span class="en">FP8 KV</span></h3>
+    <span class="badge opt">可启用（试验）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把 KV cache 以 FP8（E4M3/E5M2）而不是 bf16 存储，显著减少 KV 显存占用与 decode 阶段读取 KV 的带宽；attention 计算时再反量化。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>长上下文、高并发导致 KV 显存成为瓶颈；本部署提高并发/ctx 时最直接。</li>
+      <li>decode 带宽受限（长 ctx 时每个 token 都要读全部 KV）→ FP8 KV 读带宽减半。</li>
+      <li>愿意接受一点精度损失换取容量/延迟的在线服务。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / Ada 的硬限制</h4><ul>
+      <li><b>Ada 上 FlashAttention 2 不支持 FP8 KV</b>：vLLM 0.35 的后端校验明确要求 FP8 KV 需要 FA3（SM90）或 FA4（SM90/SM100）；本机 auto 会回退 <span class="mono">TRITON_ATTN</span>。</li>
+      <li>对数值极敏感的场景（长上下文误差会累积）。</li>
+      <li>KV 利用率本来就低时（本部署峰值不到 1%），收益主要来自未来扩容而非当下。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre>--kv-cache-dtype fp8              <span class="c"># 等价 fp8_e4m3；也可 fp8_e5m2（动态范围大、精度更低）</span>
+--kv-cache-dtype fp8_e4m3
+--kv-cache-dtype fp8_e5m2
+--kv-cache-dtype-skip-layers 0 2 4   <span class="c"># 指定不量化的层（混合精度），也支持 'sliding_window' 等类型名</span>
+--attention-backend TRITON_ATTN      <span class="c"># Ada 上让 FP8 KV 走 Triton（auto 通常也会选它）</span>
+<span class="c"># 开启后看启动日志确认后端：会打印 selected attention backend</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>KV 容量 <em>×2</em>：本部署 180,224 token → 约 360k token，2048 ctx 理论并发 88 → ~176。</li>
+      <li>长上下文 decode：KV 读带宽减半，ITL <em>-10%~-25%</em>（ctx 越长越明显）。</li>
+      <li>TTFT 基本不变；prefill 反而可能略慢（反量化开销）。<em>取决于负载与上下文长度</em>。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li><b>后端降级代价</b>：TRITON_ATTN 在 Ada 上通常不如 FA2，可能吃掉带宽收益 → 必须 A/B。</li>
+      <li>精度：KV 量化误差会随上下文长度累积；E4M3（默认）比 E5M2 精度高，通常选 E4M3。</li>
+      <li>与 prefix caching 组合：缓存块也变成 FP8，容量翻倍但精度同样受影响。</li>
+      <li>与 PQ/投机解码组合时，草稿模型的 KV 不一定跟随量化，要分别验证。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：可启用（试验，需 A/B）。</b>
+    <span class="why">当前 <span class="mono">kv_cache_dtype=auto</span>（bf16）。Ada 上启用会触发后端从 FLASH_ATTN 回退到 TRITON_ATTN —— 这一步是 net win 还是 net loss 无法只靠理论判断，必须压测长 ctx 场景对比 ITL。</span>
+    <div class="how">改法（需重启）：<span class="mono">--kv-cache-dtype fp8 --attention-backend TRITON_ATTN</span>；压测建议先在 max-model-len 2048 下对比 c=4/8 的 ITL 与总吞吐，再考虑配合调大 ctx。</div>
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="sec" id="s10">
+  <div class="sechd">
+    <span class="num">10</span>
+    <h3>注意力后端选择 <span class="en">ATTENTION BACKEND</span></h3>
+    <span class="badge on">FA2 已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>选择实现 paged attention 的具体 kernel 库（FlashAttention 2/3/4、FlashInfer、Triton、PyTorch Flex），不同后端对硬件、KV 精度、head 形状的支持和性能不同。</div>
+  <div class="two">
+    <div class="box fit"><h4>什么时候需要换</h4><ul>
+      <li>换 KV 精度（如 FP8 KV）后，原后端不再支持 → vLLM 自动回退。</li>
+      <li>想对比 FlashInfer 在 Ada 上的小 batch decode 是否有优势。</li>
+      <li>调试/复现问题时需要确定后端（显式锁定比 auto 更可预测）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>本机不适用项</h4><ul>
+      <li><b>FlashAttention 3</b>：vLLM 0.35 的谓词明确「only supported on devices with compute capability 9.x」→ Ada sm_89 不可用。</li>
+      <li><b>FlashAttention 4</b>：仅 sm90 / sm100 / sm110 → Ada 不可用。</li>
+      <li><b>FlashInfer</b>：当前被禁用（缺 <span class="mono">flashinfer-cubin</span>，且无 nvcc/ninja）；装上才能作为候选。</li>
+      <li><b>TORCH_SDPA</b>：仅保留给多模态 encoder attention，不能拿来跑 LLM decode。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 自动选择（默认）：本机 → FLASH_ATTN（FA2）</span>
+--attention-backend auto
+<span class="c"># 显式指定</span>
+--attention-backend FLASH_ATTN        <span class="c"># 默认且本机最优</span>
+--attention-backend TRITON_ATTN        <span class="c"># 回退/FP8 KV 时使用</span>
+--attention-backend FLASHINFER         <span class="c"># 需先装好 FlashInfer cubin/nvcc</span>
+--attention-backend FLEX_ATTENTION     <span class="c"># PyTorch flex，研究/调试用，慢</span>
+<span class="c"># 锁定 FA 版本（仅 FLASH_ATTN 后端有效）</span>
+-ac.flash-attn-version 2               <span class="c"># 本机只能 2；3/4 会因硬件不满足报错</span>
+--enable-flashinfer-autotune           <span class="c"># 默认开；warmup 时选最快 FlashInfer kernel</span>
+-ac.disable-flashinfer-q-quantization  <span class="c"># FP8 KV 时禁止把 Q 量化到 FP8（精度优先）</span></pre>
+  </div>
+  <table class="q">
+    <thead><tr><th>后端</th><th>Ada sm_89</th><th>本部署</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>FLASH_ATTN（FA2）</td><td>✅ sm80+</td><td><span class="badge on">已启用</span></td><td>日志 <span class="mono">Using FlashAttention version 2</span>；30/30 层</td></tr>
+      <tr><td>FLASH_ATTN（FA3）</td><td>❌ 仅 sm90</td><td><span class="badge na">不适用</span></td><td>vLLM 0.35 <span class="mono">is_fa_version_supported</span> 判定</td></tr>
+      <tr><td>FLASH_ATTN（FA4）</td><td>❌ 仅 sm90/100/110</td><td><span class="badge na">不适用</span></td><td>同上</td></tr>
+      <tr><td>FLASHINFER</td><td>⚠️ 需 cubin + nvcc/ninja</td><td><span class="badge opt">可启用</span></td><td>装好后 warmup 会 autotune，需 A/B</td></tr>
+      <tr><td>TRITON_ATTN</td><td>✅</td><td><span class="badge trial">回退候选</span></td><td>FP8 KV 时的自动选择；block_size 需 %16==0</td></tr>
+      <tr><td>FLEX_ATTENTION</td><td>✅（慢）</td><td><span class="badge na">不推荐</span></td><td>PyTorch flex attention，适合研究</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>Ada 上 FA2 通常已是最优；换 Triton/FlashInfer 的性能差 <em>±5%~15%</em>（<em>取决于负载</em>）。</li>
+      <li>真正的收益场景是「换后端才能用上某个特性」：如 FP8 KV 必须离开 FA2。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>不同后端对 KV dtype / block_size / head_dim / CUDA Graph 的支持矩阵不同，切换要重测。</li>
+      <li>显式指定不满足条件会在启动时报错（这是好事，比静默回退好排查）。</li>
+      <li>后端换了模型数值会有微差（不同归约顺序），压测对比时要固定其他变量。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：FA2 已启用（日志确认 version 2）；FA3/FA4 不适用 Ada。</b>
+    <span class="why">本机 FA2 由 vLLM 自带的 <span class="mono">vllm.vllm_flash_attn</span>（<span class="mono">_vllm_fa2_C</span>）提供，不是外部 <span class="mono">flash_attn</span> 包（该包未安装）。FA3 的 <span class="mono">_vllm_fa3_C</span> 虽随包存在，但 Ada 硬件不满足 sm90 被校验拒绝。</span>
+    <div class="how">保持默认。若想试 FlashInfer：安装 <span class="mono">flashinfer-cubin</span> + CUDA toolkit(nvcc)/ninja 或执行 <span class="mono">vllm download-kernels</span>，然后 <span class="mono">--attention-backend FLASHINFER</span> 做 A/B；不要期望 Ada 上必然更快。</div>
+  </div>
+</section>
+
+<!-- ================= 11 ================= -->
+<section class="sec" id="s11">
+  <div class="sechd">
+    <span class="num">11</span>
+    <h3>算子融合 <span class="en">OPERATOR FUSION</span></h3>
+    <span class="badge on">已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把多个细碎算子（RMSNorm+残差、RoPE、SiLU·Mul、QKV/GEMM 投影、GEMM+量化等）合并成更少的 kernel，减少 launch 次数和中间张量读写。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>所有 transformer；小模型、小 batch 时 launch/访存开销占比高，融合收益更明显。</li>
+      <li>与 CUDA Graph 叠加：图内 kernel 越少，replay 越短。</li>
+      <li>量化部署：GEMM+反量化/量化的融合是 FP8/W4A16 能跑快的前提。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 别乱调</h4><ul>
+      <li>逐算子对数值/中间激活做调试时，融合会让排查变难（可临时 <span class="mono">-cc.mode=none</span> 用 eager）。</li>
+      <li>不要手动拼 <span class="mono">-cc.custom-ops</span> 列表做「玄学优化」：默认策略（Inductor 负责融合）已经是调过的。</li>
+      <li>旧教程里的 <span class="mono">--ir-op-priority</span> 在 0.35 已标记 deprecated（帮助文本写明计划移除），不要依赖。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 默认即自动融合，分为三层：</span>
+<span class="c"># 1) 权重加载期融合（自动，日志可见）</span>
+<span class="c">#    Fused: q_proj + k_proj + v_proj -> qkv_proj</span>
+<span class="c">#    Fused: gate_proj + up_proj -> gate_up_proj</span>
+<span class="c">#    Fused: input_layernorm/post_attention_layernorm -> RMSNorm (CustomOp)</span>
+<span class="c"># 2) 编译期融合（torch.compile / Inductor 默认）</span>
+-cc.custom-ops '["all"]'          <span class="c"># 强制所有 vLLM CustomOp；默认 ['none'] 交给 Inductor 融合</span>
+-cc.custom-ops '["none","+silu_and_mul"]'
+<span class="c"># 3) 内核层融合 GEMM</span>
+--linear-backend auto|cutlass|marlin|...   <span class="c"># 选择融合型 GEMM kernel</span>
+--moe-backend auto|triton|cutlass|...      <span class="c"># MoE 才相关；本模型无 MoE</span>
+--enable-flashinfer-autotune               <span class="c"># 默认开：warmup 时选最快实现</span>
+-cc.pass-config '{...}'                    <span class="c"># fuse_norm_quant / fuse_act_quant 等，量化时相关</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>减少 kernel 数/中间读写：e2e <em>+5%~+15%</em>（小模型更靠上限；<em>取决于负载</em>）。</li>
+      <li>本部署日志已确认 QKV、gate_up、RMSNorm 三个关键融合，其余由 Inductor 在图内处理。</li>
+      <li>与 CUDA Graph 协同：图内节点更少、replay 更短，低 batch decode 受益。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>融合 kernel 的归约顺序与 eager 不同 → 数值有微差（正常，不是 bug；对比实验要固定配置）。</li>
+      <li>CustomOp 与量化/CUDA Graph/LoRA 组合可能有兼容性限制，切到 <span class="mono">custom_ops=['all']</span> 前先看日志。</li>
+      <li>融合是按模型 graph 自动做的，不同 prompt 长度可能走不同分支，性能不是单点值。</li>
+    </ul></div>
+  </div>
+  <div class="status on"><b>本部署状态：已启用（默认自动）。</b>
+    <span class="why">启动日志：<span class="mono">Fused: q_proj + k_proj + v_proj -> qkv_proj</span>、<span class="mono">Fused: gate_proj + up_proj -> gate_up_proj</span>、<span class="mono">Fused: ... RMSNorm (CustomOp)</span>；<span class="mono">compilation_config.custom_ops=['none']</span> 表示把细粒度融合交给 Inductor，这是 0.35 的推荐默认。</span>
+    <div class="how">无需改。只有在明确知道某个 CustomOp 更快时才试 <span class="mono">-cc.custom-ops '["all"]'</span>，并做好 A/B（编译时间会变长）。</div>
+  </div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section class="sec" id="s12">
+  <div class="sechd">
+    <span class="num">12</span>
+    <h3>并行策略 <span class="en">TP / PP / DP / EP</span></h3>
+    <span class="badge na">不适用（单卡）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把一个模型/服务拆到多块 GPU：TP 按张量切权重、PP 按层切流水、DP 复制多副本扩吞吐、EP 按专家切（MoE 专用），代价是卡间通信。</div>
+  <div class="two">
+    <div class="box fit"><h4>什么时候需要</h4><ul>
+      <li>模型单卡放不下（本部署 0.25 GiB，完全不需要）。</li>
+      <li>单卡吞吐到顶，要靠多副本/多卡扩总吞吐（需要多块 GPU）。</li>
+      <li>MoE 大模型的专家并行（本模型无专家）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>本部署为什么不适用</h4><ul>
+      <li><b>物理上只有一张 RTX 4070 Ti SUPER</b>：TP/PP/DP/EP 全部要求多 rank，至少要 2 块 GPU。</li>
+      <li><b>模型太小</b>：TP 会把 0.25 GiB 的权重切碎，通信/同步开销远大于收益。</li>
+      <li><b>WSL2 + DXG</b>：多卡 P2P 直连在 WSL 里支持有限，跨卡走 PCIe/host 更慢（需按环境核实）。</li>
+      <li>no NVLink：即使多卡，TP 通信也会成为新瓶颈。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>相关 flag（本部署全部保持 1 / 关闭）</h4>
+<pre>--tensor-parallel-size 1        <span class="c"># -tp；本机只能是 1</span>
+--pipeline-parallel-size 1      <span class="c"># -pp</span>
+--data-parallel-size 1          <span class="c"># -dp</span>
+--decode-context-parallel-size 1 <span class="c"># -dcp</span>
+--enable-expert-parallel        <span class="c"># MoE 才考虑；本模型无专家</span>
+--all2all-backend ...           <span class="c"># 仅多卡 EP/DP 场景</span>
+<span class="c"># 引擎日志确认：world_size=1, TP=PP=DP=1, DCP=1, EP=N/A</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>大模型上 TP/PP 是「能不能跑」的问题；DP 是「吞吐线性扩展」但受负载均衡与前置网关限制。</li>
+      <li>本部署：多卡不会带来收益，只有复杂度和通信开销。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>通信开销、显存不均衡、启动更慢、故障面更大；小模型 TP 往往净负收益。</li>
+      <li>如果未来换多卡，优先 DP（多副本 + 网关负载均衡）而不是 TP，除非模型放不下。</li>
+    </ul></div>
+  </div>
+  <div class="status na"><b>本部署状态：不适用（单卡）。</b>
+    <span class="why">world_size=1，任何并行参数 &gt;1 都需要第二块 GPU；本模型 0.25 GiB 也不存在「放不下」问题。不要把 TP/DP 当成性能开关。</span>
+    <div class="how">无需改法。未来若多卡：优先 <span class="mono">--data-parallel-size N</span> + 网关轮询；模型放不下时才考虑 <span class="mono">-tp 2</span>。</div>
+  </div>
+</section>
+
+<!-- ================= 13 ================= -->
+<section class="sec" id="s13">
+  <div class="sechd">
+    <span class="num">13</span>
+    <h3>Prefill / Decode 分离部署 <span class="en">P/D DISAGGREGATION</span></h3>
+    <span class="badge na">不适用（单卡）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把 prefill（算力密集、产生首 token）和 decode（带宽密集、逐 token 生成）拆到不同 vLLM 实例/GPU 上，通过 KV connector 把 prefill 产出的 KV cache 传给 decode 实例，让两类负载各自用最合适的并行度和资源配比。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>长上下文、高并发的大型模型服务；prefill 与 decode 的资源需求差异大（如 prefill 池少、decode 池多）。</li>
+      <li>多机/多卡，且有 NVLink、RDMA 或高速网络承载 KV 传输。</li>
+      <li>需要把 TTFT 与 ITL 分别做 SLO 管理的生产系统。</li>
+    </ul></div>
+    <div class="box unfit"><h4>本部署为什么不适用</h4><ul>
+      <li><b>只有一块 GPU</b>：P/D 至少需要两个实例（两个 GPU 或两个进程各自占显存），本机 16 GiB 同时跑两个实例会把 KV 预算切成两半。</li>
+      <li><b>模型很小</b>：135M 的 prefill 本身只有毫秒级，拆分的收益远小于 KV 传输与运维复杂度。</li>
+      <li><b>无高速互联</b>：单机进程间传 KV 走主机内存/PCIe，延迟对 135M 场景是负收益。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>相关 flag（留给未来多机；本部署不启用）</h4>
+<pre><span class="c"># prefill 实例（kv_load_failure_policy 等是 KVTransferConfig 字段，写进 JSON）</span>
+--kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer","kv_port":14579,"kv_load_failure_policy":"recompute"}'
+<span class="c"># decode 实例</span>
+--kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer","kv_port":14579}'
+<span class="c"># 其他可用 connector：MooncakeConnector / LMCacheConnectorV1 / MultiConnector</span>
+--kv-events-config '{...}'            <span class="c"># KV 事件发布（给外部调度/缓存层）</span>
+<span class="c"># 注：prefill_context_kv_only（prefill 只留 context KV）是 SpeculativeConfig 字段，
+#     通过 --speculative-config '{...}' 传，不是独立顶层 flag（0.35 按版本核对）</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>大模型/长上下文场景：TTFT 与 ITL 解耦，总吞吐 <em>+20%~+50%</em>（公开经验，强烈取决于网络与负载）。</li>
+      <li>本部署：收益≈0，甚至负（KV 传输出错还多一类故障）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>至少两个实例 + connector 依赖（NIXL/Mooncake/LMCache 各自有安装要求）；版本必须匹配。</li>
+      <li>KV 传输带宽与延迟直接决定收益；无 RDMA/NVLink 时通常不划算。</li>
+      <li>故障模式变多（KV 拉取失败、超时、连接断开），排障成本高。</li>
+    </ul></div>
+  </div>
+  <div class="status na"><b>本部署状态：不适用（单卡、小模型）。</b>
+    <span class="why">本页不提供可直接粘贴的启用命令（会启动第二个实例、改动服务拓扑，超出「只改 tuning.html」的范围）。如果未来升级到多卡/多机，再按 <span class="mono">NixlConnector</span> 或 <span class="mono">LMCacheConnectorV1</span> 的官方示例搭建。</span>
+    <div class="how">暂不需要改法。多机时的最小验证：两台实例分别以 producer/consumer 角色启动 → 压测长 prompt 的 TTFT 是否真的下降。</div>
+  </div>
+</section>
+
+<!-- ================= 14 ================= -->
+<section class="sec" id="s14">
+  <div class="sechd">
+    <span class="num">14</span>
+    <h3>KV cache 卸载 / 远端共享 <span class="en">KV OFFLOAD &amp; CONNECTORS</span></h3>
+    <span class="badge trial">可试验（低优先级）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把 GPU 上放不下的 KV 分层放到 CPU 内存或远端缓存池（LMCache 等），GPU 保留热块；命中时把 KV 拉回 GPU，用带宽换容量/跨实例复用。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>前缀在请求之间高度复用，但 GPU KV 不够大（长 system prompt、多实例共享知识库上下文）。</li>
+      <li>需要把 KV 从「进程内缓存」升级成「进程外缓存」，支持重启复用、跨副本共享。</li>
+      <li>有充足的 CPU 内存/本地 NVMe，并已正确启用 pinned memory。</li>
+    </ul></div>
+    <div class="box unfit"><h4>本部署的坑</h4><ul>
+      <li>单实例、无跨实例共享需求 → 卸载只增加 H2D 拷贝，收益≈0。</li>
+      <li>WSL 默认关闭 pinned memory：CPU 侧 KV 装卸效率会打折（需 <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span>）。</li>
+      <li>KV 传输对 135M 小模型是「大动干戈」：传输的字节数与收益不成比例。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre><span class="c"># 0.35 原生 CPU KV 卸载：只有设置了 size 才真正启用</span>
+--kv-offloading-size 8            <span class="c"># CPU 侧 KV 池大小（GiB；TP&gt;1 时是所有 rank 总和）</span>
+--kv-offloading-backend native    <span class="c"># 或 lmcache（需要 LMCache 依赖/服务）</span>
+<span class="c"># 远端共享：把 LMCache 作为 KV connector（跨实例/跨进程）</span>
+--kv-transfer-config '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}'
+<span class="c"># 事件发布：把 KV 命中/失效事件给外部缓存层</span>
+--kv-events-config '{...}'</pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>命中远端/CPU KV 时，TTFT 相比重新 prefill <em>-20%~-60%</em>（取决于前缀长度与传输带宽）。</li>
+      <li>GPU KV 压力下降、可服务更长上下文；但 decode 阶段读的是 GPU 上已拉回的 KV，ITL 不受影响。</li>
+      <li>本部署单实例场景：收益≈0，甚至因拷贝而变慢（<em>取决于负载与命中率</em>）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>需要 pinned memory/UVA 才能高效 H2D；WSL 下要显式打开环境变量，可能增加 host 内存占用与启动开销。</li>
+      <li>LMCache 需要额外依赖与服务进程，版本与 vLLM 要匹配（0.35 的 connector 在 <span class="mono">kv_connector/v1/lmcache_*</span>）。</li>
+      <li>缓存一致性/失效、CPU LRU 开销、指标缺失都会让问题难查。</li>
+    </ul></div>
+  </div>
+  <div class="status trial"><b>本部署状态：可试验（低优先级，不建议现在做）。</b>
+    <span class="why">本部署 KV 使用率极低（压测时 GPU KV cache usage &lt; 1%），且只有单实例：CPU 卸载没有容量压力，远端共享没有第二个消费者。真正值得关注的是「提高 gpu-memory-utilization」而不是卸载。</span>
+    <div class="how">改法（需重启 + 可能装 LMCache）：<span class="mono">--kv-offloading-size 8 --kv-offloading-backend native</span>；远端共享再叠加 <span class="mono">--kv-transfer-config</span>。先修好 pinned（<span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span>）再谈效率。</div>
+  </div>
+</section>
+
+<!-- ================= 15 ================= -->
+<section class="sec" id="s15">
+  <div class="sechd">
+    <span class="num">15</span>
+    <h3>调度与批处理参数 <span class="en">SCHEDULER KNOBS</span></h3>
+    <span class="badge opt">建议调</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>用 <span class="mono">max-num-seqs</span>、<span class="mono">max-num-batched-tokens</span>、<span class="mono">max-model-len</span>、<span class="mono">gpu-memory-utilization</span> 等参数决定「KV 给多少、每步算多少、同时服务多少」——这是本部署最值得动手的一类优化。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>显存没吃满（本部署只用了 16 GiB 里的 4.8 GiB）→ 提高 KV 容量直接换并发/上下文。</li>
+      <li>需要为不同业务模式选点：高吞吐（大批次）vs 低延迟（小批次）vs 长上下文。</li>
+      <li>需要 QoS 阀（队列上限、最大活跃数）保护服务。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 注意</h4><ul>
+      <li>不要同时用 <span class="mono">--gpu-memory-utilization</span> 和 <span class="mono">--kv-cache-memory-bytes</span>（后者优先，容易把自己绕晕）。</li>
+      <li>显存预算不能顶满：Windows 桌面合成器、浏览器、游戏都通过 WDDM/DXG 共享同一块 16 GiB 卡，要给它们留余量（本机启动时空闲约 14.66 GiB）。</li>
+      <li>任何显存/上下文改动都必须重启 vLLM 并重新压测，旧数据不可比。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>参数取舍表（当前值 / 建议 / 代价）</h4>
+  <table class="q">
+    <thead><tr><th>参数</th><th>当前</th><th>建议</th><th>取舍</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">--gpu-memory-utilization</td><td class="mono">0.30</td><td class="mono">0.50–0.60</td><td>KV 从 3.87 GiB 提到约 7–9 GiB（估算并发 88 → 160~200 @2048）；给 Windows 留 ≥4 GiB</td></tr>
+      <tr><td class="mono">--max-model-len</td><td class="mono">2048</td><td class="mono">按需 4096 / 8192</td><td>模型原生 8192；ctx 翻倍→并发减半（8192 时约 22 路）；长 prompt 才需要</td></tr>
+      <tr><td class="mono">--max-num-seqs</td><td class="mono">128（默认）</td><td class="mono">不动</td><td>实际受 KV 限制（88），改大没有意义；要限制 decode 批用下一条</td></tr>
+      <tr><td class="mono">--max-num-active-seqs</td><td class="mono">未设</td><td class="mono">16 / 32（低延迟）</td><td>只限 RUNNING 请求数、不缩 runner/图容量；换更稳的 ITL</td></tr>
+      <tr><td class="mono">--max-num-batched-tokens</td><td class="mono">2048（默认）</td><td class="mono">1024 / 4096</td><td>小=ITL 更稳、调度更碎；大=prefill 更快、ITL 尖峰更大</td></tr>
+      <tr><td class="mono">--stream-interval</td><td class="mono">1（默认）</td><td class="mono">1–4</td><td>4 减少 host 发送开销、吞吐微升，但流式更「块状」</td></tr>
+      <tr><td class="mono">--performance-mode</td><td class="mono">balanced</td><td class="mono">interactivity / throughput</td><td>0.35 新：偏向小 batch 细粒度图 或 大 batch 吞吐，需 A/B</td></tr>
+      <tr><td class="mono">--max-num-queued-reqs</td><td class="mono">未设</td><td class="mono">256</td><td>0.35 QoS 阀：队列满回 503，避免无限排队拖垮 p99</td></tr>
+      <tr><td class="mono">--kv-cache-memory-bytes</td><td class="mono">未设</td><td class="mono">需要精确值时用</td><td>0.35 日志会直接给出建议值（如 4,107,754,087），比按比例切更可控</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="block"><h4>三套可直接替换的启动参数（改 04-serve.sh，需重启；本页不执行）</h4>
+<pre><span class="c"># A. 吞吐优先（更高并发，适合批量/多用户）</span>
+--max-model-len 2048 --gpu-memory-utilization 0.55 --max-num-batched-tokens 4096
+
+<span class="c"># B. 低延迟优先（ITL 更稳，适合交互对话）</span>
+--max-model-len 2048 --gpu-memory-utilization 0.45 --max-num-active-seqs 16 --performance-mode interactivity
+
+<span class="c"># C. 长上下文（牺牲并发换 ctx；先确认业务真需要）</span>
+--max-model-len 8192 --gpu-memory-utilization 0.55</pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>gpu-memory-utilization 0.30→0.55：KV 容量约 +80%~+110%，同 ctx 下可服务并发接近翻倍（<em>估算值，需实测</em>）。</li>
+      <li>max-model-len 2048→8192：单请求可吃满模型原生上下文，但并发按 1/4 下降。</li>
+      <li>max-num-active-seqs 16：ITL p95 通常更稳，总吞吐略降（<em>取决于负载</em>）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>显存拉高后 Windows 侧应用/游戏会抢 GPU，WDDM 抢占会把 kernel 提交延迟放大（/study 概览页有说明），压测前先关游戏。</li>
+      <li>ctx 拉高会让 KV 预算按 1/ctx 稀释，可能反而降低总吞吐。</li>
+      <li>所有改动都要重新做 A/B：单看一个数字变好不代表业务变好（TTFT/ITL/吞吐三者会互相拉扯）。</li>
+      <li>显式 <span class="mono">--kv-cache-memory-bytes</span> 时不要再指望 <span class="mono">--gpu-memory-utilization</span> 生效。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：部分已启用（显式 flag 只有 served-model-name / host / port / max-model-len / gpu-memory-utilization 五个）。</b>
+    <span class="why">最值钱的改动是 <span class="mono">--gpu-memory-utilization 0.30 → 0.50~0.60</span>：现在只用了 4.8 / 16 GiB，KV 3.87 GiB，而 Windows 侧还有 ~10 GiB 空闲可用（启动时空闲 14.66 GiB）。其次是按业务决定 <span class="mono">max-model-len</span>。</span>
+    <div class="how">改法：编辑 <span class="mono">04-serve.sh</span> 的启动参数 → 重启 vLLM → 用 /study 页面压测对比（建议固定 concurrency=4/8、prompt=128/512，并记录 KV 峰值）。</div>
+  </div>
+</section>
+
+<!-- ================= 16 ================= -->
+<section class="sec" id="s16">
+  <div class="sechd">
+    <span class="num">16</span>
+    <h3>多 LoRA 服务 <span class="en">MULTI-LORA</span></h3>
+    <span class="badge opt">可启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>一份底座权重 + 多个 LoRA 适配器，按请求里的 <span class="mono">model</span> 选择对应适配器，在同一个引擎里服务多个任务/租户，共享 KV 与大部分计算。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>同一底座上有多套领域风格/指令微调；给每个任务一个 adapter，而不是复制整个模型实例。</li>
+      <li>SmolLM2-135M 这类小模型：LoRA 适配器只有几 MB~几十 MB，本机显存完全放得下。</li>
+      <li>需要在同一个 batch 里混合多个适配器请求（V1 支持）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 注意</h4><ul>
+      <li>当前没有训练好的适配器 → 这个优化暂时没有收益（属于「先有需求再开」）。</li>
+      <li>不同底座模型不能共享实例；高 LoRA rank/数量会推高显存和 kernel 选择开销。</li>
+      <li>对 ITL 极敏感的场景：批内多 LoRA 会降低 CUDA Graph 特化与 GEMM 复用效率。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre>--enable-lora                       <span class="c"># 总开关（默认关闭）</span>
+--max-loras 4                       <span class="c"># 单个 batch 内最多几个 LoRA（默认 1）</span>
+--max-lora-rank 16                  <span class="c"># 支持的最大 rank（默认 16；可选 8/16/32/64/...）</span>
+--max-cpu-loras 8                   <span class="c"># CPU 侧保留多少个适配器（默认 = max-loras）</span>
+--lora-modules name=/path/to/adapter  <span class="c"># 启动时静态注册</span>
+--lora-dtype auto                   <span class="c"># auto/bfloat16/float16</span>
+--specialize-active-lora            <span class="c"># 0.35：针对当前活跃 LoRA 特化（+编译/graph 特化）</span>
+<span class="c"># 请求侧：{"model":"adapter-name", ...}，/v1/models 会列出适配器</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>相对「每个适配器一个实例」：显存 <em>-50% 以上</em>，部署数量 -N。</li>
+      <li>LoRA 请求相对纯底座的 ITL 变化约 <em>+0%~+20%</em>（小 batch 更明显；<em>取决于负载</em>）。</li>
+      <li>本部署单实例 16 GiB，即使 8 个 rank-16 适配器也只占几百 MB。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>max-loras/max-rank 会进入编译与图捕获路径，启动更慢；改这些值需重启。</li>
+      <li>Punica/Marlin 等 LoRA kernel 与量化、CUDA Graph 的组合有兼容矩阵，开启后先看日志。</li>
+      <li>适配器版本管理、隔离与路由（按租户）需要在网关层做，不属于 vLLM 参数。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：可启用（当前没有适配器需求）。</b>
+    <span class="why">当前启动未带 <span class="mono">--enable-lora</span>。V1 的 LoRA 支持成熟，模型又是 135M，本机显存与算力都足够；等有微调产物时再开即可。</span>
+    <div class="how">改法（需重启）：<span class="mono">--enable-lora --max-loras 4 --max-lora-rank 16 --lora-modules my-adapter=/models/adapters/my-adapter</span>，请求里 <span class="mono">model</span> 填 <span class="mono">my-adapter</span>。</div>
+  </div>
+</section>
+
+<!-- ================= 17 ================= -->
+<section class="sec" id="s17">
+  <div class="sechd">
+    <span class="num">17</span>
+    <h3>结构化 / 受控解码 <span class="en">GUIDED DECODING</span></h3>
+    <span class="badge opt">可启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>用 JSON Schema / 正则 / 语法在采样时屏蔽非法 token（或直接搜索合法 token），保证输出 100% 符合结构，而不是靠 prompt 祈祷。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>工具调用参数、JSON API、数据抽取、需要机器可解析输出的管线。</li>
+      <li>小模型的「格式不可靠」问题：结构约束比反复改 prompt 更有效。</li>
+      <li>评测/数据生成：要求输出严格可解析。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 副作用</h4><ul>
+      <li>自由创作/聊天：约束只会让输出更僵硬。</li>
+      <li>TTFT 敏感：首 token 前要编译 grammar/构建位掩码，小模型上这个开销占比不小。</li>
+      <li>复杂的嵌套 schema 在 135M 上可能显著降低语义质量（模型能力被结构「框死」）。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag）</h4>
+<pre>--structured-outputs-config '{"backend":"xgrammar"}'     <span class="c"># backend: auto/xgrammar/guidance/outlines</span>
+--structured-outputs-config.backend xgrammar             <span class="c"># 0.35 也支持点号形式</span>
+--structured-outputs-config.disable-any-whitespace       <span class="c"># JSON 压缩输出（xgrammar/guidance）</span>
+--structured-outputs-config.disable-additional-properties <span class="c"># 仅 guidance</span>
+--reasoning-parser deepseek_r1                           <span class="c"># 只和 reasoning 模型相关，本模型不需要</span>
+<span class="c"># 请求侧（OpenAI 兼容）：response_format / guided_json / guided_regex / guided_choice
+# 具体字段按 0.35 的 structured outputs 文档核对；本机已装 xgrammar 0.2.9</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>结构合法率：从「约 90%~99%」到 <em>100%</em>（在 schema 可表达范围内）。</li>
+      <li>TTFT：<em>+10%~+50%</em>（grammar 首次编译 + 位掩码开销，复杂 schema 更久）。</li>
+      <li>吞吐：<em>-10%~-30%</em>（每步多一次 mask 计算）；解码逻辑与投机解码的兼容需验证。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>backend 默认 <span class="mono">auto</span>：只在请求带 schema 时才生效，不会拖慢普通请求。</li>
+      <li>schema 复杂/递归深时编译缓存与内存开销上涨；同一 schema 会被缓存复用。</li>
+      <li>输出「合法但语义差」是常见陷阱，尤其 135M 小模型，需要人工/自动评测兜底。</li>
+      <li>0.35 支持同进程多 backend 组合（release notes #67335），按版本核对请求字段。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：可启用（后端已就绪，默认未强制）。</b>
+    <span class="why">xgrammar 0.2.9 已安装，<span class="mono">StructuredOutputsConfig(backend='auto')</span> 是默认值；只有请求带 <span class="mono">response_format</span>/guided 字段时才会走受控解码。适合做压测/数据管线的「输出可解析」验证。</span>
+    <div class="how">改法（需重启，可选）：<span class="mono">--structured-outputs-config.backend xgrammar</span>；不动也可以，按请求粒度传 schema 更划算。</div>
+  </div>
+</section>
+
+<!-- ================= 18 ================= -->
+<section class="sec" id="s18">
+  <div class="sechd">
+    <span class="num">18</span>
+    <h3>采样优化 <span class="en">SAMPLING KERNELS</span></h3>
+    <span class="badge opt">已回退 → 可启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>优化从 logits 到下一个 token 的采样路径（top-k/top-p/temperature/penalty 的 kernel 实现与批处理），以及流式 token 的发送策略。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>大词表（本模型 49,152）、高并发、采样参数复杂（top-k+top-p+penalty+logprobs）的 decode。</li>
+      <li>采样在 decode 时间中占比不低时（小模型尤其明显）。</li>
+      <li>想减少流式发送的 host 开销（<span class="mono">--stream-interval</span>）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>不适用 / 注意</h4><ul>
+      <li>greedy（temperature=0）请求几乎不采样，优化空间小。</li>
+      <li><span class="mono">--enable-batch-sharded-sampling</span> 要求 TP&gt;1，本单卡部署用不了。</li>
+      <li>不要为了「静音告警」而把 FlashInfer 采样禁用变量当成性能开关。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag / 环境变量）</h4>
+<pre><span class="c"># 现状：FlashInfer 采样器不可用，回退原生实现</span>
+<span class="c"># 想静音告警（不是优化）：</span>
+VLLM_USE_FLASHINFER_SAMPLER=0 vllm serve ...
+<span class="c"># 想真正启用：安装 FlashInfer cubin + nvcc/ninja，或：</span>
+vllm download-kernels
+<span class="c"># 其他采样相关旋钮</span>
+--stream-interval 4              <span class="c"># 每 4 个 token 才 flush 一次，减少 host 开销</span>
+--max-logprobs 5                 <span class="c"># 限制返回 logprobs 的开销（不需要就别请求）</span>
+--use-fp64-gumbel                <span class="c"># 采样数值精度选项，性能无关</span>
+--enable-batch-sharded-sampling  <span class="c"># 仅 TP&gt;1，本部署不可用</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>FlashInfer 采样器在高并发/大词表下可让采样环节 <em>-5%~-15%</em>，对整体 ITL 的影响通常更小（<em>取决于负载</em>）。</li>
+      <li><span class="mono">--stream-interval 4</span>：吞吐微升（host 发送次数减少），代价是流式更块状、首字延迟不变。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>装 FlashInfer 工具链（CUDA toolkit/nvcc、ninja、cubin）会改变整条注意力/采样路径，需要重新做全量回归。</li>
+      <li>采样 kernel 的数值实现差异可能带来极小的概率偏差（不影响正确性，但复现实验时要注意）。</li>
+      <li>避免在请求里无脑带 logprobs/top_logprobs，它们的开销比采样本身更大。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：已回退（原生采样器），可选启用 FlashInfer 采样器。</b>
+    <span class="why">启动告警：<span class="mono">FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.</span> 原因：缺 <span class="mono">flashinfer-cubin</span>，且没有 nvcc/ninja。当前一切正常，只是少了一条优化路径。</span>
+    <div class="how">改法：装依赖后重启并压测对比；若只想消除日志噪音用 <span class="mono">VLLM_USE_FLASHINFER_SAMPLER=0</span>（注意这不是性能优化）。</div>
+  </div>
+</section>
+
+<!-- ================= 19 ================= -->
+<section class="sec" id="s19">
+  <div class="sechd">
+    <span class="num">19</span>
+    <h3>CPU offload / pinned host memory <span class="en">HOST MEMORY</span></h3>
+    <span class="badge na">不适用（当前）</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>把放不进 GPU 的权重/模块放到主机内存，前向时按需 H2D（UVA 零拷贝或分组预取）；pinned（page-locked）host memory 是让 H2D 走 DMA、避免可分页内存拷贝的前提。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>模型权重显存不够（大模型 / 多实例）时，用 CPU 内存换「能跑起来」。</li>
+      <li>主机内存充足且 CPU-GPU 互联快（本机 WSL 走 DXG，不是原生 PCIe 直通，效率需实测）。</li>
+      <li>配合 pinned memory 让 H2D 走异步 DMA。</li>
+    </ul></div>
+    <div class="box unfit"><h4>本部署为什么不用</h4><ul>
+      <li>模型权重只有 0.25 GiB，offload 毫无意义，只会增加每步 H2D 延迟。</li>
+      <li>WSL2 默认关闭 pinned memory（vLLM 0.35 主动检测 WSL 并返回 False）→ UVA/offload 路径效率打折。</li>
+      <li>offload 与 CUDA Graph/torch.compile 的交互会增加复杂度和不确定性。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>怎么启用（vLLM 0.35 真实 flag / 环境变量）</h4>
+<pre><span class="c"># 权重 offload（UVA 零拷贝，需要 pinned/UVA 才高效）</span>
+--cpu-offload-gb 4
+--offload-backend auto | uva | prefetch
+<span class="c"># 0.35 的 prefetch 分组卸载（按层组异步预取，适合大模型）</span>
+--offload-group-size 2 --offload-num-in-group 8 --offload-prefetch-step 2
+--offload-params ...
+<span class="c"># WSL2：显式打开 pinned memory（内核 ≥ 4.19.121；本机 5.15.167.4 满足）</span>
+VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
+<span class="c"># 注意：这是环境变量，不是 --flag；不是所有场景都需要开</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>大模型/显存不足时：把「跑不起来」变成「跑得慢」，每 token 可能 <em>+10%~+100%</em> 延迟（<em>取决于负载与互联</em>）。</li>
+      <li>本部署：offload 收益为负；pinned 开启本身在 WSL 上默认禁用（官方注释：默认关闭以避免小幅性能回退）。</li>
+      <li>只有 CPU 侧 KV 卸载 / UVA 类 kernel / 某些 v2 runner 场景才真正需要 pinned。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>pinned memory 是「锁住的」主机内存，分配过多会影响系统（WSL 上限受 <span class="mono">.wslconfig</span> 的内存设置约束）。</li>
+      <li>WSL 的 CUDA 走 <span class="mono">/dev/dxg</span>，pinned/UVA 行为与原生 Linux 有差异，需实测。</li>
+      <li>offload 路径会改变显存估算与编译/图捕获，启动更慢，排障更难。</li>
+    </ul></div>
+  </div>
+  <div class="status na"><b>本部署状态：不适用（当前不需要 CPU offload；pinned 仅在需要时手动开）。</b>
+    <span class="why">启动告警 <span class="mono">Pinned host memory is not available on this platform...</span> 是 vLLM 0.35 在 WSL2 上的默认行为（源码 <span class="mono">CUDAPlatform.is_pin_memory_available()</span>：WSL 下返回 <span class="mono">envs.VLLM_WSL2_ENABLE_PIN_MEMORY</span>，默认 False）。本模型 0.25 GiB，不需要 offload，因此<b>保持现状即可</b>。</span>
+    <div class="how">若未来要用 CPU offload / UVA 特性：启动前设 <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span>（内核已满足），再按需 <span class="mono">--cpu-offload-gb</span>。不要为了「消除告警」而开。</div>
+  </div>
+</section>
+
+<!-- ================= 20 ================= -->
+<section class="sec" id="s20">
+  <div class="sechd">
+    <span class="num">20</span>
+    <h3>服务层优化 <span class="en">SERVING / GATEWAY</span></h3>
+    <span class="badge opt">部分已启用</span>
+  </div>
+  <div class="def"><b>一句话定义：</b>在模型之外优化请求路径：网关与 vLLM 的连接复用、HTTP 协议与流式传输、超时/重试、日志与指标开销、前端并发模型。</div>
+  <div class="two">
+    <div class="box fit"><h4>适用场景</h4><ul>
+      <li>高 QPS、长连接、流式输出（chat UI）、跨 Windows↔WSL 端口转发。</li>
+      <li>隧道/反向代理会因长时间无数据而断流（本机链路上有 WSL NAT，需 SSE 心跳）。</li>
+      <li>延迟的 p99 稳定性比平均值更重要时（连接建立/日志/GC 都会体现在 p99）。</li>
+    </ul></div>
+    <div class="box unfit"><h4>注意 / 别过度设计</h4><ul>
+      <li>HTTP/2 需要 nginx/caddy 之类的终结层；Python 标准库 <span class="mono">http.server</span> 不支持 h2，别指望改网关代码就上 HTTP/2。</li>
+      <li>压缩对 SSE 流帮助有限（逐 token 太小），可能增加 CPU。</li>
+      <li>当前是单用户本机项目，网关不是瓶颈；这些是「将来并发上来」的预案。</li>
+    </ul></div>
+  </div>
+  <div class="block"><h4>vLLM 侧可用的 flag（0.35 真实存在）</h4>
+<pre>--api-server-count 1              <span class="c"># 前端 API server 进程数（默认 = data_parallel_size = 1）</span>
+--sse-keep-alive-interval 15      <span class="c"># SSE 空闲时每 15s 发心跳注释，防代理/隧道超时（默认 0=关）</span>
+--disable-uvicorn-access-log      <span class="c"># 关 access log（降日志 I/O）</span>
+--disable-log-stats               <span class="c"># 关统计日志（注意：/metrics 指标是否仍工作需核实）</span>
+--enable-request-id-headers       <span class="c"># 返回 X-Request-Id，便于链路追踪</span>
+--enable-per-request-metrics      <span class="c"># 调试用，响应体带 per-request 计时；会略增开销</span>
+--stream-interval 1               <span class="c"># vLLM 流式发送粒度（与网关无关）</span></pre>
+  </div>
+  <div class="block"><h4>本机现状与可改动点（gateway.py，只给设计不改代码）</h4>
+<pre><span class="c"># 现状（已核实 gateway.py）：
+#  · Windows→网关：ThreadingHTTPServer + HTTP/1.1 keep-alive
+#  · 网关→vLLM：每个请求 new http.client.HTTPConnection(...)，无连接池
+#  · 流式：直通 chunked relay（16 KiB 块），无 SSE 心跳
+#
+# 低风险改动（按收益排序）：
+#  1) 上游连接复用：线程局部/池化 HTTPConnection，或 requests.Session
+#     → 高 QPS 下减少 TCP 握手与端口消耗（本机现在是 127.0.0.1，影响中等）
+#  2) 网关回包加 SSE keep-alive，或给 vLLM 传 --sse-keep-alive-interval 15
+#     → 防 WSL NAT / 反向代理因长静默断流
+#  3) 客户端/网关 timeout 明确化（网关向上游已设 900s；客户端需自设读超时）
+#  4) HTTP/2：在 Windows 侧加 nginx/caddy 反代终结（不要改 :8000 标准库）
+#  5) 指标采样开销：/study 每 2s 拉一次 /metrics（fetch_metrics_text 每次新建连接），
+#     可复用连接或降到 5s（在概览页改动，不在本页）</span></pre>
+  </div>
+  <div class="two">
+    <div class="box effect"><h4>预期效果（量级）</h4><ul>
+      <li>连接复用：高 QPS 下 p99 波动下降、TIME_WAIT 减少；对单用户 TTFT 影响很小。</li>
+      <li>SSE keep-alive：消除「卡住几十秒后断流」类问题，属于稳定性收益。</li>
+      <li>日志降噪/access log 关闭：在高 QPS 下可减少几个百分点 CPU（本机不是瓶颈）。</li>
+    </ul></div>
+    <div class="box cost"><h4>代价与注意事项</h4><ul>
+      <li>改网关要重启 :8000（本任务约束下不做，只记录设计）。</li>
+      <li>HTTP/2 反代增加一跳，配置错误会引入新故障；本项目当前规模没必要。</li>
+      <li>关日志/指标会让排障变难，生产环境应保留 access log 至少到文件。</li>
+    </ul></div>
+  </div>
+  <div class="status opt"><b>本部署状态：部分已启用。</b>
+    <span class="why">已启用：网关 HTTP/1.1 keep-alive、流式 chunked 直通、<span class="mono">connection/keep-alive</span> 等 hop-by-hop 头过滤、上游 900 s 超时。可启用：上游连接池、SSE 心跳、<span class="mono">--api-server-count</span>（多前端进程，单用户无必要）、日志降噪。</span>
+    <div class="how">本任务不改 :8000 网关；将来若做，优先连接复用 + <span class="mono">--sse-keep-alive-interval 15</span>，并用 /study 压测观察 p95 是否变化。</div>
+  </div>
+</section>
+
+<!-- ================= 附录 A：0.35 新旋钮 ================= -->
+<h2 class="big" id="extra">附录 A｜vLLM 0.35 新旋钮速查 <span class="en">NEW IN 0.35</span>
+  <span class="hint">相对旧版教程最容易漏掉的一批</span>
+</h2>
+
+<div class="tblwrap" style="max-height:none">
+<table>
+  <thead><tr><th class="nw">旗标</th><th class="nw">类别</th><th>作用</th><th class="nw">本部署</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">--performance-mode {balanced,interactivity,throughput}</td><td><span class="ty calc">计算</span></td><td>按负载偏向细粒度 CUDA Graph / 小 batch 低延迟 / 大 batch 吞吐</td><td><span class="badge opt">可试验</span></td></tr>
+    <tr><td class="mono">--optimization-level 0..3</td><td><span class="ty calc">计算</span></td><td>0=全关最快启动，1=编译+piecewise，2=默认（再加 full 图），3 目前等同 2</td><td><span class="badge on">-O2</span></td></tr>
+    <tr><td class="mono">--async-scheduling / --async-scheduling-depth</td><td><span class="ty sched">调度</span></td><td>host 调度与 GPU 计算重叠；默认开，depth 默认 2</td><td><span class="badge on">默认开</span></td></tr>
+    <tr><td class="mono">--max-num-active-seqs N</td><td><span class="ty sched">调度</span></td><td>只限制 RUNNING 请求数，不缩小 runner / 图容量 → 低延迟调参利器</td><td><span class="badge opt">可启用</span></td></tr>
+    <tr><td class="mono">--max-num-queued-reqs / --max-num-queued-tokens</td><td><span class="ty sched">调度</span></td><td>队列上限，超限直接 HTTP 503，作为 TTFT QoS 阀</td><td><span class="badge opt">可启用</span></td></tr>
+    <tr><td class="mono">--cache-aware-admission-window / -threshold</td><td><span class="ty sched">调度</span></td><td>排队请求中优先放行「前缀已命中」的，减少缓存互相驱逐（需 prefix caching + fcfs）</td><td><span class="badge trial">可试验</span></td></tr>
+    <tr><td class="mono">--prefix-match-unit N</td><td><span class="ty mem">显存</span></td><td>前缀缓存命中粒度（token），可细于物理 block</td><td><span class="badge on">默认</span></td></tr>
+    <tr><td class="mono">--enable-extensible-kv-cache / --kv-cache-memory-bytes</td><td><span class="ty mem">显存</span></td><td>KV 先预留虚拟地址、warmup 后按实际空闲 commit；可直接给 KV 精确字节数</td><td><span class="badge on">默认开</span></td></tr>
+    <tr><td class="mono">--kv-offloading-size / --kv-offloading-backend {native,lmcache}</td><td><span class="ty mem">显存</span></td><td>CPU KV 分层卸载（只有设置 size 才启用）</td><td><span class="badge na">不推荐</span></td></tr>
+    <tr><td class="mono">--linear-backend / --moe-backend</td><td><span class="ty calc">计算</span></td><td>统一选择 GEMM / MoE 内核（cutlass / marlin / machete / deep_gemm / triton...）</td><td><span class="badge on">auto</span></td></tr>
+    <tr><td class="mono">--api-server-count / --sse-keep-alive-interval</td><td><span class="ty sys">系统</span></td><td>多前端进程；SSE 空闲心跳防代理超时</td><td><span class="badge opt">可启用</span></td></tr>
+    <tr><td class="mono">--enable-batch-sharded-sampling</td><td><span class="ty calc">计算</span></td><td>TP 各 rank 分摊采样（要求 TP&gt;1）</td><td><span class="badge na">不适用</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ================= 附录 B：路线图 ================= -->
+<h2 class="big" id="roadmap">附录 B｜调优 + 评测一体：路线图设计 <span class="en">ROADMAP · 只设计不实现</span>
+  <span class="hint">把 /study 的压测扩展成「配置矩阵自动评测 + 回归对比 + 报告生成」</span>
+</h2>
+
+<section class="sec">
+  <div class="def"><b>一句话定义：</b>让「改一个 vLLM 参数 → 自动重启变体 → 跑固定压测矩阵 → 采集 /metrics 与硬件指标 → 统计对比 → 出报告」变成一个可重复、可回归、挡得住噪声的流水线，而不是每次手工点一次压测。</div>
+
+  <div class="block"><h4>现状（已核实）</h4>
+<pre>gateway.py 已经具备最小实验骨架：
+  POST /study/api/bench    → 启动压测作业，返回 {id}
+  GET  /study/api/bench?id → 作业状态 / 进度 / result
+  result 结构里已有：config、per_request[]（ttft/itl/e2e/tokens）、
+                    ttft/itl/e2e 直方图聚合、output_tps、kv_peak、peak_running
+  /study 页面每 2s 拉 /study/api/metrics（含 vLLM /metrics + nvidia-smi 解析）
+<span class="c">不足：没有「配置」维度、没有重复/统计、没有冷启动隔离、没有报告与门禁。</span></pre>
+  </div>
+
+  <div class="block"><h4>总体流程（五段）</h4>
+    <div class="flow">
+      <div class="step"><div class="n">STEP 1</div><div class="t">定义矩阵</div><div class="d">实验 spec：变体（参数组合）× 负载（并发/长度）× 重复次数 × 验收阈值。单文件 JSON，可入 git。</div></div>
+      <div class="step"><div class="n">STEP 2</div><div class="t">自动起停</div><div class="d">runner 按变体重启 vLLM（独立端口 8101+、独立日志），轮询 <span class="mono">/health</span> 与 <span class="mono">/v1/models</span> 等就绪。</div></div>
+      <div class="step"><div class="n">STEP 3</div><div class="t">预热 + 压测</div><div class="d">先发 N 个 warmup 请求丢弃（编译/图/缓存预热），再按负载矩阵跑固定请求；全程采样 /metrics、nvidia-smi、日志。</div></div>
+      <div class="step"><div class="n">STEP 4</div><div class="t">采集 + 统计</div><div class="d">per-request 原始样本落 jsonl；聚合 median/p95/p99、吞吐、命中率、preemptions；重复 R 次算中位数与变异系数。</div></div>
+      <div class="step"><div class="n">STEP 5</div><div class="t">对比 + 报告</div><div class="d">与基线逐项 delta（%）+ 置信区间 + 门禁判定；生成暗色 HTML 报告 + 结论 + 环境指纹。</div></div>
+    </div>
+  </div>
+
+  <div class="block"><h4>数据结构建议（示例，不是最终 schema）</h4>
+<pre><span class="c">// 1) 实验定义 experiments/tuning-2026-12.json</span>
+{
+  "id": "exp-kv-ctx-20261210",
+  "base_cmd": ["vllm", "serve", "/models/SmolLM2-135M-Instruct",
+               "--served-model-name", "smollm2-135m", "--port", "{PORT}",
+               "--host", "127.0.0.1"],
+  "variants": [
+    {"name": "baseline", "args": ["--max-model-len","2048","--gpu-memory-utilization","0.30"]},
+    {"name": "mem55",    "args": ["--max-model-len","2048","--gpu-memory-utilization","0.55"]},
+    {"name": "mem55_ctx4k","args":["--max-model-len","4096","--gpu-memory-utilization","0.55"]},
+    {"name": "interactive","args":["--max-model-len","2048","--gpu-memory-utilization","0.45",
+                                   "--max-num-active-seqs","16","--performance-mode","interactivity"]}
+  ],
+  "workloads": [
+    {"name": "latency",  "concurrency": 1,  "num_requests": 8,  "prompt_tokens": 128, "max_tokens": 128},
+    {"name": "chat",     "concurrency": 4,  "num_requests": 24, "prompt_tokens": 512, "max_tokens": 128},
+    {"name": "throughput","concurrency": 16,"num_requests": 64, "prompt_tokens": 1024,"max_tokens": 128}
+  ],
+  "repeats": 3,
+  "warmup_requests": 8,
+  "sampling": {"temperature": 0, "ignore_eos": true, "seed": 0},
+  "acceptance": {                       <span class="c">// 回归门禁：相对 baseline</span>
+    "ttft_p95_ms_max_delta_pct":  10,   <span class="c">// 变差超过 10% 直接判不通过</span>
+    "itl_p95_ms_max_delta_pct":   10,
+    "output_tps_min_delta_pct":  -5,    <span class="c">// 吞吐至少不能掉 5%</span>
+    "min_repeats_for_significance": 3
+  }
+}
+
+<span class="c">// 2) 单次运行记录 results/exp-kv-ctx-20261210.jsonl（一行一个 run）</span>
+{
+  "run_id": "exp-kv-ctx-20261210/mem55/chat/r1",
+  "variant": "mem55", "workload": "chat", "repeat": 1,
+  "env": {"vllm": "0.35.0", "torch": "2.14.0+cu130", "gpu": "RTX 4070 Ti SUPER",
+          "driver": "621.47", "wsl_kernel": "5.15.167.4", "gpu_clock_mhz": 2610,
+          "desktop_load_note": "game closed", "ts": "2026-12-10T10:00:00+08:00"},
+  "engine": {"max_model_len": 2048, "gpu_memory_utilization": 0.55,
+             "kv_cache_gib": 7.1, "kv_blocks": 5060, "max_concurrency": 161,
+             "attention_backend": "FLASH_ATTN", "cudagraph_mode": "FULL_AND_PIECEWISE"},
+  "metrics": {"ttft_ms": {"p50": 48.2, "p95": 71.5, "count": 24},
+              "itl_ms":  {"p50": 6.9,  "p95": 9.1},
+              "e2e_ms":  {"p50": 930,  "p95": 1050},
+              "output_tps": 512.4, "request_rps": 4.1,
+              "kv_peak_pct": 3.2, "prefix_hit_rate": 0.83, "preemptions": 0},
+  "samples_file": "raw/mem55/chat/r1.jsonl",   <span class="c">// 每次请求一行，便于重算统计</span>
+  "logs": {"vllm": "logs/mem55.log", "digest": "sha256:..."}
+}
+</pre>
+  </div>
+
+  <div class="block"><h4>执行细节（决定数据可不可信的部分）</h4>
+    <div class="two">
+      <div class="box fit"><h4>必须做</h4><ul>
+        <li><b>单变量</b>：一个变体只改一组参数，否则无法归因。</li>
+        <li><b>冷启动隔离</b>：每个变体重新起进程（vLLM 启动约 53 s，其中 40 s 图捕获），避免「上一个变体的缓存」污染。</li>
+        <li><b>预热丢弃</b>：前 8~16 个请求丢弃（编译/图/缓存/频率爬坡）。</li>
+        <li><b>固定 workload 参数</b>：temperature=0、ignore_eos=true、固定 prompt 长度（用填充文本），避免随机长度造成方差。</li>
+        <li><b>记录环境指纹</b>：GPU 是否被游戏/桌面占用、时钟、驱动、WSL 内核；这些比参数更能解释异常。</li>
+        <li><b>重复 R≥3</b>：取中位数，并算变异系数（CV&gt;5% 认为噪声大，需重跑）。</li>
+      </ul></div>
+      <div class="box unfit"><h4>常见坑</h4><ul>
+        <li>拿旧数据对比新数据：换了 vLLM 版本/驱动/显存预算后不可比。</li>
+        <li>只比平均值：p95 才是体验指标，平均会被长尾掩盖。</li>
+        <li>prefix caching 没控制：同一 prompt 重复跑，第二次开始 TTFT 全被缓存吃掉 → 要明确记录或每次重启（天然冷缓存）。</li>
+        <li>多个变体并行跑：GPU 共享会让所有数字失真，必须串行。</li>
+        <li>只看吞吐：可能换来 p99 崩溃，门禁必须同时看 TTFT/ITL 的 p95。</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="block"><h4>报告与门禁（输出产物）</h4>
+<pre>report.html（暗色，风格与本页一致）
+├─ 实验元信息：spec 哈希、vLLM/torch/驱动版本、开始时间、总耗时
+├─ 结论卡片：每个变体 ✓/✗ + 一句话（如「mem55：吞吐 +37%，TTFT p95 +4%，通过」）
+├─ 对比表：variant × workload × {TTFT p50/p95, ITL p95, e2e p95, output_tps, KV峰值}
+│           每格显示 baseline 值 + delta% + 是否超过门禁
+├─ 矩阵热力图：变体 × 负载（颜色=相对 baseline 的吞吐变化）
+├─ 逐变体详情：启动日志摘要（backend、KV 块数、图捕获耗时）、异常/警告
+└─ 附录：原始 jsonl 路径 + 复跑命令（一条命令即可复现）
+
+门禁判定（建议默认）：
+  · output_tps 相对 baseline 下降 &gt; 5%          → 不通过
+  · TTFT p95 或 ITL p95 相对 baseline 上升 &gt; 10% → 不通过
+  · 同一 run 的 repeats 间 CV &gt; 5%              → 标记噪声大、需重跑
+  · 所有指标都在阈值内                            → 通过，可写入「当前最优配置」</pre>
+  </div>
+
+  <div class="block"><h4>接入方式（不改现有服务的前提下）</h4>
+    <div class="two">
+      <div class="box fit"><h4>推荐架构</h4><ul>
+        <li>独立 <span class="mono">experiments/runner.py</span>：管理 vLLM 子进程（端口 8101+），不碰 :8000/:8001。</li>
+        <li>复用 gateway 的压测逻辑（把 <span class="mono">run_one()</span> 抽成库），或让 runner 直接调用 OpenAI 兼容接口做流式计时。</li>
+        <li>新增只读接口：<span class="mono">GET /study/api/experiments</span>（列表）、<span class="mono">GET /study/api/experiments/{id}</span>（详情+报告链接），写文件到 <span class="mono">wsl-setup/experiments/</span>。</li>
+        <li>报告生成：读 jsonl → 纯静态 HTML（和本页一样内联 CSS/JS，无 CDN，便于 <span class="mono">/study/tuning</span> 风格统一）。</li>
+        <li>建议先做「手动触发 + 串行执行」，充分可信后再加 API/定时任务。</li>
+      </ul></div>
+      <div class="box cost"><h4>成本估算（本机）</h4><ul>
+        <li>单变体：重启 ~60 s + warmup ~10 s + 3 个 workload × 3 repeats × 20~40 s ≈ 3~5 min。</li>
+        <li>6 个变体 ≈ 20~35 min；建议夜间/空闲跑，避免游戏与应用抢 GPU。</li>
+        <li>磁盘：每次实验的 raw jsonl + 日志 ≈ 几 MB~几十 MB（per-request 级别），可定期清理。</li>
+        <li>风险：runner 如果杀错进程会影响 :8001 —— 必须用独立端口与 PID 文件，绝不 <span class="mono">pkill vllm</span>。</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="note blue">
+    <b>最小可行版本（MVP）建议顺序：</b>① 手动改 04-serve.sh 重启 + /study 压测（现在就能做）→ ② 把压测结果按上表 jsonl 落盘（加 experiments 目录）→ ③ runner 自动串行跑变体 → ④ 统计与门禁 → ⑤ HTML 报告与前端入口。
+    不要一上来做分布式/调度器；本机单实例，诚实、可复现比自动化花哨更重要。
+  </div>
+</section>
+
+<!-- ================= 附录 C：来源 ================= -->
+<h2 class="big" id="sources">附录 C｜核实来源与待核实项 <span class="en">VERIFICATION</span>
+  <span class="hint">本页所有 flag/默认值都经过本机 0.35.0 核对</span>
+</h2>
+
+<section class="sec">
+  <div class="block"><h4>核实方法（本地，权威性最高）</h4>
+    <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#c8d0dd;line-height:1.9">
+      <li><span class="mono">vllm serve --help=all</span>（0.35.0，共 349 个 flag）+ 分组帮助 <span class="mono">--help=CacheConfig</span> 等 —— 本页出现的每个 flag 均在此列表内。</li>
+      <li><span class="mono">/opt/venv/lib/python3.12/site-packages/vllm/</span> 源码：<span class="mono">platforms/cuda.py</span>（后端优先级）、<span class="mono">v1/attention/backends/fa_utils.py</span>（FA 版本判定）、<span class="mono">config/attention.py</span>、<span class="mono">config/compilation.py</span>、<span class="mono">config/cache.py</span>、<span class="mono">config/scheduler.py</span>、<span class="mono">config/speculative.py</span>、<span class="mono">config/structured_outputs.py</span>、<span class="mono">envs.py</span>。</li>
+      <li>本机启动日志 <span class="mono">/root/vllm.log</span>（2026-12-09 21:41 启动）：用于确认本部署真实生效的默认值、KV 块数、后端、告警。</li>
+      <li>模型 <span class="mono">config.json</span> 与 <span class="mono">04-serve.sh</span>：用于确认 30 层 / GQA 9-3 / head_dim 64 / 原生 ctx 8192 / 实际启动参数。</li>
+      <li>可交互验证过的 flag 语法：<span class="mono">--attention-config.flash-attn-version 2</span> 与 <span class="mono">-ac.flash-attn-version=2</span> 均能被 0.35 解析（help 模式下无 unrecognized 报错）。</li>
+    </ul>
+  </div>
+
+  <div class="block"><h4>外部资料（用于交叉确认版本特性，非本机权威）</h4>
+    <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#c8d0dd;line-height:1.9">
+      <li><a href="https://freedom.tech/posts/2026-12-08-vllm-0-35-0/" target="_blank">vLLM 0.35.0 release notes（2026-12-08）</a>：KV 卸载/异步预触页、EAGLE3/MTP 相关更新、Ada 上 opt-in FP8 KV 的模型支持等。</li>
+      <li><a href="https://docs.vllm.ai/en/stable/features/speculative_decoding/eagle/" target="_blank">vLLM EAGLE Draft Models 文档</a>：EAGLE-3 草稿可以放在 target checkpoint 的 <span class="mono">eagle3/</span> 子目录，<span class="mono">method</span> + <span class="mono">subfolder</span> 用法与本章示例一致。</li>
+      <li><a href="https://docs.vllm.ai/en/stable/configuration/engine_args/" target="_blank">vLLM Engine Arguments 文档</a>：<span class="mono">--kv-offloading-backend</span> 等参数的公开说明，与本地 help 对照。</li>
+      <li>FlashAttention 3 仅 Hopper（sm90）的结论由本地 <span class="mono">_is_fa3_supported()</span> 直接确认（「only supported on devices with compute capability 9.x」），不依赖外部传言。</li>
+    </ul>
+  </div>
+
+  <div class="block"><h4>已核实的关键事实（可直接引用）</h4>
+    <table class="q">
+      <thead><tr><th>事实</th><th>证据</th></tr></thead>
+      <tbody>
+        <tr><td>本部署 prefix caching / chunked prefill 默认开启</td><td>启动日志 <span class="mono">enable_prefix_caching=True, enable_chunked_prefill=True</span>；<span class="mono">CacheConfig.enable_prefix_caching</span> 默认 True</td></tr>
+        <tr><td>注意力后端为 FA2（Ada 默认）</td><td>日志 <span class="mono">Using FlashAttention version 2</span>；<span class="mono">get_flash_attn_version()</span> 在 major==8 时回落 FA2</td></tr>
+        <tr><td>FA3 不可用于 Ada</td><td><span class="mono">_is_fa3_supported()</span> 要求 <span class="mono">is_device_capability_family(90)</span></td></tr>
+        <tr><td>FP8 KV 需要 FA3/FA4，Ada 上 FA2 不满足 → 自动回退</td><td><span class="mono">flash_attn.py::supports_combination()</span>：「FP8 KV requires FA3 (SM90) ... or FA4 (SM100)」</td></tr>
+        <tr><td>本机 FlashInfer 被禁用</td><td>启动告警（缺 <span class="mono">flashinfer-cubin</span> 且无 nvcc/ninja）；采样器回退 native</td></tr>
+        <tr><td>WSL2 pinned memory 默认关，可用环境变量开</td><td><span class="mono">CUDAPlatform.is_pin_memory_available()</span> + <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY</span>（默认 0）；本机内核 5.15.167.4 ≥ 4.19.121</td></tr>
+        <tr><td>0.35 的 <span class="mono">--spec-method</span> 列表没有 medusa</td><td><span class="mono">SpeculativeMethod</span> Literal（含 ngram/eagle/eagle3/mtp/suffix/draft_model 等 40+ 项）</td></tr>
+        <tr><td>本部署 KV 容量 / 并发</td><td>日志 <span class="mono">GPU KV cache size: 180,224 tokens, Maximum concurrency for 2,048 tokens: 88.00x</span>；2,816 blocks × 64 tokens</td></tr>
+        <tr><td>block_size = 64</td><td>180,224 / 2,816 = 64（日志数字反推）</td></tr>
+        <tr><td>async scheduling 单卡默认开</td><td><span class="mono">VllmConfig.__post_init__</span>：None 时若 executor 支持则置 True（非 pooling、非不兼容组合）</td></tr>
+        <tr><td>O3 目前等同 O2</td><td><span class="mono">OptimizationLevel</span> docstring：「O3: Currently the same as -O2」</td></tr>
+        <tr><td><span class="mono">--cpu-offload-gb</span> 使用 UVA 零拷贝；<span class="mono">--offload-backend</span> 0.35 新增 auto/uva/prefetch</td><td>0.35 help 文本（本机）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="block"><h4>待核实 / 需实测（本页已用「约 / 待核实」标注）</h4>
+    <table class="q">
+      <thead><tr><th>项目</th><th>为什么不确定</th></tr></thead>
+      <tbody>
+        <tr><td>本部署「有效」max_num_batched_tokens 的最终解析值</td><td><span class="mono">SchedulerConfig</span> 默认 2048，但引擎会结合 max_model_len 等再解析；日志未直接打印，需 <span class="mono">/metrics</span> 或调试启动确认</td></tr>
+        <tr><td>Ada 上 FP8 KV + TRITON_ATTN 的端到端性能/精度</td><td>代码路径确认可回退，但本任务不允许重启服务，未实跑对比</td></tr>
+        <tr><td>FlashInfer（注意力/采样）在 Ada 上是否真的更快</td><td>需安装依赖后 A/B；公开经验里 FlashInfer 优势多在 Hopper/Blackwell</td></tr>
+        <tr><td>SmolLM2-135M 的官方 AWQ/GPTQ 权重是否存在</td><td>未联网核实；tied embeddings 的量化处理也需按工具链核对</td></tr>
+        <tr><td>n-gram 投机解码在本模型的实际接受率/收益</td><td>需要实测；135M 目标模型 decode 太快，收益可能为负</td></tr>
+        <tr><td><span class="mono">--disable-log-stats</span> 是否影响 <span class="mono">/metrics</span></td><td>帮助文本只说明关闭统计日志，指标是否仍更新需实测</td></tr>
+        <tr><td>log 建议里的 <span class="mono">--kv-cache-memory=4107754087</span> 与 help 中 <span class="mono">--kv-cache-memory-bytes</span> 的关系</td><td>疑似旧别名展示；以 <span class="mono">--help=all</span> 中的 <span class="mono">--kv-cache-memory-bytes</span> 为准</td></tr>
+        <tr><td>多卡在 WSL2/DXG 下的 P2P 支持</td><td>需硬件与驱动实测；本任务只单卡</td></tr>
+        <tr><td>性能预期中的百分比区间</td><td>来自公开经验范围，本机负载/版本不同会偏移；本页一律标「取决于负载」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>免责与边界：</b>本页是静态手册，不读取实时数据、不修改运行中的 :8001 vLLM 或 :8000 网关。
+    「已启用」状态依据 2026-12-09 21:41 的启动日志与本机安装版本；重启/升级后请以新日志为准。
+    标「可启用 / 可试验」的改法都需要重启服务，执行前请先确认没有正在进行的压测/对话请求。
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <span>vLLM 0.35.0 · SmolLM2-135M-Instruct · RTX 4070 Ti SUPER 16 GB · WSL2</span>
+  <span>本页为静态手册，不修改运行中的 :8001 服务</span>
+  <span><a href="/study">← 概览</a></span>
+  <span><a href="/study/arch">架构 →</a></span>
+</footer>
+
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+/* 目录 scrollspy：只做高亮，点击用原生锚点 */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) map[id] = a;
+  });
+  var ids = Object.keys(map);
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) {
+        links.forEach(function(a){ a.classList.remove('on'); });
+        map[e.target.id].classList.add('on');
+      }
+    });
+  }, {rootMargin: '-15% 0px -75% 0px', threshold: 0});
+  ids.forEach(function(id){ obs.observe(document.getElementById(id)); });
+  /* 当前时间戳 */
+  var g = document.getElementById('gen');
+  if (g) g.textContent = '静态手册 · 生成于 ' + new Date().toLocaleDateString() + ' · 面向本机部署 vLLM 0.35.0';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>评测 · vLLM 控制台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+    --orange:#ff9f43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+
+  nav.tabs{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:4px;padding:0 22px;height:52px;
+    background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent;transition:.15s}
+  nav.tabs a:hover{color:var(--text);background:var(--panel)}
+  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+  nav.tabs .sp{flex:1}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 22px 90px}
+  .spacer{flex:1}
+  .hidden{display:none!important}
+  .mini{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .muted{color:var(--muted)}
+  .link{color:var(--accent);cursor:pointer}
+  .link:hover{text-decoration:underline}
+
+  /* ---------- 顶部 ---------- */
+  header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+  header.top h1{font-size:22px;margin:0;display:flex;align-items:baseline;gap:10px}
+  header.top h1 .en{font-size:12px;color:var(--muted);font-weight:400;letter-spacing:.5px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);
+        background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chip b{color:var(--text);font-weight:600}
+  .chip code{font-size:11px;color:#c3cad8}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.on{background:var(--green);box-shadow:0 0 8px rgba(46,204,113,.7)}
+  .dot.bad{background:var(--red)}
+  .dot.warn{background:var(--amber)}
+  .lead{color:var(--muted);font-size:12.8px;margin:12px 0 0;max-width:1060px;line-height:1.65}
+  .lead b{color:var(--text);font-weight:600}
+  .lead code{font-size:11.5px;color:var(--accent);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);
+         color:var(--muted);background:var(--panel2);margin-left:6px;white-space:nowrap}
+  .badge.live{color:var(--green);border-color:rgba(46,204,113,.35);background:rgba(46,204,113,.08)}
+  .badge.fallback{color:var(--amber);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.08)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
+       background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 14px;font-size:13px;
+       cursor:pointer;transition:.14s;font-family:inherit;white-space:nowrap}
+  .btn:hover{border-color:#3a455c;background:#222834}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{color:var(--red);border-color:rgba(255,107,107,.35)}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.block{width:100%}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+
+  h2{font-size:15px;margin:30px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600;flex-wrap:wrap}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+  /* ---------- 汇总卡片 ---------- */
+  .sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+  .sum{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+       border-radius:12px;padding:13px 15px 12px;overflow:hidden}
+  .sum::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);opacity:.6}
+  .sum.g::after{background:var(--green)} .sum.a::after{background:var(--amber)} .sum.p::after{background:var(--purple)}
+  .sum .k{font-size:11px;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+  .sum .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15;font-variant-numeric:tabular-nums;
+          font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .v small{font-size:12px;color:var(--muted);font-weight:400;font-family:inherit}
+  .sum .sub{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:1000px){.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.sum-grid{grid-template-columns:1fr}}
+
+  /* ---------- 矩阵 ---------- */
+  .matrix-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:0 0 9px 2px}
+  .matrix-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .sw{width:11px;height:11px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+  .sw.sota{background:rgba(46,204,113,.22);border-color:rgba(46,204,113,.5)}
+  .sw.g5{background:rgba(240,180,41,.2);border-color:rgba(240,180,41,.45)}
+  .sw.g10{background:rgba(255,159,67,.2);border-color:rgba(255,159,67,.45)}
+  .sw.gx{background:rgba(255,107,107,.18);border-color:rgba(255,107,107,.45)}
+  .sw.na{background:#14171d}
+  .matrix-wrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;max-height:none}
+  table.matrix{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  table.matrix th,table.matrix td{padding:8px 12px;border-bottom:1px solid rgba(38,43,53,.75);white-space:nowrap;vertical-align:middle}
+  table.matrix thead th{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:3;text-align:left;font-weight:500}
+  table.matrix th.corner{position:sticky;left:0;z-index:6;min-width:176px;font-size:10.5px;color:var(--muted);
+    background:var(--panel);letter-spacing:.3px;border-right:1px solid var(--line)}
+  table.matrix th.corner .corner-sub{display:block;font-size:9.5px;color:#5f6778;font-family:ui-monospace,Consolas,monospace}
+  table.matrix th.mhead{min-width:132px;border-right:1px solid rgba(38,43,53,.45)}
+  table.matrix th.mhead:last-child{border-right:0}
+  table.matrix th.mhead .mh-sub{display:block;font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-weight:400;margin-top:2px}
+  table.matrix th.sota-head{background:linear-gradient(180deg,rgba(46,204,113,.06),var(--panel));min-width:126px}
+  .model-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:none;border:0;padding:0;cursor:pointer;
+             color:var(--text);font:inherit;text-align:left;line-height:1.35}
+  .model-btn .mname{font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;transition:.12s}
+  .model-btn .mname::after{content:"›";font-size:14px;color:#4b5468;transition:.12s;line-height:1}
+  .model-btn:hover .mname{color:var(--accent)}
+  .model-btn:hover .mname::after{color:var(--accent);transform:translateX(2px)}
+  .model-btn .msub{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-weight:400}
+  .model-btn .msub b{color:#aab2c2;font-weight:600}
+  table.matrix th.rowhead{position:sticky;left:0;z-index:4;background:var(--panel);text-align:left;font-weight:500;
+    min-width:176px;max-width:230px;border-right:1px solid var(--line);cursor:pointer;transition:.1s}
+  table.matrix th.rowhead:hover{background:var(--panel2)}
+  table.matrix th.rowhead .r-name{display:block;font-weight:600;font-size:12.5px;color:var(--text);transition:.1s}
+  table.matrix th.rowhead:hover .r-name{color:var(--accent)}
+  table.matrix th.rowhead .r-sub{display:block;font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-top:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  table.matrix tr.no-data th.rowhead .r-name{color:#9aa3b3;font-weight:500}
+  table.matrix td.sc{text-align:right;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;min-width:96px;transition:background .1s}
+  table.matrix td.sc .v{font-weight:700;font-size:13px;display:block;line-height:1.35}
+  table.matrix td.sc .s{display:block;font-size:9px;color:#7c8494;font-weight:400;line-height:1.3;margin-top:1px;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+  table.matrix td.sc.gap0{background:rgba(46,204,113,.12)}
+  table.matrix td.sc.gap0 .v{color:var(--green)}
+  table.matrix td.sc.gap5{background:rgba(240,180,41,.105)}
+  table.matrix td.sc.gap5 .v{color:var(--amber)}
+  table.matrix td.sc.gap10{background:rgba(255,159,67,.11)}
+  table.matrix td.sc.gap10 .v{color:var(--orange)}
+  table.matrix td.sc.gapx{background:rgba(255,107,107,.095)}
+  table.matrix td.sc.gapx .v{color:var(--red)}
+  table.matrix td.sc.na{text-align:center;color:#4b5364;font-size:13px;background:transparent}
+  table.matrix td.sc.sota-ref{background:rgba(46,204,113,.055);border-left:1px solid rgba(38,43,53,.6)}
+  table.matrix td.sc.sota-ref .v{color:#d6e8dd}
+  table.matrix td.sc.sota-ref .s{color:#8fa39a}
+  table.matrix tbody tr:last-child td,table.matrix tbody tr:last-child th{border-bottom:0}
+  table.matrix tbody tr:hover{background:rgba(28,32,41,.45)}
+  table.matrix th.row-hl,table.matrix td.row-hl{background:rgba(76,141,255,.075)}
+  table.matrix th.rowhead.row-hl{background:#1b2637}
+  table.matrix th.col-hl,table.matrix td.col-hl{background:rgba(76,141,255,.075)}
+  table.matrix th.corner.col-hl{background:#1b2637}
+  table.matrix th.mhead.col-hl{background:#1b2637}
+  table.matrix td.sc.gap0.col-hl{background:rgba(46,204,113,.16)}
+  table.matrix td.sc.gap5.col-hl{background:rgba(240,180,41,.17)}
+  table.matrix td.sc.gap10.col-hl{background:rgba(255,159,67,.18)}
+  table.matrix td.sc.gapx.col-hl{background:rgba(255,107,107,.16)}
+  .matrix-foot{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .empty-guide{padding:42px 24px;text-align:center;color:var(--muted)}
+  .empty-guide .eg-icon{font-size:30px;opacity:.75;margin-bottom:6px}
+  .empty-guide h3{margin:0 0 6px;color:var(--text);font-size:15px;font-weight:600}
+  .empty-guide p{margin:0 0 16px;font-size:12.5px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7}
+  .empty-guide code{color:var(--accent);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11px}
+
+  /* ---------- 骨架 ---------- */
+  .skel{height:14px;border-radius:6px;background:linear-gradient(90deg,#1c2029 25%,#252b37 50%,#1c2029 75%);
+        background-size:200% 100%;animation:sh 1.35s infinite linear}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .skel-grid{display:grid;gap:8px;padding:16px}
+  .skel-grid .row{display:grid;grid-template-columns:180px repeat(4,1fr);gap:8px;align-items:center}
+  .skeleton-wrap{padding:6px 0}
+
+  /* ---------- 新评测表单 ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+  .cat-row{margin-bottom:12px}
+  .cat-name{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin:0 0 7px 2px}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  @media(min-width:1180px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .card{position:relative;display:block;background:var(--panel);border:1px solid var(--line);
+        border-radius:10px;padding:10px 11px 9px;cursor:pointer;transition:.14s;overflow:hidden}
+  .card:hover{border-color:#33405a;background:var(--panel2)}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 1px rgba(76,141,255,.25) inset}
+  .card input{position:absolute;opacity:0;pointer-events:none}
+  .card-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+  .card-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font-size:9.5px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted);
+       margin-left:auto;white-space:nowrap;flex:none}
+  .tag-green{color:var(--green);border-color:rgba(46,204,113,.35);background:rgba(46,204,113,.08)}
+  .tag-amber{color:var(--amber);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.08)}
+  .tag-muted{color:var(--muted)}
+  .tag-accent{color:var(--accent);border-color:rgba(76,141,255,.35);background:rgba(76,141,255,.08);margin-left:0}
+  .card-sub{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:5px}
+  .card-meta .off b{color:var(--cyan);font-weight:600}
+  .card-desc{font-size:11px;color:#aab2c2;margin-top:5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}
+  .panel.sticky{position:sticky;top:66px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+  .fld label .q{color:#5f6778;cursor:help;border-bottom:1px dotted #5f6778}
+  input[type=text],input[type=number],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);
+    padding:7px 10px;font:13px/1.4 ui-monospace,Consolas,monospace;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:58px}
+  select{font-family:inherit;font-size:13px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer}
+  .check input{accent-color:var(--accent);width:15px;height:15px}
+  .check .sub{color:var(--muted);font-size:11px}
+  .runhint{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+  .msg{font-size:12px;border-radius:8px;padding:8px 10px;margin-top:10px;display:none;white-space:pre-wrap}
+  .msg.show{display:block}
+  .msg.err{background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.35);color:var(--red)}
+  .msg.ok{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.3);color:var(--green)}
+  .msg.warn{background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.32);color:var(--amber)}
+
+  /* ---------- 进度 ---------- */
+  .progress-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .st{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .st.running{color:var(--accent);border-color:rgba(76,141,255,.4);background:rgba(76,141,255,.08)}
+  .st.done{color:var(--green);border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.08)}
+  .st.error{color:var(--red);border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08)}
+  .st.cancelled{color:var(--amber);border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.08)}
+  .bar{height:9px;background:#0b0d11;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:11px 0 7px}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b74e0,#4c8dff,#22d3ee);border-radius:999px;transition:width .5s ease}
+  .bar.done>i{background:linear-gradient(90deg,#1f8f4d,#2ecc71)}
+  .bar.err>i{background:linear-gradient(90deg,#b33,#ff6b6b)}
+  .prog-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .prog-meta b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .logbox{margin-top:12px;background:#0b0d11;border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+          height:210px;overflow:auto;font:11.5px/1.55 ui-monospace,Consolas,monospace;color:#b9c2d4;white-space:pre-wrap;word-break:break-all}
+
+  /* ---------- 表格 ---------- */
+  table.gen{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.gen th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.gen td{padding:8px 10px;border-bottom:1px solid rgba(38,43,53,.7);vertical-align:middle}
+  table.gen tbody tr:last-child td{border-bottom:0}
+  table.gen tbody tr:hover{background:rgba(28,32,41,.6)}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+  .delta-green{color:var(--green);font-weight:600}
+  .delta-amber{color:var(--amber);font-weight:600}
+  .delta-red{color:var(--red);font-weight:600}
+  .tbl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 4px}
+  .tbl-wrap table.gen td,.tbl-wrap table.gen th:first-child{padding-left:12px}
+  .empty{padding:22px;text-align:center;color:var(--muted);font-size:12.5px}
+  tr.clickable{cursor:pointer}
+  tr.clickable:hover td{background:rgba(76,141,255,.06)}
+  tr.clickable td:first-child{position:relative}
+  .hist-model{display:flex;flex-direction:column;line-height:1.3}
+  .hist-model .m{font-weight:600}
+  .hist-model .s{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .score-sum{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#bfc7d6}
+
+  /* ---------- 模型详情 ---------- */
+  .crumb{font-size:12.5px;color:var(--muted);margin:2px 0 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .crumb .sep{color:#4b5468}
+  .crumb .cur{color:var(--text)}
+  .model-hero{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .model-hero .hero-main{flex:1;min-width:280px}
+  .model-hero h1{font-size:24px;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .model-hero h1 .en{font-size:12px;color:var(--muted);font-weight:400;font-family:ui-monospace,Consolas,monospace}
+  .hero-chips{display:flex;gap:7px;flex-wrap:wrap}
+  .hero-chips .chip{background:var(--panel2)}
+  .hero-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .detail-stats{margin-top:16px}
+  .bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  @media(max-width:1000px){.bench-grid{grid-template-columns:1fr}}
+  .bcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .14s}
+  .bcard:hover{border-color:#33405a}
+  .bcard.open{grid-column:1 / -1;border-color:rgba(76,141,255,.45)}
+  .bcard.open table.samples .qtext{max-width:680px}
+  .bcard.open table.samples .anscell{max-width:280px}
+  .bcard.open table.samples .choice{max-width:280px}
+  .bcard-head{display:flex;align-items:flex-start;gap:12px;padding:13px 15px 10px;cursor:pointer;user-select:none}
+  .bcard-head:hover{background:var(--panel2)}
+  .bcard-main{flex:1;min-width:0}
+  .bcard-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14px}
+  .bcard-title .cat{font-size:9.5px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+  .bcard-sub{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bcard-arrow{color:#4b5468;font-size:13px;transition:.18s;margin-top:2px;flex:none}
+  .bcard.open .bcard-arrow{transform:rotate(180deg);color:var(--accent)}
+  .bcard-score{text-align:right;flex:none;line-height:1.2}
+  .bcard-score .big{font-size:21px;font-weight:700;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;display:block}
+  .bcard-score .big.green{color:var(--green)} .bcard-score .big.amber{color:var(--amber)}
+  .bcard-score .big.orange{color:var(--orange)} .bcard-score .big.red{color:var(--red)}
+  .bcard-score .sub{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .bcard-stats{display:flex;gap:16px;flex-wrap:wrap;padding:0 15px 13px;font-size:11px;color:var(--muted)}
+  .bcard-stats b{color:var(--text);font-family:ui-monospace,Consolas,monospace;font-weight:600}
+  .bcard-stats small{color:#7c8494;font-size:9.5px}
+  .sample-box{border-top:1px solid var(--line);background:#12151b}
+  .sample-loading,.notice{padding:16px 15px;font-size:12px;color:var(--muted);line-height:1.7}
+  .notice .nt{color:var(--amber);font-weight:600;margin-bottom:3px}
+  .notice .btn{margin-top:8px}
+  .samples-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{background:none;border:0;color:var(--muted);font:11.5px/1 inherit;padding:6px 11px;cursor:pointer;font-family:inherit}
+  .seg button:hover{color:var(--text)}
+  .seg button.active{background:rgba(76,141,255,.16);color:var(--accent);font-weight:600}
+  .seg button+button{border-left:1px solid var(--line)}
+  .samples-toolbar .grow{flex:1}
+  .pager{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .pager button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit}
+  .pager button:hover:not(:disabled){border-color:#3a455c}
+  .pager button:disabled{opacity:.4;cursor:not-allowed}
+  .samples-scroll{overflow-x:auto;padding:0 4px 4px}
+  table.samples{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}
+  table.samples th{font-size:10.5px;color:var(--muted);font-weight:500;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+  table.samples td{padding:7px 9px;border-bottom:1px solid rgba(38,43,53,.55);vertical-align:top}
+  table.samples tbody tr:last-child td{border-bottom:0}
+  table.samples tbody tr:hover{background:rgba(28,32,41,.7)}
+  table.samples td.idx{color:#6b7484;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;width:38px;text-align:right}
+  table.samples .qtext{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
+  table.samples .anscell{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  table.samples .choice{display:block;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;margin-top:1px}
+  .ok{color:var(--green);font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  table.samples td.correct{text-align:center;font-size:13px}
+  table.samples td.lat{text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#9aa3b3;white-space:nowrap}
+  .samples-foot{padding:8px 13px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  /* ---------- 弹窗 / tooltip ---------- */
+  .modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(6,8,12,.7);backdrop-filter:blur(3px);
+                  display:none;align-items:flex-start;justify-content:center;padding:7vh 18px 36px;overflow:auto}
+  .modal-backdrop.show{display:flex}
+  .modal{width:min(820px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--panel);
+         border:1px solid #2c3342;border-radius:14px;box-shadow:0 26px 80px rgba(0,0,0,.62);animation:pop .16s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.995)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2;border-radius:14px 14px 0 0}
+  .modal-head h3{margin:0;font-size:15px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal-head .x{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:28px;height:28px;
+                 cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+  .modal-head .x:hover{color:var(--text);border-color:#3a455c}
+  .modal-body{padding:16px 18px 20px;overflow:auto}
+  .modal-sub{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin:-2px 0 14px}
+  .kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px 14px;font-size:12.5px}
+  .kv .k{color:var(--muted)}
+  .kv .v{color:#d4dae6;word-break:break-word}
+  .kv .v code{color:var(--cyan);font-size:11px}
+  .modal h4{font-size:12px;color:var(--muted);font-weight:600;margin:20px 0 8px;letter-spacing:.3px}
+  .modal .desc{font-size:12.5px;line-height:1.75;color:#c3cad8;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:12px 0 0;white-space:pre-wrap}
+  .modal .mini-table{width:100%;border-collapse:collapse;font-size:12px}
+  .modal .mini-table th{font-size:10.5px;color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .modal .mini-table td{padding:6px 8px;border-bottom:1px solid rgba(38,43,53,.6)}
+  .modal .mini-table tr:last-child td{border-bottom:0}
+  .modal .logbox{height:220px;margin-top:8px}
+  .modal .tbl-wrap{background:transparent;border:0;padding:0}
+  .modal .tbl-wrap table.gen{font-size:12px}
+  .modal .tbl-wrap table.gen td:first-child,.modal .tbl-wrap table.gen th:first-child{padding-left:8px}
+  .tip{position:fixed;z-index:200;display:none;max-width:540px;background:#0b0d11;border:1px solid #33405a;border-radius:9px;
+       padding:9px 11px;font-size:12px;line-height:1.6;color:#d6dbe6;box-shadow:0 14px 40px rgba(0,0,0,.6);
+       white-space:pre-wrap;word-break:break-word;pointer-events:none}
+  .tip.show{display:block}
+
+  .foot{margin-top:30px;color:#5f6778;font-size:11px;text-align:center;line-height:1.7}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#2b3240;border-radius:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval" class="active">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+  <!-- ================= 视图 1：总览 ================= -->
+  <div id="viewOverview">
+    <header class="top">
+      <h1>评测 <span class="en">EVALUATION MATRIX</span></h1>
+      <span class="chip"><span class="dot" id="dotBackend"></span><span id="chipBackend">连接评测后端…</span></span>
+      <span class="chip"><span class="dot" id="dotModel"></span><span id="chipModel">探测模型端点…</span></span>
+      <span class="chip" id="chipLmEval">lm-eval —</span>
+      <span class="spacer"></span>
+      <button class="btn" data-action="refresh" id="refreshBtn">刷新</button>
+      <button class="btn primary" data-action="new-run" id="newRunBtn">＋ 发起新评测</button>
+    </header>
+
+    <p class="lead">
+      总览优先：<b>行 = 测试集，列 = 模型</b>，颜色表示与 SOTA 已知最高分的差距。
+      列头可点击进入<b>模型细节</b>，行头可点击查看<b>测试集说明</b>。评测由 <b>lm-evaluation-harness</b>（<code>local-completions</code>）
+      或内置 native runner 通过 HTTP 调用本地 vLLM，逐项与官方 model card 分数对比。
+      <span id="dataSourceBadge"></span>
+    </p>
+
+    <div class="sum-grid" id="sumGrid">
+      <div class="sum"><div class="k">已评测模型</div><div class="v skel" style="width:60%;height:26px"></div><div class="sub">加载中…</div></div>
+      <div class="sum g"><div class="k">已覆盖测试集</div><div class="v skel" style="width:70%;height:26px"></div><div class="sub">加载中…</div></div>
+      <div class="sum a"><div class="k">总 run 数</div><div class="v skel" style="width:40%;height:26px"></div><div class="sub">加载中…</div></div>
+      <div class="sum p"><div class="k">最近一次评测</div><div class="v skel" style="width:85%;height:26px"></div><div class="sub">加载中…</div></div>
+    </div>
+
+    <section>
+      <h2>分数对比矩阵 <span class="en">SCORE MATRIX</span>
+        <span class="hint">
+          <span class="link" data-action="refresh">刷新</span>
+          <span id="toggleAllRows" class="link" data-action="toggle-all"></span>
+        </span>
+      </h2>
+      <div class="matrix-legend">
+        <span class="lg"><i class="sw sota"></i>≥ SOTA</span>
+        <span class="lg"><i class="sw g5"></i>差距 &lt; 5</span>
+        <span class="lg"><i class="sw g10"></i>&lt; 10</span>
+        <span class="lg"><i class="sw gx"></i>≥ 10</span>
+        <span class="lg"><i class="sw na"></i>未评测</span>
+        <span class="lg" style="margin-left:auto">列头 → 模型细节 · 行头 → 测试集说明 · 悬停高亮行列</span>
+      </div>
+      <div class="tbl-wrap matrix-wrap" id="matrixWrap">
+        <div class="skeleton-wrap"><div class="skel-grid">
+          <div class="row"><div class="skel" style="width:120px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="row"><div class="skel" style="width:150px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="row"><div class="skel" style="width:130px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="row"><div class="skel" style="width:160px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+        </div></div>
+      </div>
+      <div class="matrix-foot" id="matrixFoot">正在加载数据…</div>
+    </section>
+
+    <!-- 发起新评测（默认收起） -->
+    <section id="newRunPanel" class="hidden">
+      <h2>发起新评测 <span class="en">NEW RUN</span>
+        <span class="hint"><span class="mini">同一时间只允许 1 个评测</span><span class="link" data-action="close-form">收起</span></span>
+      </h2>
+      <div class="layout">
+        <div>
+          <div class="cat-name" style="margin-bottom:8px">评测集 · <span id="selCount">0</span> 已选
+            <span class="link" id="selAll" style="margin-left:10px">全选</span>
+            <span class="link" id="selNone" style="margin-left:6px">清空</span>
+          </div>
+          <div id="tasksBox"><div class="empty">加载评测集…</div></div>
+        </div>
+        <aside>
+          <h2 style="margin-top:0">运行参数 <span class="en">PARAMS</span></h2>
+          <div class="panel sticky">
+            <div class="fld">
+              <label>模型端点 <span class="q" title="vLLM 的 OpenAI 兼容 base url">base url</span></label>
+              <select id="modelPreset"></select>
+              <input type="text" id="modelBase" style="margin-top:6px" spellcheck="false" value="http://127.0.0.1:8002/v1">
+              <div class="mini" id="ctxHint" style="margin-top:6px">探测上下文…</div>
+            </div>
+            <div class="row2">
+              <div class="fld"><label>limit <span class="q" title="题数上限，留空 = 全量">题数上限</span></label><input type="number" id="pLimit" min="1" placeholder="留空 = 全部"></div>
+              <div class="fld"><label>few-shot</label><input type="number" id="pFewshot" min="0" max="64" placeholder="任务默认"></div>
+            </div>
+            <div class="row2">
+              <div class="fld"><label>batch size <span class="q" title="映射为 lm-eval 的 num_concurrent（并发请求数）">并发</span></label><input type="number" id="pBatch" min="1" max="128" value="4"></div>
+              <div class="fld"><label>采样 / 生成长度</label><input type="text" id="pGen" spellcheck="false" value="temperature=0,max_gen_toks=512"></div>
+            </div>
+            <div class="fld"><label class="check"><input type="checkbox" id="pChat" checked><span>apply chat template <span class="sub">（chat 模型必开）</span></span></label></div>
+            <div class="row2">
+              <div class="fld"><label class="check" title="Qwen3.5 默认 thinking；小上下文必须关闭，否则 reasoning 截断"><input type="checkbox" id="pThinking"><span>thinking <span class="sub">（建议关）</span></span></label></div>
+              <div class="fld"><label>执行方式</label>
+                <select id="pRunner">
+                  <option value="auto">自动（推荐）</option>
+                  <option value="lm_eval_chat">lm-eval chat</option>
+                  <option value="native">native（内置）</option>
+                  <option value="lm_eval_completions">lm-eval completions</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn primary block" id="runBtn" disabled>▶ 开始评测</button>
+            <div class="runhint"><b>thinking=off</b> 时与官方 thinking 模式分不可直接等同（页面会标注）。结果写入 <code>wsl-setup/eval_runs/</code>。</div>
+            <div class="msg" id="runMsg"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 运行进度 -->
+    <section id="progWrap" class="hidden">
+      <h2>运行进度 <span class="en">PROGRESS</span><span class="hint"><span class="mini" id="progRunId"></span></span></h2>
+      <div class="panel">
+        <div class="progress-head">
+          <span class="st running" id="progStatus">RUNNING</span>
+          <span class="mini" id="progPhase">—</span>
+          <span class="spacer"></span>
+          <button class="btn danger" id="cancelBtn">取消</button>
+        </div>
+        <div class="bar" id="progBar"><i></i></div>
+        <div class="prog-meta">
+          <span>进度 <b id="progPct">0.0%</b></span>
+          <span>当前任务 <b id="progTask">—</b></span>
+          <span>已完成 <b id="progDone">—</b></span>
+          <span>已用时 <b id="progElapsed">0s</b></span>
+          <span>预计剩余 <b id="progEta">—</b></span>
+          <span>来源 <b id="progSource">—</b></span>
+        </div>
+        <div class="logbox" id="logBox">（等待输出…）</div>
+      </div>
+    </section>
+
+    <!-- 最近一次结果 -->
+    <section id="resultWrap" class="hidden">
+      <h2>本次运行结果 <span class="en">RESULTS</span><span class="hint" id="resultTitle"></span></h2>
+      <div id="resultBanner"></div>
+      <div class="tbl-wrap">
+        <table class="gen">
+          <thead><tr><th>任务</th><th>主指标</th><th class="num">分数</th><th class="num">官方参考</th><th class="num">差值</th><th class="num">用时</th><th class="num">样本数</th></tr></thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <div class="result-meta" id="resultMeta" style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:10px"></div>
+    </section>
+
+    <!-- 历史运行 -->
+    <section>
+      <h2>历史运行 <span class="en">RUN HISTORY</span>
+        <span class="hint"><span class="mini" id="histCount"></span><span class="link" data-action="refresh">刷新</span></span>
+      </h2>
+      <div class="tbl-wrap">
+        <table class="gen">
+          <thead><tr><th>时间</th><th>模型</th><th>状态</th><th>测试集</th><th>分数摘要</th><th class="num">限题</th><th class="num">耗时</th></tr></thead>
+          <tbody id="histBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="matrix-foot">点击任意一行查看该 run 的官方分对比与原始日志。</div>
+    </section>
+
+    <div class="foot">eval_server.py · :8010 · 页面 /study/eval · 数据优先来自 <code>/api/overview</code>，不可用时降级为 <code>/api/runs</code> 本地聚合</div>
+  </div>
+
+  <!-- ================= 视图 2：模型细节 ================= -->
+  <div id="viewModel" class="hidden">
+    <div class="crumb">
+      <a href="#/overview" data-action="back-overview">← 返回总览</a>
+      <span class="sep">/</span>
+      <span class="cur">模型细节</span>
+    </div>
+    <header class="model-hero" id="modelHero">
+      <div class="hero-main"><h1>加载中…</h1></div>
+    </header>
+    <div class="sum-grid detail-stats" id="modelStats"></div>
+    <section>
+      <h2>各测试集表现 <span class="en">BENCHMARK BREAKDOWN</span><span class="hint" id="modelBenchHint">点击卡片展开逐题样本</span></h2>
+      <div class="bench-grid" id="benchCards"><div class="empty">加载中…</div></div>
+    </section>
+    <div class="foot" style="text-align:left">逐题样本来自 <code>/api/runs/&lt;run_id&gt;/samples?task=&lt;task&gt;&amp;limit=200</code>；lm_eval runner 的历史 run 可能没有逐题记录。</div>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">详情</h3>
+      <button class="x" data-action="close-modal" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="assets/runtime.js"></script>
+<script>
+"use strict";
+/* ==========================================================================
+   0. 基础工具
+   ========================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const CAT_LABEL = {
+  "Knowledge & STEM": "知识与 STEM",
+  "Instruction Following": "指令遵循",
+  "Long Context": "长上下文",
+  "Reasoning & Coding": "推理与代码",
+  "General Agent": "通用 Agent",
+  "Multilingualism": "多语言",
+  "Classic": "经典补充"
+};
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function attr(s){ return esc(s); }
+function fmtInt(n){
+  if(n == null || n === "" || isNaN(Number(n))) return "—";
+  return Number(n).toLocaleString("en-US");
+}
+function fmtScore(v){
+  if(v == null || v === "" || isNaN(Number(v))) return "—";
+  return Number(v).toFixed(1) + "%";
+}
+function fmtDelta(d){
+  if(d == null || d === "" || isNaN(Number(d))) return "—";
+  const v = Number(d);
+  return (v > 0 ? "+" : "") + v.toFixed(1);
+}
+function deltaCls(d){
+  if(d == null || d === "" || isNaN(Number(d))) return "";
+  const a = Math.abs(Number(d));
+  return a <= 1 ? "delta-green" : (a <= 3 ? "delta-amber" : "delta-red");
+}
+function scoreCls(gap){
+  if(gap == null || isNaN(Number(gap))) return "";
+  const g = Number(gap);
+  if(g <= 0) return "green";
+  if(g < 5) return "amber";
+  if(g < 10) return "orange";
+  return "red";
+}
+function cellCls(gap){
+  if(gap == null || isNaN(Number(gap))) return "gap0";
+  const g = Number(gap);
+  if(g <= 0) return "gap0";
+  if(g < 5) return "gap5";
+  if(g < 10) return "gap10";
+  return "gapx";
+}
+function fmtDur(s){
+  if(s == null || s === "" || isNaN(Number(s))) return "—";
+  let v = Number(s);
+  if(v < 60) return v.toFixed(1) + "s";
+  const m = Math.floor(v / 60), r = Math.round(v % 60);
+  if(m < 60) return m + "m " + r + "s";
+  return Math.floor(m / 60) + "h " + (m % 60) + "m";
+}
+function pad2(n){ return String(n).padStart(2, "0"); }
+function fmtTime(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  if(isNaN(d)) return String(iso);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fmtFullTime(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  if(isNaN(d)) return String(iso);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+function timeAgo(iso){
+  if(!iso) return "—";
+  const t = new Date(iso).getTime();
+  if(isNaN(t)) return "—";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if(s < 60) return "刚刚";
+  if(s < 3600) return Math.floor(s / 60) + " 分钟前";
+  if(s < 86400) return Math.floor(s / 3600) + " 小时前";
+  return Math.floor(s / 86400) + " 天前";
+}
+function maxIso(list){
+  let best = null, bt = -Infinity;
+  for(const x of list){
+    if(!x) continue;
+    const t = new Date(x).getTime();
+    if(!isNaN(t) && t > bt){ bt = t; best = x; }
+  }
+  return best;
+}
+function prettyModel(name){
+  if(!name) return "—";
+  const SPC = {qwen:"Qwen", nemotron:"Nemotron", llama:"Llama", mistral:"Mistral", phi:"Phi", gemma:"Gemma",
+               bolt:"Bolt", mini:"Mini", max:"Max", instruct:"Instruct", chat:"Chat", e2b:"E2B", e4b:"E4B"};
+  return String(name).split(/[-_\s]+/).filter(Boolean).map(tok => {
+    if(/^\d+(\.\d+)?[bB]$/.test(tok)) return tok.toUpperCase();
+    if(/^[a-z]\d+[a-z]$/i.test(tok)) return tok.toUpperCase();
+    const sp = SPC[tok.toLowerCase()];
+    if(sp) return sp;
+    if(/^\d/.test(tok)) return tok;
+    return tok.charAt(0).toUpperCase() + tok.slice(1);
+  }).join("-");
+}
+function hasScore(model, task){
+  return !!(model && model.scores && model.scores[task] && model.scores[task].score != null);
+}
+function shortRunId(id){
+  if(!id) return "";
+  const s = String(id);
+  return s.length > 16 ? s.slice(0, 15) + "…" : s;
+}
+function rel(path){
+  const t = String(path || "");
+  return t.length > 54 ? t.slice(0, 26) + "…/" + t.slice(-22) : t;
+}
+function statusTag(st){
+  const map = {running:["running","RUNNING"], done:["done","DONE"], error:["error","ERROR"], cancelled:["cancelled","CANCELLED"]};
+  const m = map[st] || ["", String(st || "?").toUpperCase()];
+  return `<span class="st ${m[0]}">${esc(m[1])}</span>`;
+}
+function comparabilityTag(c){
+  if(c === "direct") return '<span class="tag tag-green">直接可比</span>';
+  if(c === "partial") return '<span class="tag tag-amber">部分可比</span>';
+  if(c === "extra") return '<span class="tag tag-muted">补充</span>';
+  return '<span class="tag tag-muted">—</span>';
+}
+
+/* ==========================================================================
+   1. 全局状态
+   ========================================================================== */
+const state = {
+  api: null,               // API 前缀（同源时为空串）
+  tasksData: null,
+  presets: [],
+  overview: null,
+  source: "loading",       // overview | fallback | down
+  runs: [],
+  runCache: new Map(),
+  endpoints: new Map(),
+  samplesCache: new Map(),
+  selected: new Set(),
+  showAllBench: false,
+  currentRunId: null,
+  pollTimer: null,
+  elapsedTimer: null,
+  startedAt: null,
+  loading: null,
+  modelMaxLen: null,
+  healthApplied: false,
+  modelName: null,
+  modalKind: null,
+  tipEl: null
+};
+
+/* ==========================================================================
+   2. API 访问（网关同源 /api/* → :8010；也兼容直连 :8010）
+   ========================================================================== */
+async function discoverApi(){
+  const qp = new URLSearchParams(location.search);
+  const explicit = qp.get("api") || window.EVAL_API_BASE || "";
+  const cands = [];
+  if(explicit) cands.push(explicit);
+  cands.push("", "http://127.0.0.1:8010", "http://localhost:8010");
+  const seen = new Set();
+  for(let c of cands){
+    c = String(c).replace(/\/+$/, "");
+    if(seen.has(c)) continue;
+    seen.add(c);
+    try{
+      const r = await fetch(c + "/api/tasks", {cache:"no-store"});
+      if(!r.ok) continue;
+      const j = await r.json().catch(() => null);
+      if(j && Array.isArray(j.tasks)){ state.api = c; return j; }
+    }catch(e){ /* 尝试下一个候选 */ }
+  }
+  throw new Error("无法连接评测后端 :8010");
+}
+async function apiGet(path){
+  try{
+    const r = await fetch(state.api + path, {cache:"no-store"});
+    let j = null;
+    try{ j = await r.json(); }catch(e){ j = null; }
+    return {ok:r.ok, status:r.status, j:j || {}};
+  }catch(e){
+    return {ok:false, status:0, j:{}, error:e};
+  }
+}
+async function apiPost(path, body){
+  try{
+    const r = await fetch(state.api + path, {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body || {})
+    });
+    let j = null;
+    try{ j = await r.json(); }catch(e){ j = null; }
+    return {ok:r.ok, status:r.status, j:j || {}};
+  }catch(e){
+    return {ok:false, status:0, j:{}, error:e};
+  }
+}
+async function apiText(path){
+  try{
+    const r = await fetch(state.api + path, {cache:"no-store"});
+    if(!r.ok) return "";
+    return await r.text();
+  }catch(e){ return ""; }
+}
+async function fetchRunDetail(id, tail){
+  const key = id + "|" + (tail || 0);
+  if(state.runCache.has(key)) return state.runCache.get(key);
+  const p = "/api/runs/" + encodeURIComponent(id) + (tail ? "?tail=" + tail : "?tail=0");
+  const r = await apiGet(p);
+  if(!r.ok) return null;
+  state.runCache.set(key, r.j);
+  return r.j;
+}
+
+/* ==========================================================================
+   3. 头部状态 / 模型预设
+   ========================================================================== */
+function setDot(sel, cls){
+  const el = $(sel);
+  if(!el) return;
+  el.className = "dot" + (cls ? " " + cls : "");
+}
+async function refreshHealth(){
+  try{
+    const [h, m] = await Promise.all([apiGet("/api/health"), apiGet("/api/models")]);
+    const hj = h.j || {};
+    setDot("#dotBackend", h.ok ? "on" : "bad");
+    $("#chipBackend").textContent = h.ok ? "评测后端 :8010 在线" : "评测后端离线";
+    const lm = hj.lm_eval || {};
+    $("#chipLmEval").textContent = "lm-eval " + (lm.version || "?") + (lm.available ? "" : "（不可用）");
+    state.presets = (m.j && Array.isArray(m.j.models)) ? m.j.models : [];
+    renderPresets(state.presets);
+    const okModel = state.presets.find(p => p && p.ok);
+    if(okModel){
+      setDot("#dotModel", okModel.model_name && /qwen/i.test(okModel.model_name) ? "on" : "warn");
+      const qwen = state.presets.find(p => /qwen/i.test(p.model_name || ""));
+      const target = qwen || okModel;
+      state.modelMaxLen = target.max_model_len || null;
+      const ctx = state.modelMaxLen ? " · ctx " + state.modelMaxLen : "";
+      $("#chipModel").textContent = "模型 " + (target.model_name || "?") + " · " + String(target.base_url || "").replace(/^https?:\/\//, "") + ctx;
+      $("#ctxHint").textContent = state.modelMaxLen
+        ? `max_model_len = ${state.modelMaxLen} · 建议 0-shot + max_gen_toks ≤ ${Math.max(64, Math.floor(state.modelMaxLen * 0.25))}`
+        : "上下文长度未知";
+      if(state.modelMaxLen && state.modelMaxLen <= 4096 && !state.healthApplied){
+        state.healthApplied = true;
+        $("#pThinking").checked = false;
+        $("#pFewshot").value = 0;
+        $("#pGen").value = "temperature=0,max_gen_toks=" + Math.max(64, Math.floor(state.modelMaxLen * 0.25));
+      }
+    }else{
+      setDot("#dotModel", "bad");
+      $("#chipModel").textContent = "模型端点均不可用（:8002 未部署？）";
+      $("#ctxHint").textContent = "模型端点不可用，无法读取 max_model_len";
+    }
+    const active = hj.active;
+    if(active && active.id && state.currentRunId == null){
+      state.currentRunId = active.id;
+      $("#progWrap").classList.remove("hidden");
+      startPolling();
+      startElapsedTicker();
+    }
+  }catch(e){
+    setDot("#dotBackend", "bad");
+    $("#chipBackend").textContent = "评测后端离线";
+    setDot("#dotModel", "bad");
+    $("#chipModel").textContent = "无法探测";
+  }
+}
+function renderPresets(presets){
+  const sel = $("#modelPreset");
+  if(!sel) return;
+  const seen = new Set();
+  const uniq = [];
+  for(const p of presets){
+    if(!p || !p.base_url || seen.has(p.base_url)) continue;
+    seen.add(p.base_url);
+    uniq.push(p);
+  }
+  const cur = sel.value;
+  if(!uniq.length){
+    sel.innerHTML = '<option value="">（无预设，请手填 base url）</option>';
+    return;
+  }
+  sel.innerHTML = uniq.map(p => {
+    const dot = p.ok ? (p.model_name && /qwen/i.test(p.model_name) ? "●" : "◐") : "○";
+    const nm = p.model_name ? p.model_name : (p.ok ? "?" : "离线");
+    return `<option value="${attr(p.base_url)}">${dot} ${esc(p.name || p.base_url)} — ${esc(nm)}</option>`;
+  }).join("");
+  let chosen = (cur && uniq.some(p => p.base_url === cur)) ? cur : "";
+  if(!chosen){
+    const healthy = uniq.find(p => p.ok);
+    chosen = (healthy && healthy.base_url) || uniq[0].base_url;
+  }
+  sel.value = chosen;
+  $("#modelBase").value = chosen;
+  sel.onchange = () => { $("#modelBase").value = sel.value; };
+}
+
+/* ==========================================================================
+   4. 评测集选择 / 表单
+   ========================================================================== */
+function taskCard(t){
+  const off = t.official_score == null
+    ? '<span class="off">官方 <span class="muted">未列</span></span>'
+    : `<span class="off">官方 <b>${fmtScore(t.official_score)}</b></span>`;
+  const checked = state.selected.has(t.id) ? "checked" : "";
+  const hint = t.chat_compatible ? "chat✓" : (t.native_supported ? "native✓" : "loglik");
+  return `<label class="card ${checked ? "sel" : ""}" title="${attr((t.desc || "") + (t.runner_hint ? "\n运行方式: " + t.runner_hint : ""))}">
+    <input type="checkbox" value="${attr(t.id)}" ${checked}>
+    <div class="card-top">
+      <span class="card-name">${esc(t.name)}</span>
+      ${comparabilityTag(t.comparability)}
+    </div>
+    <div class="card-sub">${esc(t.id)}</div>
+    <div class="card-meta">
+      <span>题量 ${t.size_approx ? "≈" : ""}${fmtInt(t.size)}</span>
+      <span>默认 ${t.fewshot}-shot</span>
+      <span class="tag tag-muted" style="margin-left:0">${hint}</span>
+      ${off}
+    </div>
+    <div class="card-desc">${esc(t.desc || "")}</div>
+  </label>`;
+}
+function renderTasks(){
+  const box = $("#tasksBox");
+  if(!box) return;
+  const tasks = (state.tasksData && state.tasksData.tasks) || [];
+  if(!tasks.length){ box.innerHTML = '<div class="empty">没有可用任务</div>'; return; }
+  const order = [], groups = new Map();
+  for(const t of tasks){
+    const c = t.category || "其他";
+    if(!groups.has(c)){ groups.set(c, []); order.push(c); }
+    groups.get(c).push(t);
+  }
+  box.innerHTML = order.map(cat => `
+    <div class="cat-row">
+      <div class="cat-name">${esc(CAT_LABEL[cat] || cat)} <span style="opacity:.55">${esc(cat)}</span></div>
+      <div class="cards">${groups.get(cat).map(taskCard).join("")}</div>
+    </div>`).join("");
+  $$("#tasksBox .card input").forEach(inp => {
+    inp.addEventListener("change", () => {
+      if(inp.checked) state.selected.add(inp.value); else state.selected.delete(inp.value);
+      inp.closest(".card").classList.toggle("sel", inp.checked);
+      onSelectionChange();
+    });
+  });
+}
+function syncCards(){
+  $$("#tasksBox .card").forEach(card => {
+    const inp = card.querySelector("input");
+    if(!inp) return;
+    inp.checked = state.selected.has(inp.value);
+    card.classList.toggle("sel", inp.checked);
+  });
+}
+function onSelectionChange(){
+  const n = state.selected.size;
+  $("#selCount").textContent = n;
+  const ids = Array.from(state.selected);
+  const byId = new Map(((state.tasksData && state.tasksData.tasks) || []).map(t => [t.id, t]));
+  if(ids.length === 1){
+    const t = byId.get(ids[0]);
+    if(t) $("#pFewshot").value = t.fewshot;
+  }else if(ids.length > 1){
+    const vals = ids.map(id => (byId.get(id) || {}).fewshot);
+    if(vals.length && vals.every(v => v === vals[0])) $("#pFewshot").value = vals[0];
+  }
+  if($("#pChat").checked && state.modelMaxLen && state.modelMaxLen <= 4096) $("#pFewshot").value = 0;
+  const btn = $("#runBtn");
+  if(btn) btn.disabled = n === 0 || btn.dataset.busy === "1";
+}
+function toggleForm(open){
+  const panel = $("#newRunPanel");
+  if(!panel) return;
+  const show = (open === undefined) ? panel.classList.contains("hidden") : !!open;
+  panel.classList.toggle("hidden", !show);
+  $("#newRunBtn").textContent = show ? "收起新评测" : "＋ 发起新评测";
+  if(show){
+    if(!$("#tasksBox").dataset.ready && state.tasksData){
+      renderTasks(); $("#tasksBox").dataset.ready = "1";
+    }
+    setTimeout(() => panel.scrollIntoView({behavior:"smooth", block:"start"}), 30);
+  }
+}
+function showMsg(text, kind){
+  const el = $("#runMsg");
+  if(!el) return;
+  el.textContent = text || "";
+  el.className = "msg" + (text ? " show " + (kind || "") : "");
+}
+function buildBody(){
+  const limitRaw = $("#pLimit").value.trim();
+  const fewRaw = $("#pFewshot").value.trim();
+  return {
+    task: Array.from(state.selected),
+    limit: limitRaw === "" ? null : Number(limitRaw),
+    num_fewshot: fewRaw === "" ? null : Number(fewRaw),
+    batch_size: Number($("#pBatch").value || 4),
+    model_base: $("#modelBase").value.trim(),
+    apply_chat_template: $("#pChat").checked,
+    thinking: $("#pThinking").checked,
+    runner: $("#pRunner").value || "auto",
+    gen_kwargs: $("#pGen").value.trim()
+  };
+}
+async function startRun(){
+  if(state.selected.size === 0) return;
+  showMsg("");
+  const btn = $("#runBtn");
+  btn.dataset.busy = "1";
+  btn.disabled = true;
+  const body = buildBody();
+  const res = await apiPost("/api/runs", body);
+  if(!res.ok){
+    showMsg((res.status === 409 ? "⚠ " : "✗ ") + ((res.j && res.j.detail) || ("HTTP " + res.status) || "请求失败"), "err");
+    btn.dataset.busy = "0";
+    onSelectionChange();
+    return;
+  }
+  state.currentRunId = res.j.id;
+  state.startedAt = res.j.started_at ? new Date(res.j.started_at).getTime() : Date.now();
+  const warns = (res.j.params && res.j.params.warnings) || [];
+  showMsg(warns.length ? "⚠ " + warns.join("；") : "", warns.length ? "warn" : "");
+  $("#progWrap").classList.remove("hidden");
+  $("#resultWrap").classList.add("hidden");
+  $("#progRunId").textContent = res.j.id;
+  $("#progStatus").className = "st running";
+  $("#progStatus").textContent = "RUNNING";
+  $("#progBar").className = "bar";
+  $("#progBar").firstElementChild.style.width = "0%";
+  $("#logBox").textContent = "（已启动，等待输出…）";
+  $("#cancelBtn").disabled = false;
+  startPolling();
+  startElapsedTicker();
+  setTimeout(() => $("#progWrap").scrollIntoView({behavior:"smooth", block:"start"}), 50);
+}
+function startElapsedTicker(){
+  clearInterval(state.elapsedTimer);
+  state.elapsedTimer = setInterval(() => {
+    if(!state.startedAt) return;
+    if($("#progStatus").textContent === "RUNNING") $("#progElapsed").textContent = fmtDur((Date.now() - state.startedAt) / 1000);
+  }, 1000);
+}
+function startPolling(){
+  clearTimeout(state.pollTimer);
+  const tick = async () => {
+    if(!state.currentRunId) return;
+    const r = await apiGet("/api/runs/" + encodeURIComponent(state.currentRunId) + "?tail=250");
+    if(r.ok){
+      renderRun(r.j);
+      if(r.j.status === "running"){
+        state.pollTimer = setTimeout(tick, 1500);
+        return;
+      }
+      clearInterval(state.elapsedTimer);
+      $("#cancelBtn").disabled = true;
+      const btn = $("#runBtn");
+      btn.dataset.busy = "0";
+      onSelectionChange();
+      state.runCache.clear();
+      loadAll(true).catch(() => {});
+    }else{
+      state.pollTimer = setTimeout(tick, 2500);
+    }
+  };
+  state.pollTimer = setTimeout(tick, 300);
+}
+function renderRun(j){
+  $("#progWrap").classList.remove("hidden");
+  $("#progRunId").textContent = j.id + " · " + fmtFullTime(j.created_at);
+  const st = j.status || "running";
+  const stTag = $("#progStatus");
+  stTag.className = "st " + st;
+  stTag.textContent = st.toUpperCase();
+  const bar = $("#progBar");
+  bar.className = "bar" + (st === "done" ? " done" : (st === "error" ? " err" : ""));
+  const pr = j.progress || {};
+  const pct = Math.max(0, Math.min(100, Number(pr.percent != null ? pr.percent : (st === "done" ? 100 : 0))));
+  bar.firstElementChild.style.width = pct + "%";
+  $("#progPct").textContent = pct.toFixed(1) + "%";
+  $("#progPhase").textContent = st === "running" ? "phase " + (pr.phase || "—") : "";
+  $("#progTask").textContent = pr.current_task || ((j.params && j.params.task) ? j.params.task.join(", ") : "—");
+  $("#progDone").textContent = (pr.done != null && pr.total != null) ? (pr.done + " / " + pr.total) : "—";
+  $("#progElapsed").textContent = j.duration_s != null ? fmtDur(j.duration_s) : (pr.elapsed_seconds != null ? fmtDur(pr.elapsed_seconds) : "—");
+  $("#progEta").textContent = pr.eta_seconds != null ? fmtDur(pr.eta_seconds) : "—";
+  $("#progSource").textContent = pr.source || "—";
+  $("#cancelBtn").disabled = st !== "running";
+  if(Array.isArray(j.tail) && j.tail.length){
+    const box = $("#logBox");
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.textContent = j.tail.join("\n");
+    if(atBottom || st === "running") box.scrollTop = box.scrollHeight;
+  }
+  if(st !== "running"){
+    renderResult(j);
+    if(st === "error" && j.error) showMsg("✗ 运行失败：" + String(j.error).split("\n")[0], "err");
+    if(st === "cancelled") showMsg("已取消", "");
+    if(st === "done") showMsg("✓ 运行完成，总览已刷新", "ok");
+  }
+}
+function renderResult(j){
+  const rows = j.comparison || [];
+  const body = $("#resultBody");
+  if(!rows.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">没有可展示的结果（可能解析失败，见日志）</td></tr>';
+  }else{
+    body.innerHTML = rows.map(r => {
+      const off = r.official_score == null ? '<span class="muted">—</span>' : fmtScore(r.official_score);
+      const d = (r.official_score == null || r.score == null) ? '<span class="muted">—</span>'
+        : `<span class="${deltaCls(r.delta)}">${fmtDelta(r.delta)}</span>`;
+      return `<tr>
+        <td>${esc(r.name || r.task)}<div class="card-sub">${esc(r.task)}</div></td>
+        <td class="muted">${esc((r.metric || "—") + (r.metric_filter && r.metric_filter !== "none" ? "[" + r.metric_filter + "]" : ""))}</td>
+        <td class="num">${r.score == null ? '<span class="muted">—</span>' : fmtScore(r.score)}</td>
+        <td class="num">${off}</td>
+        <td class="num">${d}</td>
+        <td class="num">${fmtDur(j.duration_s)}</td>
+        <td class="num">${fmtInt(r.samples)}</td>
+      </tr>`;
+    }).join("");
+  }
+  const p = j.params || {};
+  const m = j.model || {};
+  const sampleSum = rows.reduce((a, r) => a + (Number(r.samples) || 0), 0);
+  let banner = "";
+  if(sampleSum > 0 && sampleSum < 100){
+    banner = `<div class="msg show warn" style="margin:0 0 10px">⚠ 本次仅 <b>${sampleSum}</b> 个样本（limit 冒烟），单题 ±12.5% 波动，差值不具统计意义。</div>`;
+  }else if(rows.some(r => r.official_score != null) && !p.thinking){
+    banner = `<div class="msg show warn" style="margin:0 0 10px">⚠ 本次运行 <b>thinking=off</b>；官方分大概率是 thinking 模式，分数系统性偏低属预期，差值颜色仅表示相对官方分的位置。</div>`;
+  }
+  $("#resultTitle").textContent = (j.status || "") + " · " + fmtFullTime(j.created_at);
+  $("#resultBanner").innerHTML = banner;
+  $("#resultMeta").innerHTML = [
+    `id <code>${esc(j.id)}</code>`,
+    `模型 <code>${esc(m.model_name || "?")}</code>`,
+    `端点 <code>${esc(m.base_url || "?")}</code>`,
+    `runner <code>${esc(p.runner || "?")}</code>`,
+    `thinking <code style="color:${p.thinking ? "var(--amber)" : "var(--green)"}">${p.thinking ? "on" : "off"}</code>`,
+    `few-shot <code>${p.num_fewshot == null ? "任务默认" : p.num_fewshot}</code>`,
+    `limit <code>${p.limit == null ? "全部" : p.limit}</code>`,
+    `chat <code>${p.apply_chat_template ? "on" : "off"}</code>`,
+    `用时 <code>${fmtDur(j.duration_s)}</code>`,
+    `样本 <code>${fmtInt(sampleSum || null)}</code>`
+  ].join(" · ");
+  $("#resultWrap").classList.remove("hidden");
+}
+
+/* ==========================================================================
+   5. 总览数据：/api/overview 优先，失败时用 /api/runs 本地聚合
+   ========================================================================== */
+function num(v){
+  if(v == null || v === "" || isNaN(Number(v))) return null;
+  return Number(v);
+}
+function fmtStamp(v){
+  const n = num(v);
+  if(n == null) return "—";
+  return fmtFullTime(n > 1e12 ? n : n * 1000);
+}
+function normalizeScores(raw){
+  const out = {};
+  if(!raw || typeof raw !== "object") return out;
+  for(const key of Object.keys(raw)){
+    const v = raw[key];
+    let s = null;
+    if(v == null) continue;
+    if(typeof v === "number" || typeof v === "string"){
+      s = {score:num(v), samples:null, official:null, officialSource:"", delta:null, runId:"", durationS:null};
+    }else if(typeof v === "object"){
+      s = {
+        score: num(v.score != null ? v.score : (v.acc != null ? v.acc : v.value)),
+        samples: num(v.samples),
+        official: num(v.official != null ? v.official : v.official_score),
+        officialSource: String(v.official_source || v.officialSource || ""),
+        delta: num(v.delta),
+        runId: String(v.run_id || v.runId || ""),
+        durationS: num(v.duration_s != null ? v.duration_s : v.duration)
+      };
+    }
+    if(!s || s.score == null) continue;
+    if(s.delta == null && s.official != null) s.delta = Math.round((s.score - s.official) * 10) / 10;
+    out[key] = s;
+  }
+  return out;
+}
+function normalizeOverview(j){
+  const models = (Array.isArray(j.models) ? j.models : []).map(m => {
+    const name = m.name || m.id || m.model_name || m.display;
+    return {
+      name: name,
+      display: m.display || m.display_name || prettyModel(name),
+      lastRunAt: m.last_run_at || m.lastRunAt || m.last_run || null,
+      runCount: num(m.run_count != null ? m.run_count : m.runCount) || 0,
+      endpoint: m.base_url || m.endpoint || "",
+      scores: normalizeScores(m.scores)
+    };
+  }).filter(m => m.name);
+  const benchmarks = (Array.isArray(j.benchmarks) ? j.benchmarks : []).map(b => {
+    const task = b.task || b.id || b.name;
+    let sota = null;
+    if(b.sota && typeof b.sota === "object" && num(b.sota.score) != null){
+      sota = {model: b.sota.model || b.sota.source || "", score: num(b.sota.score), source: b.sota.source || ""};
+    }else if(typeof b.sota === "number"){
+      sota = {model: "", score: num(b.sota), source: ""};
+    }
+    return {
+      task: task, name: b.name || task, category: b.category || "",
+      desc: b.description || b.desc || "", metric: b.metric || "",
+      size: num(b.size), fewshot: num(b.fewshot),
+      sota: sota, officialQwen9b: num(b.official_qwen9b)
+    };
+  }).filter(b => b.task);
+  return {generatedAt: num(j.generated_at), models: models, benchmarks: benchmarks, source: "overview"};
+}
+function mkBenchFromTask(t){
+  return {
+    task: t.id, name: t.name || t.id, category: t.category || "",
+    desc: t.desc || t.description || "", metric: t.metric || "",
+    size: num(t.size), fewshot: num(t.fewshot),
+    sota: null, officialQwen9b: num(t.official_score)
+  };
+}
+function finalizeOverview(ov){
+  const tasks = (state.tasksData && state.tasksData.tasks) || [];
+  const tById = new Map(tasks.map(t => [t.id, t]));
+  for(const b of ov.benchmarks){
+    const t = tById.get(b.task) || tasks.find(x => x.name === b.name);
+    if(t){
+      b.name = b.name || t.name;
+      b.category = b.category || t.category || "";
+      b.desc = b.desc || t.desc || t.description || "";
+      b.metric = b.metric || t.metric || "";
+      if(b.size == null) b.size = num(t.size);
+      if(b.fewshot == null) b.fewshot = num(t.fewshot);
+      if(b.officialQwen9b == null) b.officialQwen9b = num(t.official_score);
+    }
+    if(!b.name) b.name = b.task;
+  }
+  const known = new Set(ov.benchmarks.map(b => b.task));
+  for(const t of tasks){
+    if(known.has(t.id)) continue;
+    ov.benchmarks.push(mkBenchFromTask(t));
+    known.add(t.id);
+  }
+  // SOTA 缺失时用「已知最高分」兜底：先看本机各模型，再看 Qwen3.5-9B 官方分
+  for(const b of ov.benchmarks){
+    if(b.sota && b.sota.score != null) continue;
+    let best = null;
+    for(const m of ov.models){
+      const s = m.scores[b.task];
+      if(s && s.score != null && (!best || s.score > best.score)){
+        best = {model: m.display, score: s.score, source: m.display + " 本地最新 run"};
+      }
+    }
+    if(b.officialQwen9b != null && (!best || b.officialQwen9b > best.score)){
+      best = {model: "Qwen3.5-9B（官方）", score: b.officialQwen9b, source: "Qwen3.5-9B model card 官方分"};
+    }
+    b.sota = best;
+  }
+  ov.models.sort((a, b) => {
+    const ca = ov.benchmarks.filter(x => hasScore(a, x.task)).length;
+    const cb = ov.benchmarks.filter(x => hasScore(b, x.task)).length;
+    if(cb !== ca) return cb - ca;
+    return String(a.display).localeCompare(String(b.display));
+  });
+  return ov;
+}
+async function buildFallbackOverview(){
+  const runs = state.runs.slice();
+  const details = await Promise.all(runs.map(async r => {
+    const d = await fetchRunDetail(r.id);
+    return {rec:r, d:d};
+  }));
+  const mm = new Map();
+  for(const item of details){
+    const d = item.d, rec = item.rec;
+    if(!d) continue;
+    const mname = (d.model && d.model.model_name) || rec.model_name;
+    if(!mname) continue;
+    let m = mm.get(mname);
+    if(!m){
+      m = {name:mname, display:prettyModel(mname), lastRunAt:null, runCount:0, endpoint:"", scores:{}};
+      mm.set(mname, m);
+    }
+    m.runCount++;
+    const created = d.created_at || rec.created_at;
+    if(created && (!m.lastRunAt || new Date(created).getTime() > new Date(m.lastRunAt).getTime())) m.lastRunAt = created;
+    const base = (d.model && d.model.base_url) || rec.model_base || "";
+    if(base && !m.endpoint) m.endpoint = base;
+    if(d.status !== "done") continue;
+    // runs 列表按时间倒序，同一个 (model, task) 首次出现的即最新
+    for(const row of (d.comparison || [])){
+      if(!row.task || row.score == null) continue;
+      if(m.scores[row.task]) continue;
+      m.scores[row.task] = {
+        score: num(row.score), samples: num(row.samples),
+        official: num(row.official_score),
+        officialSource: row.official_source || "",
+        delta: num(row.delta),
+        runId: String(d.id || rec.id || ""),
+        durationS: num(d.duration_s != null ? d.duration_s : rec.duration_s)
+      };
+    }
+  }
+  const models = Array.from(mm.values());
+  const benchmarks = ((state.tasksData && state.tasksData.tasks) || []).map(mkBenchFromTask);
+  return {generatedAt: Date.now() / 1000, models: models, benchmarks: benchmarks, source: "fallback"};
+}
+async function loadAll(force){
+  if(state.loading) return state.loading;
+  state.loading = (async () => {
+    let tasksData = null;
+    try{ tasksData = await discoverApi(); }
+    catch(e){ state.api = null; state.tasksData = null; state.source = "down"; renderDown(e); return; }
+    state.tasksData = tasksData;
+    const tasksBox = $("#tasksBox");
+    if(tasksBox && tasksBox.dataset.ready !== "1"){ renderTasks(); tasksBox.dataset.ready = "1"; }
+    await refreshHealth();
+    if(force){ state.runCache.clear(); state.samplesCache.clear(); }
+    let runs = [];
+    const rr = await apiGet("/api/runs");
+    if(rr.ok && Array.isArray(rr.j.runs)) runs = rr.j.runs;
+    state.runs = runs;
+    if(!state.preselectDone && runs.length){
+      state.preselectDone = true;
+      const latest = runs.find(r => r.status === "done");
+      if(latest && Array.isArray(latest.tasks)){
+        const ids = new Set((state.tasksData.tasks || []).map(t => t.id));
+        const valid = latest.tasks.filter(t => ids.has(t));
+        if(valid.length){ state.selected = new Set(valid); syncCards(); onSelectionChange(); }
+      }
+    }
+    let ov = null;
+    const forceFallback = new URLSearchParams(location.search).get("fallback") === "1";
+    if(!forceFallback){
+      const r = await apiGet("/api/overview");
+      if(r.ok && r.j && (Array.isArray(r.j.models) || Array.isArray(r.j.benchmarks))){
+        const n = normalizeOverview(r.j);
+        if(n.models.length || (runs.length === 0 && n.benchmarks.length)) ov = n;
+      }
+    }
+    if(ov){
+      state.source = "overview";
+    }else{
+      ov = await buildFallbackOverview();
+      state.source = "fallback";
+    }
+    state.overview = finalizeOverview(ov);
+    renderAll();
+  })().catch(e => {
+    console.error("[eval] load failed:", e);
+    state.source = "down";
+    renderDown(e);
+  }).finally(() => { state.loading = null; });
+  return state.loading;
+}
+function renderAll(){
+  renderSourceBadge();
+  renderSummary();
+  renderMatrix();
+  renderHistory();
+  route();
+}
+function renderSourceBadge(){
+  const el = $("#dataSourceBadge");
+  if(!el) return;
+  if(state.source === "overview"){
+    el.innerHTML = '<span class="badge live">● /api/overview 实时汇总</span>';
+  }else if(state.source === "fallback"){
+    el.innerHTML = '<span class="badge fallback">◐ /api/overview 不可用 · 已用 /api/runs 本地聚合（降级）</span>';
+  }else if(state.source === "down"){
+    el.innerHTML = '<span class="badge fallback" style="color:var(--red);border-color:rgba(255,107,107,.4)">✕ 评测后端离线</span>';
+  }else{
+    el.innerHTML = '<span class="badge">载入中…</span>';
+  }
+}
+function sumCard(el, valueHtml, sub){
+  if(!el) return;
+  const v = el.querySelector(".v");
+  if(!v) return;
+  v.classList.remove("skel");
+  v.style.width = "";
+  v.innerHTML = valueHtml;
+  const s = el.querySelector(".sub");
+  if(s) s.textContent = sub || "";
+}
+function renderSummary(){
+  const ov = state.overview || {models:[], benchmarks:[]};
+  const els = $$("#sumGrid .sum");
+  if(els.length !== 4) return;
+  const tasksTotal = ((state.tasksData && state.tasksData.tasks) || []).length || ov.benchmarks.length;
+  const covered = ov.benchmarks.filter(b => ov.models.some(m => hasScore(m, b.task)));
+  const runCount = state.runs.length || ov.models.reduce((a, m) => a + (m.runCount || 0), 0);
+  const doneCount = state.runs.filter(r => r.status === "done").length;
+  const doneRuns = state.runs.filter(r => r.status === "done");
+  let latest = maxIso(doneRuns.map(r => r.created_at));
+  if(!latest) latest = maxIso(ov.models.map(m => m.lastRunAt));
+  sumCard(els[0], `${ov.models.length}<small> 个</small>`, ov.models.length ? "来自历史评测数据 · 点列头看细节" : "尚无评测过的模型");
+  sumCard(els[1], `${covered.length}<small> / ${tasksTotal}</small>`, "已有至少一个模型结果的测试集");
+  sumCard(els[2], `${fmtInt(runCount)}<small> 次</small>`, `其中完成 ${fmtInt(doneCount)} 次（含失败/取消）`);
+  els[3].querySelector(".v").style.fontSize = "15.5px";
+  els[3].querySelector(".v").style.fontFamily = "ui-monospace,Consolas,monospace";
+  sumCard(els[3], latest ? esc(fmtTime(latest)) : "—", latest ? timeAgo(latest) + " · 最新一次完成评测" : "还没有完成过评测");
+}
+function emptyGuideHtml(mode){
+  if(mode === "down"){
+    return `<div class="empty-guide">
+      <div class="eg-icon">⚠</div>
+      <h3>评测后端离线</h3>
+      <p>无法连接 <code>:8010</code> 评测后端（页面会持续重试，恢复后刷新即可）。<br>
+      如需手动启动：<code>nohup /opt/venv/bin/python eval_server.py &gt; eval_server.log 2&gt;&amp;1 &amp;</code></p>
+      <button class="btn primary" data-action="refresh">重试连接</button>
+    </div>`;
+  }
+  if(mode === "no-result"){
+    return `<div class="empty-guide">
+      <div class="eg-icon">⏳</div>
+      <h3>暂无已完成的评测结果</h3>
+      <p>已有模型运行记录，但还没有可用的分数；跑完一次评测后矩阵会自动生成。</p>
+      <button class="btn primary" data-action="new-run">＋ 发起新评测</button>
+    </div>`;
+  }
+  return `<div class="empty-guide">
+    <div class="eg-icon">📊</div>
+    <h3>还没有评测数据</h3>
+    <p>跑一次评测后，这里会自动生成「测试集 × 模型」对比矩阵：<br>
+       颜色 = 与 SOTA 已知最高分的差距，列头进模型细节，行头看测试集说明。</p>
+    <button class="btn primary" data-action="new-run">＋ 发起新评测</button>
+  </div>`;
+}
+function matrixSkeleton(){
+  return `<div class="skeleton-wrap"><div class="skel-grid">
+    <div class="row"><div class="skel" style="width:130px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="row"><div class="skel" style="width:150px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="row"><div class="skel" style="width:120px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </div></div>`;
+}
+function renderMatrix(){
+  const wrap = $("#matrixWrap"), foot = $("#matrixFoot"), toggle = $("#toggleAllRows");
+  if(!wrap) return;
+  hideTip();
+  if(state.source === "down"){
+    wrap.innerHTML = emptyGuideHtml("down");
+    if(foot) foot.textContent = "数据不可用：/api/runs 与 /api/overview 均无法访问。";
+    if(toggle) toggle.textContent = "";
+    return;
+  }
+  const ov = state.overview;
+  if(!ov){ wrap.innerHTML = matrixSkeleton(); return; }
+  const models = ov.models || [];
+  const covered = [], rest = [];
+  for(const b of (ov.benchmarks || [])) (models.some(m => hasScore(m, b.task)) ? covered : rest).push(b);
+  if(toggle){
+    toggle.textContent = rest.length
+      ? (state.showAllBench ? `收起无结果测试集（${rest.length}）` : `显示全部测试集（+${rest.length}）`)
+      : "";
+  }
+  if(!models.length || !covered.length){
+    wrap.innerHTML = emptyGuideHtml(models.length ? "no-result" : "empty");
+    if(foot){
+      foot.textContent = models.length
+        ? "已有模型记录，但还没有任何已完成的评测结果；跑一次评测后矩阵会自动出现。"
+        : "暂无任何 run。发起一次评测即可生成矩阵。";
+    }
+    return;
+  }
+  const rows = state.showAllBench ? covered.concat(rest) : covered;
+  const coveredSet = new Set(covered.map(b => b.task));
+  const N = models.length;
+  let h = `<table class="matrix" id="matrixTable"><thead><tr>
+    <th class="corner">测试集<span class="corner-sub">\\ 模型</span></th>`;
+  models.forEach((m, ci) => {
+    const cnt = ov.benchmarks.filter(b => hasScore(m, b.task)).length;
+    const subHtml = `<b>${fmtInt(m.runCount || 0)}</b> runs · ${cnt} 集${m.lastRunAt ? " · " + esc(timeAgo(m.lastRunAt)) : ""}`;
+    h += `<th class="mhead" data-col="${ci + 1}">
+      <button type="button" class="model-btn" data-model="${attr(m.name)}" title="${attr("查看 " + m.display + " 的模型细节")}">
+        <span class="mname">${esc(m.display)}</span>
+        <span class="msub">${subHtml}</span>
+      </button></th>`;
+  });
+  h += `<th class="mhead sota-head" data-col="${N + 1}">
+      <span class="mname" style="font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px">SOTA 参考</span>
+      <span class="mh-sub">最高已知分 · 来源见小字</span></th></tr></thead><tbody>`;
+  rows.forEach((b, ri) => {
+    const rowCls = coveredSet.has(b.task) ? "" : "no-data";
+    h += `<tr class="${rowCls}">
+      <th class="rowhead" data-row="${ri}" data-task="${attr(b.task)}" tabindex="0" role="button" title="查看测试集说明">
+        <span class="r-name">${esc(b.name)}</span>
+        <span class="r-sub">${esc(b.task)}${b.category ? " · " + esc(CAT_LABEL[b.category] || b.category) : ""}</span>
+      </th>`;
+    models.forEach((m, ci) => {
+      const s = m.scores[b.task];
+      if(!s || s.score == null){
+        h += `<td class="sc na" data-row="${ri}" data-col="${ci + 1}" title="${attr(m.display + " 未评测 " + b.name)}">—</td>`;
+        return;
+      }
+      const gap = (b.sota && b.sota.score != null) ? (b.sota.score - s.score) : null;
+      const sub = [s.samples != null ? fmtInt(s.samples) + " 题" : "", s.runId ? shortRunId(s.runId) : ""].filter(Boolean).join(" · ");
+      const tip = `${b.name} · ${m.display}: ${fmtScore(s.score)}`
+        + (gap != null ? `（距 SOTA ${fmtDelta(-gap)} 分）` : "")
+        + (s.runId ? `\nrun ${s.runId}` : "")
+        + (s.official != null ? `\n官方 ${fmtScore(s.official)}${s.officialSource ? "（" + s.officialSource + "）" : ""}，差值 ${fmtDelta(s.delta)}` : "");
+      h += `<td class="sc ${cellCls(gap)}" data-row="${ri}" data-col="${ci + 1}" title="${attr(tip)}">
+        <span class="v">${fmtScore(s.score)}</span><span class="s">${esc(sub)}</span></td>`;
+    });
+    const so = b.sota;
+    h += (so && so.score != null)
+      ? `<td class="sc sota-ref" data-row="${ri}" data-col="${N + 1}" title="${attr((so.source || "已知最高分") + "\n来源：" + (so.model || "—"))}">
+           <span class="v">${fmtScore(so.score)}</span><span class="s">${esc(so.model || "SOTA")}</span></td>`
+      : `<td class="sc na" data-row="${ri}" data-col="${N + 1}">—</td>`;
+    h += `</tr>`;
+  });
+  h += `</tbody></table>`;
+  wrap.innerHTML = h;
+  const gen = ov.generatedAt ? fmtStamp(ov.generatedAt) : "—";
+  const srcTxt = state.source === "overview" ? "/api/overview" : "/api/runs 本地聚合（降级）";
+  if(foot){
+    foot.innerHTML = `数据源 <code>${esc(srcTxt)}</code> · 生成于 ${gen} · 共 <b>${covered.length}</b> 个测试集有结果 / ${ov.benchmarks.length} 个 · 单元格 = 该模型在该测试集最新一次完成 run 的分数（悬停看 run id 与官方差值）`
+      + (rest.length && !state.showAllBench ? ` · 另有 ${rest.length} 个测试集暂无本地结果，可点「显示全部测试集」` : "");
+  }
+}
+function renderHistory(){
+  const body = $("#histBody"), cnt = $("#histCount");
+  if(!body) return;
+  const runs = state.runs || [];
+  if(cnt) cnt.textContent = runs.length ? `共 ${runs.length} 次运行` : "";
+  if(!runs.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">还没有运行记录</td></tr>';
+    return;
+  }
+  const tasks = (state.tasksData && state.tasksData.tasks) || [];
+  const byId = new Map(tasks.map(t => [t.id, t]));
+  body.innerHTML = runs.map(r => {
+    const taskNames = (r.tasks || []).map(t => (byId.get(t) || {}).name || t).join("、");
+    return `<tr class="clickable" data-run="${attr(r.id)}" title="查看 run 详情">
+      <td><div class="hist-model"><span class="m">${esc(fmtTime(r.created_at))}</span><span class="s">${esc(r.id || "")}</span></div></td>
+      <td><div class="hist-model"><span class="m">${esc(prettyModel(r.model_name))}</span><span class="s">${esc(r.model_base || "")}</span></div></td>
+      <td>${statusTag(r.status)}</td>
+      <td class="muted" title="${attr(taskNames)}">${esc(taskNames || "—")}</td>
+      <td><span class="score-sum">${esc(r.score_summary || "—")}</span></td>
+      <td class="num">${r.limit == null ? "全部" : fmtInt(r.limit)}</td>
+      <td class="num">${fmtDur(r.duration_s)}</td>
+    </tr>`;
+  }).join("");
+}
+function renderDown(err){
+  state.overview = null;
+  renderSourceBadge();
+  const els = $$("#sumGrid .sum");
+  els.forEach(el => {
+    sumCard(el, "—", "后端离线");
+    const v = el.querySelector(".v");
+    if(v) v.style.fontSize = "";
+  });
+  const wrap = $("#matrixWrap");
+  if(wrap) wrap.innerHTML = emptyGuideHtml("down");
+  const foot = $("#matrixFoot");
+  if(foot) foot.textContent = "评测后端不可用：" + ((err && err.message) || "无法连接 /api/*") + "（网关会把 /api/* 反代到 :8010）";
+  const body = $("#histBody");
+  if(body) body.innerHTML = '<tr><td colspan="7" class="empty">后端离线，无运行记录</td></tr>';
+  const cnt = $("#histCount");
+  if(cnt) cnt.textContent = "";
+}
+
+/* ==========================================================================
+   6. 视图切换 / 路由 / 模型细节
+   ========================================================================== */
+function showView(which){
+  hideTip();
+  const overview = $("#viewOverview"), model = $("#viewModel");
+  const current = model.classList.contains("hidden") ? "overview" : "model";
+  if(current === which){ document.title = which === "model" ? "模型细节 · 评测 · vLLM 控制台" : "评测 · vLLM 控制台"; return; }
+  const isModel = which === "model";
+  overview.classList.toggle("hidden", isModel);
+  model.classList.toggle("hidden", !isModel);
+  document.title = isModel ? "模型细节 · 评测 · vLLM 控制台" : "评测 · vLLM 控制台";
+  window.scrollTo({top:0, behavior:"auto"});
+}
+function route(){
+  const h = location.hash || "#/overview";
+  if(h.startsWith("#/model/")){
+    const name = decodeURIComponent(h.slice(8));
+    showView("model");
+    renderModelView(name);
+  }else if(h.startsWith("#/run/")){
+    const id = decodeURIComponent(h.slice(6));
+    if($("#viewOverview").classList.contains("hidden")) showView("overview");
+    openRunModal(id);
+  }else{
+    const wasModel = !$("#viewModel").classList.contains("hidden");
+    showView("overview");
+    if(wasModel) loadAll(false).catch(() => {});
+  }
+}
+async function resolveEndpoint(name){
+  if(!name) return "";
+  if(state.endpoints.has(name)) return state.endpoints.get(name);
+  let ep = "";
+  const preset = (state.presets || []).find(p => p && p.model_name === name);
+  if(preset && preset.base_url) ep = preset.base_url;
+  if(!ep){
+    const ov = state.overview;
+    const m = ov && ov.models ? ov.models.find(x => x.name === name) : null;
+    if(m && m.endpoint) ep = m.endpoint;
+  }
+  if(!ep){
+    const run = state.runs.find(r => r.model_name === name);
+    if(run){
+      const d = await fetchRunDetail(run.id);
+      if(d && d.model && d.model.base_url) ep = d.model.base_url;
+    }
+  }
+  state.endpoints.set(name, ep);
+  return ep;
+}
+function deltaBigClass(d){
+  if(d == null || isNaN(Number(d))) return "";
+  const a = Math.abs(Number(d));
+  return a <= 1 ? "green" : (a <= 3 ? "amber" : "red");
+}
+function benchCardHtml(m, b, s){
+  const gap = (b.sota && b.sota.score != null) ? (b.sota.score - s.score) : null;
+  return `<div class="bcard" data-task="${attr(b.task)}" data-run="${attr(s.runId || "")}" data-name="${attr(b.name)}">
+    <div class="bcard-head" role="button" tabindex="0" title="展开 / 收起逐题样本">
+      <div class="bcard-main">
+        <div class="bcard-title">${esc(b.name)}
+          <span class="cat">${esc(CAT_LABEL[b.category] || b.category || "—")}</span>
+          ${gap != null && gap <= 0 ? '<span class="tag tag-green">≥ SOTA</span>' : ""}
+        </div>
+        <div class="bcard-sub">${esc(b.task)}${b.metric ? " · " + esc(b.metric) : ""}${s.runId ? " · run " + esc(shortRunId(s.runId)) : " · 缺少 run_id"}</div>
+      </div>
+      <div class="bcard-score">
+        <span class="big ${deltaBigClass(s.delta)}">${fmtScore(s.score)}</span>
+        <span class="sub">${s.samples != null ? fmtInt(s.samples) + " 题" : "样本数 —"}</span>
+      </div>
+      <div class="bcard-arrow">⌄</div>
+    </div>
+    <div class="bcard-stats">
+      <span>官方 <b>${s.official != null ? fmtScore(s.official) : "—"}</b>${s.officialSource ? " <small>" + esc(s.officialSource) + "</small>" : ""}</span>
+      <span>差值 <b class="${deltaCls(s.delta)}">${fmtDelta(s.delta)}</b></span>
+      <span>耗时 <b>${fmtDur(s.durationS)}</b></span>
+      <span>指标 <b>${esc(b.metric || "—")}</b></span>
+      <span>SOTA <b>${b.sota ? fmtScore(b.sota.score) : "—"}</b>${b.sota && b.sota.model ? " <small>" + esc(b.sota.model) + "</small>" : ""}</span>
+    </div>
+    <div class="sample-box hidden"></div>
+  </div>`;
+}
+function renderModelView(name){
+  const hero = $("#modelHero"), stats = $("#modelStats"), cards = $("#benchCards"), hint = $("#modelBenchHint");
+  const ov = state.overview;
+  if(!ov){
+    hero.innerHTML = `<div class="hero-main"><h1>模型细节 <span class="en">${esc(name || "")}</span></h1>
+      <p class="lead">总览数据尚未加载（后端可能离线）。<a href="#/overview">返回总览</a> 重试。</p></div>
+      <div class="hero-actions"><a class="btn" href="#/overview">← 返回总览</a></div>`;
+    stats.innerHTML = "";
+    cards.innerHTML = '<div class="empty">数据不可用</div>';
+    if(hint) hint.textContent = "";
+    return;
+  }
+  const m = ov.models.find(x => x.name === name)
+    || ov.models.find(x => x.display === name)
+    || ov.models.find(x => String(x.name).toLowerCase() === String(name || "").toLowerCase());
+  if(!m){
+    hero.innerHTML = `<div class="hero-main"><h1>未找到模型 <span class="en">${esc(name || "")}</span></h1>
+      <p class="lead">该模型不在当前总览数据中（可能从未跑过评测）。</p></div>
+      <div class="hero-actions"><a class="btn" href="#/overview">← 返回总览</a></div>`;
+    stats.innerHTML = "";
+    cards.innerHTML = '<div class="empty">没有该模型的评测记录</div>';
+    if(hint) hint.textContent = "";
+    return;
+  }
+  const benches = ov.benchmarks.filter(b => hasScore(m, b.task));
+  const scores = benches.map(b => m.scores[b.task]);
+  const avg = scores.length ? scores.reduce((a, s) => a + s.score, 0) / scores.length : null;
+  const deltas = scores.filter(s => s.delta != null && s.official != null).map(s => s.delta);
+  const avgDelta = deltas.length ? deltas.reduce((a, d) => a + d, 0) / deltas.length : null;
+  const totalSamples = scores.reduce((a, s) => a + (Number(s.samples) || 0), 0);
+  hero.innerHTML = `
+    <div class="hero-main">
+      <h1>${esc(m.display)} <span class="en">${esc(m.name)}</span></h1>
+      <div class="hero-chips">
+        <span class="chip"><span class="dot ${m.lastRunAt ? "on" : "warn"}"></span>端点 <code class="js-endpoint">解析中…</code></span>
+        <span class="chip">最后评测 <b>${m.lastRunAt ? esc(fmtTime(m.lastRunAt)) : "—"}</b></span>
+        <span class="chip">运行 <b>${fmtInt(m.runCount || 0)}</b> 次</span>
+        <span class="chip">数据源 <b>${state.source === "overview" ? "/api/overview" : "/api/runs 聚合"}</b></span>
+      </div>
+    </div>
+    <div class="hero-actions"><a class="btn" href="#/overview">← 返回总览</a></div>`;
+  stats.innerHTML = `
+    <div class="sum"><div class="k">已评测测试集</div><div class="v">${benches.length}<small> / ${ov.benchmarks.length}</small></div><div class="sub">有结果的测试集数量</div></div>
+    <div class="sum g"><div class="k">平均分</div><div class="v">${avg != null ? avg.toFixed(1) + "%" : "—"}</div><div class="sub">${scores.length} 个测试集算术平均</div></div>
+    <div class="sum a"><div class="k">平均官方差值</div><div class="v ${deltaCls(avgDelta)}">${avgDelta != null ? fmtDelta(avgDelta) : "—"}</div><div class="sub">仅统计有官方参考的测试集</div></div>
+    <div class="sum p"><div class="k">总样本数</div><div class="v">${fmtInt(totalSamples || null)}</div><div class="sub">各测试集样本数合计</div></div>`;
+  resolveEndpoint(m.name).then(ep => {
+    $$("#modelHero .js-endpoint").forEach(el => { el.textContent = ep || "—"; });
+  }).catch(() => {});
+  if(!benches.length){
+    cards.innerHTML = '<div class="empty">该模型还没有已完成的评测结果</div>';
+    if(hint) hint.textContent = "";
+    return;
+  }
+  cards.innerHTML = benches.map(b => benchCardHtml(m, b, m.scores[b.task])).join("");
+  if(hint) hint.textContent = `点击卡片展开逐题样本 · ${benches.length} 个测试集`;
+}
+
+/* ==========================================================================
+   7. 逐题样本
+   ========================================================================== */
+function correctOf(x){
+  if(!x) return false;
+  if(typeof x.correct === "boolean") return x.correct;
+  return x.pred != null && x.gold != null && String(x.pred).trim() === String(x.gold).trim();
+}
+function choiceText(choices, ans){
+  if(!Array.isArray(choices) || !choices.length || ans == null) return "";
+  const s = String(ans).trim();
+  let idx = -1;
+  if(/^[A-Za-z]$/.test(s)) idx = s.toUpperCase().charCodeAt(0) - 65;
+  else if(/^\d+$/.test(s) && Number(s) >= 1 && Number(s) <= choices.length) idx = Number(s) - 1;
+  if(idx < 0 || idx >= choices.length) idx = choices.findIndex(c => String(c).trim() === s);
+  return idx >= 0 && idx < choices.length ? String(choices[idx]) : "";
+}
+function ansLabel(ans){
+  if(ans == null || ans === "") return "—";
+  const s = String(ans);
+  return s.length > 48 ? s.slice(0, 48) + "…" : s;
+}
+function questionTip(x){
+  let s = String(x.question || "");
+  if(Array.isArray(x.choices) && x.choices.length){
+    s += "\n\n" + x.choices.map((c, i) => String.fromCharCode(65 + i) + ". " + c).join("\n");
+  }
+  return s || "（题目为空）";
+}
+function sampleNoticeHtml(title, body, retry){
+  return `<div class="notice">
+    <div class="nt">${esc(title)}</div>
+    <div>${esc(body)}</div>
+    ${retry ? '<button class="btn sm" data-retry="1">重试加载</button>' : ""}
+  </div>`;
+}
+async function loadSamplesInto(card){
+  const box = card.querySelector(".sample-box");
+  if(!box) return;
+  const runId = card.dataset.run, task = card.dataset.task;
+  if(!runId){
+    box.innerHTML = sampleNoticeHtml("缺少 run_id", "总览数据没有给出该测试集对应的 run_id，无法定位逐题样本。", false);
+    return;
+  }
+  box.innerHTML = '<div class="sample-loading">正在加载逐题样本…</div>';
+  const key = runId + "|" + task;
+  let data = state.samplesCache.get(key);
+  if(!data){
+    const r = await apiGet(`/api/runs/${encodeURIComponent(runId)}/samples?task=${encodeURIComponent(task)}&limit=200`);
+    if(!r.ok){
+      const msg = r.status === 404
+        ? "接口 /api/runs/<id>/samples 暂不可用（后端可能尚未部署该接口）。"
+        : "HTTP " + r.status + ((r.j && r.j.detail) ? " · " + r.j.detail : "");
+      box.innerHTML = sampleNoticeHtml("无法加载逐题样本", msg, true);
+      box.dataset.loaded = "0";
+      return;
+    }
+    data = r.j || {};
+    state.samplesCache.set(key, data);
+  }
+  if(data.available === false){
+    box.innerHTML = sampleNoticeHtml("该运行未记录逐题样本，仅提供聚合指标",
+      "lm_eval runner 的历史 run 只保存聚合指标（results JSON 不含逐题明细）；native runner 的运行才提供 samples。", false);
+    return;
+  }
+  const items = Array.isArray(data.items) ? data.items.filter(x => x && typeof x === "object") : [];
+  if(!items.length){
+    box.innerHTML = sampleNoticeHtml("没有逐题样本", "接口未返回 items 数组，或该运行没有可展示的样本记录。", true);
+    return;
+  }
+  box._sampleState = {items: items, total: num(data.total) || items.length, filter: "all", page: 1, pageSize: 20};
+  renderSampleBox(card);
+}
+function renderSampleBox(card){
+  const box = card.querySelector(".sample-box");
+  const st = box && box._sampleState;
+  if(!box || !st) return;
+  const wrong = st.items.filter(x => !correctOf(x)).length;
+  const filtered = st.filter === "wrong" ? st.items.filter(x => !correctOf(x)) : st.items;
+  const pages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
+  if(st.page > pages) st.page = pages;
+  if(st.page < 1) st.page = 1;
+  const start = (st.page - 1) * st.pageSize;
+  const slice = filtered.slice(start, start + st.pageSize);
+  const rows = slice.map((x, i) => {
+    const ok = correctOf(x);
+    const goldChoice = choiceText(x.choices, x.gold);
+    const predChoice = choiceText(x.choices, x.pred);
+    const output = x.output != null ? String(x.output) : "";
+    return `<tr>
+      <td class="idx">${x.idx != null ? (Number(x.idx) + 1) : (start + i + 1)}</td>
+      <td><div class="qtext" data-tip="${attr(questionTip(x))}">${esc(x.question || "（空）")}</div></td>
+      <td><div class="anscell" data-tip="${attr(String(x.gold == null ? "—" : x.gold))}">${esc(ansLabel(x.gold))}</div>
+        ${goldChoice ? `<span class="choice" title="${attr(goldChoice)}">${esc(goldChoice)}</span>` : ""}</td>
+      <td><div class="anscell" data-tip="${attr((x.pred == null ? "—" : String(x.pred)) + (output ? "\n\n模型输出：\n" + output : ""))}">${esc(ansLabel(x.pred))}</div>
+        ${predChoice ? `<span class="choice" title="${attr(predChoice)}">${esc(predChoice)}</span>` : ""}</td>
+      <td class="correct">${ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td>
+      <td class="lat">${x.latency_s != null ? Number(x.latency_s).toFixed(2) + "s" : "—"}</td>
+    </tr>`;
+  }).join("");
+  const acc = st.items.length ? (100 * (st.items.length - wrong) / st.items.length).toFixed(1) + "%" : "—";
+  box.innerHTML = `
+    <div class="samples-toolbar">
+      <div class="seg">
+        <button type="button" data-filter="all" class="${st.filter === "all" ? "active" : ""}">全部 ${st.items.length}</button>
+        <button type="button" data-filter="wrong" class="${st.filter === "wrong" ? "active" : ""}">只看错误 ${wrong}</button>
+      </div>
+      <span class="mini grow">已加载 ${st.items.length} / ${st.total} 条${st.total > st.items.length ? "（接口上限 200）" : ""}</span>
+      <div class="pager">
+        <button type="button" data-pg="prev" ${st.page <= 1 ? "disabled" : ""}>‹ 上一页</button>
+        <span>${st.page} / ${pages}</span>
+        <button type="button" data-pg="next" ${st.page >= pages ? "disabled" : ""}>下一页 ›</button>
+      </div>
+    </div>
+    <div class="samples-scroll">
+      <table class="samples">
+        <thead><tr><th style="text-align:right">#</th><th>题目（截断，悬停展开）</th><th>正确答案</th><th>模型答案</th><th style="text-align:center">正确</th><th style="text-align:right">耗时</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="empty">没有可显示的样本</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div class="samples-foot">
+      <span>正确 ${st.items.length - wrong} · 错误 ${wrong} · 正确率 ${acc}</span>
+      <span>${filtered.length} 条匹配 · 每页 ${st.pageSize} 条 · 样本来自 /api/runs/&lt;run_id&gt;/samples</span>
+    </div>`;
+}
+async function toggleBenchCard(card){
+  const box = card.querySelector(".sample-box");
+  if(!box) return;
+  const open = !card.classList.contains("open");
+  card.classList.toggle("open", open);
+  box.classList.toggle("hidden", !open);
+  if(open && box.dataset.loaded !== "1"){
+    box.dataset.loaded = "1";
+    await loadSamplesInto(card);
+  }
+}
+function onBenchClick(e){
+  const retry = e.target.closest("[data-retry]");
+  if(retry){
+    const card = retry.closest(".bcard");
+    const box = card.querySelector(".sample-box");
+    state.samplesCache.delete(card.dataset.run + "|" + card.dataset.task);
+    box.dataset.loaded = "1";
+    loadSamplesInto(card);
+    return;
+  }
+  const f = e.target.closest("[data-filter]");
+  if(f){
+    const card = f.closest(".bcard");
+    const box = card.querySelector(".sample-box");
+    if(box._sampleState){ box._sampleState.filter = f.dataset.filter; box._sampleState.page = 1; renderSampleBox(card); }
+    return;
+  }
+  const p = e.target.closest("[data-pg]");
+  if(p){
+    const card = p.closest(".bcard");
+    const box = card.querySelector(".sample-box");
+    const st = box._sampleState;
+    if(st){
+      const total = st.filter === "wrong" ? st.items.filter(x => !correctOf(x)).length : st.items.length;
+      const pages = Math.max(1, Math.ceil(total / st.pageSize));
+      if(p.dataset.pg === "prev") st.page = Math.max(1, st.page - 1); else st.page = Math.min(pages, st.page + 1);
+      renderSampleBox(card);
+    }
+    return;
+  }
+  const head = e.target.closest(".bcard-head");
+  if(head) toggleBenchCard(head.closest(".bcard"));
+}
+
+/* ==========================================================================
+   8. 弹窗 / tooltip
+   ========================================================================== */
+function openModal(title, html){
+  hideTip();
+  $("#modalTitle").textContent = title || "详情";
+  $("#modalBody").innerHTML = html || "";
+  $("#modalBackdrop").classList.add("show");
+  $("#modalBackdrop").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => {
+    const x = $("#modalBackdrop .x");
+    if(x) x.focus();
+  }, 20);
+}
+function closeModal(){
+  const bd = $("#modalBackdrop");
+  if(!bd || !bd.classList.contains("show")) return;
+  bd.classList.remove("show");
+  bd.setAttribute("aria-hidden", "true");
+  $("#modalBody").innerHTML = "";
+  document.body.style.overflow = "";
+  state.modalKind = null;
+  if(location.hash.startsWith("#/run/")){
+    history.replaceState(null, "", location.pathname + location.search + "#/overview");
+  }
+}
+function openBenchmarkModal(task){
+  const ov = state.overview;
+  const b = ((ov && ov.benchmarks) || []).find(x => x.task === task);
+  const t = ((state.tasksData && state.tasksData.tasks) || []).find(x => x.id === task);
+  if(!b && !t){ openModal("测试集说明", '<div class="notice">未找到该测试集。</div>'); return; }
+  const meta = b || mkBenchFromTask(t || {id:task, name:task});
+  const rows = ((ov && ov.models) || []).map(m => {
+    const s = m.scores[task];
+    if(!s) return "";
+    return `<tr>
+      <td>${esc(m.display)}</td>
+      <td class="num">${fmtScore(s.score)}</td>
+      <td class="num">${s.official != null ? fmtScore(s.official) : "—"}</td>
+      <td class="num ${deltaCls(s.delta)}">${fmtDelta(s.delta)}</td>
+      <td class="num">${fmtInt(s.samples)}</td>
+      <td class="muted">${esc(s.runId ? shortRunId(s.runId) : "—")}</td>
+    </tr>`;
+  }).join("");
+  const kv = [
+    ["类别", esc(CAT_LABEL[meta.category] || meta.category || "—")],
+    ["题量", meta.size != null ? fmtInt(meta.size) : "—"],
+    ["主指标", esc(meta.metric || "—")],
+    ["few-shot", meta.fewshot != null ? esc(meta.fewshot) + " shot" : "—"],
+    ["SOTA", meta.sota ? `${fmtScore(meta.sota.score)} <span class="muted">${esc(meta.sota.model || "")}</span>` : "—"],
+    ["SOTA 来源", esc((meta.sota && meta.sota.source) || "—")],
+    ["Qwen3.5-9B 官方", meta.officialQwen9b != null ? fmtScore(meta.officialQwen9b) : "—"],
+    ["task id", `<code>${esc(meta.task)}</code>`]
+  ];
+  openModal(meta.name || task, `
+    <div class="modal-sub">${esc(meta.task)} · ${esc(meta.category || "")}</div>
+    <div class="kv">${kv.map(p => `<div class="k">${p[0]}</div><div class="v">${p[1]}</div>`).join("")}</div>
+    <p class="desc">${esc(meta.desc || "（暂无说明）")}</p>
+    <h4>本机模型得分</h4>
+    ${rows ? `<table class="mini-table">
+      <thead><tr><th>模型</th><th class="num">分数</th><th class="num">官方</th><th class="num">差值</th><th class="num">样本</th><th>run</th></tr></thead>
+      <tbody>${rows}</tbody></table>` : '<div class="notice">暂无本机模型结果。</div>'}
+    <div class="mini" style="margin-top:14px">数据源：${state.source === "overview" ? "/api/overview" : "/api/runs 本地聚合"} · 行头点击可再次打开</div>
+  `);
+}
+async function openRunModal(id){
+  if(!id) return;
+  state.modalKind = "run";
+  openModal("运行详情", '<div class="sample-loading">加载运行详情…</div>');
+  const d = await fetchRunDetail(id);
+  const bd = $("#modalBackdrop");
+  if(!bd.classList.contains("show") || state.modalKind !== "run") return;
+  if(!d){
+    $("#modalBody").innerHTML = '<div class="notice">无法加载该 run 的详情。</div>';
+    return;
+  }
+  $("#modalTitle").textContent = "运行详情 · " + d.id;
+  const p = d.params || {}, m = d.model || {};
+  const rows = (d.comparison || []).map(r => `<tr>
+      <td>${esc(r.name || r.task)}<div class="card-sub">${esc(r.task)}</div></td>
+      <td class="muted">${esc((r.metric || "—") + (r.metric_filter && r.metric_filter !== "none" ? "[" + r.metric_filter + "]" : ""))}</td>
+      <td class="num">${r.score == null ? "—" : fmtScore(r.score)}</td>
+      <td class="num">${r.official_score == null ? "—" : fmtScore(r.official_score)}</td>
+      <td class="num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
+      <td class="num">${fmtInt(r.samples)}</td>
+    </tr>`).join("");
+  $("#modalBody").innerHTML = `
+    <div class="modal-sub">${esc(d.id)} · ${esc(fmtFullTime(d.created_at))} ${statusTag(d.status)}</div>
+    <div class="kv">
+      <div class="k">模型</div><div class="v">${esc(prettyModel(m.model_name || d.model_name))} <code>${esc(m.model_name || "")}</code></div>
+      <div class="k">端点</div><div class="v"><code>${esc(m.base_url || "—")}</code></div>
+      <div class="k">runner</div><div class="v"><code>${esc(p.runner || "—")}</code> · thinking <code>${p.thinking ? "on" : "off"}</code> · chat <code>${p.apply_chat_template ? "on" : "off"}</code></div>
+      <div class="k">few-shot</div><div class="v">${p.num_fewshot == null ? "任务默认" : esc(p.num_fewshot)} · limit ${p.limit == null ? "全部" : esc(p.limit)}</div>
+      <div class="k">用时</div><div class="v">${fmtDur(d.duration_s)}${d.error ? ' · <span class="bad">' + esc(String(d.error).split("\n")[0]) + "</span>" : ""}</div>
+    </div>
+    <h4>测试集结果</h4>
+    ${rows ? `<div class="tbl-wrap"><table class="gen">
+      <thead><tr><th>任务</th><th>指标</th><th class="num">分数</th><th class="num">官方</th><th class="num">差值</th><th class="num">样本</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>` : `<div class="notice">该运行没有结果（${esc(d.status)}）。</div>`}
+    <h4>原始日志（tail 200）</h4>
+    <div class="logbox" id="modalLog">加载中…</div>`;
+  const txt = await apiText("/api/runs/" + encodeURIComponent(id) + "/log?tail=200");
+  const log = $("#modalLog");
+  if(log){
+    log.textContent = txt || "（无日志）";
+    log.scrollTop = log.scrollHeight;
+  }
+}
+function showTip(text, x, y){
+  if(!text) return;
+  const tip = $("#tip");
+  if(!tip) return;
+  tip.textContent = text;
+  tip.classList.add("show");
+  positionTip(x, y);
+}
+function positionTip(x, y){
+  const tip = $("#tip");
+  if(!tip) return;
+  const r = tip.getBoundingClientRect();
+  let left = x + 16, top = y + 16;
+  if(left + r.width > window.innerWidth - 12) left = Math.max(10, x - r.width - 14);
+  if(top + r.height > window.innerHeight - 12) top = Math.max(10, y - r.height - 14);
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+function hideTip(){
+  const tip = $("#tip");
+  if(tip) tip.classList.remove("show");
+}
+
+/* ==========================================================================
+   9. 绑定事件 / 启动
+   ========================================================================== */
+function clearMatrixHl(){
+  const table = $("#matrixTable");
+  if(!table) return;
+  table.querySelectorAll(".row-hl,.col-hl").forEach(el => el.classList.remove("row-hl", "col-hl"));
+}
+function bindMatrixHover(){
+  const wrap = $("#matrixWrap");
+  if(!wrap) return;
+  wrap.addEventListener("mouseover", e => {
+    const table = $("#matrixTable");
+    if(!table) return;
+    const cell = e.target.closest("[data-row],[data-col]");
+    if(!cell){ clearMatrixHl(); return; }
+    clearMatrixHl();
+    const row = cell.dataset.row, col = cell.dataset.col;
+    if(row != null) table.querySelectorAll(`[data-row="${row}"]`).forEach(el => el.classList.add("row-hl"));
+    if(col != null) table.querySelectorAll(`[data-col="${col}"]`).forEach(el => el.classList.add("col-hl"));
+  });
+  wrap.addEventListener("mouseleave", clearMatrixHl);
+}
+function bindEvents(){
+  const wrap = $("#matrixWrap");
+  wrap.addEventListener("click", e => {
+    const btn = e.target.closest("[data-model]");
+    if(btn){ location.hash = "#/model/" + encodeURIComponent(btn.dataset.model); return; }
+    const rh = e.target.closest(".rowhead");
+    if(rh && rh.dataset.task){ openBenchmarkModal(rh.dataset.task); return; }
+    if(e.target.closest("[data-action]")) return;
+  });
+  wrap.addEventListener("keydown", e => {
+    if(e.key !== "Enter" && e.key !== " ") return;
+    const rh = e.target.closest(".rowhead");
+    if(rh && rh.dataset.task){ e.preventDefault(); openBenchmarkModal(rh.dataset.task); }
+  });
+  bindMatrixHover();
+
+  $("#histBody").addEventListener("click", e => {
+    const tr = e.target.closest("tr[data-run]");
+    if(tr) location.hash = "#/run/" + encodeURIComponent(tr.dataset.run);
+  });
+  $("#benchCards").addEventListener("click", onBenchClick);
+  $("#benchCards").addEventListener("keydown", e => {
+    if(e.key !== "Enter" && e.key !== " ") return;
+    const head = e.target.closest(".bcard-head");
+    if(head){ e.preventDefault(); toggleBenchCard(head.closest(".bcard")); }
+  });
+
+  $("#runBtn").addEventListener("click", () => startRun().catch(err => {
+    showMsg("请求失败：" + (err && err.message), "err");
+  }));
+  $("#cancelBtn").addEventListener("click", async () => {
+    if(!state.currentRunId) return;
+    $("#cancelBtn").disabled = true;
+    const r = await apiPost("/api/runs/" + encodeURIComponent(state.currentRunId) + "/cancel", {});
+    if(!r.ok) showMsg("取消失败：" + ((r.j && r.j.detail) || r.status), "err");
+  });
+  $("#selAll").addEventListener("click", () => {
+    ((state.tasksData && state.tasksData.tasks) || []).forEach(t => state.selected.add(t.id));
+    syncCards(); onSelectionChange();
+  });
+  $("#selNone").addEventListener("click", () => {
+    state.selected.clear(); syncCards(); onSelectionChange();
+  });
+
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-action]");
+    if(!a) return;
+    const act = a.dataset.action;
+    if(act === "new-run"){ toggleForm(true); }
+    else if(act === "refresh"){ loadAll(true).catch(() => {}); }
+    else if(act === "close-form"){ toggleForm(false); }
+    else if(act === "close-modal"){ closeModal(); }
+    else if(act === "toggle-all"){ state.showAllBench = !state.showAllBench; renderMatrix(); }
+    else if(act === "retry-load"){ loadAll(true).catch(() => {}); }
+  });
+  $("#modalBackdrop").addEventListener("click", e => {
+    if(e.target.id === "modalBackdrop") closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && $("#modalBackdrop").classList.contains("show")) closeModal();
+  });
+
+  document.addEventListener("mouseover", e => {
+    const el = e.target.closest ? e.target.closest("[data-tip]") : null;
+    if(!el){ hideTip(); return; }
+    const text = el.getAttribute("data-tip");
+    if(text) showTip(text, e.clientX, e.clientY); else hideTip();
+  });
+  document.addEventListener("mousemove", e => {
+    const tip = $("#tip");
+    if(tip && tip.classList.contains("show")) positionTip(e.clientX, e.clientY);
+  });
+  document.addEventListener("mouseout", e => {
+    if(e.target.closest && e.target.closest("[data-tip]")) hideTip();
+  });
+
+  window.addEventListener("hashchange", () => route());
+  window.addEventListener("scroll", hideTip, {passive:true});
+  document.addEventListener("click", hideTip, true);
+}
+(async function main(){
+  bindEvents();
+  const qp = new URLSearchParams(location.search);
+  const wantRun = qp.get("run");
+  await loadAll(false).catch(() => {});
+  if(wantRun){
+    state.pinnedRunId = wantRun;
+    location.hash = "#/run/" + encodeURIComponent(wantRun);
+  }
+  setInterval(() => { if(!document.hidden) refreshHealth().catch(() => {}); }, 15000);
+  setInterval(() => {
+    if(document.hidden) return;
+    if($("#modalBackdrop").classList.contains("show")) return;
+    if(!$("#viewModel").classList.contains("hidden")) return;
+    loadAll(false).catch(() => {});
+  }, 45000);
+})();
+
+</script>
+</body>
+</html>
