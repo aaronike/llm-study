@@ -529,6 +529,10 @@ function selectModel(name) {
   if (!name || name === state.selected) return;
   state.selected = name;
   history = [];
+  /* 压测面板跟着切：清掉上一模型的运行结果，让下一次轮询重渲染该模型的历史 */
+  benchShown = false;
+  $('b-results').style.display = 'none';
+  $('b-table-wrap').innerHTML = '';
   renderModels();
   poll();
 }
@@ -884,10 +888,15 @@ function renderBenchHistory(jobs) {
   if (benchShown || currentJob) return;
   const done = jobs.filter(j => j.status === 'done' && j.result);
   if (!done.length) return;
-  const last = done[done.length - 1];
+  /* 压测历史是全局的（所有实例共享一份），优先展示当前选中模型的记录，
+     并在标头上写清楚这条属于哪个模型，避免把别的实例的分数看成当前模型的。 */
+  const mine = done.filter(j => ((j.config || {}).model || '') === (state.selected || ''));
+  const last = mine.length ? mine[mine.length - 1] : done[done.length - 1];
+  const model = (last.config || {}).model;
+  const tag = (model && model !== state.selected) ? `（模型 ${model}）` : '';
   showResult(last.result);
   $('b-status').textContent =
-    `最近一次运行：${last.config.concurrency} 并发 × ${last.total} 请求 · ` +
+    `最近一次运行${tag}：${last.config.concurrency} 并发 × ${last.total} 请求 · ` +
     `${last.result.wall_s}s · 成功 ${last.result.ok}/${last.total}`;
   $('b-bar').style.width = '100%';
   benchShown = true;

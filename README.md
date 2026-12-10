@@ -15,15 +15,20 @@
 
 ## 页面速览
 
-| 监控总览 / 多模型 | 评测总览矩阵 |
+| 概览（大模型推理基础） | 部署管理（选模型 + 该模型指标） |
 |---|---|
-| ![监控总览](assets/screenshots/shot-study-mm.png) | ![评测总览](assets/screenshots/final-eval-overview.png) |
+| ![概览](assets/screenshots/shot-overview.png) | ![部署管理](assets/screenshots/shot-deploy.png) |
 
-| 调优手册 | 部署架构（算子级） |
+| 评测总览矩阵 | 调优手册 |
 |---|---|
-| ![调优](assets/screenshots/shot-tuning.png) | ![架构](assets/screenshots/shot-arch.png) |
+| ![评测总览](assets/screenshots/final-eval-overview.png) | ![调优](assets/screenshots/shot-tuning.png) |
 
-完整截图（52 张，含 live/static 双模式环境验收）见 [`assets/screenshots/`](assets/screenshots/)。
+| 部署架构（算子级） | 多模型结构（Nemotron） |
+|---|---|
+| ![架构](assets/screenshots/shot-arch.png) | ![多模型](assets/screenshots/shot-model-nemotron-3_5-bolt-e2b.png) |
+
+完整截图（57 张，含 live/static 双模式环境验收）见 [`assets/screenshots/`](assets/screenshots/)。
+其中 `shot-study-mm.png` 是**重构前**的 `/study` 指标页，仅作历史对照；指标页现已并入 `/study/deploy`。
 
 ## 快速开始
 
