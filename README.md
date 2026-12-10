@@ -163,6 +163,13 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
    需要把历史提交作者改成自己的，加 `--rewrite-author`（**只建议在首推前**做）。
    也可以手写等价命令：`git remote add origin https://github.com/<用户名>/<仓库名>.git && git push -u origin main`。
 
+   **认证二选一**（本机无 `gh`、无 SSH key、无 credential helper）：
+
+   | 方式 | 命令 | 说明 |
+   |---|---|---|
+   | **Windows 终端（推荐）** | PowerShell 里 `cd C:\Users\admin\Documents\llm-study; git push -u origin main` | 用 Windows 自带的 Git Credential Manager 弹浏览器登录一次并缓存，**不需要 PAT** |
+   | WSL 终端 | `git push -u origin main` | 会要求输入 GitHub 用户名 + **PAT**（当密码用，需 repo 权限），不缓存 |
+
 2. 打开仓库 **Settings → Pages → Build and deployment**：
    - **Source 选 `GitHub Actions`（推荐）**：`.github/workflows/pages.yml` 会在 push 到 `main` 或手动
      `workflow_dispatch` 时，先跑 `check` job（`scripts/tools/check_static_site.py`）再发布 `docs/`；

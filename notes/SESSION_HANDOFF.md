@@ -406,8 +406,14 @@ bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重�
 4. 静态数据更新：本机服务在跑时 `python3 deploy/export_static.py` → 提交 `docs/data/` 与 `docs/index.html`；
 5. 可选：安装 self-hosted runner 后启用 `.github/workflows/snapshot.yml` 定时刷新（GitHub 托管 runner 访问不到本机服务）。
 
-> 认证提示：本机无 `gh`、无 SSH key、无 credential helper，`git push` 会在你的终端里要求输入
-> **GitHub 用户名 + PAT**（PAT 当密码用，需 repo 权限）。
+> 认证提示（2026-12-10 21:10 实测）：remote 已指向 `https://github.com/aaronike/llm-study.git`
+> （仓库存在、public、空的、默认分支 `main`）。本机**无** `gh`、SSH 私钥、credential helper，
+> 也没有任何已缓存的 GitHub 凭据 —— 直接 `git push` 会得到 `remote: No anonymous write access`。
+> 两条可行路径：
+> 1. **Windows 终端推（推荐，免 PAT）**：PowerShell 里 `cd C:\Users\admin\Documents\llm-study; git push -u origin main`，
+>    Windows 自带 Git Credential Manager 会弹浏览器登录一次并缓存（已验证 Windows git 能干净操作本仓库）；
+> 2. **WSL 终端推**：`cd /mnt/c/Users/admin/Documents/llm-study && git push -u origin main`，
+>    要求输入 GitHub 用户名 + **PAT**（当密码用，需 repo 权限，不缓存）。
 
 ---
 
