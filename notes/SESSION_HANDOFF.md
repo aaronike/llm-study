@@ -1,7 +1,7 @@
 # 会话交接文档（SESSION HANDOFF）
 
 > 仓库：`C:\Users\admin\Documents\llm-study`（WSL：`/mnt/c/Users/admin/Documents/llm-study`）
-> 交接时间：**2026-12-10 19:35（Asia/Shanghai）**；接手续作更新：**2026-12-10 20:50**（见 §1 末行、§5.2-9/10、§6-2/6）
+> 交接时间：**2026-12-10 19:35（Asia/Shanghai）**；接手续作更新：**2026-12-10 21:16**（见 §1 末行、§5.2-9/10、§5.3-12、§6）
 > 读者：在新会话 / 新目录里接手的开发者或 agent。
 > 目标：**读完这一篇 + 跑一遍第 2.5 节的自检命令，即可恢复全部上下文并继续开发。**
 
@@ -75,6 +75,7 @@ bash scripts/start-model.sh nemotron-3.5-bolt-e2b   # 起 Nemotron（:8003，约
 | 18:41 | 用户问：当前站点能否作为静态页面直接部署到 GitHub？ |
 | 19:13–19:35 | **目录重构**：所有资源迁移到新目录 `llm-study/`；按 `docs/ server/ data/ scripts/ deploy/ assets/ notes/` 分层；页面业务数据抽离为 `docs/data/*.json` + `docs/assets/runtime.js`（前端环境自适应）；gateway 增加只读静态路由；服务以新路径重启；本交接文档、README、评测文档、Git 仓库与 Pages 工作流在此阶段产出 |
 | 20:20–20:50 | **接手续作**（新会话）：① 修 `eval_server.py` 模型预设为真实部署（8002/8003/8001 + 本地 tokenizer 路径）；② 修官方分错配（有 card 的模型不再回退 9B 官方分，写入与读取两条路径一起改，历史 run 读取时重算）；③ 新增 `scripts/tools/check_static_site.py` 静态站 smoke 校验并接进 `pages.yml` 前置 job；④ 重新导出 `docs/data/*.json` 快照 |
+| 21:10–21:16 | **上线 GitHub Pages**：用户推送 `main` → `aaronike/llm-study`（public）→ `check` + `deploy` 两 job 全绿 → <https://aaronike.github.io/llm-study/> 可访问；随后发现 `/api/models` 无静态映射导致线上误报「模型端点均不可用」，补 `model-presets.json` 快照并重新部署，headless Chrome 实测徽标「◐ 静态快照」、三预设可见 |
 
 ---
 
@@ -305,10 +306,18 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 11. GPQA/Global PIQA 的失败 run 仍保留在 `data/eval_runs/` 中（用于追溯，不要当成功结果统计）。
 
 ### 5.3 静态站 / 仓库
-12. **GitHub Pages 尚未真正上线**：仓库已初始化、工作流已就绪，但还没有 remote/推送，Pages Source 也需在 GitHub 仓库设置中手工选择（见第 7 节）。
-13. `docs/data/*.json` 是**快照**，必须手工 `python3 deploy/export_static.py` 刷新并提交；自托管 runner 定时刷新工作流只是模板，runner 尚未安装。
+12. ~~**GitHub Pages 尚未真正上线**~~ → **2026-12-10 21:16 已上线**：`https://aaronike.github.io/llm-study/`。
+    仓库 `aaronike/llm-study`（public），`pages.yml` 的 `check` + `deploy` 两个 job 均为 success。
+    已用 headless Chrome 实测：8+1 个页面 `mode=static`、徽标「◐ 静态快照」、评测矩阵 13 行 × 3 模型有数
+    （3 个模型 / 13 个测试集 / 78 run），`docs/data/*.json` 13 个文件与提交逐字节一致。
+    认证走 Windows Git Credential Manager（浏览器登录一次后缓存），WSL 侧无凭据仍不能直接推。
+13. `docs/data/*.json` 是**快照**，必须手工 `python3 deploy/export_static.py` 刷新并提交（含 `model-presets.json`）；
+    自托管 runner 定时刷新工作流只是模板，runner 尚未安装。
 14. 静态模式下压测/发起评测/对话不可用（写操作会被 runtime.js 拦截并提示），这是预期行为。
-15. Git 提交身份是本地占位（`llm-study <llm-study@local>`），推送 GitHub 前建议改为自己的 GitHub 身份（见 7.4）。
+    另：run 详情/逐题样本（`/api/runs/<id>`、`/samples`）无静态映射，点开只会显示"没有可展示的结果"；
+    评测页头部的「评测后端 :8010 在线」「● 实时汇总」等文案取自快照本身，静态模式下措辞略不贴切（已知，可后续统一）。
+15. Git 提交身份：本地 `aaronike <aaronike@gmail.com>`；**历史 9 个提交的作者仍是占位**
+    `llm-study <llm-study@local>`（已推送，改写需 force push，默认不做）。
 
 ### 5.4 运维 / 安全
 16. gateway 监听 `0.0.0.0:8000`（局域网可访问），无鉴权；仅在本机/可信网络使用。
@@ -321,10 +330,11 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 
 ## 6. 下一步建议（按优先级）
 
-1. **让 GitHub Pages 真正跑起来**：加 remote → push `main` → Settings→Pages 选 `GitHub Actions` → 打开
-   `https://<user>.github.io/<repo>/` 验收 8 个页面与静态数据（详见 README「GitHub Pages 静态部署」和第 7 节）。
-   > 代码侧已就绪：`pages.yml` 现在有一个**前置 `check` job** 跑 `scripts/tools/check_static_site.py`，
-   > 校验不过就不会部署。**目前仍缺**：remote 地址与推送凭据（本机 `gh` 未安装、无 SSH key、无 credential helper）。
+1. ~~**让 GitHub Pages 真正跑起来**~~ → **已完成（2026-12-10 21:16）**：站点
+   <https://aaronike.github.io/llm-study/>，仓库 `aaronike/llm-study`，两个 job 全绿，headless 实测静态模式正常。
+   后续只需在数据变化时 `python3 deploy/export_static.py` + 提交，push 会自动触发重新部署。
+   > 认证：Windows 侧 GCM 已缓存凭据，`git push` 可直接（WSL 侧仍需 PAT）。
+   > 历史的 9 个提交作者仍是占位，若要改写需 force push（默认不做）。
 2. ~~修 `eval_server.py` 的模型预设~~ → **已完成**（2026-12-10 20:40，见 §5.2-9/10）。页面下拉框现已显示
    `Qwen3.5-0.8B (:8002)` / `Nemotron-3.5-Bolt-E2B (:8003)` / `Qwen3.5-9B (:8001)`，8003 可直接选择。
 3. **补评测**：配 `HF_TOKEN` 跑 GPQA Diamond（198 题，note 要求 chat+足够 max_gen_toks）；Global PIQA 用 `limit` 抽样；
