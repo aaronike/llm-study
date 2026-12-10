@@ -155,9 +155,13 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
 1. 推送仓库（默认分支 `main`）：
 
    ```bash
-   git remote add origin https://github.com/<用户名>/<仓库名>.git
-   git push -u origin main
+   # 先在 GitHub 上建一个**空仓库**（不要勾 README / .gitignore / license）
+   bash scripts/push-to-github.sh <用户名>/<仓库名>            # 例：aaronike/llm-study
+   bash scripts/push-to-github.sh <用户名>/<仓库名> --dry-run  # 只看会执行什么
    ```
+   脚本会检查工作区干净、git 身份不是占位值、配置 `origin`、推送 `main`，并打印下面的 Pages 设置步骤。
+   需要把历史提交作者改成自己的，加 `--rewrite-author`（**只建议在首推前**做）。
+   也可以手写等价命令：`git remote add origin https://github.com/<用户名>/<仓库名>.git && git push -u origin main`。
 
 2. 打开仓库 **Settings → Pages → Build and deployment**：
    - **Source 选 `GitHub Actions`（推荐）**：`.github/workflows/pages.yml` 会在 push 到 `main` 或手动

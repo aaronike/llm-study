@@ -386,23 +386,28 @@ git log --oneline         # 至少 1 条初始提交
 - 默认分支 `main`；`.gitignore` 排除了 `data/logs/`、`*.pid`、`__pycache__/`、`site/`、`*.tmp`、`*.bak*`、
   `data/eval_runs/**/*.log`；**`docs/data/` 必须保留**（静态站数据）。
 - `.gitattributes` 统一 shell/python/html 为 LF，避免 WSL 执行 `.sh` 报 `$'\r'`。
-- 提交身份为本地占位：`llm-study <llm-study@local>`。推送到自己的 GitHub 仓库前建议：
+- 提交身份：早期 7 个提交的作者是占位值 `llm-study <llm-study@local>`；**2026-12-10 21:05 起**本地 `user.name/email`
+  已设为 `aaronike <aaronike@gmail.com>`（仅本仓库 `.git/config`，未改全局）。首推前可把历史作者一并改写：
 
 ```bash
-git config user.name  "你的名字"
-git config user.email "你的 GitHub 邮箱"
-# 如需改写初始提交作者（可选，push 前做）：
-git commit --amend --reset-author --no-edit
+bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重写全部提交作者后再推送
 ```
+
+- 已提交 7 个 commit（`02accd7` 初始化 → `eac13a9`/`19a7c72` 静态站双模式 → `79f63c3` 评测口径修复 →
+  `3386818` 自检/回归脚本 → `b2edf2`/`0c42032` Pages 前置校验）。
 
 ### 7.4 GitHub Pages 配置（未完成，需接手者执行）
 
-1. 建远程仓库并推送：`git remote add origin https://github.com/<user>/<repo>.git && git push -u origin main`；
+1. 建远程仓库并推送：`bash scripts/push-to-github.sh <用户名>/<仓库名>`
+   （脚本会检查工作区/身份/remote 并推送；也可手写 `git remote add origin <url> && git push -u origin main`）；
 2. GitHub 仓库 **Settings → Pages → Build and deployment → Source = GitHub Actions**（推荐，用 `.github/workflows/pages.yml`）；
    或选 `Deploy from a branch` → `main` → `/docs`；
 3. 访问 `https://<user>.github.io/<repo>/` 验收；入口 `docs/index.html`；
 4. 静态数据更新：本机服务在跑时 `python3 deploy/export_static.py` → 提交 `docs/data/` 与 `docs/index.html`；
 5. 可选：安装 self-hosted runner 后启用 `.github/workflows/snapshot.yml` 定时刷新（GitHub 托管 runner 访问不到本机服务）。
+
+> 认证提示：本机无 `gh`、无 SSH key、无 credential helper，`git push` 会在你的终端里要求输入
+> **GitHub 用户名 + PAT**（PAT 当密码用，需 repo 权限）。
 
 ---
 
