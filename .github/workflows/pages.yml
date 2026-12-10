@@ -44,9 +44,17 @@ jobs:
       - name: Check docs/ is deployable
         run: python3 scripts/tools/check_static_site.py --docs docs
 
-      - name: Upload check report
+      - name: Write check report (JSON)
         if: always()
         run: python3 scripts/tools/check_static_site.py --docs docs --json > static-check.json || true
+
+      - name: Upload check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-check-report
+          path: static-check.json
+          retention-days: 7
 
   deploy:
     name: Deploy docs/ to Pages
