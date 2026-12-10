@@ -1,1 +1,1 @@
-{"ok": true, "time": "2026-12-10T20:41:57+08:00", "lm_eval": {"bin": "/opt/venv/bin/lm_eval", "version": "0.4.13", "available": true, "cli_prefix": ["run"]}, "active": null, "runs": 78, "runs_dir": "/mnt/c/Users/admin/Documents/llm-study/data/eval_runs"}
+{"ok": true, "time": "2026-12-10T21:15:04+08:00", "lm_eval": {"bin": "/opt/venv/bin/lm_eval", "version": "0.4.13", "available": true, "cli_prefix": ["run"]}, "active": null, "runs": 78, "runs_dir": "/mnt/c/Users/admin/Documents/llm-study/data/eval_runs"}

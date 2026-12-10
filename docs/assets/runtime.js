@@ -37,6 +37,7 @@
     '/study/api/models': 'data/models.json',
     '/v1/models': 'data/v1-models.json',
     '/api/health': 'data/health.json',
+    '/api/models': 'data/model-presets.json',
     '/api/overview': 'data/overview.json',
     '/api/runs': 'data/runs.json',
     '/api/benchmarks': 'data/benchmarks.json',

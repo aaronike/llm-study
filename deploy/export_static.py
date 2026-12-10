@@ -42,6 +42,7 @@ SNAPSHOTS = [
     ("/study/api/models", 8000, "/study/api/models", "models.json"),
     ("/v1/models", 8000, "/v1/models", "v1-models.json"),
     ("/api/health", 8010, "/api/health", "health.json"),
+    ("/api/models", 8010, "/api/models", "model-presets.json"),
     ("/api/overview", 8010, "/api/overview", "overview.json"),
     ("/api/runs", 8010, "/api/runs", "runs.json"),
     ("/api/benchmarks", 8010, "/api/benchmarks", "benchmarks.json"),
