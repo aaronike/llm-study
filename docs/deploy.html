@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署管理 · vLLM 控制台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace}
+  nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent;transition:.15s}
+  nav.tabs a:hover{color:var(--text);background:var(--panel)}
+  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+  nav.tabs .sp{flex:1}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px}
+
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+         border-bottom:1px solid var(--line);padding-bottom:16px}
+  h1{font-size:22px;margin:0}
+  h1 code{font-size:15px;color:var(--accent);background:transparent;border:0;padding:0}
+  .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+  .dot.on{background:var(--green);box-shadow:0 0 9px rgba(46,204,113,.7)}
+  .dot.off{background:var(--red)}
+  .spacer{flex:1}
+  .upd{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+
+  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px;display:flex;gap:5px;align-items:center}
+  .kpi .val{font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
+  .kpi.warn .val{color:var(--amber)} .kpi.bad .val{color:var(--red)}
+  .kpi.good .val{color:var(--green)}
+
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:900px){.charts{grid-template-columns:1fr}}
+  .chart{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px 6px}
+  .chart .hd{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .chart .hd b{color:var(--text);font-weight:500}
+  canvas{width:100%;height:96px;display:block;margin-top:6px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+  code,.mono{font-family:ui-monospace,Consolas,monospace}
+
+  /* benchmark */
+  .bench{display:grid;grid-template-columns:300px 1fr;gap:16px}
+  @media(max-width:900px){.bench{grid-template-columns:1fr}}
+  .form{display:flex;flex-direction:column;gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11.5px;color:var(--muted)}
+  input,select{
+    background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font:inherit;outline:none;width:100%;
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  button{
+    border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;
+    background:var(--accent);color:#fff;cursor:pointer;
+  }
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:400}
+
+  .progress{height:8px;background:#12151b;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fd0,#4c8dff);transition:width .25s}
+  .bench-status{font-size:12px;color:var(--muted)}
+  .bresults{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  @media(max-width:900px){.bresults{grid-template-columns:repeat(2,1fr)}}
+  .bcell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .bcell .l{font-size:10.5px;color:var(--muted)}
+  .bcell .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  .bcell .v small{font-size:11px;color:var(--muted);font-weight:400}
+
+  table.diff td:first-child{color:var(--muted)}
+
+  .arch{display:flex;flex-direction:column;gap:0}  .layer{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+         display:flex;align-items:center;gap:12px;font-size:13px}
+  .layer .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  .layer .sp{flex:1}
+  .layer .mono{font-size:11.5px;color:var(--muted)}
+  .link{display:flex;justify-content:center;padding:5px 0;color:var(--muted);font-size:11px;
+        font-family:ui-monospace,Consolas,monospace;gap:8px;align-items:center}
+  .link::before,.link::after{content:"";height:1px;width:26px;background:var(--line)}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
+  .note b{color:var(--amber)}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  a{color:var(--accent)}
+
+  /* ---------------- 部署管理 ---------------- */
+  .gpubar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .gpubar .bar{flex:1;min-width:180px;height:8px;border-radius:999px;background:var(--panel2);
+               border:1px solid var(--line);overflow:hidden}
+  .gpubar .bar i{display:block;height:100%;width:0;
+                 background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:.3s}
+  .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .mcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+         cursor:pointer;transition:.15s}
+  .mcard:hover{border-color:#39414f}
+  .mcard.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(76,141,255,.35)}
+  .mcard .top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .mcard .nm{font-weight:600;font-size:13.5px}
+  .mcard .pt{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted)}
+  .badge{font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.on{color:var(--green);border-color:rgba(46,204,113,.45);background:rgba(46,204,113,.08)}
+  .badge.sel{color:var(--accent);border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.1)}
+  .mcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:7px 0 10px;font-size:12px}
+  .mcard dl dt{color:var(--muted)}
+  .mcard dl dd{margin:0;color:var(--text);font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  .mcard .acts{display:flex;gap:8px;align-items:center}
+  button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);
+             border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;transition:.15s}
+  button.btn:hover:not(:disabled){border-color:#39414f}
+  button.btn.go{color:#0f1115;background:var(--green);border-color:var(--green);font-weight:600}
+  button.btn.stop{color:var(--red);border-color:rgba(255,107,107,.4)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .dlog{margin-top:10px;background:#0c0e12;border:1px solid var(--line);border-radius:10px;
+        padding:10px 12px;font:11.5px/1.6 ui-monospace,Consolas,monospace;color:#b9c2d0;
+        max-height:220px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/deploy" class="active">部署管理</a>
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/eval">评测</a>
+  <a href="/docs" target="_blank">API</a>
+  <span class="sp"></span>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <h1>部署管理 <span style="color:var(--muted);font-weight:400;font-size:14px">Deployment</span></h1>
+  <span class="live"><span class="dot" id="dot"></span><span id="status">连接中…</span></span>
+  <span class="spacer"></span>
+  <span class="upd" id="upd">—</span>
+</header>
+
+<!-- ================= 部署模型 ================= -->
+<h2>部署模型 <span class="en">MODELS</span>
+  <span class="hint">点卡片选中模型，下面的指标只显示该模型；启停复用 scripts/start-model.sh</span>
+</h2>
+
+<div class="card">
+  <div class="gpubar">
+    <span>GPU</span>
+    <div class="bar"><i id="gpu-bar"></i></div>
+    <span id="gpu-text">—</span>
+  </div>
+  <div id="mcards" class="mcards" style="margin-top:14px"></div>
+  <div id="dstatus" class="bench-status" style="margin-top:12px">正在读取注册表…</div>
+  <div id="dlog" class="dlog" style="display:none"></div>
+  <div class="note" style="margin-top:14px">
+    <b>16GB 显存只能二选一：</b>Qwen3.5-9B 独占，<b>或</b>Qwen3.5-0.8B + Nemotron 双小模型。
+    切换前先停掉另一组；启动一个 9B 约 2.5 分钟、两个小模型各约 2.3 分钟，期间卡片状态会自动刷新。
+  </div>
+</div>
+
+<!-- ================= KPI ================= -->
+<h2>实时指标 <span class="en">LIVE METRICS</span>
+  <span class="hint">模型 <b id="metrics-model">—</b> · 每 2 秒刷新 · 数据源 /metrics + /proc + nvidia-smi</span>
+</h2>
+
+<div class="kpis">
+  <div class="kpi" title="首 token 延迟：请求发出到第一个 token 返回">
+    <div class="lbl">TTFT 平均</div>
+    <div class="val" id="k-ttft">—<small>ms</small></div>
+    <div class="sub" id="k-ttft-sub">—</div>
+  </div>
+  <div class="kpi" title="首 token 延迟 P95">
+    <div class="lbl">TTFT P95</div>
+    <div class="val" id="k-ttftp95">—<small>ms</small></div>
+    <div class="sub" id="k-ttftp95-sub">—</div>
+  </div>
+  <div class="kpi" title="相邻输出 token 之间的平均间隔">
+    <div class="lbl">ITL 平均</div>
+    <div class="val" id="k-itl">—<small>ms</small></div>
+    <div class="sub" id="k-itl-sub">—</div>
+  </div>
+  <div class="kpi good" title="每秒生成 token 数（网关侧按 counter 差值计算）">
+    <div class="lbl">生成吞吐</div>
+    <div class="val" id="k-tps">—<small>tok/s</small></div>
+    <div class="sub" id="k-tps-sub">—</div>
+  </div>
+  <div class="kpi" title="网关观察到的入站请求速率">
+    <div class="lbl">请求速率</div>
+    <div class="val" id="k-rps">—<small>req/s</small></div>
+    <div class="sub" id="k-rps-sub">—</div>
+  </div>
+  <div class="kpi" title="正在执行的请求 / 排队等待的请求">
+    <div class="lbl">队列</div>
+    <div class="val" id="k-queue">—</div>
+    <div class="sub" id="k-queue-sub">—</div>
+  </div>
+
+  <div class="kpi" title="KV cache 显存占用百分比">
+    <div class="lbl">KV Cache</div>
+    <div class="val" id="k-kv">—<small>%</small></div>
+    <div class="sub" id="k-kv-sub">—</div>
+  </div>
+  <div class="kpi" title="前缀缓存命中率 = 命中 token / 查询 token">
+    <div class="lbl">前缀命中</div>
+    <div class="val" id="k-prefix">—<small>%</small></div>
+    <div class="sub" id="k-prefix-sub">—</div>
+  </div>
+  <div class="kpi" title="vLLM 主进程常驻内存">
+    <div class="lbl">进程 RSS</div>
+    <div class="val" id="k-rss">—<small>MB</small></div>
+    <div class="sub" id="k-rss-sub">—</div>
+  </div>
+  <div class="kpi" title="GPU 计算利用率">
+    <div class="lbl">GPU 利用率</div>
+    <div class="val" id="k-gpu">—<small>%</small></div>
+    <div class="sub" id="k-gpu-sub">—</div>
+  </div>
+  <div class="kpi" title="GPU 显存占用 / 总量">
+    <div class="lbl">显存</div>
+    <div class="val" id="k-vram">—<small>GB</small></div>
+    <div class="sub" id="k-vram-sub">—</div>
+  </div>
+  <div class="kpi" title="累计成功请求数 / 网关侧错误数">
+    <div class="lbl">累计成功</div>
+    <div class="val" id="k-success">—</div>
+    <div class="sub" id="k-success-sub">—</div>
+  </div>
+</div>
+
+<!-- ================= charts ================= -->
+<div class="charts">
+  <div class="chart">
+    <div class="hd"><span>首 token 延迟 <b>TTFT</b></span><span id="c1-last">—</span></div>
+    <canvas id="c1"></canvas>
+  </div>
+  <div class="chart">
+    <div class="hd"><span>生成吞吐 <b>tok/s</b></span><span id="c2-last">—</span></div>
+    <canvas id="c2"></canvas>
+  </div>
+  <div class="chart">
+    <div class="hd"><span>队列 <b>running / waiting</b></span><span id="c3-last">—</span></div>
+    <canvas id="c3"></canvas>
+  </div>
+  <div class="chart">
+    <div class="hd"><span>KV Cache 占用 <b>%</b></span><span id="c4-last">—</span></div>
+    <canvas id="c4"></canvas>
+  </div>
+</div>
+
+<!-- ================= benchmark ================= -->
+<h2>压测 <span class="en">BENCHMARK</span>
+  <span class="hint">服务端发起 · 流式计时 · TTFT / ITL / 吞吐</span>
+</h2>
+
+<div class="card">
+  <div class="bench">
+    <form class="form" id="bform">
+      <div class="field">
+        <label>并发数 concurrency</label>
+        <select id="b-conc">
+          <option>1</option><option selected>4</option><option>8</option>
+          <option>16</option><option>32</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>请求数 num_requests</label>
+        <input id="b-req" type="number" value="8" min="1" max="200">
+      </div>
+      <div class="field">
+        <label>输入长度 prompt_tokens</label>
+        <input id="b-prompt" type="number" value="128" min="0" max="4000" step="16">
+      </div>
+      <div class="field">
+        <label>输出长度 max_tokens</label>
+        <input id="b-out" type="number" value="128" min="1" max="1024" step="1">
+      </div>
+      <button id="b-run" type="submit">▶ 开始压测</button>
+    </form>
+
+    <div>
+      <div class="progress"><i id="b-bar"></i></div>
+      <div class="bench-status" id="b-status">尚未运行</div>
+
+      <div class="bresults" id="b-results" style="display:none">
+        <div class="bcell"><div class="l">TTFT 平均 / P95</div><div class="v" id="r-ttft">—<small>ms</small></div></div>
+        <div class="bcell"><div class="l">ITL 平均</div><div class="v" id="r-itl">—<small>ms</small></div></div>
+        <div class="bcell"><div class="l">输出吞吐</div><div class="v" id="r-tps">—<small>tok/s</small></div></div>
+        <div class="bcell"><div class="l">成功 / 总请求</div><div class="v" id="r-ok">—</div></div>
+        <div class="bcell"><div class="l">KV Cache 峰值</div><div class="v" id="r-kv">—<small>%</small></div></div>
+        <div class="bcell"><div class="l">并发峰值</div><div class="v" id="r-run">—</div></div>
+      </div>
+
+      <div id="b-table-wrap" style="margin-top:14px;max-height:260px;overflow:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= raw metrics ================= -->
+<h2>vLLM 指标明细 <span class="en">RAW</span>
+  <span class="hint">直方图给出 avg / p50 / p95 / count</span>
+</h2>
+<div class="card" style="padding:6px 4px">
+  <table>
+    <thead><tr><th>指标</th><th>值</th><th>说明</th></tr></thead>
+    <tbody id="raw"></tbody>
+  </table>
+</div>
+
+<!-- ================= architecture ================= -->
+<h2>部署架构 <span class="en">ARCHITECTURE</span>
+  <span class="hint"><a href="/study/arch" style="color:var(--accent);text-decoration:none">算子 / 指令级详解 →</a></span>
+</h2>
+<div class="card">
+  <div class="arch">
+    <div class="layer">
+      <span class="tag">Windows</span> 浏览器 / 客户端
+      <span class="sp"></span><span class="mono">localhost:8080 (对话) · localhost:8000 (API)</span>
+    </div>
+    <div class="link">HTTP · WSL NAT 端口转发</div>
+    <div class="layer">
+      <span class="tag">:8000</span> gateway.py — 网关
+      <span class="sp"></span><span class="mono">/study · /study/model · /v1/* 反向代理 · 指标采样</span>
+    </div>
+    <div class="link">127.0.0.1:8001 / :8002 / :8003（按 model 字段路由）</div>
+    <div class="layer" style="border-color:var(--accent)">
+      <span class="tag">多模型</span> vLLM 0.35.0 · 注册表驱动
+      <span class="sp"></span><span class="mono">Qwen3.5-0.8B(:8002) · Nemotron-E2B(:8003) · Qwen3.5-9B(:8001 可切换)</span>
+    </div>
+    <div class="link">/dev/dxg · CUDA 13</div>
+    <div class="layer">
+      <span class="tag">GPU</span> RTX 4070 Ti SUPER 16 GB
+      <span class="sp"></span><span class="mono">驱动 621.47 · sm_89</span>
+    </div>
+  </div>
+  <div class="note">
+    <b>注意：</b>游戏 <code>yysls</code>（燕云十六声）若占用 GPU，会通过 WDDM 抢占把每个 CUDA kernel 的提交延迟放大到 ~0.74 ms，
+    吞吐可掉一个量级，压测数字只反映当时状态。关闭游戏后重跑压测即可对比。
+  </div>
+</div>
+
+<footer>
+  <span>gateway :8000 → vLLM :8001/:8002/:8003（按模型名路由）</span>
+  <span>指标来自 <code>/metrics</code>（Prometheus 格式）</span>
+  <span><a href="http://localhost:8080/">→ 对话页</a></span>
+  <span><a href="http://localhost:8000/docs">→ vLLM API 文档</a></span>
+</footer>
+
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let history = [];
+let benchShown = false;
+
+/* ---------------- deployment state ---------------- */
+const state = { models: [], selected: null, job: null, gpu: null };
+const staticMode = () => !!(window.LLM_ENV && window.LLM_ENV.mode === 'static');
+
+/* ---------------- formatting ---------------- */
+function fmt(v, d = 0) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '—';
+  return Number(v).toFixed(d);
+}
+function setText(id, html) { const el = $(id); if (el) el.innerHTML = html; }
+
+/* ---------------- sparkline ---------------- */
+function drawChart(canvas, series, opts = {}) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 300, h = canvas.clientHeight || 96;
+  canvas.width = Math.max(1, w * dpr);
+  canvas.height = Math.max(1, h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  let maxV = opts.max || 1;
+  series.forEach(s => s.data.forEach(v => { if (v > maxV) maxV = v; }));
+  maxV = maxV * 1.15 || 1;
+
+  ctx.strokeStyle = '#20252e';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = 6 + (h - 12) * i / 3;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  const n = Math.max(...series.map(s => s.data.length), 2);
+  const xAt = (i) => (n <= 1 ? 0 : (w - 2) * i / (n - 1));
+
+  series.forEach((s) => {
+    const data = s.data;
+    if (!data.length) return;
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const y = 6 + (h - 12) * (1 - Math.min(v, maxV) / maxV);
+      i ? ctx.lineTo(xAt(i), y) : ctx.moveTo(xAt(i), y);
+    });
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    if (s.fill) {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, s.fill);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.lineTo(xAt(data.length - 1), h);
+      ctx.lineTo(xAt(0), h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+  });
+
+  ctx.fillStyle = '#5d6675';
+  ctx.font = '10px ui-monospace, Consolas, monospace';
+  ctx.fillText(maxV.toFixed(maxV < 10 ? 1 : 0), 2, 11);
+}
+
+/* ---------------- deployment panel ---------------- */
+function fmtParams(n) {
+  if (!n) return '—';
+  if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 1 : 2) + ' B';
+  return (n / 1e6).toFixed(0) + ' M';
+}
+
+function setDeployStatus(text) { $('dstatus').textContent = text; }
+
+function renderGPU(gpu) {
+  if (!gpu) { $('gpu-text').textContent = 'nvidia-smi 不可用'; return; }
+  const pct = gpu.mem_total ? (gpu.mem_used / gpu.mem_total * 100) : 0;
+  $('gpu-bar').style.width = Math.min(100, pct) + '%';
+  const parts = [
+    `${(gpu.mem_used / 1024).toFixed(1)} / ${(gpu.mem_total / 1024).toFixed(1)} GB`,
+    `util ${Math.round(gpu.util)}%`,
+  ];
+  if (gpu.temp) parts.push(`${Math.round(gpu.temp)}°C`);
+  if (gpu.power) parts.push(`${Math.round(gpu.power)}W`);
+  $('gpu-text').textContent = parts.join(' · ');
+}
+
+function renderModels() {
+  const box = $('mcards');
+  if (!state.models.length) {
+    box.innerHTML = '<div class="hint">注册表为空或读取失败</div>';
+    return;
+  }
+  box.innerHTML = state.models.map(m => {
+    const L = m.launch || {};
+    const sel = m.name === state.selected;
+    const ctx = L.ctx || m.max_model_len;
+    const quant = L.quantization ? L.quantization : 'bf16';
+    const kv = L.kv_cache_memory ? (L.kv_cache_memory / 1e9).toFixed(1) + ' GB' : '按显存预算';
+    const busy = state.job && ['queued', 'running'].includes(state.job.status);
+    const off = staticMode() || busy;
+    return `<div class="mcard ${sel ? 'sel' : ''}" data-name="${m.name}">
+      <div class="top">
+        <span class="nm">${m.label || m.name}</span>
+        ${m.healthy ? '<span class="badge on">运行中</span>' : '<span class="badge">已停止</span>'}
+        ${sel ? '<span class="badge sel">已选中</span>' : ''}
+      </div>
+      <div class="pt">:${m.port} · ${m.name}</div>
+      <dl>
+        <dt>ctx</dt><dd>${ctx || '—'}${m.max_model_len_source === 'live' ? '' : ' (注册表)'}</dd>
+        <dt>精度 / 显存预算</dt><dd>${quant}${L.gpu_util ? ' · util ' + L.gpu_util : ''}</dd>
+        <dt>KV 预算</dt><dd>${kv}</dd>
+        <dt>参数量</dt><dd>${fmtParams(m.params_total || m.params_measured)}</dd>
+        <dt>权重</dt><dd>${m.bf16_mb ? (m.bf16_mb / 1024).toFixed(1) + ' GiB' : '—'}</dd>
+        <dt>路径</dt><dd style="word-break:break-all">${m.path || '—'}</dd>
+      </dl>
+      <div class="acts">
+        <button class="btn go" data-act="start" data-name="${m.name}"
+          ${m.healthy || off ? 'disabled' : ''}>部署</button>
+        <button class="btn stop" data-act="stop" data-name="${m.name}"
+          ${!m.healthy || off ? 'disabled' : ''}>停止</button>
+        <span class="hint">${m.healthy ? '点卡片看该模型指标' : '未运行，无指标'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.mcard').forEach(card => {
+    card.addEventListener('click', () => selectModel(card.dataset.name));
+  });
+  box.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      deployAction(btn.dataset.name, btn.dataset.act);
+    });
+  });
+}
+
+function selectModel(name) {
+  if (!name || name === state.selected) return;
+  state.selected = name;
+  history = [];
+  renderModels();
+  poll();
+}
+
+function renderJob(j) {
+  const box = $('dlog');
+  box.style.display = 'block';
+  box.textContent = (j.log && j.log.length ? j.log.slice(-14).join('\n') : '（暂无输出）');
+  box.scrollTop = box.scrollHeight;
+  const now = Date.now() / 1000;
+  const mins = ((j.finished_at || now) - (j.started_at || now)) / 60;
+  const head = j.action === 'start' ? '部署' : '停止';
+  let line = `${head} ${j.model} · ${j.status} · ${mins.toFixed(1)} 分钟`;
+  if (j.exit_code !== null && j.exit_code !== undefined) line += ` · exit ${j.exit_code}`;
+  return line;
+}
+
+async function loadDeploy() {
+  try {
+    const r = await fetch('/study/api/deploy', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const ov = await r.json();
+    state.models = ov.models || [];
+    state.gpu = ov.gpu || null;
+    if (!state.selected) {
+      const healthy = state.models.find(m => m.healthy);
+      state.selected = (healthy || state.models[0] || {}).name || null;
+    }
+    if (ov.job) state.job = ov.job;
+    renderGPU(state.gpu);
+    renderModels();
+    if (state.job) setDeployStatus(renderJob(state.job));
+    else setDeployStatus(staticMode()
+      ? '静态快照模式：只展示注册表快照，启停不可用'
+      : '就绪 — 点卡片切换下面指标的模型');
+  } catch (e) {
+    setDeployStatus('读取 /study/api/deploy 失败：' + (e.message || e));
+    renderModels();
+  }
+}
+
+async function deployAction(name, action) {
+  if (staticMode()) { setDeployStatus('静态快照模式：不能启停模型'); return; }
+  const m = state.models.find(x => x.name === name) || {};
+  const label = m.label || name;
+  const msg = action === 'start'
+    ? `部署 ${label}？\n\n启动通常需要 2–3 分钟，会占用显存。\n16GB 卡上 9B 与「0.8B + Nemotron」互斥，请先停掉不相容的实例。`
+    : `停止 ${label}？\n\n停止后该模型立即不可用，对应指标也会失效。`;
+  if (!window.confirm(msg)) return;
+  setDeployStatus(`提交 ${action} ${label} …`);
+  try {
+    const r = await fetch('/study/api/deploy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: name, action }),
+    });
+    let j = {};
+    try { j = await r.json(); } catch (e) { j = {}; }
+    if (!r.ok) {
+      setDeployStatus('失败：' + (j.error || j.detail || ('HTTP ' + r.status)));
+      return;
+    }
+    state.job = j.job || null;
+    await trackDeploy();
+  } catch (e) {
+    setDeployStatus('请求失败：' + (e.message || e));
+  }
+}
+
+async function trackDeploy() {
+  for (let i = 0; i < 400; i++) {
+    await new Promise(res => setTimeout(res, 1500));
+    let ov = null;
+    try {
+      const r = await fetch('/study/api/deploy', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      ov = await r.json();
+    } catch (e) {
+      setDeployStatus('轮询失败：' + (e.message || e));
+      return;
+    }
+    state.models = ov.models || state.models;
+    state.gpu = ov.gpu || null;
+    state.job = ov.job || null;
+    renderGPU(state.gpu);
+    renderModels();
+    if (!state.job) { setDeployStatus('任务已结束'); break; }
+    const line = renderJob(state.job);
+    if (state.job.status === 'done') { setDeployStatus(line + ' — 成功'); break; }
+    if (state.job.status === 'error') { setDeployStatus(line + ' — 失败，见日志'); break; }
+    setDeployStatus(line);
+  }
+  await loadDeploy();
+  poll();
+}
+
+function clearMetrics() {
+  ['k-ttft', 'k-ttftp95', 'k-itl', 'k-tps', 'k-rps', 'k-queue', 'k-kv',
+   'k-prefix', 'k-rss', 'k-gpu', 'k-vram', 'k-success'].forEach(id => setText(id, '—'));
+  ['c1-last', 'c2-last', 'c3-last', 'c4-last'].forEach(id => setText(id, '—'));
+  $('raw').innerHTML = '<tr><td colspan="3" class="hint">该模型未运行，没有指标</td></tr>';
+}
+
+/* ---------------- render ---------------- */
+function render(snap) {
+  if (!snap || !snap.vllm || !snap.gateway) return;   // 丢弃网关尚未采样完成的空快照
+  const v = snap.vllm || {}, gw = snap.gateway || {}, gpu = snap.gpu || {}, up = snap.upstream || {};
+  const ok = !!v.success || (v.running === 0 && v.waiting === 0);
+
+  setText('metrics-model', snap.model || state.selected || '—');
+  $('dot').className = 'dot ' + (ok ? 'on' : 'off');
+  $('status').textContent = ok ? 'vLLM 在线' : 'vLLM 离线';
+  $('upd').textContent = new Date((snap.ts || Date.now() / 1000) * 1000).toLocaleTimeString();
+
+  const ttft = v.ttft || {}, itl = v.itl || {};
+
+  setText('k-ttft', `${fmt((ttft.avg || 0) * 1000, 0)}<small>ms</small>`);
+  setText('k-ttft-sub', ttft.count ? `count ${ttft.count}` : '暂无样本');
+  setText('k-ttftp95', `${fmt((ttft.p95 || 0) * 1000, 0)}<small>ms</small>`);
+  setText('k-ttftp95-sub', ttft.p50 ? `p50 ${fmt(ttft.p50 * 1000, 0)}ms` : '—');
+
+  setText('k-itl', `${fmt((itl.avg || 0) * 1000, 1)}<small>ms</small>`);
+  setText('k-itl-sub', itl.avg ? `${fmt(1 / itl.avg, 1)} tok/s 单流` : '—');
+
+  setText('k-tps', `${fmt(gw.gen_tps, 1)}<small>tok/s</small>`);
+  setText('k-tps-sub', `prompt ${fmt(gw.prompt_tps, 1)} tok/s`);
+
+  setText('k-rps', `${fmt(gw.req_tps, 2)}<small>req/s</small>`);
+  setText('k-rps-sub', `累计 ${gw.requests || 0} · chat ${gw.chat_requests || 0}`);
+
+  setText('k-queue', `${fmt(v.running, 0)} / ${fmt(v.waiting, 0)}`);
+  setText('k-queue-sub', 'running / waiting');
+
+  const kvPct = (v.kv_cache || 0) * 100;
+  setText('k-kv', `${fmt(kvPct, 1)}<small>%</small>`);
+  setText('k-kv-sub', `峰值 ${fmt((v.kv_cache_peak || 0) * 100, 1)}%`);
+
+  setText('k-prefix', v.prefix_hit_rate == null ? '—<small>%</small>' : `${fmt(v.prefix_hit_rate * 100, 1)}<small>%</small>`);
+  setText('k-prefix-sub', `hit ${fmt(v.prefix_hit_rate ? v.prefix_hit_rate * 100 : 0, 1)}%`);
+
+  setText('k-rss', `${fmt(up.rss_mb, 0)}<small>MB</small>`);
+  setText('k-rss-sub', up.pid ? `pid ${up.pid}` : '—');
+
+  setText('k-gpu', `${fmt(gpu.util, 0)}<small>%</small>`);
+  setText('k-gpu-sub', gpu.temp ? `${fmt(gpu.temp, 0)}°C · ${fmt(gpu.power, 0)}W` : '—');
+
+  setText('k-vram', `${fmt((gpu.mem_used || 0) / 1024, 1)}<small>GB</small>`);
+  setText('k-vram-sub', gpu.mem_total ? `/ ${fmt(gpu.mem_total / 1024, 1)} GB` : '—');
+
+  setText('k-success', fmt(v.success, 0));
+  setText('k-success-sub', `错误 ${gw.errors || 0}`);
+
+  document.querySelectorAll('.kpi')[0].className = 'kpi ' + ((ttft.avg || 0) > 1 ? 'warn' : '');
+
+  /* charts */
+  const h = snap.history || [];
+  history = h;
+  if (h.length) {
+    drawChart($('c1'), [
+      { data: h.map(p => p.ttft), color: '#4c8dff', fill: 'rgba(76,141,255,.22)' },
+      { data: h.map(p => p.ttft_p95), color: '#a78bfa' },
+    ]);
+    drawChart($('c2'), [{ data: h.map(p => p.tps), color: '#2ecc71', fill: 'rgba(46,204,113,.2)' }]);
+    drawChart($('c3'), [
+      { data: h.map(p => p.running), color: '#4c8dff' },
+      { data: h.map(p => p.waiting), color: '#f0b429' },
+    ]);
+    drawChart($('c4'), [{ data: h.map(p => p.kv), color: '#22d3ee', fill: 'rgba(34,211,238,.18)', max: 100 }]);
+
+    $('c1-last').textContent = `${fmt(h[h.length - 1].ttft, 0)} / ${fmt(h[h.length - 1].ttft_p95, 0)} ms`;
+    $('c2-last').textContent = `${fmt(h[h.length - 1].tps, 1)} tok/s`;
+    $('c3-last').textContent = `${fmt(h[h.length - 1].running, 0)} / ${fmt(h[h.length - 1].waiting, 0)}`;
+    $('c4-last').textContent = `${fmt(h[h.length - 1].kv, 1)} %`;
+  }
+
+  renderRaw(v);
+}
+
+const RAW_ROWS = [
+  ['ttft', 'TTFT（首 token）'],
+  ['itl', 'ITL（token 间隔）'],
+  ['e2e', '端到端延迟'],
+  ['queue_time', '排队时间'],
+  ['prefill', 'Prefill 时间'],
+  ['decode', 'Decode 时间'],
+  ['tpot', '单 token 时间'],
+];
+
+function renderRaw(v) {
+  const rows = [];
+  RAW_ROWS.forEach(([key, label, unit]) => {
+    const st = v[key];
+    if (!st) return;
+    rows.push(`<tr><td>${label}</td>
+      <td class="num">avg ${(st.avg * 1000).toFixed(1)} · p50 ${(st.p50 * 1000).toFixed(1)} · p95 ${(st.p95 * 1000).toFixed(1)} ms</td>
+      <td class="num">count ${st.count}</td></tr>`);
+  });
+  rows.push(`<tr><td>Prompt tokens</td><td class="num">${fmt(v.prompt_tokens, 0)}</td><td class="num">累计</td></tr>`);
+  rows.push(`<tr><td>Generation tokens</td><td class="num">${fmt(v.generation_tokens, 0)}</td><td class="num">累计</td></tr>`);
+  rows.push(`<tr><td>Preemptions</td><td class="num">${fmt(v.preemptions, 0)}</td><td class="num">KV 不足时被抢占</td></tr>`);
+  $('raw').innerHTML = rows.join('');
+}
+
+/* ---------------- polling ---------------- */
+async function poll() {
+  const q = state.selected ? ('?model=' + encodeURIComponent(state.selected)) : '';
+  try {
+    const r = await fetch('/study/api/metrics' + q, { cache: 'no-store' });
+    let snap = null;
+    try { snap = await r.json(); } catch (e) { snap = null; }
+    if (!r.ok) {
+      $('dot').className = 'dot off';
+      $('status').textContent = '该模型未运行';
+      setText('metrics-model', state.selected || '—');
+      clearMetrics();
+      return;
+    }
+    render(snap);
+    if (snap.bench_history) renderBenchHistory(snap.bench_history);
+  } catch (e) {
+    $('dot').className = 'dot off';
+    $('status').textContent = '网关无响应';
+  }
+}
+
+/* ---------------- boot ---------------- */
+loadDeploy().then(poll);
+setInterval(poll, 2000);
+setInterval(() => { if (!state.job) loadDeploy(); }, 15000);
+
+/* runtime.js 的环境探测是异步的：探测完成（live/static）后按最终模式重渲染按钮，
+   避免静态快照页在最初 1–2 秒里把「部署/停止」显示成可点。 */
+let envWait = 0;
+const envTimer = setInterval(() => {
+  if (window.LLM_ENV && window.LLM_ENV.mode !== 'probing') {
+    clearInterval(envTimer);
+    renderModels();
+    if (!state.job) {
+      setDeployStatus(staticMode()
+        ? '静态快照模式：只展示注册表快照，启停不可用'
+        : '就绪 — 点卡片切换下面指标的模型');
+    }
+  } else if (++envWait > 40) {
+    clearInterval(envTimer);
+  }
+}, 250);
+
+/* ---------------- benchmark ---------------- */
+let currentJob = null;
+
+$('bform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  benchShown = true;
+  const cfg = {
+    concurrency: +$('b-conc').value,
+    num_requests: +$('b-req').value,
+    prompt_tokens: +$('b-prompt').value,
+    max_tokens: +$('b-out').value,
+  };
+  if (state.selected) cfg.model = state.selected;
+  $('b-run').disabled = true;
+  $('b-status').textContent = '启动中…';
+  $('b-bar').style.width = '0%';
+  $('b-results').style.display = 'none';
+  $('b-table-wrap').innerHTML = '';
+
+  try {
+    const r = await fetch('/study/api/bench', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cfg),
+    });
+    let job = {};
+    try { job = await r.json(); } catch (e) { job = {}; }
+    if (!r.ok || !job.id) {
+      const msg = job.detail || job.error || ('HTTP ' + r.status);
+      $('b-status').textContent = (window.LLM_ENV && window.LLM_ENV.mode === 'static')
+        ? '静态快照模式：压测不可用（数据仅用于展示）'
+        : '压测启动失败：' + msg;
+      $('b-run').disabled = false;
+      return;
+    }
+    currentJob = job.id;
+    trackJob(job.id);
+  } catch (err) {
+    $('b-status').textContent = '启动失败：' + err;
+    $('b-run').disabled = false;
+  }
+});
+
+async function trackJob(id) {
+  const t0 = Date.now();
+  while (true) {
+    await new Promise(res => setTimeout(res, 500));
+    let job = null;
+    try {
+      const r = await fetch('/study/api/bench?id=' + id, { cache: 'no-store' });
+      job = await r.json();
+    } catch (e) { continue; }
+
+    if (!job || (!job.status && (job.error || job.detail))) {
+      $('b-status').textContent = '压测任务不可用：' + ((job && (job.detail || job.error)) || '未找到任务');
+      $('b-run').disabled = false;
+      return;
+    }
+
+    const pctDone = job.total ? Math.round(job.done / job.total * 100) : 0;
+    $('b-bar').style.width = pctDone + '%';
+    $('b-status').textContent =
+      `运行中 ${job.done}/${job.total} · ${((Date.now() - t0) / 1000).toFixed(1)}s`;
+
+    if (job.status === 'done') {
+      $('b-status').textContent = `完成：${job.result.wall_s}s · 成功 ${job.result.ok}/${job.total}`;
+      showResult(job.result);
+      $('b-run').disabled = false;
+      return;
+    }
+    if (job.status === 'error') {
+      $('b-status').textContent = '失败';
+      $('b-run').disabled = false;
+      return;
+    }
+  }
+}
+
+function showResult(res) {
+  $('b-results').style.display = 'grid';
+  const t = res.ttft || {}, it = res.itl || {};
+  setText('r-ttft', `${fmt(t.avg * 1000, 0)} / ${fmt(t.p95 * 1000, 0)}<small>ms</small>`);
+  setText('r-itl', `${fmt((it.avg || 0) * 1000, 1)}<small>ms</small>`);
+  setText('r-tps', `${fmt(res.output_tps, 1)}<small>tok/s</small>`);
+  setText('r-ok', `${res.ok} / ${res.config.num_requests}`);
+  setText('r-kv', `${fmt((res.kv_peak || 0) * 100, 1)}<small>%</small>`);
+  setText('r-run', `${fmt(res.peak_running, 0)}`);
+
+  const rows = res.per_request.map(r => `
+    <tr>
+      <td>#${r.idx}</td>
+      <td class="num">${r.ttft != null ? (r.ttft * 1000).toFixed(1) : '—'}</td>
+      <td class="num">${r.itl != null ? (r.itl * 1000).toFixed(1) : '—'}</td>
+      <td class="num">${r.e2e != null ? r.e2e.toFixed(2) : '—'}</td>
+      <td class="num">${r.tokens || 0}</td>
+    </tr>`).join('');
+
+  $('b-table-wrap').innerHTML = `
+    <table>
+      <thead><tr><th>请求</th><th>TTFT ms</th><th>ITL ms</th><th>E2E s</th><th>tokens</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderBenchHistory(jobs) {
+  if (benchShown || currentJob) return;
+  const done = jobs.filter(j => j.status === 'done' && j.result);
+  if (!done.length) return;
+  const last = done[done.length - 1];
+  showResult(last.result);
+  $('b-status').textContent =
+    `最近一次运行：${last.config.concurrency} 并发 × ${last.total} 请求 · ` +
+    `${last.result.wall_s}s · 成功 ${last.result.ok}/${last.total}`;
+  $('b-bar').style.width = '100%';
+  benchShown = true;
+}
+
+/* redraw on resize */
+window.addEventListener('resize', () => { if (history.length) render({ vllm: {}, history }); });
+</script>
+</body>
+</html>

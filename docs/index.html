@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study · vLLM 控制台</title>
+<title>概览 · LLM 推理基础</title>
 <style>
   :root{
     --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
@@ -13,107 +13,135 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+       font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
   nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
            padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+           backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+           overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
   nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
-                  font-family:ui-monospace,Consolas,monospace}
+                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
   nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
-             border-radius:8px;border:1px solid transparent;transition:.15s}
+             border-radius:8px;border:1px solid transparent;transition:.15s;white-space:nowrap}
   nav.tabs a:hover{color:var(--text);background:var(--panel)}
   nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
-  nav.tabs .sp{flex:1}
-  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px}
+  nav.tabs .sp{flex:1;min-width:8px}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px;overflow-x:hidden}
 
   header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
          border-bottom:1px solid var(--line);padding-bottom:16px}
-  h1{font-size:22px;margin:0}
-  h1 code{font-size:15px;color:var(--accent);background:transparent;border:0;padding:0}
-  .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-  .dot.on{background:var(--green);box-shadow:0 0 9px rgba(46,204,113,.7)}
-  .dot.off{background:var(--red)}
+  h1{font-size:22px;margin:0;letter-spacing:.2px}
+  h1 .sub{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
   .spacer{flex:1}
-  .upd{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .meta{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
 
-  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
-  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  .lead{background:linear-gradient(180deg,var(--panel),rgba(23,26,33,.45));
+        border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px}
+  .lead p{margin:0 0 8px}
+  .lead p:last-child{margin-bottom:0}
+  .dim{color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
+
+  h2{font-size:15px;margin:40px 0 12px;display:flex;align-items:center;gap:9px;
+     font-weight:600;flex-wrap:wrap;scroll-margin-top:66px}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px;flex:none}
   h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
   h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  @media(max-width:760px){h2 .hint{margin-left:0;flex-basis:100%}}
 
-  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-  @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.kpis{grid-template-columns:1fr}}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
-  .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px;display:flex;gap:5px;align-items:center}
-  .kpi .val{font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px}
+  .kpi .val{font-size:22px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
   .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
   .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
-  .kpi.warn .val{color:var(--amber)} .kpi.bad .val{color:var(--red)}
   .kpi.good .val{color:var(--green)}
+  .kpi.warn .val{color:var(--amber)}
 
-  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-  @media(max-width:900px){.charts{grid-template-columns:1fr}}
-  .chart{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px 6px}
-  .chart .hd{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-  .chart .hd b{color:var(--text);font-weight:500}
-  canvas{width:100%;height:96px;display:block;margin-top:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+  .tablecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+             padding:6px 4px;margin-top:12px;overflow-x:auto}
+  .ct{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ct .tag{margin-left:auto}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   table{width:100%;border-collapse:collapse;font-size:12.5px}
-  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
+  td{white-space:nowrap}
+  td.txt{white-space:normal;min-width:180px}
   tr:last-child td{border-bottom:0}
-  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;
+                font-family:ui-monospace,Consolas,monospace}
   code,.mono{font-family:ui-monospace,Consolas,monospace}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+       padding:1px 5px;font-size:11.5px;color:#c9d4e6}
 
-  /* benchmark */
-  .bench{display:grid;grid-template-columns:300px 1fr;gap:16px}
-  @media(max-width:900px){.bench{grid-template-columns:1fr}}
-  .form{display:flex;flex-direction:column;gap:12px}
-  .field{display:flex;flex-direction:column;gap:5px}
-  .field label{font-size:11.5px;color:var(--muted)}
-  input,select{
-    background:var(--bg);color:var(--text);border:1px solid var(--line);
-    border-radius:8px;padding:8px 10px;font:inherit;outline:none;width:100%;
-  }
-  input:focus,select:focus{border-color:var(--accent)}
-  button{
-    border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;
-    background:var(--accent);color:#fff;cursor:pointer;
-  }
-  button:disabled{opacity:.45;cursor:not-allowed}
-  button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:400}
+  .tag{display:inline-block;font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+       border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .tag.on{color:var(--green);border-color:rgba(46,204,113,.4)}
+  .tag.off{color:var(--red);border-color:rgba(255,107,107,.35)}
 
-  .progress{height:8px;background:#12151b;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
-  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fd0,#4c8dff);transition:width .25s}
-  .bench-status{font-size:12px;color:var(--muted)}
-  .bresults{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-  @media(max-width:900px){.bresults{grid-template-columns:repeat(2,1fr)}}
-  .bcell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-  .bcell .l{font-size:10.5px;color:var(--muted)}
-  .bcell .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-  .bcell .v small{font-size:11px;color:var(--muted);font-weight:400}
-
-  table.diff td:first-child{color:var(--muted)}
-
-  .arch{display:flex;flex-direction:column;gap:0}  .layer{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
-         display:flex;align-items:center;gap:12px;font-size:13px}
-  .layer .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-  .layer .sp{flex:1}
-  .layer .mono{font-size:11.5px;color:var(--muted)}
-  .link{display:flex;justify-content:center;padding:5px 0;color:var(--muted);font-size:11px;
-        font-family:ui-monospace,Consolas,monospace;gap:8px;align-items:center}
-  .link::before,.link::after{content:"";height:1px;width:26px;background:var(--line)}
+  .formula{background:#12151b;border:1px solid var(--line);border-radius:9px;
+           padding:12px 14px;font:11.5px/1.8 ui-monospace,Consolas,monospace;
+           color:#c9d4e6;white-space:pre-wrap;overflow:auto;margin-top:12px}
+  .formula b{color:var(--text)}
+  .formula .cm{color:var(--muted)}
 
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
-        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;
+        margin-top:12px}
   .note b{color:var(--amber)}
+  .note.green{border-left-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.green b{color:var(--green)}
+  .note.blue{border-left-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.blue b{color:var(--accent)}
+
+  .stage{border-top:2px solid var(--accent)}
+  .stage.decode{border-top-color:var(--green)}
+  .stage .k{font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .stage .k .tag{margin-left:auto}
+  .stage ul,.card ul{margin:8px 0 0;padding-left:18px}
+  .stage li,.card li{margin:4px 0}
+  .good{color:var(--green)}
+  .warn{color:var(--amber)}
+  .bad{color:var(--red)}
+  .small{font-size:11.5px}
+  .muted{color:var(--muted)}
+
+  .flow{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .step{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);
+        border-radius:9px;padding:10px 13px}
+  .step .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--bg);
+           border:1px solid var(--line);color:var(--accent);text-align:center;
+           font:11px/22px ui-monospace,Consolas,monospace}
+  .step .t b{display:block;font-size:12.5px;margin-bottom:2px}
+  .step .t span{font-size:12px;color:var(--muted)}
+
+  .entries{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media(max-width:1000px){.entries{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.entries{grid-template-columns:1fr}}
+  .entry{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+         padding:12px 14px;text-decoration:none;color:var(--text);transition:.15s}
+  .entry:hover{border-color:var(--accent);background:var(--panel2)}
+  .entry b{display:block;font-size:13px}
+  .entry span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .entry i{font-style:normal;color:var(--accent);font-family:ui-monospace,Consolas,monospace;font-size:11px}
+
+  .src{font-size:10.5px;color:#6f7786;margin-top:6px;line-height:1.7;
+       font-family:ui-monospace,Consolas,monospace}
+  .quote{font-size:13px;line-height:1.9;margin:0;padding-left:14px;
+         border-left:2px solid var(--accent);color:#d8dde6}
   footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
          color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
-  a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -121,6 +149,7 @@
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study" class="active">概览</a>
+  <a href="/study/deploy">部署管理</a>
   <a href="/study/model">多模型</a>
   <a href="/study/models">谱系</a>
   <a href="/study/arch">架构</a>
@@ -135,195 +164,590 @@
 <div class="wrap">
 
 <header>
-  <h1>/study <span style="color:var(--muted);font-weight:400;font-size:14px">vLLM 控制台</span></h1>
-  <span class="live"><span class="dot" id="dot"></span><span id="status">连接中…</span></span>
+  <h1>概览 <span class="sub">LLM 推理基础</span></h1>
   <span class="spacer"></span>
-  <span class="upd" id="upd">—</span>
+  <span class="meta">vLLM 0.35.0 · RTX 4070 Ti SUPER 16 GB · Ada sm_89</span>
 </header>
 
-<!-- ================= KPI ================= -->
-<h2>实时指标 <span class="en">LIVE METRICS</span>
-  <span class="hint">每 2 秒自动刷新 · 数据源 /metrics + /proc + nvidia-smi</span>
-</h2>
+<div class="lead">
+  <p>这一页讲推理侧的概念，不讲模型结构。目标是把「为什么慢、为什么装不下、为什么并发上不去」串成一条线：
+    prefill / decode 的瓶颈不同，TTFT / ITL 的取舍不同，KV Cache 决定并发上限，量化与投机解码各有前提。</p>
+  <p class="dim">全页静态，无实时数据；指标、压测与模型启停已迁到 <a href="/study/deploy">部署管理</a>。
+    具体数字来自本仓库的实测记录与注册表，表下标注出处；查不到的数只做定性描述。</p>
+</div>
+
+<div class="toc">
+  <a href="#s1">01 两阶段</a>
+  <a href="#s2">02 指标</a>
+  <a href="#s3">03 KV Cache</a>
+  <a href="#s4">04 批处理</a>
+  <a href="#s5">05 显存账本</a>
+  <a href="#s6">06 量化</a>
+  <a href="#s7">07 投机解码</a>
+  <a href="#s8">08 上下文</a>
+  <a href="#s9">09 总结</a>
+</div>
 
 <div class="kpis">
-  <div class="kpi" title="首 token 延迟：请求发出到第一个 token 返回">
-    <div class="lbl">TTFT 平均</div>
-    <div class="val" id="k-ttft">—<small>ms</small></div>
-    <div class="sub" id="k-ttft-sub">—</div>
+  <div class="kpi" title="RTX 4070 Ti SUPER 的可用显存（nvidia-smi 口径）">
+    <div class="lbl">卡上显存</div>
+    <div class="val">16<small>GB</small></div>
+    <div class="sub">16,376 MiB · 桌面基线 1,561 MiB</div>
   </div>
-  <div class="kpi" title="首 token 延迟 P95">
-    <div class="lbl">TTFT P95</div>
-    <div class="val" id="k-ttftp95">—<small>ms</small></div>
-    <div class="sub" id="k-ttftp95-sub">—</div>
+  <div class="kpi" title="GDDR6X 256-bit 的理论带宽，decode 阶段的硬上限">
+    <div class="lbl">显存带宽</div>
+    <div class="val">672.3<small>GB/s</small></div>
+    <div class="sub">256-bit · 21 Gbps · 16 GB GDDR6X</div>
   </div>
-  <div class="kpi" title="相邻输出 token 之间的平均间隔">
-    <div class="lbl">ITL 平均</div>
-    <div class="val" id="k-itl">—<small>ms</small></div>
-    <div class="sub" id="k-itl-sub">—</div>
+  <div class="kpi" title="Qwen3.5-9B 在线 FP8 后的总驻卡权重体积（含保持 bf16 的 embedding / 视觉塔）">
+    <div class="lbl">9B FP8 权重</div>
+    <div class="val">10.71<small>GiB</small></div>
+    <div class="sub">262 个 linear 层 W8A8 · 总量 10,967 MiB</div>
   </div>
-  <div class="kpi good" title="每秒生成 token 数（网关侧按 counter 差值计算）">
-    <div class="lbl">生成吞吐</div>
-    <div class="val" id="k-tps">—<small>tok/s</small></div>
-    <div class="sub" id="k-tps-sub">—</div>
-  </div>
-  <div class="kpi" title="网关观察到的入站请求速率">
-    <div class="lbl">请求速率</div>
-    <div class="val" id="k-rps">—<small>req/s</small></div>
-    <div class="sub" id="k-rps-sub">—</div>
-  </div>
-  <div class="kpi" title="正在执行的请求 / 排队等待的请求">
-    <div class="lbl">队列</div>
-    <div class="val" id="k-queue">—</div>
-    <div class="sub" id="k-queue-sub">—</div>
-  </div>
-
-  <div class="kpi" title="KV cache 显存占用百分比">
-    <div class="lbl">KV Cache</div>
-    <div class="val" id="k-kv">—<small>%</small></div>
-    <div class="sub" id="k-kv-sub">—</div>
-  </div>
-  <div class="kpi" title="前缀缓存命中率 = 命中 token / 查询 token">
-    <div class="lbl">前缀命中</div>
-    <div class="val" id="k-prefix">—<small>%</small></div>
-    <div class="sub" id="k-prefix-sub">—</div>
-  </div>
-  <div class="kpi" title="vLLM 主进程常驻内存">
-    <div class="lbl">进程 RSS</div>
-    <div class="val" id="k-rss">—<small>MB</small></div>
-    <div class="sub" id="k-rss-sub">—</div>
-  </div>
-  <div class="kpi" title="GPU 计算利用率">
-    <div class="lbl">GPU 利用率</div>
-    <div class="val" id="k-gpu">—<small>%</small></div>
-    <div class="sub" id="k-gpu-sub">—</div>
-  </div>
-  <div class="kpi" title="GPU 显存占用 / 总量">
-    <div class="lbl">显存</div>
-    <div class="val" id="k-vram">—<small>GB</small></div>
-    <div class="sub" id="k-vram-sub">—</div>
-  </div>
-  <div class="kpi" title="累计成功请求数 / 网关侧错误数">
-    <div class="lbl">累计成功</div>
-    <div class="val" id="k-success">—</div>
-    <div class="sub" id="k-success-sub">—</div>
+  <div class="kpi good" title="9B 单流实测；不是实时指标，是固定的实测记录">
+    <div class="lbl">9B 单流</div>
+    <div class="val">55<small>tok/s</small></div>
+    <div class="sub">理论上限 58.5 · 利用率 94%</div>
   </div>
 </div>
+<div class="src">量纲事实：GPU / 带宽规格见 arch.html 硬件表；9B 权重与单流见 notes/SESSION_HANDOFF.md §3.3、§3.5；显存口径见 notes/deploy_2models.md §2.1。</div>
 
-<!-- ================= charts ================= -->
-<div class="charts">
-  <div class="chart">
-    <div class="hd"><span>首 token 延迟 <b>TTFT</b></span><span id="c1-last">—</span></div>
-    <canvas id="c1"></canvas>
-  </div>
-  <div class="chart">
-    <div class="hd"><span>生成吞吐 <b>tok/s</b></span><span id="c2-last">—</span></div>
-    <canvas id="c2"></canvas>
-  </div>
-  <div class="chart">
-    <div class="hd"><span>队列 <b>running / waiting</b></span><span id="c3-last">—</span></div>
-    <canvas id="c3"></canvas>
-  </div>
-  <div class="chart">
-    <div class="hd"><span>KV Cache 占用 <b>%</b></span><span id="c4-last">—</span></div>
-    <canvas id="c4"></canvas>
-  </div>
-</div>
-
-<!-- ================= benchmark ================= -->
-<h2>压测 <span class="en">BENCHMARK</span>
-  <span class="hint">服务端发起 · 流式计时 · TTFT / ITL / 吞吐</span>
+<!-- ============================================================ -->
+<h2 id="s1">1 · 推理的两个阶段 <span class="en">PREFILL / DECODE</span>
+  <span class="hint">一个把 prompt 并行算完，一个逐 token 往外挤</span>
 </h2>
 
-<div class="card">
-  <div class="bench">
-    <form class="form" id="bform">
-      <div class="field">
-        <label>并发数 concurrency</label>
-        <select id="b-conc">
-          <option>1</option><option selected>4</option><option>8</option>
-          <option>16</option><option>32</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>请求数 num_requests</label>
-        <input id="b-req" type="number" value="8" min="1" max="200">
-      </div>
-      <div class="field">
-        <label>输入长度 prompt_tokens</label>
-        <input id="b-prompt" type="number" value="128" min="0" max="4000" step="16">
-      </div>
-      <div class="field">
-        <label>输出长度 max_tokens</label>
-        <input id="b-out" type="number" value="128" min="1" max="1024" step="1">
-      </div>
-      <button id="b-run" type="submit">▶ 开始压测</button>
-    </form>
-
-    <div>
-      <div class="progress"><i id="b-bar"></i></div>
-      <div class="bench-status" id="b-status">尚未运行</div>
-
-      <div class="bresults" id="b-results" style="display:none">
-        <div class="bcell"><div class="l">TTFT 平均 / P95</div><div class="v" id="r-ttft">—<small>ms</small></div></div>
-        <div class="bcell"><div class="l">ITL 平均</div><div class="v" id="r-itl">—<small>ms</small></div></div>
-        <div class="bcell"><div class="l">输出吞吐</div><div class="v" id="r-tps">—<small>tok/s</small></div></div>
-        <div class="bcell"><div class="l">成功 / 总请求</div><div class="v" id="r-ok">—</div></div>
-        <div class="bcell"><div class="l">KV Cache 峰值</div><div class="v" id="r-kv">—<small>%</small></div></div>
-        <div class="bcell"><div class="l">并发峰值</div><div class="v" id="r-run">—</div></div>
-      </div>
-
-      <div id="b-table-wrap" style="margin-top:14px;max-height:260px;overflow:auto"></div>
-    </div>
+<div class="grid2">
+  <div class="card stage">
+    <div class="k">prefill <span class="tag">算力受限</span></div>
+    <p class="dim">一次前向吃掉整段 prompt。序列维被展开成矩阵乘法的 M 维，Tensor Core 有活干。</p>
+    <ul>
+      <li>并行度 = prompt 长度，从几百到几万 token。</li>
+      <li>瓶颈是 <b>FLOPs</b>；注意力部分随长度呈平方增长。</li>
+      <li>第一个 token 的时间主要花在这里，所以它决定 <b>TTFT</b>。</li>
+      <li>长 prompt 会占住整卡，把同一批其他人的 ITL 一起拖长。</li>
+    </ul>
+  </div>
+  <div class="card stage decode">
+    <div class="k">decode <span class="tag on">带宽受限</span></div>
+    <p class="dim">每步只生成 1 个 token，矩阵乘退化成矩阵-向量乘（GEMV），大部分时间在搬权重和 KV。</p>
+    <ul>
+      <li>并行度 = batch 内序列数，单条请求只有 1 个 token。</li>
+      <li>瓶颈是 <b>显存带宽</b>：每步都要把权重重读一遍。</li>
+      <li>决定 <b>ITL / TPOT</b> 和单流吞吐。</li>
+      <li>提高 batch 能摊薄权重读取，但单条请求的 ITL 会变长。</li>
+    </ul>
   </div>
 </div>
 
-<!-- ================= raw metrics ================= -->
-<h2>vLLM 指标明细 <span class="en">RAW</span>
-  <span class="hint">直方图给出 avg / p50 / p95 / count</span>
-</h2>
-<div class="card" style="padding:6px 4px">
+<div class="tablecard">
   <table>
-    <thead><tr><th>指标</th><th>值</th><th>说明</th></tr></thead>
-    <tbody id="raw"></tbody>
+    <thead><tr><th style="width:14%">维度</th><th style="width:43%">prefill</th><th>decode</th></tr></thead>
+    <tbody>
+      <tr><td>一次处理</td><td class="txt">整段 prompt，L 个 token 并行</td><td class="txt">上一步的 1 个 token + 全部历史 KV</td></tr>
+      <tr><td>矩阵形状</td><td>GEMM，M = L</td><td>GEMV，M = 1</td></tr>
+      <tr><td>算术强度</td><td class="txt">高，随 L 增长；注意力有 L² 项</td><td class="txt">低，约 1 FLOP/byte（bf16 权重流）</td></tr>
+      <tr><td>瓶颈</td><td>Tensor Core 算力 / 注意力</td><td>显存带宽</td></tr>
+      <tr><td>主要指标</td><td>TTFT</td><td>ITL / TPOT / 单流 tok/s</td></tr>
+      <tr><td>有效手段</td><td class="txt">chunked prefill、prefix caching、更大算力</td><td class="txt">量化、更大 batch、投机解码</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">「1 FLOP/byte」的推导见 arch.html §动态分析：decode 每 token 约 2N FLOPs，bf16 权重 2N 字节。</div>
+
+<div class="formula">decode 每 token 的最短时间 ≈ 每步要读的权重字节 ÷ 显存带宽
+9B FP8：总驻卡权重 10,967 MiB = 11.50 GB；÷ 672.3 GB/s ≈ <b>17.1 ms/token</b> → 约 <b>58.5 tok/s</b>
+实机单流：<b>55 tok/s</b> → 约为该上限的 <b>94%</b>
+<span class="cm"># 注意单位：10.71 GiB 是 11.50 GB（十进制）。若误把 10.71 当 GB 用，会算出 15.9 ms / 63 tok/s，那是错的。
+# 这还没把 KV 读取算进去；序列越长，KV 占比越高，实际上限只会更低。</span></div>
+<div class="src">数据与单位校订：notes/SESSION_HANDOFF.md §3.5（2026-12-10 21:50 修正了「GiB 当 GB」的口径错误）。</div>
+
+<div class="note">
+  <b>TTFT 不等于 prefill。</b>TTFT = 排队时间 + prefill 时间 + 首 token 采样/传输。长 prompt 让 prefill 变长，
+  高并发让排队变长；两者都会让首字变慢，但优化手段不同。
+</div>
+<div class="note blue">
+  <b>decode 慢不是 GPU 偷懒。</b>每一步只有 1 个 token 的并行度，SM 大部分时间在等显存。
+  增大 batch 是让多个请求共享同一次权重读取，提高的是系统吞吐，不是单条请求的速度。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2 · 核心指标与相互制约 <span class="en">LATENCY × THROUGHPUT</span>
+  <span class="hint">TTFT 管首字，ITL 管流畅，吞吐管成本</span>
+</h2>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:15%">指标</th><th style="width:47%">定义</th><th>主要受什么影响</th></tr></thead>
+    <tbody>
+      <tr><td><b>TTFT</b></td><td class="txt">请求发出 → 第一个输出 token 返回，含排队、prefill、首 token 采样</td><td class="txt">prompt 长度、并发、chunked prefill、prefix cache</td></tr>
+      <tr><td><b>ITL</b></td><td class="txt">相邻两个输出 token 的间隔，用户感知的「打字速度」</td><td class="txt">decode 带宽、batch 内序列数、KV 长度</td></tr>
+      <tr><td><b>TPOT</b></td><td class="txt">平均每个输出 token 的时间，常用 <code>(e2e − TTFT) / (输出 token 数 − 1)</code></td><td class="txt">与 ITL 同源，但把首 token 排除在外</td></tr>
+      <tr><td><b>单流吞吐</b></td><td class="txt"><code>1 / ITL</code>，单条请求的生成速度</td><td class="txt">权重字节、KV 长度、batch 内其他请求</td></tr>
+      <tr><td><b>系统吞吐</b></td><td class="txt">所有请求的输出 token 总数 ÷ 墙钟时间</td><td class="txt">batch、调度、KV 容量、GPU 利用率</td></tr>
+      <tr><td><b>并发数</b></td><td class="txt">同时在跑的序列数；上限 = <code>min(max-num-seqs, KV 池 ÷ 每请求 token 数)</code></td><td class="txt">KV 池、上下文长度、调度策略</td></tr>
+      <tr><td><b>P95 / P99</b></td><td class="txt">延迟分位数；均值会被长尾和排队掩盖</td><td class="txt">排队、抢占、长 prompt、桌面 GPU 抢占</td></tr>
+    </tbody>
   </table>
 </div>
 
-<!-- ================= architecture ================= -->
-<h2>部署架构 <span class="en">ARCHITECTURE</span>
-  <span class="hint"><a href="/study/arch" style="color:var(--accent);text-decoration:none">算子 / 指令级详解 →</a></span>
-</h2>
-<div class="card">
-  <div class="arch">
-    <div class="layer">
-      <span class="tag">Windows</span> 浏览器 / 客户端
-      <span class="sp"></span><span class="mono">localhost:8080 (对话) · localhost:8000 (API)</span>
-    </div>
-    <div class="link">HTTP · WSL NAT 端口转发</div>
-    <div class="layer">
-      <span class="tag">:8000</span> gateway.py — 网关
-      <span class="sp"></span><span class="mono">/study · /study/model · /v1/* 反向代理 · 指标采样</span>
-    </div>
-    <div class="link">127.0.0.1:8001 / :8002 / :8003（按 model 字段路由）</div>
-    <div class="layer" style="border-color:var(--accent)">
-      <span class="tag">多模型</span> vLLM 0.35.0 · 注册表驱动
-      <span class="sp"></span><span class="mono">Qwen3.5-0.8B(:8002) · Nemotron-E2B(:8003) · Qwen3.5-9B(:8001 可切换)</span>
-    </div>
-    <div class="link">/dev/dxg · CUDA 13</div>
-    <div class="layer">
-      <span class="tag">GPU</span> RTX 4070 Ti SUPER 16 GB
-      <span class="sp"></span><span class="mono">驱动 621.47 · sm_89</span>
-    </div>
+<div class="grid2">
+  <div class="card">
+    <div class="ct">batch 变大时，谁变好、谁变差</div>
+    <table>
+      <thead><tr><th>变化</th><th class="num">系统吞吐</th><th class="num">单流 ITL</th><th class="num">TTFT</th><th class="num">KV 占用</th></tr></thead>
+      <tbody>
+        <tr><td>batch ↑</td><td class="num good">↑</td><td class="num warn">↑ 变差</td><td class="num warn">↑ 排队</td><td class="num warn">↑</td></tr>
+        <tr><td>上下文 ↑</td><td class="num warn">可能 ↓</td><td class="num warn">↑</td><td class="num warn">↑</td><td class="num warn">↑ 线性</td></tr>
+        <tr><td>权重量化 ↓ 比特</td><td class="num good">↑</td><td class="num good">↓ 变好</td><td class="num good">略好</td><td class="num">不变</td></tr>
+        <tr><td>投机解码</td><td class="num good">可能 ↑</td><td class="num good">命中时 ↓</td><td class="num warn">可能 ↑</td><td class="num warn">↑</td></tr>
+      </tbody>
+    </table>
+    <div class="src">定性关系；量化与投机的具体收益取决于模型、接受率和显存余量。</div>
   </div>
-  <div class="note">
-    <b>注意：</b>游戏 <code>yysls</code>（燕云十六声）若占用 GPU，会通过 WDDM 抢占把每个 CUDA kernel 的提交延迟放大到 ~0.74 ms，
-    吞吐可掉一个量级，压测数字只反映当时状态。关闭游戏后重跑压测即可对比。
+  <div class="card">
+    <div class="ct">两个吞吐别混</div>
+    <p class="dim">单流吞吐是「一条请求有多快」，系统吞吐是「整台机器一小时能产多少 token」。
+      前者决定交互体验，后者决定单位成本。压测报告必须写清楚是哪一个，否则 55 和 89 会被误读成互相矛盾。</p>
+    <div class="formula">单流：55 tok/s（batch = 1）
+4 并发：89 tok/s（系统吞吐）
+<span class="cm"># 4 × 55 = 220 不会出现：单流 ITL 被拉长，带宽与算力被共享</span></div>
   </div>
 </div>
 
+<div class="tablecard">
+  <table>
+    <thead><tr>
+      <th>9B 配置</th><th class="num">ctx</th><th class="num">单流 tok/s</th>
+      <th class="num">4 并发 tok/s</th><th class="num">TTFT</th><th>结果</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>A · eager 基线</td><td class="num">2304</td><td class="num">22.8</td><td class="num">59</td><td class="num">1608 ms</td><td class="txt">原始配置</td></tr>
+      <tr><td>B · 全量图 [1,2,4,8]</td><td class="num">1728</td><td class="num">55.4</td><td class="num">142</td><td class="num">758 ms</td><td class="txt">吞吐最高，但 10 次尝试 4 次起不来</td></tr>
+      <tr><td>C · 仅捕获 batch=1</td><td class="num">2048</td><td class="num">55.0</td><td class="num">89</td><td class="num">185 ms</td><td class="txt">已采用；KV 池 4,568 tokens（2.23×）</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/SESSION_HANDOFF.md §3.5，同一模型 / 同一台机器。</div>
+
+<div class="note">
+  <b>峰值吞吐不等于好配置。</b>B 的 4 并发 142 tok/s 高于 C 的 89，但全量图把 KV 池挤到 1,871 tokens，
+  10 次里 4 次因显存余量太小直接起不来；C 只捕获 batch=1，KV 池翻倍到 4,568 tokens，TTFT 从 758 ms 降到 185 ms。
+  线上先看稳定性和 P95，再看峰值。
+</div>
+<div class="note blue">
+  <b>平均会骗人。</b>压测样本少、请求长度不一致时，均值很容易被一两条长请求拉偏；TTFT 和 ITL 都应该看 P95/P99，
+  并记录样本数。评测页上的 n=50/100 也有同样的波动问题，推理压测同理。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3 · KV Cache：显存的硬通货 <span class="en">KV CACHE</span>
+  <span class="hint">容量公式 + 本机 KV 池 + 前缀复用</span>
+</h2>
+
+<div class="card">
+  <div class="ct">为什么需要</div>
+  <p class="dim">自回归生成第 t 个 token 时，注意力要读前 t−1 个 token 的 K/V。不缓存就得每步重算，
+    生成 n 个 token 的总注意力开销会从 O(n²) 变成 O(n³)；缓存把「算」换成「存」，
+    代价是显存，收益是 decode 不再重复计算历史。</p>
+  <div class="formula">每 token KV = 2(K,V) × 层数 × KV头数 × head_dim × 精度字节
+序列 KV   = 每 token KV × (prompt + 生成) token
+并发上限 ≈ KV 池 token 容量 ÷ 每请求 token 数
+
+32 层 / 8 个 KV 头 / head_dim 128 / bf16（8B 级模型的量级）
+2 × 32 × 8 × 128 × 2 = 131,072 B = <b>128 KiB / token</b>
+2,048 ctx ≈ 256 MiB / 请求；8 并发 ≈ 2 GiB</div>
+  <div class="src">公式与 128 KiB/token 示例：docs/kvcache.html §2、§6（表 D：32 层 / 8 KV 头 / 128 dim）。</div>
+  <div class="note">
+    <b>GQA 是分母。</b>KV 头数通常远小于 Q 头数（仓库里的 135M 实验模型是 9 Q / 3 KV，8B 级示例是 32 Q / 8 KV）。
+    同样的层数和 head_dim，KV 头越少，每 token 的 KV 越小。MLA / 线性注意力又是另一套账，不能直接套这个公式。
+    <br>量级对比：135M 模型（30 层 / 3 KV 头 / 64 dim）只有 <b>22.5 KiB/token</b>，8B 级示例是 128 KiB/token，差约 5.7 倍。
+  </div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr>
+      <th>实例</th><th>KV 池配置</th><th class="num">池容量</th>
+      <th class="num">满载上下文并发</th><th>现状</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>Qwen3.5-9B</td><td><code>--kv-cache-memory=1200000000</code></td><td class="num">4,568 tokens</td><td class="num">2.23× @2048</td><td><span class="tag off">离线</span></td></tr>
+      <tr><td>Qwen3.5-0.8B</td><td><code>--kv-cache-memory=600000000</code></td><td class="num">20,239 tokens</td><td class="num">4.94× @4096</td><td><span class="tag on">运行</span></td></tr>
+      <tr><td>Nemotron-E2B</td><td><code>--kv-cache-memory=1000000000</code></td><td class="num">53,143 tokens</td><td class="num">12.97× @4096</td><td><span class="tag on">运行</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：server/model_registry.json（ctx / kv_cache_memory）；notes/deploy_2models.md §2.2（池容量与并发）；notes/SESSION_HANDOFF.md §2.1、§3.5。</div>
+
+<div class="note">
+  <b>并发上限取小值。</b>三个实例都设了 <code>max-num-seqs=4</code>：9B 的 2.23× 先撞 KV 墙，
+  0.8B 的 4.94× 和 Nemotron 的 12.97× 先撞 seq 墙。9B 的 4,568 tokens 是「只捕获 batch=1」之后扩出来的；
+  全量图时只剩 1,871 tokens（见上一节的 B 配置）。
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">PagedAttention <span class="tag">分页管理</span></div>
+    <p class="dim">把 KV 切成固定大小的 block（本机部署 <code>block_size=64</code>），
+      每个序列维护一张 block table；逻辑上连续，物理上可以不连续。</p>
+    <ul>
+      <li>按需分配，减少「预留最大长度」造成的碎片浪费。</li>
+      <li>块可以共享：相同前缀的请求指向同一批物理块。</li>
+      <li>代价是块表和 attention kernel 更复杂，但这是 continuous batching 能跑起来的基础。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="ct">Prefix Caching <span class="tag on">前缀复用</span></div>
+    <p class="dim">对完整 block 做前缀哈希，命中就跳过对应 prefill，并共享物理块。</p>
+    <ul>
+      <li>135M 实验实例上，同一条约 3,000-token prompt 第二次请求命中 <b>98.2%</b>。</li>
+      <li>只按完整块计：2,997 token 里 46 块（2,944 token）命中，末尾 53 token 不足一块，不算命中。</li>
+      <li>冷启动第一条必然是 0%；命中率是累计计数，不是瞬时值。</li>
+    </ul>
+  </div>
+</div>
+<div class="src">数据：docs/kvcache.html §1、§5（98.2%、46 块 / 2,944 token、53 token 余数）；block_size=64 见 docs/tuning.html 参数表。</div>
+
+<div class="note">
+  <b>KV 池不是越大越好。</b>它从剩余显存里切；池子越大，留给 CUDA Graph、激活和并发余量的就越少。
+  9B 的 1.2 GB KV 是显式 <code>--kv-cache-memory</code> 固定下来的，vLLM 会跳过显存 profiling，
+  换来的确定性是「能起来」，代价是 ctx 只能到 2048。9B 是混合架构（24 层 Gated DeltaNet + 8 层 Gated Attention），
+  KV 只来自其中的注意力层。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4 · 批处理演进：从静态 batch 到分页调度 <span class="en">BATCHING</span>
+  <span class="hint">continuous batching + PagedAttention + 抢占重算</span>
+</h2>
+
+<div class="flow">
+  <div class="step"><span class="n">1</span><div class="t"><b>静态 batch</b>
+    <span>凑齐一批请求一起跑，等最长的那个结束才换下一批。短请求提前完成也只能空转，新请求必须等下一批。</span></div></div>
+  <div class="step"><span class="n">2</span><div class="t"><b>continuous batching / in-flight batching</b>
+    <span>调度粒度从「一批」变成「一个 decode step」。完成的序列立刻让位，新请求可以马上插入，GPU 不再等最长请求。</span></div></div>
+  <div class="step"><span class="n">3</span><div class="t"><b>PagedAttention 分页管理</b>
+    <span>KV 按 block 分配，序列的 block table 可以指向不连续的物理块；块还能被 prefix caching 共享。</span></div></div>
+  <div class="step"><span class="n">4</span><div class="t"><b>抢占与重算（preemption / recompute）</b>
+    <span>KV 池不够时，vLLM 挂起或换出一部分序列；recompute 模式下被抢占的请求之后要重新 prefill，swap 模式则换回 KV。表现为 TTFT 抖动、并发下降，以及 preemption 计数上升。</span></div></div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:19%">阶段</th><th style="width:13%">调度粒度</th><th>解决的问题</th><th style="width:29%">新代价</th></tr></thead>
+    <tbody>
+      <tr><td>静态 batch</td><td>一批</td><td class="txt">提高 GPU 利用率</td><td class="txt">等最长请求，短请求空转</td></tr>
+      <tr><td>continuous batching</td><td>每个 decode step</td><td class="txt">完成的序列立刻让位，新请求即时插入</td><td class="txt">调度开销、batch 形状多变</td></tr>
+      <tr><td>PagedAttention</td><td>每个 KV block</td><td class="txt">按需分配、共享、减少碎片</td><td class="txt">块表与 kernel 复杂度</td></tr>
+      <tr><td>chunked prefill</td><td>每个 chunk</td><td class="txt">长 prompt 切块，和 decode 混跑，平滑 TTFT / ITL</td><td class="txt">单条长 prompt 的 TTFT 可能变差</td></tr>
+      <tr><td>抢占 / 重算</td><td>每个序列</td><td class="txt">KV 不足时腾地方，避免直接 OOM</td><td class="txt">recompute 要重新 prefill，延迟抖动</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="note">
+  <b>continuous batching 提升的是系统吞吐，不是单流 ITL。</b>它只是把 GPU 的空闲填满；
+  单条请求仍然受带宽限制。9B 单流 55 tok/s、4 并发系统 89 tok/s，说明 batch 确实摊薄了权重读取，
+  但离 4 × 55 很远，因为每条请求的 ITL 都变长了。
+</div>
+<div class="note blue">
+  <b>调度器先看 KV，再看 seq 数。</b>9B 的 <code>max-num-seqs=4</code> 看起来允许 4 条并发，
+  但 2,048 ctx 下 KV 只够 2.23 条满上下文；真实负载里长请求一多，先出现的是排队和抢占，而不是第 4 条并发。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5 · 显存账本：16 GB 卡能装什么 <span class="en">VRAM LEDGER</span>
+  <span class="hint">权重 + KV + 激活 + CUDA Graph + 框架开销</span>
+</h2>
+
+<div class="grid3">
+  <div class="card">
+    <div class="ct">权重</div>
+    <p class="dim">静态、最大的一块。bf16 每参数 2 字节，FP8 约 1 字节，INT4 约 0.5 字节。
+      加载后基本不释放，决定「装不装得下」。</p>
+  </div>
+  <div class="card">
+    <div class="ct">KV Cache</div>
+    <p class="dim">动态、随 token 增长。由并发 × 上下文决定，是「能跑几条」的直接约束。
+      可以用 <code>--kv-cache-memory</code> 固定，换取确定性。</p>
+  </div>
+  <div class="card">
+    <div class="ct">激活 / CUDA Graph / 框架</div>
+    <p class="dim">prefill 的激活峰值、图捕获的输入输出 buffer、cuBLAS / attention workspace、
+      CUDA context 都算在这里；WDDM 下桌面程序也占一份。</p>
+  </div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:34%">9B 单实例账本</th><th class="num" style="width:19%">占用</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">停掉模型后仍在，属于卡上固定开销</td></tr>
+      <tr><td>9B FP8 权重</td><td class="num">10,967 MiB</td><td class="txt">10.71 GiB；262 个 linear 层 W8A8，其余（embedding / 视觉塔）保持 bf16</td></tr>
+      <tr><td>KV Cache</td><td class="num">1,144 MiB</td><td class="txt">1.2 GB 显式固定；ctx 2048，池 4,568 tokens</td></tr>
+      <tr><td>激活 + 图 + 框架</td><td class="num">≈562 MiB</td><td class="txt">反推：14,234 − 以上三项；图只捕获 batch=1</td></tr>
+      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>14,234 / 16,376 MiB</b></td><td class="txt">余 ≈2,142 MiB，ctx 再大就顶到 KV</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/deploy_2models.md §2.1（停 9B 前 14,234 MiB、基线 1,561 MiB）、§2.2（权重 10.71 GiB、KV 1.2 GB）；「≈562 MiB」为按总量反推，不是单独实测。</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:34%">双小模型账本（增量法）</th><th class="num" style="width:19%">增量</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">与上面同一基线</td></tr>
+      <tr><td>+ Qwen3.5-0.8B</td><td class="num">+2,747 MiB</td><td class="txt">权重 1.63 GiB + KV 0.56 GiB + 图 / 激活</td></tr>
+      <tr><td>+ Nemotron-E2B</td><td class="num">+11,614 MiB</td><td class="txt">权重 9.75 GiB + 多模态 encoder + 较大的图捕获</td></tr>
+      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>15,886–15,956 / 16,376 MiB</b></td><td class="txt">约 97%，余量 420–470 MiB</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/deploy_2models.md §2.3（15,886–15,956 MiB、余 420–470 MiB、增量 +2,747 / +11,614）；notes/SESSION_HANDOFF.md §2.1（双实例 15.9/16.4 GiB）。</div>
+
+<div class="note">
+  <b>16 GB 的量纲感受：</b>bf16 的 9B checkpoint 是 18 GB，比整张卡还大；在线 FP8 压到 10.71 GiB 后，
+  只剩约 5.3 GiB 给 KV、激活、图和桌面。固定 1.2 GB KV 之后，ctx 只能到 2048——不是不想开大，
+  是加法做不平。双小模型则是另一种极端：15.9 GiB 占满 97%，余量连一次大的 prefill 激活都要小心。
+</div>
+<div class="note blue">
+  <b><code>--kv-cache-memory</code> 会绕过 <code>gpu-memory-utilization</code>。</b>
+  两个小实例同时给这两个参数时，0.18 + 0.62 = 0.80 的「预算和」并不构成约束；
+  真正吃显存的是权重、多模态 encoder 和 CUDA Graph。vLLM 日志会明确写
+  <code>skipped memory profiling ... does not respect the gpu_memory_utilization config</code>。
+</div>
+<div class="note">
+  <b>二选一是加法问题，不是策略问题。</b>9B 单实例占 14,234 MiB（约 13.9 GiB），双小模型增量 14,361 MiB（约 14.0 GiB）；
+  16,376 MiB 的卡不可能同时放下。恢复 9B 之前必须先停掉 0.8B 和 Nemotron。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6 · 量化：用字节换速度 <span class="en">QUANTIZATION</span>
+  <span class="hint">BF16 → FP8(W8A8) → INT4，decode 收益最大</span>
+</h2>
+
+<div class="tablecard">
+  <table>
+    <thead><tr>
+      <th>精度</th><th class="num">字节 / 参数</th><th class="num">9B 权重</th>
+      <th>decode 侧影响</th><th>本机状态</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>BF16</td><td class="num">2 B</td><td class="num">18 GB</td><td class="txt">基线；单是权重就超过 16 GB 卡容量</td><td><span class="tag off">装不下</span></td></tr>
+      <tr><td>FP8 W8A8</td><td class="num">1 B</td><td class="num">10.71 GiB</td><td class="txt">17.1 ms/token 上限 ≈ 58.5 tok/s；实测 55 tok/s（94%）</td><td><span class="tag on">已用</span></td></tr>
+      <tr><td>INT4</td><td class="num">0.5 B</td><td class="num">≈5.4 GiB</td><td class="txt">理论 ≈120 tok/s（仓库估算，未实测）</td><td><span class="tag off">无官方权重</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/SESSION_HANDOFF.md §3.3（18 GB bf16、10.71 GiB FP8、262 个 linear 层）、§3.5（17.1 ms / 58.5 tok/s / 94%，单位已校正）、§3.6（4-bit 理论约 120 tok/s、无官方 AWQ/GPTQ）；「≈5.4 GiB」按 FP8 权重减半估算。</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">为什么 decode 降比特收益最大</div>
+    <p class="dim">decode 每步只算 1 个 token，时间几乎全花在读权重上；权重字节减半，读的时间近似减半。
+      prefill 是算力受限，量化收益主要来自 tensor core 吞吐和带宽，比例没有那么直接。</p>
+    <div class="formula">权重读取时间 ∝ 权重字节 ÷ 显存带宽
+FP8：11.50 GB（= 10.71 GiB）→ ≈17.1 ms/token
+INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
+  </div>
+  <div class="card">
+    <div class="ct">W8A8 是什么意思</div>
+    <p class="dim">权重（W）和激活（A）都量化到 8 bit，矩阵乘走 FP8 tensor core；
+      本机用 <code>fp8_per_tensor</code> 在线量化，只量化 262 个 linear 层，
+      embedding 和视觉塔保持 bf16。</p>
+    <ul>
+      <li>权重省一半字节，直接推高 decode 的带宽上限。</li>
+      <li>激活也压到 8 bit，prefill 的矩阵乘同样受益。</li>
+      <li>需要缩放因子；不是「无损压缩」，量化后必须复测。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  <b>别把评测差值当成量化掉点。</b>本机 9B 在 FP8 + 非 thinking + 小样本下：C-Eval 78.0（n=50）、
+  MMLU-Pro 48.0（n=100）；官方 thinking 口径是 88.2 / 82.5。差值主要来自 thinking、采样参数和样本量，
+  不能当作「FP8 掉了多少分」的证据。对照组：0.8B 是 bf16，C-Eval 本地 43.0 vs 官方 46.4，只差 3.4 分，
+  说明评测链路本身没有系统性偏差。
+</div>
+<div class="src">数据：notes/EVAL_RESULTS.md §5、§6.1；口径差异（thinking / 采样 / few-shot）见 §4。</div>
+
+<div class="note blue">
+  <b>FP8 KV Cache 在 Ada 上走不通。</b><code>--kv-cache-dtype fp8</code> 需要 FA3/FA4（sm90+），
+  Ada 只能回退 <code>TRITON_ATTN</code>；9B 的混合 mamba 架构也不支持。所以「权重 FP8」和「KV FP8」是两件事，
+  后者在本机没有可用路径。
+</div>
+<div class="note">
+  <b>4-bit 是理论路线，不是现成选项。</b>仓库里的 ~120 tok/s 是估算；Qwen3.5-9B 没有官方 AWQ/GPTQ，
+  社区只有 GGUF/MLX，vLLM 的混合架构不支持。没有权重，再好的理论也落不了地。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7 · 投机解码与 MTP <span class="en">SPECULATIVE DECODING</span>
+  <span class="hint">用多余算力换延迟，显存紧张时开不起来</span>
+</h2>
+
+<div class="card">
+  <div class="ct">一句话原理</div>
+  <p class="quote">draft 模型或 MTP 头先猜 k 个 token，target 模型一次前向并行验证；猜对的前缀直接接受，猜错就回退。
+    收益 ≈ 每个验证步被接受的 token 数，核心变量是接受率。</p>
+  <div class="note">
+    <b>它不是「用显存换算力」。</b>投机解码消耗的是额外的权重/缓存和验证算力，
+    换来更少的串行步数；只有显存有余、算力空闲时才划算。
+  </div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr>
+      <th style="width:24%">方案</th><th class="num" style="width:15%">额外显存</th>
+      <th style="width:16%">本机结果</th><th>卡在哪</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>MTP（9B 自带 MTP 层）</td><td class="num">约 1.5 GB</td><td><span class="tag off">全部 OOM</span></td><td class="txt">draft 头 + 缓存，16 GB 无余量</td></tr>
+      <tr><td>n-gram 投机</td><td class="num">投机缓存</td><td><span class="tag off">OOM</span></td><td class="txt">不额外加载权重，但缓存仍要占显存</td></tr>
+      <tr><td>独立 draft 模型</td><td class="num">另一套权重 + KV</td><td><span class="tag">未尝试</span></td><td class="txt">双小模型已占 15.9 GiB，没有空间</td></tr>
+      <tr><td>4-bit + 投机</td><td class="num">—</td><td><span class="tag off">不可用</span></td><td class="txt">没有官方 4-bit 权重</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/SESSION_HANDOFF.md §3.6（MTP / n-gram / 4-bit 的实测结果与原因）。</div>
+
+<div class="note">
+  <b>显存紧张时，投机先抢的是 KV。</b>draft 状态挤占 KV 池 → 并发上限下降 → 排队和 TTFT 变差，
+  接受率再高也可能净亏。16 GB 卡上正确的顺序是：先装得下，再谈投机。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8 · 上下文长度的代价 <span class="en">CONTEXT LENGTH</span>
+  <span class="hint">KV 线性增长，长上下文先挤掉并发</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">KV 随长度线性增长</div>
+    <div class="formula">序列 KV ∝ 上下文长度
+128 KiB/token × 2,048   = 256 MiB
+128 KiB/token × 8,192   = 1 GiB
+128 KiB/token × 32,768  = 4 GiB
+128 KiB/token × 131,072 = 16 GiB  ← 整张卡</div>
+    <div class="src">按 128 KiB/token（32 层 / 8 KV 头 / 128 dim / bf16）估算；本机 9B 是混合架构，实际每 token 不同，但线性关系不变。</div>
+  </div>
+  <div class="card">
+    <div class="ct">并发被 KV 池除掉了</div>
+    <table>
+      <thead><tr><th class="num">上下文</th><th class="num">单请求 KV</th><th class="num">4 GiB 池可并发</th></tr></thead>
+      <tbody>
+        <tr><td class="num">2,048</td><td class="num">256 MiB</td><td class="num">16</td></tr>
+        <tr><td class="num">4,096</td><td class="num">512 MiB</td><td class="num">8</td></tr>
+        <tr><td class="num">8,192</td><td class="num">1 GiB</td><td class="num">4</td></tr>
+        <tr><td class="num">32,768</td><td class="num">4 GiB</td><td class="num">1</td></tr>
+        <tr><td class="num">131,072</td><td class="num">16 GiB</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note">
+  <b>本机上下文为什么这么小。</b>9B 官方原生 262k，本机只能开 2048（FP8 权重 + 1.2 GB KV + 16 GB 卡）；
+  0.8B 和 Nemotron 是 4096。把 ctx 从 2048 提到 4096，单请求 KV 翻倍，满载并发减半；
+  如果 KV 池不变，这就是硬碰硬。
+</div>
+<div class="note blue">
+  <b>长上下文还有第二笔账：prefill。</b>prompt 越长，prefill 的算力和激活越高，TTFT 越长；
+  注意力的 L² 项在超长上下文下会变成主导。chunked prefill 能把长 prompt 切块、和 decode 混跑，
+  平滑别人的 ITL，但消不掉总计算量。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9 · 一句话总结与选型口诀 <span class="en">TL;DR</span>
+  <span class="hint">先显存，后带宽；先 KV，后并发</span>
+</h2>
+
+<div class="card">
+  <div class="ct">口诀</div>
+  <p class="quote">先看显存，再看带宽：装不下，一切免谈。<br>
+    prefill 看算力，decode 看字节；TTFT 管首字，ITL 管流畅。<br>
+    并发是借来的：KV 池 ÷ 上下文，才是真上限。<br>
+    量化省字节，投机省步数；长上下文先问 KV。</p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">选型顺序</div>
+    <ol style="margin:6px 0 0;padding-left:20px" class="dim">
+      <li>先定 ctx 和并发，按公式算 KV。</li>
+      <li>权重 + KV + 图 + 激活 + 余量 ≤ 显存，否则降精度或降 ctx。</li>
+      <li>选精度：bf16 → fp8 → int4；每降一档都用同一口径复测。</li>
+      <li>再谈调度：continuous batching、chunked prefill、prefix caching。</li>
+      <li>最后压测 P95，不看均值；记录样本数和当时 GPU 是否干净。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="ct">一句话</div>
+    <p class="quote" style="border-left-color:var(--green)">推理优化不是找「最快参数」，而是先让显存加法成立，
+      再在带宽、并发和延迟之间选一个你能接受的点。</p>
+  </div>
+</div>
+
+<div class="ct" style="margin-top:22px">继续阅读 <span class="tag">7 个入口</span></div>
+<div class="entries">
+  <a class="entry" href="/study/deploy">
+    <b>部署管理</b>
+    <span>实时指标、压测、模型启停与端口；本页搬走的东西都在这里。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/model">
+    <b>多模型</b>
+    <span>当前实例的参数、逐层结构、tokenizer 与端点。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/arch">
+    <b>架构</b>
+    <span>算子 → kernel → GPU 指令；roofline 与实测对照。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/tuning">
+    <b>调优</b>
+    <span>参数手册：CUDA Graph、chunked prefill、prefix caching。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/kvcache">
+    <b>KV Cache</b>
+    <span>占用率归零诊断、块池计算与可复现实验。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/quant">
+    <b>量化</b>
+    <span>FP8 逐层漂移、W8A8 细节与精度对照。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/eval">
+    <b>评测</b>
+    <span>3 模型 × 13 测试集，口径、差值与本机结果。</span>
+    <i>→</i>
+  </a>
+</div>
+
+<div class="tablecard" style="margin-top:18px">
+  <table>
+    <thead><tr><th style="width:44%">本页数字 / 事实</th><th>出处</th></tr></thead>
+    <tbody>
+      <tr><td class="txt">GPU 16 GB、672.3 GB/s、176.5 TFLOPS、66 SM</td><td class="txt"><code>docs/arch.html</code> 硬件表</td></tr>
+      <tr><td class="txt">9B 权重 10.71 GiB、ctx 2048、262 个 linear 层、55 tok/s、17.1 ms / 58.5 tok/s / 94%</td><td class="txt"><code>notes/SESSION_HANDOFF.md</code> §3.3、§3.5</td></tr>
+      <tr><td class="txt">A/B/C 三套配置、KV 池 4,568 / 1,871 tokens、10 次 4 次失败</td><td class="txt"><code>notes/SESSION_HANDOFF.md</code> §3.5</td></tr>
+      <tr><td class="txt">0.8B / Nemotron 权重与增量、KV 池 20,239 / 53,143、双实例 15.9 GiB</td><td class="txt"><code>notes/deploy_2models.md</code> §2.2、§2.3</td></tr>
+      <tr><td class="txt">端口、ctx、量化、<code>--kv-cache-memory</code></td><td class="txt"><code>server/model_registry.json</code></td></tr>
+      <tr><td class="txt">KV 公式、128 KiB/token、block 64、98.2%、22.5 KiB/token</td><td class="txt"><code>docs/kvcache.html</code> §1、§2、§5、§6</td></tr>
+      <tr><td class="txt">9B C-Eval 78.0 / MMLU-Pro 48.0、官方 88.2 / 82.5、0.8B 43.0 / 46.4</td><td class="txt"><code>notes/EVAL_RESULTS.md</code> §5、§6.1</td></tr>
+      <tr><td class="txt">MTP ~1.5 GB、4-bit ~120 tok/s、FP8-KV 限制</td><td class="txt"><code>notes/SESSION_HANDOFF.md</code> §3.6</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">本页不读取实时数据；上述数字是某次实测或配置值。换卡、换模型、改 ctx 之后需要按公式重算。</div>
+
 <footer>
   <span>gateway :8000 → vLLM :8001/:8002/:8003（按模型名路由）</span>
-  <span>指标来自 <code>/metrics</code>（Prometheus 格式）</span>
+  <span>静态知识页 · 实时指标见 <a href="/study/deploy">部署管理</a></span>
   <span><a href="http://localhost:8080/">→ 对话页</a></span>
   <span><a href="http://localhost:8000/docs">→ vLLM API 文档</a></span>
 </footer>
@@ -331,304 +755,5 @@
 </div>
 
 <script src="assets/runtime.js"></script>
-<script>
-const $ = (id) => document.getElementById(id);
-let history = [];
-let benchShown = false;
-
-/* ---------------- formatting ---------------- */
-function fmt(v, d = 0) {
-  if (v === null || v === undefined || Number.isNaN(v)) return '—';
-  return Number(v).toFixed(d);
-}
-function setText(id, html) { const el = $(id); if (el) el.innerHTML = html; }
-
-/* ---------------- sparkline ---------------- */
-function drawChart(canvas, series, opts = {}) {
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 300, h = canvas.clientHeight || 96;
-  canvas.width = Math.max(1, w * dpr);
-  canvas.height = Math.max(1, h * dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  let maxV = opts.max || 1;
-  series.forEach(s => s.data.forEach(v => { if (v > maxV) maxV = v; }));
-  maxV = maxV * 1.15 || 1;
-
-  ctx.strokeStyle = '#20252e';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 3; i++) {
-    const y = 6 + (h - 12) * i / 3;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-  }
-
-  const n = Math.max(...series.map(s => s.data.length), 2);
-  const xAt = (i) => (n <= 1 ? 0 : (w - 2) * i / (n - 1));
-
-  series.forEach((s) => {
-    const data = s.data;
-    if (!data.length) return;
-    ctx.beginPath();
-    data.forEach((v, i) => {
-      const y = 6 + (h - 12) * (1 - Math.min(v, maxV) / maxV);
-      i ? ctx.lineTo(xAt(i), y) : ctx.moveTo(xAt(i), y);
-    });
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = 1.8;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    if (s.fill) {
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, s.fill);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.lineTo(xAt(data.length - 1), h);
-      ctx.lineTo(xAt(0), h);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-    }
-  });
-
-  ctx.fillStyle = '#5d6675';
-  ctx.font = '10px ui-monospace, Consolas, monospace';
-  ctx.fillText(maxV.toFixed(maxV < 10 ? 1 : 0), 2, 11);
-}
-
-/* ---------------- render ---------------- */
-function render(snap) {
-  if (!snap || !snap.vllm || !snap.gateway) return;   // 丢弃网关尚未采样完成的空快照
-  const v = snap.vllm || {}, gw = snap.gateway || {}, gpu = snap.gpu || {}, up = snap.upstream || {};
-  const ok = !!v.success || (v.running === 0 && v.waiting === 0);
-
-  $('dot').className = 'dot ' + (ok ? 'on' : 'off');
-  $('status').textContent = ok ? 'vLLM 在线' : 'vLLM 离线';
-  $('upd').textContent = new Date((snap.ts || Date.now() / 1000) * 1000).toLocaleTimeString();
-
-  const ttft = v.ttft || {}, itl = v.itl || {};
-
-  setText('k-ttft', `${fmt((ttft.avg || 0) * 1000, 0)}<small>ms</small>`);
-  setText('k-ttft-sub', ttft.count ? `count ${ttft.count}` : '暂无样本');
-  setText('k-ttftp95', `${fmt((ttft.p95 || 0) * 1000, 0)}<small>ms</small>`);
-  setText('k-ttftp95-sub', ttft.p50 ? `p50 ${fmt(ttft.p50 * 1000, 0)}ms` : '—');
-
-  setText('k-itl', `${fmt((itl.avg || 0) * 1000, 1)}<small>ms</small>`);
-  setText('k-itl-sub', itl.avg ? `${fmt(1 / itl.avg, 1)} tok/s 单流` : '—');
-
-  setText('k-tps', `${fmt(gw.gen_tps, 1)}<small>tok/s</small>`);
-  setText('k-tps-sub', `prompt ${fmt(gw.prompt_tps, 1)} tok/s`);
-
-  setText('k-rps', `${fmt(gw.req_tps, 2)}<small>req/s</small>`);
-  setText('k-rps-sub', `累计 ${gw.requests || 0} · chat ${gw.chat_requests || 0}`);
-
-  setText('k-queue', `${fmt(v.running, 0)} / ${fmt(v.waiting, 0)}`);
-  setText('k-queue-sub', 'running / waiting');
-
-  const kvPct = (v.kv_cache || 0) * 100;
-  setText('k-kv', `${fmt(kvPct, 1)}<small>%</small>`);
-  setText('k-kv-sub', `峰值 ${fmt((v.kv_cache_peak || 0) * 100, 1)}%`);
-
-  setText('k-prefix', v.prefix_hit_rate == null ? '—<small>%</small>' : `${fmt(v.prefix_hit_rate * 100, 1)}<small>%</small>`);
-  setText('k-prefix-sub', `hit ${fmt(v.prefix_hit_rate ? v.prefix_hit_rate * 100 : 0, 1)}%`);
-
-  setText('k-rss', `${fmt(up.rss_mb, 0)}<small>MB</small>`);
-  setText('k-rss-sub', up.pid ? `pid ${up.pid}` : '—');
-
-  setText('k-gpu', `${fmt(gpu.util, 0)}<small>%</small>`);
-  setText('k-gpu-sub', gpu.temp ? `${fmt(gpu.temp, 0)}°C · ${fmt(gpu.power, 0)}W` : '—');
-
-  setText('k-vram', `${fmt((gpu.mem_used || 0) / 1024, 1)}<small>GB</small>`);
-  setText('k-vram-sub', gpu.mem_total ? `/ ${fmt(gpu.mem_total / 1024, 1)} GB` : '—');
-
-  setText('k-success', fmt(v.success, 0));
-  setText('k-success-sub', `错误 ${gw.errors || 0}`);
-
-  document.querySelectorAll('.kpi')[0].className = 'kpi ' + ((ttft.avg || 0) > 1 ? 'warn' : '');
-
-  /* charts */
-  const h = snap.history || [];
-  history = h;
-  if (h.length) {
-    drawChart($('c1'), [
-      { data: h.map(p => p.ttft), color: '#4c8dff', fill: 'rgba(76,141,255,.22)' },
-      { data: h.map(p => p.ttft_p95), color: '#a78bfa' },
-    ]);
-    drawChart($('c2'), [{ data: h.map(p => p.tps), color: '#2ecc71', fill: 'rgba(46,204,113,.2)' }]);
-    drawChart($('c3'), [
-      { data: h.map(p => p.running), color: '#4c8dff' },
-      { data: h.map(p => p.waiting), color: '#f0b429' },
-    ]);
-    drawChart($('c4'), [{ data: h.map(p => p.kv), color: '#22d3ee', fill: 'rgba(34,211,238,.18)', max: 100 }]);
-
-    $('c1-last').textContent = `${fmt(h[h.length - 1].ttft, 0)} / ${fmt(h[h.length - 1].ttft_p95, 0)} ms`;
-    $('c2-last').textContent = `${fmt(h[h.length - 1].tps, 1)} tok/s`;
-    $('c3-last').textContent = `${fmt(h[h.length - 1].running, 0)} / ${fmt(h[h.length - 1].waiting, 0)}`;
-    $('c4-last').textContent = `${fmt(h[h.length - 1].kv, 1)} %`;
-  }
-
-  renderRaw(v);
-}
-
-const RAW_ROWS = [
-  ['ttft', 'TTFT（首 token）'],
-  ['itl', 'ITL（token 间隔）'],
-  ['e2e', '端到端延迟'],
-  ['queue_time', '排队时间'],
-  ['prefill', 'Prefill 时间'],
-  ['decode', 'Decode 时间'],
-  ['tpot', '单 token 时间'],
-];
-
-function renderRaw(v) {
-  const rows = [];
-  RAW_ROWS.forEach(([key, label, unit]) => {
-    const st = v[key];
-    if (!st) return;
-    rows.push(`<tr><td>${label}</td>
-      <td class="num">avg ${(st.avg * 1000).toFixed(1)} · p50 ${(st.p50 * 1000).toFixed(1)} · p95 ${(st.p95 * 1000).toFixed(1)} ms</td>
-      <td class="num">count ${st.count}</td></tr>`);
-  });
-  rows.push(`<tr><td>Prompt tokens</td><td class="num">${fmt(v.prompt_tokens, 0)}</td><td class="num">累计</td></tr>`);
-  rows.push(`<tr><td>Generation tokens</td><td class="num">${fmt(v.generation_tokens, 0)}</td><td class="num">累计</td></tr>`);
-  rows.push(`<tr><td>Preemptions</td><td class="num">${fmt(v.preemptions, 0)}</td><td class="num">KV 不足时被抢占</td></tr>`);
-  $('raw').innerHTML = rows.join('');
-}
-
-/* ---------------- polling ---------------- */
-async function poll() {
-  try {
-    const r = await fetch('/study/api/metrics', { cache: 'no-store' });
-    const snap = await r.json();
-    render(snap);
-    if (snap.bench_history) renderBenchHistory(snap.bench_history);
-  } catch (e) {
-    $('dot').className = 'dot off';
-    $('status').textContent = '网关无响应';
-  }
-}
-poll();
-setInterval(poll, 2000);
-
-/* ---------------- benchmark ---------------- */
-let currentJob = null;
-
-$('bform').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  benchShown = true;
-  const cfg = {
-    concurrency: +$('b-conc').value,
-    num_requests: +$('b-req').value,
-    prompt_tokens: +$('b-prompt').value,
-    max_tokens: +$('b-out').value,
-  };
-  $('b-run').disabled = true;
-  $('b-status').textContent = '启动中…';
-  $('b-bar').style.width = '0%';
-  $('b-results').style.display = 'none';
-  $('b-table-wrap').innerHTML = '';
-
-  try {
-    const r = await fetch('/study/api/bench', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cfg),
-    });
-    let job = {};
-    try { job = await r.json(); } catch (e) { job = {}; }
-    if (!r.ok || !job.id) {
-      const msg = job.detail || job.error || ('HTTP ' + r.status);
-      $('b-status').textContent = (window.LLM_ENV && window.LLM_ENV.mode === 'static')
-        ? '静态快照模式：压测不可用（数据仅用于展示）'
-        : '压测启动失败：' + msg;
-      $('b-run').disabled = false;
-      return;
-    }
-    currentJob = job.id;
-    trackJob(job.id);
-  } catch (err) {
-    $('b-status').textContent = '启动失败：' + err;
-    $('b-run').disabled = false;
-  }
-});
-
-async function trackJob(id) {
-  const t0 = Date.now();
-  while (true) {
-    await new Promise(res => setTimeout(res, 500));
-    let job = null;
-    try {
-      const r = await fetch('/study/api/bench?id=' + id, { cache: 'no-store' });
-      job = await r.json();
-    } catch (e) { continue; }
-
-    if (!job || (!job.status && (job.error || job.detail))) {
-      $('b-status').textContent = '压测任务不可用：' + ((job && (job.detail || job.error)) || '未找到任务');
-      $('b-run').disabled = false;
-      return;
-    }
-
-    const pctDone = job.total ? Math.round(job.done / job.total * 100) : 0;
-    $('b-bar').style.width = pctDone + '%';
-    $('b-status').textContent =
-      `运行中 ${job.done}/${job.total} · ${((Date.now() - t0) / 1000).toFixed(1)}s`;
-
-    if (job.status === 'done') {
-      $('b-status').textContent = `完成：${job.result.wall_s}s · 成功 ${job.result.ok}/${job.total}`;
-      showResult(job.result);
-      $('b-run').disabled = false;
-      return;
-    }
-    if (job.status === 'error') {
-      $('b-status').textContent = '失败';
-      $('b-run').disabled = false;
-      return;
-    }
-  }
-}
-
-function showResult(res) {
-  $('b-results').style.display = 'grid';
-  const t = res.ttft || {}, it = res.itl || {};
-  setText('r-ttft', `${fmt(t.avg * 1000, 0)} / ${fmt(t.p95 * 1000, 0)}<small>ms</small>`);
-  setText('r-itl', `${fmt((it.avg || 0) * 1000, 1)}<small>ms</small>`);
-  setText('r-tps', `${fmt(res.output_tps, 1)}<small>tok/s</small>`);
-  setText('r-ok', `${res.ok} / ${res.config.num_requests}`);
-  setText('r-kv', `${fmt((res.kv_peak || 0) * 100, 1)}<small>%</small>`);
-  setText('r-run', `${fmt(res.peak_running, 0)}`);
-
-  const rows = res.per_request.map(r => `
-    <tr>
-      <td>#${r.idx}</td>
-      <td class="num">${r.ttft != null ? (r.ttft * 1000).toFixed(1) : '—'}</td>
-      <td class="num">${r.itl != null ? (r.itl * 1000).toFixed(1) : '—'}</td>
-      <td class="num">${r.e2e != null ? r.e2e.toFixed(2) : '—'}</td>
-      <td class="num">${r.tokens || 0}</td>
-    </tr>`).join('');
-
-  $('b-table-wrap').innerHTML = `
-    <table>
-      <thead><tr><th>请求</th><th>TTFT ms</th><th>ITL ms</th><th>E2E s</th><th>tokens</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>`;
-}
-
-function renderBenchHistory(jobs) {
-  if (benchShown || currentJob) return;
-  const done = jobs.filter(j => j.status === 'done' && j.result);
-  if (!done.length) return;
-  const last = done[done.length - 1];
-  showResult(last.result);
-  $('b-status').textContent =
-    `最近一次运行：${last.config.concurrency} 并发 × ${last.total} 请求 · ` +
-    `${last.result.wall_s}s · 成功 ${last.result.ok}/${last.total}`;
-  $('b-bar').style.width = '100%';
-  benchShown = true;
-}
-
-/* redraw on resize */
-window.addEventListener('resize', () => { if (history.length) render({ vllm: {}, history }); });
-</script>
 </body>
 </html>
