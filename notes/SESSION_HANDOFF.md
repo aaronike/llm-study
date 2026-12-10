@@ -1,7 +1,7 @@
 # 会话交接文档（SESSION HANDOFF）
 
 > 仓库：`C:\Users\admin\Documents\llm-study`（WSL：`/mnt/c/Users/admin/Documents/llm-study`）
-> 交接时间：**2026-12-10 19:35（Asia/Shanghai）**
+> 交接时间：**2026-12-10 19:35（Asia/Shanghai）**；接手续作更新：**2026-12-10 20:50**（见 §1 末行、§5.2-9/10、§6-2/6）
 > 读者：在新会话 / 新目录里接手的开发者或 agent。
 > 目标：**读完这一篇 + 跑一遍第 2.5 节的自检命令，即可恢复全部上下文并继续开发。**
 
@@ -74,6 +74,7 @@ bash scripts/start-model.sh nemotron-3.5-bolt-e2b   # 起 Nemotron（:8003，约
 | 18:37 | 分析「Nemotron 为什么在常识类不如 0.8B」（知识/指令微调 vs 通用语言建模的取向差异） |
 | 18:41 | 用户问：当前站点能否作为静态页面直接部署到 GitHub？ |
 | 19:13–19:35 | **目录重构**：所有资源迁移到新目录 `llm-study/`；按 `docs/ server/ data/ scripts/ deploy/ assets/ notes/` 分层；页面业务数据抽离为 `docs/data/*.json` + `docs/assets/runtime.js`（前端环境自适应）；gateway 增加只读静态路由；服务以新路径重启；本交接文档、README、评测文档、Git 仓库与 Pages 工作流在此阶段产出 |
+| 20:20–20:50 | **接手续作**（新会话）：① 修 `eval_server.py` 模型预设为真实部署（8002/8003/8001 + 本地 tokenizer 路径）；② 修官方分错配（有 card 的模型不再回退 9B 官方分，写入与读取两条路径一起改，历史 run 读取时重算）；③ 新增 `scripts/tools/check_static_site.py` 静态站 smoke 校验并接进 `pages.yml` 前置 job；④ 重新导出 `docs/data/*.json` 快照 |
 
 ---
 
@@ -292,8 +293,15 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 6. **Global PIQA** 15 万题超时/限流，未跑；**MMMLU / LongBench v2** 本轮跳过（数据集体积大）。
 7. 官方表 26 项中约 16 项 lm-eval 无实现（Agent/工具类、HMMT、LiveCodeBench 等），当前 13 个测试集只是可复现子集。
 8. 样本量小（n=50/100 或 group 的每科 50），**分数只具方向性，不具统计显著性**；正式结论建议 limit≥数百、GPT 官方口径 thinking 模式。
-9. **`eval_server.py` 的 `MODEL_PRESETS` 已过期**：仍把 8002 标为「Qwen3.5-9B 正式」、8001 标为「9B 当前」，与现在的多模型部署不符（页面下拉框会显示旧名字，但实际评测用请求里的 `model_base`，不影响已有结果）。本次重构未改 `server/*.py`。
-10. run JSON 里 `official_score/delta` 对 0.8B/Nemotron 仍按 9B 官方分计算（已知，见 3.10），页面 SOTA 列已用 `benchmarks_meta.json` 兜底。
+9. ~~**`eval_server.py` 的 `MODEL_PRESETS` 已过期**~~ → **2026-12-10 20:40 已修复**：预设改为
+   `:8002` Qwen3.5-0.8B / `:8003` Nemotron-3.5-Bolt-E2B / `:8001` Qwen3.5-9B（离线态），
+   三个 tokenizer 一律写**本地路径**（`/models/...`）。已核实 0.8B 与 9B 的 `tokenizer.json` SHA256 完全相同，
+   但仍不再依赖"9B 仓库名"推断，避免端口复用时静默用错模型。
+10. **官方分错配已修复（含历史 run）**：`_official_for()` / `official_for_overview()` 现在按模型严格判定——
+   有专属 model card 的模型（0.8B、Nemotron），card 没列的任务直接返回"无官方分"，**不再回退成 9B 官方分**；
+   历史 run 的 `official_score/delta` 在**读取时**按同一口径重算（`_refresh_official_rows`），
+   `data/eval_runs/*.json` 落盘内容保持不可变（符合 §9 "不要手工改旧 run" 的约定）。
+   现在页面上只有 5 个格子有官方分：9B × (C-Eval/MMLU-Pro/IFEval)、0.8B × (C-Eval/MMLU-Pro)；Nemotron 全空。
 11. GPQA/Global PIQA 的失败 run 仍保留在 `data/eval_runs/` 中（用于追溯，不要当成功结果统计）。
 
 ### 5.3 静态站 / 仓库
@@ -315,18 +323,23 @@ cancelled 主要是 Global PIQA 超时/手工取消与少量 smoke run。
 
 1. **让 GitHub Pages 真正跑起来**：加 remote → push `main` → Settings→Pages 选 `GitHub Actions` → 打开
    `https://<user>.github.io/<repo>/` 验收 8 个页面与静态数据（详见 README「GitHub Pages 静态部署」和第 7 节）。
-2. **修 `eval_server.py` 的模型预设**：更新 `MODEL_PRESETS` 为 8002=Qwen3.5-0.8B、8003=Nemotron、8001=9B（离线态），
-   并给 Nemotron 预设写死 `tokenizer=/models/Nemotron-3.5-Bolt-E2B-BF16`；顺手把 overview 的 `official_source` 按模型区分。
+   > 代码侧已就绪：`pages.yml` 现在有一个**前置 `check` job** 跑 `scripts/tools/check_static_site.py`，
+   > 校验不过就不会部署。**目前仍缺**：remote 地址与推送凭据（本机 `gh` 未安装、无 SSH key、无 credential helper）。
+2. ~~修 `eval_server.py` 的模型预设~~ → **已完成**（2026-12-10 20:40，见 §5.2-9/10）。页面下拉框现已显示
+   `Qwen3.5-0.8B (:8002)` / `Nemotron-3.5-Bolt-E2B (:8003)` / `Qwen3.5-9B (:8001)`，8003 可直接选择。
 3. **补评测**：配 `HF_TOKEN` 跑 GPQA Diamond（198 题，note 要求 chat+足够 max_gen_toks）；Global PIQA 用 `limit` 抽样；
    9B 恢复/换卡后按官方口径（thinking、5-shot、limit≥500）重跑 C-Eval/MMLU-Pro 做一次正式对照。
 4. **9B 的取舍**：若长期需要 9B，要么换 ≥24GB 卡（可开全量图+MTP+4k ctx），要么在「小模型常驻」与「9B 独占」间做脚本化切换（已有 `stop-model/start-model`，可加一个 `scripts/switch-profile.sh`）。
 5. **静态数据自动化**：在本机装 self-hosted runner，启用 `.github/workflows/snapshot.yml`（每小时导出+提交），
    让 Pages 数据自动新鲜；否则在 README 里注明"数据为某日快照"。
-6. **仓库质量**：给 `deploy/export_static.py` 与关键路径加一个 smoke 校验（JSON 可解析、8 个页面可打开、相对路径无绝对 `/study` 残留），
-   作为 Pages 工作流的一个前置 job；补 LICENSE / 贡献说明（目前无）。
+6. ~~仓库质量：给导出/关键路径加 smoke 校验~~ → **已完成**：`scripts/tools/check_static_site.py`
+   （校验页面/快照/runtime.js 的 API_MAP+PAGE_MAP 覆盖关系；5 个注入缺陷的负向自测全部抓到），
+   已接进 `pages.yml` 的 `check` job。剩余可选：补 LICENSE / 贡献说明（目前无）。
 7. **收尾旧资料**：把旧 workspace 里仍被引用的素材（如更多截图、`eval_runs` 全量历史）按需迁入新仓库；
    旧目录确认无引用后可归档（不要直接删，先 `notes/` 里登记）。
 8. **可选功能**：对话页历史会话、评测配置矩阵一键回归、页面上标注"静态快照时间"。
+   > 已知静态站限制：run 详情/逐题样本走 `/api/runs/<id>` 与 `/samples`，这两个路径没有静态映射，
+   > 静态模式下点开历史 run 只会显示"没有可展示的结果"；总览矩阵（`/api/overview`）不受影响。
 
 ---
 
@@ -407,6 +420,8 @@ git commit --amend --reset-author --no-edit
 | 双小模型部署简报 | `notes/deploy_2models.md` |
 | 历史一次性脚本 | `scripts/archive/`（只读追溯） |
 | 探针/压测工具 | `scripts/tools/` |
+| 发布前自检（静态站） | `python3 scripts/tools/check_static_site.py`（Pages 工作流的前置 `check` job 也跑它） |
+| 官方分口径回归 | `python3 scripts/tools/test_official_mapping.py` |
 | 截图 | `assets/screenshots/` |
 | 服务日志 / pid | `data/logs/`（不入库） |
 | 模型日志 | `/models/.run/vllm-qwen08.log`、`/models/.run/vllm-nemotron.log` |
@@ -425,8 +440,9 @@ git commit --amend --reset-author --no-edit
 先读：README.md、notes/SESSION_HANDOFF.md、notes/EVAL_RESULTS.md。
 当前状态：:8000 网关 / :8010 评测 / :8080 对话 在跑；vLLM :8002 Qwen3.5-0.8B、:8003 Nemotron-3.5-Bolt-E2B 在跑；
 :8001 Qwen3.5-9B 因显存不足离线（恢复需先停两个小模型，用 scripts/stop-model.sh / start-model.sh）。
-禁止改动（除非明确要求）：docs/*.html、docs/assets/*、docs/data/*、server/*.py。
-Git 仓库已初始化并有一次提交；GitHub Pages 工作流在 .github/workflows/pages.yml，尚未配置 remote 与 Pages Source。
+提交前跑一次：python3 scripts/tools/check_static_site.py（静态站自检，也会在 Pages 工作流里跑）。
+禁止改动（除非明确要求）：docs/assets/*、docs/index.html（由导出脚本生成）、docs/data/*（快照，用 deploy/export_static.py 刷新）。
+Git 仓库已初始化（main 分支，3 个提交）；GitHub Pages 工作流在 .github/workflows/pages.yml（含 check 前置 job），尚未配置 remote 与 Pages Source。
 任务目标：<在这里写你的任务>。完成后请更新本交接文档与 README 中受影响的章节，并保持 git status 干净。
 ```
 
@@ -438,8 +454,10 @@ Git 仓库已初始化并有一次提交；GitHub Pages 工作流在 .github/wor
 - `notes/SESSION_HANDOFF.md` —— 本文件
 - `notes/EVAL_RESULTS.md` —— 评测方法与 3 模型 × 13 测试集结果
 - `.gitignore`、`.gitattributes`
-- `.github/workflows/pages.yml` —— GitHub Pages 部署
+- `.github/workflows/pages.yml` —— GitHub Pages 部署（含 `check` 前置 job）
 - `.github/workflows/snapshot.yml` —— 可选：自托管 runner 定时快照（模板）
+- `scripts/tools/check_static_site.py` —— 静态站发布前自检（页面/快照/runtime 映射覆盖）
+- `scripts/tools/test_official_mapping.py` —— 官方分口径 + tokenizer 预设回归（纯函数，不占 GPU）
 - `git` 初始提交（默认分支 `main`）
 
 > 例外：`docs/assets/runtime.js`、`docs/data/*.json`、`docs/index.html`、`deploy/export_static.py`、`server/gateway.py`

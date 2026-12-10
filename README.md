@@ -119,7 +119,7 @@ llm-study/
 │   ├── start-services.sh stop-services.sh   # gateway/chat/eval 三件套
 │   ├── start-model.sh  stop-model.sh        # 按注册表启停 vLLM 实例
 │   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
-│   └── tools/                    # 19 个探针/压测/调试脚本（含 CDP 页面验收、静态站预览）
+│   └── tools/                    # 探针/压测/调试脚本（CDP 页面验收、check_static_site.py 静态站自检、test_official_mapping.py 口径回归）
 ├── deploy/
 │   └── export_static.py          # 静态导出：抓 live API → docs/data/*.json + docs/index.html
 ├── assets/screenshots/           # 52 张页面/评测截图
@@ -135,6 +135,7 @@ llm-study/
 
 - 入口：页面 <http://localhost:8000/study/eval>；后端 `:8010`；历史 run 落盘在 `data/eval_runs/`。
 - 方法、runner 差异、样本量与完整结果表见 **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**。
+- 官方分口径回归（纯函数，不占 GPU、不产生 run）：`python3 scripts/tools/test_official_mapping.py`
 - 命令行发起一个 run（评测后端同一时刻只允许 1 个 run，并发提交返回 409）：
 
 ```bash
@@ -160,20 +161,29 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
 
 2. 打开仓库 **Settings → Pages → Build and deployment**：
    - **Source 选 `GitHub Actions`（推荐）**：`.github/workflows/pages.yml` 会在 push 到 `main` 或手动
-     `workflow_dispatch` 时，把 `docs/` 作为 artifact 发布；
+     `workflow_dispatch` 时，先跑 `check` job（`scripts/tools/check_static_site.py`）再发布 `docs/`；
    - 也可以选 `Deploy from a branch` → 分支 `main` → 目录 `/docs`。
 3. 站点地址形如 **`https://<用户名>.github.io/<仓库名>/`**（入口是 `docs/index.html`）。
    项目站点是子路径，**页面里所有资源/数据引用必须用相对路径**（如 `assets/runtime.js`、`data/overview.json`）；
    导航链接由 `docs/assets/runtime.js` 在静态模式下重写为扁平的 `study.html` 等相对链接，不要手工改回绝对 `/study/...`。
-4. 更新静态数据：在本机服务运行时执行导出，然后提交 `docs/data/` 与 `docs/index.html`：
+4. 发布前本地自检（CI 里同一份脚本，失败即阻止部署）：
+
+   ```bash
+   python3 scripts/tools/check_static_site.py        # 退出码 0 = 可发布
+   ```
+
+   它校验：9 个页面齐全、`docs/data/*.json` 全部可解析且有内容、`runtime.js` 的 `API_MAP`/`PAGE_MAP`
+   指向的文件都存在、页面里每个绝对导航/绝对 fetch 都能被这两张表接住、资源类绝对路径为零。
+5. 更新静态数据：在本机服务运行时执行导出，然后提交 `docs/data/` 与 `docs/index.html`：
 
    ```bash
    cd /mnt/c/Users/admin/Documents/llm-study
    python3 deploy/export_static.py      # 需要 :8000 与 :8010 在跑；无服务时保留旧数据并 skip
+   python3 scripts/tools/check_static_site.py
    git add docs && git commit -m "chore: refresh static snapshots" && git push
    ```
 
-5. 可选：`.github/workflows/snapshot.yml` 演示用**自托管 runner** 定时抓取实时数据。
+6. 可选：`.github/workflows/snapshot.yml` 演示用**自托管 runner** 定时抓取实时数据。
    GitHub 托管的 runner 访问不到本机 `127.0.0.1` 服务，必须把 runner 装在这台模型机上，
    并在仓库 Settings → Actions → Runners 中注册后该工作流才会真正执行。
 

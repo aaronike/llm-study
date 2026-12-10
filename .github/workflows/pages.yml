@@ -29,7 +29,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Static site smoke check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check docs/ is deployable
+        run: python3 scripts/tools/check_static_site.py --docs docs
+
+      - name: Upload check report
+        if: always()
+        run: python3 scripts/tools/check_static_site.py --docs docs --json > static-check.json || true
+
   deploy:
+    name: Deploy docs/ to Pages
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -38,22 +59,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify docs entry
-        run: |
-          if [ ! -d docs ]; then
-            echo "::error::docs/ 目录不存在，无法发布"
-            exit 1
-          fi
-          if [ ! -f docs/index.html ]; then
-            echo "::warning::docs/index.html 不存在；根路径会 404。请在本机服务运行时执行 python3 deploy/export_static.py 后提交。"
-          fi
-          if [ ! -f docs/assets/runtime.js ]; then
-            echo "::warning::docs/assets/runtime.js 不存在；静态模式的数据加载/导航重写会失效。"
-          fi
-          if [ ! -f docs/data/overview.json ]; then
-            echo "::warning::docs/data/overview.json 不存在；评测页会没有静态快照。"
-          fi
-          ls -la docs | head -40
+      - name: Show artifact summary
+        run: ls -la docs | head -40
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
