@@ -389,7 +389,7 @@ let history = [];
 let benchShown = false;
 
 /* ---------------- deployment state ---------------- */
-const state = { models: [], selected: null, job: null, gpu: null };
+const state = { models: [], selected: null, job: null, gpu: null, deployFails: 0 };
 const staticMode = () => !!(window.LLM_ENV && window.LLM_ENV.mode === 'static');
 
 /* ---------------- formatting ---------------- */
@@ -564,12 +564,22 @@ async function loadDeploy() {
     if (ov.job) state.job = ov.job;
     renderGPU(state.gpu);
     renderModels();
+    if (!state.models.length) throw new Error('注册表为空');
+    state.deployFails = 0;
     if (state.job) setDeployStatus(renderJob(state.job));
     else setDeployStatus(staticMode()
       ? '静态快照模式：只展示注册表快照，启停不可用'
       : '就绪 — 点卡片切换下面指标的模型');
   } catch (e) {
-    setDeployStatus('读取 /study/api/deploy 失败：' + (e.message || e));
+    /* Pages 刚发布时 CDN 可能还没分发 data/deploy.json，或网关正在重启：
+       短退避重试几次，避免卡片一直空到下一个 15s 轮询。 */
+    state.deployFails = (state.deployFails || 0) + 1;
+    if (state.deployFails <= 4) {
+      setDeployStatus(`读取注册表失败（${e.message || e}），第 ${state.deployFails} 次重试…`);
+      setTimeout(loadDeploy, 1200 * state.deployFails);
+    } else {
+      setDeployStatus('读取 /study/api/deploy 失败：' + (e.message || e));
+    }
     renderModels();
   }
 }
