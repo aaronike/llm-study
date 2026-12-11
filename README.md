@@ -130,6 +130,8 @@ llm-study/
 ├── scripts/
 │   ├── start-services.sh stop-services.sh   # gateway/chat/eval 三件套
 │   ├── start-model.sh  stop-model.sh        # 按注册表启停 vLLM 实例
+│   ├── wt.sh                     # 多会话：worktree 生命周期（add/list/rm）
+│   ├── runtime-lease.sh          # 多会话：运行时租约（GPU/端口/有状态目录互斥）
 │   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
 │   └── tools/                    # 探针/压测/调试脚本（CDP 页面验收含 cdp_deploy_page.py、check_static_site.py 静态站自检、test_official_mapping.py 口径回归）
 ├── deploy/
@@ -137,11 +139,26 @@ llm-study/
 ├── assets/screenshots/           # 52 张页面/评测截图
 ├── notes/
 │   ├── SESSION_HANDOFF.md        # ★ 会话交接：时间线、当前状态、决策与踩坑、后续建议
+│   ├── PARALLEL_WORK.md          # ★ 多会话并行：所有权模型、worktree 与租约用法
 │   ├── EVAL_RESULTS.md           # 评测方法与结果（runner、样本量、口径、结果表）
 │   └── deploy_2models.md         # 双小模型部署与评测简报（2026-12-10）
 ├── archive/architecture.html     # 早期单文件架构页（历史版本，保留追溯）
 └── .github/workflows/            # GitHub Pages 部署 + 可选的自托管数据快照
 ```
+
+## 多会话并行开发
+
+同一个目录开多个会话时，**worktree 只隔离文件**；GPU、固定端口、`data/eval_runs/`、`docs/data/` 仍是全局唯一。
+推荐模型：**1 个「运行时 owner」+ N 个「只改代码的 worktree」**。
+
+```bash
+bash scripts/runtime-lease.sh acquire --label "我在跑评测"   # 抢运行时（起服务/起模型/跑评测/刷快照/推送前）
+bash scripts/wt.sh add eval-ui                              # 另开一个只改代码的会话 → ../wt-eval-ui
+bash scripts/wt.sh list                                     # 谁在用运行时 / 哪些 worktree 是脏的 / 领先远端几个提交
+bash scripts/runtime-lease.sh release                       # 收工释放
+```
+
+完整规则（所有权表、会话卡模板、资源清单、踩坑）见 **[notes/PARALLEL_WORK.md](notes/PARALLEL_WORK.md)**。
 
 ## 评测
 

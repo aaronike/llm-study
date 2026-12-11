@@ -455,6 +455,7 @@ bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重�
 | 发布前自检（静态站） | `python3 scripts/tools/check_static_site.py`（Pages 工作流的前置 `check` job 也跑它） |
 | 部署管理页验收 | `python3 scripts/tools/cdp_deploy_page.py`（headless Chrome 实跑：卡片/选中/按钮态/无 console error） |
 | 官方分口径回归 | `python3 scripts/tools/test_official_mapping.py` |
+| 多会话并行（worktree / 运行时租约） | `scripts/wt.sh`、`scripts/runtime-lease.sh`、`notes/PARALLEL_WORK.md` |
 | 截图 | `assets/screenshots/` |
 | 服务日志 / pid | `data/logs/`（不入库） |
 | 模型日志 | `/models/.run/vllm-qwen08.log`、`/models/.run/vllm-nemotron.log` |
