@@ -33,11 +33,22 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+             "link", "meta", "param", "source", "track", "wbr"}
 
 PAGES = [
     "index.html", "study.html", "deploy.html", "model.html", "models.html",
     "arch.html", "tuning.html", "kvcache.html", "quant.html", "eval.html",
 ]
+
+# 需要后端支持、不上传到 GitHub Pages 的文件（上传前由 pages.yml 剔除）
+PUBLISH_EXCLUDED = ["deploy.html", "data/deploy.json"]
+
+# 后端专属页面：静态模式下 runtime.js 会删掉指向它们的链接，
+# 所以页面里这类链接必须带 data-live-only 属性（静态模式下被移除）。
+LIVE_ONLY_PATHS = {"/study/deploy"}
 
 CORE_DATA = ["overview.json", "models.json", "tasks.json", "benchmarks.json"]
 
@@ -46,6 +57,8 @@ ASSET_ABS_RE = re.compile(
     r"""<(script|link|img|iframe|source|video|audio)\b[^>]*?\b(?:src|href)\s*=\s*["'](/[^"']*)""",
     re.I)
 ANCHOR_ABS_RE = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["'](/(?![/])[^"']*)["']""", re.I)
+ANCHOR_TAG_RE = re.compile(r"""<a\b[^>]*>""", re.I)
+HREF_ATTR_RE = re.compile(r"""\bhref\s*=\s*["']([^"']+)["']""", re.I)
 FETCH_ABS_RE = re.compile(r"""fetch\s*\(\s*["'`](/[^"'`\s]*)["'`]""", re.I)
 PAGE_LINK_RE = re.compile(r"""\bhref\s*=\s*["']([A-Za-z0-9_.\-]+\.html)(?:#[^"']*)?["']""", re.I)
 API_NS_RE = re.compile(r"^/(?:study/api|api|v1)(?:/|$)")
@@ -84,6 +97,42 @@ def read_text(path):
         return fh.read()
 
 
+def iter_anchors(text):
+    """Yield (href, live_only) for every <a>; live_only is True when the anchor
+    itself or any ancestor carries the data-live-only attribute (runtime.js 在
+    静态模式下会把这类元素整体移除)."""
+    class Collector(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack = []
+            self.out = []
+
+        def handle_starttag(self, tag, attrs):
+            d = dict(attrs)
+            inherited = self.stack[-1] if self.stack else False
+            live = inherited or ("data-live-only" in d)
+            if tag == "a" and d.get("href"):
+                self.out.append((d["href"], live))
+            if tag not in VOID_TAGS:
+                self.stack.append(live)
+
+        def handle_startendtag(self, tag, attrs):
+            d = dict(attrs)
+            inherited = self.stack[-1] if self.stack else False
+            live = inherited or ("data-live-only" in d)
+            if tag == "a" and d.get("href"):
+                self.out.append((d["href"], live))
+
+        def handle_endtag(self, tag):
+            if tag not in VOID_TAGS and self.stack:
+                self.stack.pop()
+
+    p = Collector()
+    p.feed(text)
+    p.close()
+    return p.out
+
+
 def parse_js_map(src, name):
     """从 runtime.js 中取出 `var NAME = { ... }` 的对象字面量（键/值均为字符串）。"""
     m = re.search(r"\bvar\s+%s\s*=\s*\{(.*?)\n\s*\};" % re.escape(name), src, re.S)
@@ -93,8 +142,9 @@ def parse_js_map(src, name):
     return dict(re.findall(r"""["']([^"']+)["']\s*:\s*["']([^"']+)["']""", body))
 
 
-def check_pages(docs, rep):
-    for name in PAGES:
+def check_pages(docs, rep, published=False):
+    required = [p for p in PAGES if not (published and p == "deploy.html")]
+    for name in required:
         path = os.path.join(docs, name)
         if not os.path.isfile(path):
             rep.fail("page-missing", f"{name} 缺失" +
@@ -105,11 +155,16 @@ def check_pages(docs, rep):
             rep.fail("page-tiny", f"{name} 只有 {size} B，疑似导出失败")
         else:
             rep.ok("page", f"{name} ({size} B)")
-    if not os.path.isfile(os.path.join(docs, "index.html")):
-        pass
+    if published:
+        for rel in PUBLISH_EXCLUDED:
+            path = os.path.join(docs, rel.replace("/", os.sep))
+            if os.path.exists(path):
+                rep.fail("publish-excluded", f"发布产物里不应包含 {rel}（它需要本机后端）")
+            else:
+                rep.ok("publish-excluded", f"{rel} 已从发布产物剔除")
 
 
-def check_data(docs, rep):
+def check_data(docs, rep, published=False):
     ddir = os.path.join(docs, "data")
     if not os.path.isdir(ddir):
         rep.fail("data-dir", "docs/data/ 目录不存在")
@@ -117,6 +172,9 @@ def check_data(docs, rep):
     seen = set()
     for fn in sorted(os.listdir(ddir)):
         if not fn.endswith(".json"):
+            continue
+        if published and fn == "deploy.json":
+            rep.fail("publish-excluded", "发布产物里不应包含 data/deploy.json")
             continue
         seen.add(fn)
         path = os.path.join(ddir, fn)
@@ -168,6 +226,15 @@ def check_runtime_map(docs, rep):
 
     rep.ok("runtime", f"assets/runtime.js ({len(src)} B): API_MAP {len(api_map)} 项 / PAGE_MAP {len(page_map)} 项")
 
+    if "data-live-only" in src:
+        rep.ok("runtime-live-only", "runtime.js 含 data-live-only 静态过滤逻辑")
+    else:
+        rep.fail("runtime-live-only", "runtime.js 缺少 data-live-only 过滤逻辑，静态站会显示后端专属元素")
+    for live_path in sorted(LIVE_ONLY_PATHS):
+        if live_path in page_map:
+            rep.fail("page-map-live-only",
+                     f"PAGE_MAP 仍映射后端专属页面 {live_path}；它不发布到静态站，应从 PAGE_MAP 移除")
+
     for api_path, rel in sorted(api_map.items()):
         target = os.path.join(docs, rel.replace("/", os.sep))
         if not os.path.isfile(target):
@@ -193,14 +260,23 @@ def check_page_paths(docs, rep, api_map, page_map):
             # <link rel="icon" href="/..."> 之类也算
             rep.fail("asset-abs", f'{name}: <{tag.lower()}> 使用绝对路径 "{abs_path}"，子路径部署会 404')
 
-        # 2) 导航绝对路径：必须能被 PAGE_MAP 接住
-        for abs_path in sorted(set(ANCHOR_ABS_RE.findall(text))):
-            clean = abs_path.split("#")[0].split("?")[0].rstrip("/") or "/"
+        # 2) 导航绝对路径：必须能被 PAGE_MAP 接住；后端专属页面要求带 data-live-only
+        for href, live_only in iter_anchors(text):
+            if not href.startswith("/") or href.startswith("//"):
+                continue
+            clean = href.split("#")[0].split("?")[0].rstrip("/") or "/"
             if clean in page_map:
                 continue
             if clean in KNOWN_DROPPED_NAV:
                 continue
-            rep.fail("nav-unmapped", f'{name}: 导航 href="{abs_path}" 不在 PAGE_MAP 里，静态模式下会跳到不存在的路径')
+            if clean in LIVE_ONLY_PATHS:
+                if live_only:
+                    continue
+                rep.fail("live-only-unmarked",
+                         f'{name}: 指向 {href} 的链接没有 data-live-only 标记，'
+                         f'静态站不会移除它（会 404）')
+                continue
+            rep.fail("nav-unmapped", f'{name}: 导航 href="{href}" 不在 PAGE_MAP 里，静态模式下会跳到不存在的路径')
 
         # 3) 绝对 fetch：必须能被 API_MAP 接住，或落在 API 命名空间（优雅 404/503）
         for abs_path in sorted(set(FETCH_ABS_RE.findall(text))):
@@ -224,6 +300,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="静态站（docs/）发布前自检")
     ap.add_argument("--docs", default="docs", help="静态站目录，默认 docs")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--published", action="store_true",
+                    help="校验已剔除后端专属文件（deploy.html / data/deploy.json）的发布产物")
     args = ap.parse_args(argv)
 
     if not os.path.isdir(args.docs):
@@ -231,8 +309,8 @@ def main(argv=None):
         return 2
 
     rep = Report()
-    check_pages(args.docs, rep)
-    check_data(args.docs, rep)
+    check_pages(args.docs, rep, published=args.published)
+    check_data(args.docs, rep, published=args.published)
     api_map, page_map = check_runtime_map(args.docs, rep)
     check_page_paths(args.docs, rep, api_map, page_map)
     rep.emit(as_json=args.json)

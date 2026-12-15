@@ -67,16 +67,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show artifact summary
-        run: ls -la docs | head -40
+      - name: Build Pages artifact (drop backend-only files)
+        run: |
+          rm -rf _site && mkdir -p _site
+          cp -r docs/. _site/
+          # 部署管理依赖本机后端（启停模型/实时指标/压测），不发布到 Pages
+          rm -f _site/deploy.html _site/data/deploy.json
+          python3 scripts/tools/check_static_site.py --docs _site --published
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload static artifact (docs/)
+      - name: Upload static artifact (_site/)
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
