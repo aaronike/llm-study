@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""部署管理页（docs/deploy.html）的浏览器验收：真开 Chrome 跑一遍交互。
+"""部署管理页（docs/deploy.html）的 live 模式浏览器验收：真开 Chrome 跑一遍交互。
+
+部署管理依赖本机后端，**不发布到 GitHub Pages**；静态产物（部署页被剔除、
+导航项被移除）的验收见 scripts/tools/cdp_static_publish.py。
 
 检查项：
-  1. 环境探测为 live、右上角徽标存在、console error 为 0；
-  2. 导航含「部署管理」且唯一；
-  3. 模型卡片 = 注册表条数，健康模型的「停止」可点、「部署」禁用；
+  1. 环境探测为 live、徽标「● 实时」、console error 为 0；
+  2. 导航含「部署管理」且唯一、且排在最后（评测之后）；
+  3. 模型卡片 = 注册表条数，运行中的模型「部署」禁用 /「停止」可点，反之亦然；
   4. 默认选中的健康模型指标已渲染（metrics-model 与 KPI 有值）；
   5. 点另一张卡片能切换选中，且指标接口跟着切到该模型；
   6. 概览页（/study）能加载、导航含部署管理、无 console error。
@@ -76,103 +79,75 @@ def snapshot(cdp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000",
-                    help="live 模式的网关地址（--static 时忽略）")
-    ap.add_argument("--static", action="store_true",
-                    help="改为验证静态快照模式：自动起一个 docs/ 静态服务器")
+                    help="live 模式的网关地址")
     args = ap.parse_args()
-
-    server = None
-    if args.static:
-        import http.server
-        import socket
-        import threading
-        root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-            os.path.abspath(__file__)))), "docs")
-        sock = socket.socket()
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
-        sock.close()
-        handler = lambda *a, **kw: http.server.SimpleHTTPRequestHandler(  # noqa: E731
-            *a, directory=root, **kw)
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        base_url = f"http://127.0.0.1:{port}"
-        mode = "static"
-        time.sleep(0.4)
-    else:
-        base_url = args.base
-        mode = "live"
+    base_url = args.base
 
     proc, profile, base = launch()
-    ok_all = True
     try:
-        page = "deploy.html" if mode == "static" else "/study/deploy"
-        overview = "study.html" if mode == "static" else "/study"
-        print(f"[1] 部署管理页 {base_url}/{page.lstrip('/')}")
-        cdp = open_page(base, base_url + "/" + page.lstrip("/"))
+        print(f"[1] 部署管理页 {base_url}/study/deploy")
+        cdp = open_page(base, base_url + "/study/deploy")
         s = snapshot(cdp)
         errs = cdp.console_errors()
-        check("环境为 " + mode, s["mode"] == mode, str(s["mode"]))
-        check("徽标正确", ("静态快照" if mode == "static" else "实时") in s["badge"], s["badge"])
+        check("环境为 live", s["mode"] == "live", str(s["mode"]))
+        check("徽标正确", "实时" in s["badge"], s["badge"])
         check("console error 为 0", len(errs) == 0, "; ".join(errs[:3]))
-        nav_hit = "deploy.html" if mode == "static" else "/study/deploy"
-        check(f"导航含 {nav_hit}", nav_hit in s["nav"], ",".join(s["nav"]))
-        check("部署管理导航唯一", s["nav"].count(nav_hit) == 1, str(s["nav"].count(nav_hit)))
+        check("导航含 /study/deploy", "/study/deploy" in s["nav"], ",".join(s["nav"]))
+        check("部署管理导航唯一", s["nav"].count("/study/deploy") == 1,
+              str(s["nav"].count("/study/deploy")))
+        check("部署管理在导航最后", bool(s["nav"]) and s["nav"][-1] == "/study/deploy",
+              str(s["nav"][-1:]))
         check("模型卡片数 = 3", s["cards"] == 3, str(s["cards"]))
         check("有默认选中卡片", bool(s["selected"]), str(s["selected"]))
-        check("指标标题指向快照模型", bool(s["metricsModel"]) and s["metricsModel"] != "—",
-              str(s["metricsModel"]))
+        check("指标标题指向选中模型", s["metricsModel"] == s["selected"],
+              f"{s['metricsModel']} vs {s['selected']}")
         check("状态行有内容", bool(s["dstatus"]), str(s["dstatus"]))
 
         starts = dict(x.split(":", 1) for x in s["starts"])
         stops = dict(x.split(":", 1) for x in s["stops"])
         health = dict(x.split(":", 1) for x in s["healthy"])
-        if mode == "static":
-            check("静态模式：所有启停按钮禁用",
-                  all(v == "disabled" for v in starts.values())
-                  and all(v == "disabled" for v in stops.values()),
-                  f"start={list(starts.values())} stop={list(stops.values())}")
-        else:
-            up = [n for n, v in health.items() if v == "up"]
-            down = [n for n, v in health.items() if v == "down"]
-            check("至少一个模型在运行", bool(up), ",".join(up) or "无")
-            check("运行中的模型：部署禁用 / 停止可点",
-                  all(starts[n] == "disabled" and stops[n] == "enabled" for n in up),
-                  f"up={[(n, starts[n], stops[n]) for n in up]}")
-            check("未运行的模型：部署可点 / 停止禁用",
-                  all(starts[n] == "enabled" and stops[n] == "disabled" for n in down),
-                  f"down={[(n, starts[n], stops[n]) for n in down]}")
+        up = [n for n, v in health.items() if v == "up"]
+        down = [n for n, v in health.items() if v == "down"]
+        check("至少一个模型在运行", bool(up), ",".join(up) or "无")
+        check("运行中的模型：部署禁用 / 停止可点",
+              all(starts[n] == "disabled" and stops[n] == "enabled" for n in up),
+              f"up={[(n, starts[n], stops[n]) for n in up]}")
+        check("未运行的模型：部署可点 / 停止禁用",
+              all(starts[n] == "enabled" and stops[n] == "disabled" for n in down),
+              f"down={[(n, starts[n], stops[n]) for n in down]}")
 
-        if mode == "live":
-            print("[2] 点击另一张模型卡片")
-            target = js(cdp, r"""(() => {
-              const cards = Array.from(document.querySelectorAll('#mcards .mcard'));
-              const other = cards.find(c => !c.classList.contains('sel') &&
-                            c.querySelector('.badge.on'));
-              if (!other) return null;
-              other.click();
-              return other.dataset.name;
-            })()""")
-            if not target:
-                check("找到可切换的健康模型", False, "没有其它健康模型")
-            else:
-                time.sleep(3.2)
-                s2 = snapshot(cdp)
-                check("选中切换到 " + target, s2["selected"] == target, str(s2["selected"]))
-                check("指标标题跟随切换", s2["metricsModel"] == target, str(s2["metricsModel"]))
-                check("切换后仍无 console error", len(cdp.console_errors()) == 0,
-                      "; ".join(cdp.console_errors()[:3]))
+        print("[2] 点击另一张模型卡片")
+        target = js(cdp, r"""(() => {
+          const cards = Array.from(document.querySelectorAll('#mcards .mcard'));
+          const other = cards.find(c => !c.classList.contains('sel') &&
+                        c.querySelector('.badge.on'));
+          if (!other) return null;
+          other.click();
+          return other.dataset.name;
+        })()""")
+        if not target:
+            check("找到可切换的健康模型", False, "没有其它健康模型")
+        else:
+            time.sleep(3.2)
+            s2 = snapshot(cdp)
+            check("选中切换到 " + target, s2["selected"] == target, str(s2["selected"]))
+            check("指标标题跟随切换", s2["metricsModel"] == target, str(s2["metricsModel"]))
+            check("切换后仍无 console error", len(cdp.console_errors()) == 0,
+                  "; ".join(cdp.console_errors()[:3]))
         try:
             cdp.call("Page.close")
         except Exception:
             pass
 
-        print(f"[{3 if mode == 'live' else 2}] 概览页 {overview}")
-        cdp2 = open_page(base, base_url + "/" + overview.lstrip("/"))
+        print("[3] 概览页 /study")
+        cdp2 = open_page(base, base_url + "/study")
         s3 = snapshot(cdp2)
         e3 = cdp2.console_errors()
-        check(f"概览页 {mode}", s3["mode"] == mode, str(s3["mode"]))
-        check("概览页导航含部署管理", nav_hit in s3["nav"], ",".join(s3["nav"]))
+        check("概览页 live", s3["mode"] == "live", str(s3["mode"]))
+        check("概览页导航含部署管理", "/study/deploy" in s3["nav"], ",".join(s3["nav"]))
+        check(
+            "概览页的部署入口卡片仍在（live 模式不隐藏）",
+            bool(js(cdp2, "!!document.querySelector('.entries a.entry[href=\"/study/deploy\"]')")))
         check("概览页无 console error", len(e3) == 0, "; ".join(e3[:3]))
         try:
             cdp2.call("Page.close")
@@ -185,8 +160,6 @@ def main():
         except Exception:
             proc.kill()
         shutil.rmtree(profile, ignore_errors=True)
-        if server is not None:
-            server.shutdown()
 
     failed = [r for r in RESULTS if not r[1]]
     print()
