@@ -77,6 +77,7 @@ bash scripts/start-model.sh nemotron-3.5-bolt-e2b   # 起 Nemotron（:8003，约
 | 20:20–20:50 | **接手续作**（新会话）：① 修 `eval_server.py` 模型预设为真实部署（8002/8003/8001 + 本地 tokenizer 路径）；② 修官方分错配（有 card 的模型不再回退 9B 官方分，写入与读取两条路径一起改，历史 run 读取时重算）；③ 新增 `scripts/tools/check_static_site.py` 静态站 smoke 校验并接进 `pages.yml` 前置 job；④ 重新导出 `docs/data/*.json` 快照 |
 | 21:10–21:16 | **上线 GitHub Pages**：用户推送 `main` → `aaronike/llm-study`（public）→ `check` + `deploy` 两 job 全绿 → <https://aaronike.github.io/llm-study/> 可访问；随后发现 `/api/models` 无静态映射导致线上误报「模型端点均不可用」，补 `model-presets.json` 快照并重新部署，headless Chrome 实测徽标「◐ 静态快照」、三预设可见 |
 | 21:20–21:45 | **页面重构（用户需求）**：① 概览页 `/study` 从「实时指标监控」改为**大模型推理基础知识**（prefill/decode、TTFT·ITL、KV Cache、批处理、显存账本、量化、投机解码、上下文代价），不再含任何指标/图表；② 新增 **部署管理页** `/study/deploy`：三个模型卡片（健康状态、ctx、精度、KV 预算、参数量、权重体积）+ 一键启停（复用 `scripts/start-model.sh`）、点卡片切换下方 KPI/曲线/raw/压测的**所属模型**；③ 网关支持 `?model=` 参数化采样（每 2 秒对所有健康实例各抓一次，速率/峰值按模型分开）与 `GET|POST /study/api/deploy`（同一时刻只允许 1 个部署任务）；④ 9 页导航统一加「部署管理」，`runtime.js` 的 `PAGE_MAP`/`API_MAP` 与静态快照同步，`check_static_site.py` 纳入 deploy.html/deploy.json |
+| 12-15 21:40–22:20 | **部署条目收尾（用户需求）**：① 依赖后端的部署管理页移到**导航最后**；导航里的 `API` 链接（`/docs`，同样需要后端）移除，只在部署页页脚保留；② 部署页**不再发布到 GitHub Pages**：`pages.yml` 把 `docs/` 拷到 `_site/` 时剔除 `deploy.html` + `data/deploy.json` 并跑 `check_static_site.py --published`；③ `runtime.js` 新增 `data-live-only` 静态过滤：静态模式移除导航项/概览入口卡/正文链接/页脚提示（入口计数 7→6），`PAGE_MAP` 去掉 `/study/deploy`、`API_MAP` 去掉 `/study/api/deploy`，`export_static.py` 不再导出 deploy.json；④ `check_static_site.py`：解析 `<a>` 需带 `data-live-only`（支持祖先元素标记）、新增 `--published`；新增 `scripts/tools/cdp_static_publish.py`（headless Chrome 在发布产物上验收 16/16）；`cdp_deploy_page.py` 去掉 `--static` 并断言部署管理在导航最后；⑤ 部署页在模型 `healthy=false` 时不轮询 `/metrics`，消除 503 console 噪声 |
 
 ---
 
@@ -452,8 +453,11 @@ bash scripts/push-to-github.sh <用户名>/<仓库名> --rewrite-author   # 重�
 | 双小模型部署简报 | `notes/deploy_2models.md` |
 | 历史一次性脚本 | `scripts/archive/`（只读追溯） |
 | 探针/压测工具 | `scripts/tools/` |
-| 发布前自检（静态站） | `python3 scripts/tools/check_static_site.py`（Pages 工作流的前置 `check` job 也跑它） |
-| 部署管理页验收 | `python3 scripts/tools/cdp_deploy_page.py`（headless Chrome 实跑：卡片/选中/按钮态/无 console error） |
+| 发布前自检（静态站） | `python3 scripts/tools/check_static_site.py`（Pages 工作流的前置 `check` job 也跑它）；`--published` 校验发布产物 |
+| 部署管理页验收 | `python3 scripts/tools/cdp_deploy_page.py`（live 模式，headless Chrome 实跑：卡片/选中/按钮态/无 console error；需 gateway+模型） |
+| Pages 产物验收 | `python3 scripts/tools/cdp_static_publish.py`（剔除了 deploy 文件的站点：无部署入口/计数 6/无 console error） |
+| 动态页面改进方案 | `notes/PAGE_DYNAMICS_PLAN.md` |
+| 小型 SFT 任务设计 | `notes/SFT_TASK.md` |
 | 官方分口径回归 | `python3 scripts/tools/test_official_mapping.py` |
 | 多会话并行（worktree / 运行时租约） | `scripts/wt.sh`、`scripts/runtime-lease.sh`、`notes/PARALLEL_WORK.md` |
 | 截图 | `assets/screenshots/` |

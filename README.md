@@ -3,19 +3,19 @@
 在 **Windows 11 + WSL2（Ubuntu 24.04）+ RTX 4070 Ti SUPER 16GB** 上从零搭起来的本地大模型实验平台：
 
 - **多模型推理**：vLLM 0.35 同时托管 Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B（9B 可单独切换），统一走 OpenAI 兼容的 `/v1` 接口；
-- **监控 / 教学页面**：9 个零外部依赖的静态页面 —— **概览**（大模型推理基础知识）、**部署管理**（选模型、启停、看该模型指标），
-  以及运行架构、模型结构、模型谱系、调优手册、KV Cache、FP8 量化漂移、评测；
+- **监控 / 教学页面**：9 个零外部依赖的页面 —— 8 个知识页（概览、多模型、谱系、架构、调优手册、KV Cache、FP8 量化漂移、评测）
+  加 1 个仅本机可用的 **部署管理**（选模型、启停、看该模型指标、压测）。部署管理需要本机后端，**排在导航最后，不发布到 GitHub Pages**；
 - **评测控制台**：lm-eval 0.4.13 + 自研 native runner，13 个可跑测试集 × 3 个模型，页面发起、实时进度、历史 78 个 run；
-- **可静态发布**：页面与数据分离，导出为纯静态站后可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
+- **可静态发布**：8 个知识页 + 静态快照可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
 
 > **在线站点**：<https://aaronike.github.io/llm-study/> —— 静态快照模式（无后端，读 `docs/data/*.json`），
-> 压测/发起评测/对话等写操作不可用。本机实时版仍看 <http://localhost:8000/study>。
+> 压测/发起评测/对话等写操作不可用；**部署管理页不在静态站上**，本机实时版看 <http://localhost:8000/study/deploy>。
 
 > 模型权重不在本仓库内（`/models`，约 30GB）；本仓库只保留代码、页面、评测数据与截图。
 
 ## 页面速览
 
-| 概览（大模型推理基础） | 部署管理（选模型 + 该模型指标） |
+| 概览（大模型推理基础） | 部署管理（仅本机：选模型 + 该模型指标） |
 |---|---|
 | ![概览](assets/screenshots/shot-overview.png) | ![部署管理](assets/screenshots/shot-deploy.png) |
 
@@ -71,7 +71,7 @@ bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
 | 地址 | 内容 |
 |---|---|
 | <http://localhost:8000/study> | **概览**：大模型推理基础知识（prefill/decode、TTFT/ITL、KV Cache、批处理、量化、投机解码…），不含实时指标 |
-| <http://localhost:8000/study/deploy> | **部署管理**：选择要部署的模型（启停走 `scripts/start-model.sh`），并查看该模型的 TTFT/ITL/吞吐/KV 曲线、指标明细与压测 |
+| <http://localhost:8000/study/deploy> | **部署管理**（仅本机、需后端、不发布到 Pages）：选择要部署的模型（启停走 `scripts/start-model.sh`），并查看该模型的 TTFT/ITL/吞吐/KV 曲线、指标明细与压测 |
 | <http://localhost:8000/study/model> | 当前模型结构（按已部署模型动态渲染，可切换） |
 | <http://localhost:8000/study/models> | 模型谱系与横向对比 |
 | <http://localhost:8000/study/arch> | 部署架构：算子 → kernel → 指令 → 硬件单元 |
@@ -106,14 +106,14 @@ bash scripts/start-model.sh qwen3.5-9b     # FP8 在线量化，ctx 2048，单�
 ```text
 llm-study/
 ├── README.md                     # 本文件
-├── docs/                         # GitHub Pages 发布目录（9 个静态页面 + 静态数据）
+├── docs/                         # 静态页面 + 静态数据（Pages 发布时再剔除 deploy.html）
 │   ├── index.html                # 入口（study 页副本，由 deploy/export_static.py 生成）
 │   ├── study.html                # 概览：大模型推理基础知识（纯静态，无实时指标）
-│   ├── deploy.html               # 部署管理：选模型 / 启停 / 该模型指标 + 压测
+│   ├── deploy.html               # 部署管理：选模型 / 启停 / 该模型指标 + 压测（仅本机，不上 Pages）
 │   ├── model.html  models.html  arch.html
 │   ├── tuning.html kvcache.html quant.html eval.html
-│   ├── assets/runtime.js         # 静态模式：拦截 API → docs/data/*.json、重写导航链接
-│   └── data/*.json               # 静态快照（metrics/models/deploy/overview/runs/benchmarks/...）
+│   ├── assets/runtime.js         # 静态模式：拦截 API → docs/data/*.json、重写导航、移除 data-live-only
+│   └── data/*.json               # 静态快照（metrics/models/overview/runs/benchmarks/...）
 ├── server/                       # 控制台后端（纯标准库，无第三方 Web 框架）
 │   ├── gateway.py                # :8000 网关：页面托管 + /v1 多模型路由 + /study/api/*
 │   ├── eval_server.py            # :8010 评测后端：lm-eval / native runner、run 管理、历史
@@ -133,7 +133,7 @@ llm-study/
 │   ├── wt.sh                     # 多会话：worktree 生命周期（add/list/rm）
 │   ├── runtime-lease.sh          # 多会话：运行时租约（GPU/端口/有状态目录互斥）
 │   ├── archive/                  # 64 个历史一次性脚本（部署/调优/探针，仅供追溯）
-│   └── tools/                    # 探针/压测/调试脚本（CDP 页面验收含 cdp_deploy_page.py、check_static_site.py 静态站自检、test_official_mapping.py 口径回归）
+│   └── tools/                    # 探针/压测/验收脚本：cdp_deploy_page.py（部署页 live 验收）、cdp_static_publish.py（Pages 产物验收）、check_static_site.py（静态站自检）、test_official_mapping.py（口径回归）
 ├── deploy/
 │   └── export_static.py          # 静态导出：抓 live API → docs/data/*.json + docs/index.html
 ├── assets/screenshots/           # 52 张页面/评测截图
@@ -201,19 +201,27 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
 
 2. 打开仓库 **Settings → Pages → Build and deployment**：
    - **Source 选 `GitHub Actions`（推荐）**：`.github/workflows/pages.yml` 会在 push 到 `main` 或手动
-     `workflow_dispatch` 时，先跑 `check` job（`scripts/tools/check_static_site.py`）再发布 `docs/`；
-   - 也可以选 `Deploy from a branch` → 分支 `main` → 目录 `/docs`。
+     `workflow_dispatch` 时，先跑 `check` job（`scripts/tools/check_static_site.py`），
+     再在 `deploy` job 里把 `docs/` 拷到 `_site/`、**剔除 `deploy.html` 与 `data/deploy.json`**（部署管理需要本机后端，不上 Pages），
+     用 `check_static_site.py --docs _site --published` 复核后上传 `_site/`；
+   - 也可以选 `Deploy from a branch` → 分支 `main` → 目录 `/docs`（**不推荐**：这条路径不会剔除部署管理页）。
 3. 站点地址形如 **`https://<用户名>.github.io/<仓库名>/`**（入口是 `docs/index.html`）。
    项目站点是子路径，**页面里所有资源/数据引用必须用相对路径**（如 `assets/runtime.js`、`data/overview.json`）；
    导航链接由 `docs/assets/runtime.js` 在静态模式下重写为扁平的 `study.html` 等相对链接，不要手工改回绝对 `/study/...`。
+   依赖后端的元素用 `data-live-only` 标记：静态模式会整体移除（部署管理导航项、入口卡片、正文链接、页脚提示），
+   并把概览页的入口计数从 7 改为 6。
 4. 发布前本地自检（CI 里同一份脚本，失败即阻止部署）：
 
    ```bash
-   python3 scripts/tools/check_static_site.py        # 退出码 0 = 可发布
+   python3 scripts/tools/check_static_site.py                    # 全量 docs（含 deploy.html）
+   python3 scripts/tools/check_static_site.py --docs _site --published   # 发布产物（须剔除 deploy 文件）
+   python3 scripts/tools/cdp_static_publish.py                    # headless Chrome 实测发布产物
+   python3 scripts/tools/cdp_deploy_page.py                       # headless Chrome 测本机部署页（需 gateway+模型）
    ```
 
-   它校验：9 个页面齐全、`docs/data/*.json` 全部可解析且有内容、`runtime.js` 的 `API_MAP`/`PAGE_MAP`
-   指向的文件都存在、页面里每个绝对导航/绝对 fetch 都能被这两张表接住、资源类绝对路径为零。
+   它校验：页面齐全、`docs/data/*.json` 全部可解析且有内容、`runtime.js` 的 `API_MAP`/`PAGE_MAP`
+   指向的文件都存在、页面里每个绝对导航/绝对 fetch 都能被接住、`/study/deploy` 链接都带 `data-live-only`、
+   资源类绝对路径为零；`--published` 还要求 `deploy.html` / `data/deploy.json` 不存在。
 5. 更新静态数据：在本机服务运行时执行导出，然后提交 `docs/data/` 与 `docs/index.html`：
 
    ```bash
@@ -282,6 +290,9 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
   关键决策与 12 个踩坑、评测矩阵、未完成项、下一步建议。
 - **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**：评测方法（3 种 runner）、官方分来源、样本量、3 模型 × 13 测试集结果表。
 - **[notes/deploy_2models.md](notes/deploy_2models.md)**：0.8B + Nemotron 双实例部署与首轮评测简报。
+- **[notes/PAGE_DYNAMICS_PLAN.md](notes/PAGE_DYNAMICS_PLAN.md)**：知识页面动态化改进方案（每页 1–2 个可交互动效，讲清推理与调优机制；未实施）。
+- **[notes/SFT_TASK.md](notes/SFT_TASK.md)**：小型 SFT 任务设计（SmolLM2-135M-Instruct · vLLM 控制台 FAQ 格式化问答；未实施）。
+- **[notes/PARALLEL_WORK.md](notes/PARALLEL_WORK.md)**：多会话并行开发（worktree / 运行时租约）。
 
 
 
