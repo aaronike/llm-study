@@ -152,7 +152,6 @@
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study">概览</a>
-  <a href="/study/deploy" class="active">部署管理</a>
   <a href="/study/model">多模型</a>
   <a href="/study/models">谱系</a>
   <a href="/study/arch">架构</a>
@@ -160,7 +159,7 @@
   <a href="/study/kvcache">KV Cache</a>
   <a href="/study/quant">量化</a>
   <a href="/study/eval">评测</a>
-  <a href="/docs" target="_blank">API</a>
+  <a href="/study/deploy" class="active" data-live-only>部署管理</a>
   <span class="sp"></span>
 </nav>
 
@@ -748,6 +747,15 @@ function renderRaw(v) {
 
 /* ---------------- polling ---------------- */
 async function poll() {
+  /* 已知未运行的模型不发 /metrics 请求：避免每 2 秒一次 503（浏览器会把失败请求记进 console） */
+  const cur = state.models.find(m => m.name === state.selected);
+  if (cur && !cur.healthy) {
+    $('dot').className = 'dot off';
+    $('status').textContent = '该模型未运行';
+    setText('metrics-model', state.selected || '—');
+    clearMetrics();
+    return;
+  }
   const q = state.selected ? ('?model=' + encodeURIComponent(state.selected)) : '';
   try {
     const r = await fetch('/study/api/metrics' + q, { cache: 'no-store' });

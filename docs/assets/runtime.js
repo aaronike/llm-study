@@ -35,7 +35,6 @@
     '/study/api/metrics': 'data/metrics.json',
     '/study/api/model': 'data/model.json',
     '/study/api/models': 'data/models.json',
-    '/study/api/deploy': 'data/deploy.json',
     '/v1/models': 'data/v1-models.json',
     '/api/health': 'data/health.json',
     '/api/models': 'data/model-presets.json',
@@ -49,7 +48,6 @@
      deployment sub-path (e.g. GitHub Pages /<repo>/) */
   var PAGE_MAP = {
     '/study': 'study.html',
-    '/study/deploy': 'deploy.html',
     '/study/model': 'model.html',
     '/study/model-multi': 'model.html',
     '/study/models': 'models.html',
@@ -396,7 +394,28 @@
       : '静态快照模式：数据来自 docs/data/*.json，写操作不可用';
   }
 
+  /* Elements marked data-live-only need the local backend (部署管理、API 文档、
+     模型启停/指标链接……).  The public static site is built without them, so the
+     static mode removes them from the DOM and re-counts the entry cards. */
+  function applyLiveOnlyFilter() {
+    var nodes = document.querySelectorAll('[data-live-only]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    var count = document.getElementById('entry-count');
+    if (count) {
+      var n = document.querySelectorAll('.entries .entry').length;
+      count.textContent = n + ' 个入口';
+    }
+  }
+
   function rewriteNavLinks() {
+    /* the deployment page itself is not published on the static site */
+    var liveOnlyLinks = document.querySelectorAll(
+      'a[href="/study/deploy"], a[href="/study/deploy#"], a[href="deploy.html"]');
+    Array.prototype.forEach.call(liveOnlyLinks, function (a) {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    });
     var links = document.querySelectorAll('a[href]');
     Array.prototype.forEach.call(links, function (a) {
       var raw = a.getAttribute('href') || '';
@@ -434,7 +453,7 @@
       ensureFavicon();
       injectStyle();
       mountBadge();
-      if (env.mode === 'static') rewriteNavLinks();
+      if (env.mode === 'static') { applyLiveOnlyFilter(); rewriteNavLinks(); }
     });
   }
 

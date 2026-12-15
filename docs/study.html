@@ -149,7 +149,6 @@
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study" class="active">概览</a>
-  <a href="/study/deploy">部署管理</a>
   <a href="/study/model">多模型</a>
   <a href="/study/models">谱系</a>
   <a href="/study/arch">架构</a>
@@ -157,7 +156,7 @@
   <a href="/study/kvcache">KV Cache</a>
   <a href="/study/quant">量化</a>
   <a href="/study/eval">评测</a>
-  <a href="/docs" target="_blank">API</a>
+  <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>
 </nav>
 
@@ -172,7 +171,7 @@
 <div class="lead">
   <p>这一页讲推理侧的概念，不讲模型结构。目标是把「为什么慢、为什么装不下、为什么并发上不去」串成一条线：
     prefill / decode 的瓶颈不同，TTFT / ITL 的取舍不同，KV Cache 决定并发上限，量化与投机解码各有前提。</p>
-  <p class="dim">全页静态，无实时数据；指标、压测与模型启停已迁到 <a href="/study/deploy">部署管理</a>。
+  <p class="dim">全页静态，无实时数据；<span data-live-only>指标、压测与模型启停已迁到 <a href="/study/deploy">部署管理</a>。</span>
     具体数字来自本仓库的实测记录与注册表，表下标注出处；查不到的数只做定性描述。</p>
 </div>
 
@@ -689,9 +688,9 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
   </div>
 </div>
 
-<div class="ct" style="margin-top:22px">继续阅读 <span class="tag">7 个入口</span></div>
+<div class="ct" style="margin-top:22px">继续阅读 <span class="tag" id="entry-count">7 个入口</span></div>
 <div class="entries">
-  <a class="entry" href="/study/deploy">
+  <a class="entry" href="/study/deploy" data-live-only>
     <b>部署管理</b>
     <span>实时指标、压测、模型启停与端口；本页搬走的东西都在这里。</span>
     <i>→</i>
@@ -746,10 +745,8 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
 <div class="src">本页不读取实时数据；上述数字是某次实测或配置值。换卡、换模型、改 ctx 之后需要按公式重算。</div>
 
 <footer>
-  <span>gateway :8000 → vLLM :8001/:8002/:8003（按模型名路由）</span>
-  <span>静态知识页 · 实时指标见 <a href="/study/deploy">部署管理</a></span>
-  <span><a href="http://localhost:8080/">→ 对话页</a></span>
-  <span><a href="http://localhost:8000/docs">→ vLLM API 文档</a></span>
+  <span>静态知识页</span>
+  <span data-live-only>实时指标见 <a href="/study/deploy">部署管理</a></span>
 </footer>
 
 </div>
