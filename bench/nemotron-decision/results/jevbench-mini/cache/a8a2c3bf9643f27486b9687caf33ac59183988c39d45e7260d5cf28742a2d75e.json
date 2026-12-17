@@ -1,0 +1,1 @@
+{"feature_failing": {"type": "noul", "noul": 0.0010987308766721006, "probabilities": {"yes": 0.0010987308766721006, "no": 0.998901269123328}, "confidence": 0.998901269123328}, "deadline_given": {"type": "noul", "noul": 0.9962927466853131, "probabilities": {"yes": 0.9962927466853131, "no": 0.003707253314686849}, "confidence": 0.9962927466853131}}

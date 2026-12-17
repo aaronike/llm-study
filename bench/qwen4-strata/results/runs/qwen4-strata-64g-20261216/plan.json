@@ -1,0 +1,137 @@
+{
+  "run_id": "qwen4-strata-64g-20261216",
+  "profiles": [
+    {
+      "name": "64k",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-65536.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-64k.out",
+      "cases": [
+        {
+          "label": "64k_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "64k_1604",
+          "target_tokens": 1604,
+          "max_tokens": 256
+        },
+        {
+          "label": "64k_10500",
+          "target_tokens": 10500,
+          "max_tokens": 256
+        },
+        {
+          "label": "64k_14500",
+          "target_tokens": 14500,
+          "max_tokens": 256
+        },
+        {
+          "label": "64k_63000",
+          "target_tokens": 63000,
+          "max_tokens": 256
+        }
+      ]
+    },
+    {
+      "name": "128k",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-131072.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-128k.out",
+      "cases": [
+        {
+          "label": "128k_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "128k_21700",
+          "target_tokens": 21700,
+          "max_tokens": 256
+        },
+        {
+          "label": "128k_28900",
+          "target_tokens": 28900,
+          "max_tokens": 256
+        },
+        {
+          "label": "128k_120000",
+          "target_tokens": 120000,
+          "max_tokens": 256
+        }
+      ]
+    },
+    {
+      "name": "256k",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-262144.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-256k.out",
+      "cases": [
+        {
+          "label": "256k_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "256k_43800",
+          "target_tokens": 43800,
+          "max_tokens": 256
+        }
+      ]
+    },
+    {
+      "name": "512k",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-524288.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-512k.out",
+      "cases": [
+        {
+          "label": "512k_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "512k_87600_first",
+          "target_tokens": 87600,
+          "max_tokens": 256
+        },
+        {
+          "label": "512k_87600_second",
+          "target_tokens": 87600,
+          "max_tokens": 256
+        }
+      ]
+    },
+    {
+      "name": "1m",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-1m.out",
+      "cases": [
+        {
+          "label": "1m_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "1m_174700",
+          "target_tokens": 174700,
+          "max_tokens": 256
+        }
+      ]
+    },
+    {
+      "name": "1m-kvres65536",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576-kvres65536.json",
+      "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-1m-kvres65536.out",
+      "cases": [
+        {
+          "label": "1m_kvres64k_short",
+          "short": true,
+          "max_tokens": 256
+        },
+        {
+          "label": "1m_kvres64k_174700",
+          "target_tokens": 174700,
+          "max_tokens": 256
+        }
+      ]
+    }
+  ]
+}

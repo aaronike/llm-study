@@ -1,0 +1,25 @@
+{
+  "benchmark": "banking77",
+  "source": "https://huggingface.co/datasets/PolyAI/banking77",
+  "n": 10,
+  "answered": 10,
+  "errors": 0,
+  "label_count": 77,
+  "accuracy": 0.9,
+  "accuracy_answered": 0.9,
+  "macro_f1_all": 0.012303485987696513,
+  "macro_f1_answered": 0.012303485987696513,
+  "pred_label_counts": {
+    "41": 1,
+    "11": 9
+  },
+  "concurrency": 4,
+  "elapsed_s": 2.5546064376831055,
+  "latencies_ms": {
+    "median": 974.2143540006509,
+    "p95": 1065.5723849507922
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}

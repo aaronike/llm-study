@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "run_id": "qwen4-strata-1m-full-20261216",
+  "started": "2026-12-16T14:51:39+0800",
+  "results_dir": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-1m-full-20261216",
+  "profiles": [
+    {
+      "name": "1m-full",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576-full.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-1m-full-20261216\\1m-full.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-1048576-full.log",
+      "startup_seconds": 32.1,
+      "error": null
+    }
+  ],
+  "finished": "2026-12-16T14:59:57+0800",
+  "gpu_used_mib_baseline": 1607
+}

@@ -1,0 +1,15 @@
+# Large local artifacts for the Qwen4 / Strata reproduction. Keep results and scripts in git;
+# the model weights, binaries and raw benchmark logs stay local.
+dl/
+models/
+strata/
+llama/
+packs/
+prepared/
+src/
+logs/
+strata-data/
+localappdata/
+scripts/pylib/
+scripts/qwen4_tokenizer_filtered.json
+scripts/__pycache__/

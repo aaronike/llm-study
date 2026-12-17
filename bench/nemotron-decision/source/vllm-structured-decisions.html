@@ -1,0 +1,5091 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://docs.vllm.ai/en/latest/models/structured_decisions_models/">
+<link rel="prev" href="../pooling_models/token_embed/">
+<link rel="next" href="../extensions/fastsafetensor/">
+<link rel="icon" href="../../assets/logos/vllm-logo-only-light.ico">
+<meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+<title>Structured Decisions Models - vLLM</title>
+<link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+<link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+<link rel="stylesheet" href="../../mkdocs/stylesheets/extra.css">
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+html.glightbox-open { overflow: initial; height: 100%; }
+.gslide-title { margin-top: 0px; user-select: text; }
+.gslide-desc { color: #666; user-select: text; }
+.gslide-image img { background: white; }
+.gscrollbar-fixer { padding-right: 15px; }
+.gdesc-inner { font-size: 0.75rem; }
+body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+</style><script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="vllm" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/models/structured_decisions_models/" /><meta name="readthedocs-http-status" content="200" /></head>
+<body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+<input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+<input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a href="#structured-decisions-models" class="md-skip">
+Skip to content
+</a>
+</div>
+<div data-md-component="announce">
+<aside class="md-banner">
+<div class="md-banner__inner md-grid md-typeset">
+<p>You are viewing the latest developer preview docs. <a href="https://docs.vllm.ai/en/stable/models/structured_decisions_models/">Click here</a> to view docs for the latest stable release.</p>
+</div>
+</aside>
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav class="md-header__inner md-grid" aria-label="Header">
+<a href="../.." title="vLLM" class="md-header__button md-logo" aria-label="vLLM" data-md-component="logo">
+<img src="../../assets/logos/vllm-logo-only-light.ico" alt="logo">
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+vLLM
+</span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+Structured Decisions Models
+</span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_0">
+<label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"></path></svg>
+</label>
+<input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_1">
+<label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+<input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo" aria-label="Switch to system preference" type="radio" name="__palette" id="__palette_2">
+<label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 2c-1.82 0-3.53.5-5 1.35C8 5.08 10 8.3 10 12s-2 6.92-5 8.65C6.47 21.5 8.18 22 10 22a10 10 0 0 0 10-10A10 10 0 0 0 10 2"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+<label class="md-search__icon md-icon" for="__search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav class="md-search__options" aria-label="Search">
+<a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+Initializing search
+</div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a href="https://github.com/vllm-project/vllm" title="Go to repository" class="md-source" data-md-component="source">
+<div class="md-source__icon md-icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+GitHub
+</div>
+</a>
+</div>
+</nav>
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a href="../.." class="md-tabs__link">
+Home
+</a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a href="../../usage/" class="md-tabs__link">
+User Guide
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../contributing/" class="md-tabs__link">
+Developer Guide
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../benchmarking/" class="md-tabs__link">
+Benchmarking
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../api/" class="md-tabs__link">
+API Reference
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../cli/" class="md-tabs__link">
+CLI Reference
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../community/contact_us/" class="md-tabs__link">
+Community
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<!-- Material nav.html (https://github.com/squidfunk/mkdocs-material/blob/9.7.7/material/templates/partials/nav.html) with navigation.prune applied to the API reference only -->
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a href="../.." title="vLLM" class="md-nav__button md-logo" aria-label="vLLM" data-md-component="logo">
+<img src="../../assets/logos/vllm-logo-only-light.ico" alt="logo">
+</a>
+vLLM
+</label>
+<div class="md-nav__source">
+<a href="https://github.com/vllm-project/vllm" title="Go to repository" class="md-source" data-md-component="source">
+<div class="md-source__icon md-icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+GitHub
+</div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../.." class="md-nav__link">
+<span class="md-ellipsis">
+Home
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../../usage/" class="md-nav__link ">
+<span class="md-ellipsis">
+User Guide
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+User Guide
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+<span class="md-ellipsis">
+Getting Started
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+Getting Started
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../getting_started/quickstart/" class="md-nav__link">
+<span class="md-ellipsis">
+Quickstart
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_2">
+<div class="md-nav__link md-nav__container">
+<a href="../../getting_started/installation/" class="md-nav__link ">
+<span class="md-ellipsis">
+Installation
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_2_2" id="__nav_2_2_2_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_2">
+<span class="md-nav__icon md-icon"></span>
+Installation
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../getting_started/installation/gpu/" class="md-nav__link">
+<span class="md-ellipsis">
+GPU
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../getting_started/installation/cpu/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/getting_started/installation/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../examples/" class="md-nav__link ">
+<span class="md-ellipsis">
+Examples
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_2_3" id="__nav_2_2_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3">
+<span class="md-nav__icon md-icon"></span>
+Examples
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_2">
+<label class="md-nav__link" for="__nav_2_2_3_2" id="__nav_2_2_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+Applications
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_2">
+<span class="md-nav__icon md-icon"></span>
+Applications
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/applications/api_server/" class="md-nav__link">
+<span class="md-ellipsis">
+API Server
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/applications/chatbot/" class="md-nav__link">
+<span class="md-ellipsis">
+Chatbot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/applications/rag/" class="md-nav__link">
+<span class="md-ellipsis">
+Rag
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_3">
+<label class="md-nav__link" for="__nav_2_2_3_3" id="__nav_2_2_3_3_label" tabindex="0">
+<span class="md-ellipsis">
+Basic
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_3">
+<span class="md-nav__icon md-icon"></span>
+Basic
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/basic/offline_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/basic/online_serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_4">
+<label class="md-nav__link" for="__nav_2_2_3_4" id="__nav_2_2_3_4_label" tabindex="0">
+<span class="md-ellipsis">
+Deployment
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_4">
+<span class="md-nav__icon md-icon"></span>
+Deployment
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/deployment/async_llm_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+Async LLM Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/deployment/chart-helm/" class="md-nav__link">
+<span class="md-ellipsis">
+Helm Charts
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/deployment/llm_engine_example/" class="md-nav__link">
+<span class="md-ellipsis">
+LLM Engine Example
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/deployment/sagemaker-entrypoint/" class="md-nav__link">
+<span class="md-ellipsis">
+Sagemaker-Entrypoint
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_5">
+<label class="md-nav__link" for="__nav_2_2_3_5" id="__nav_2_2_3_5_label" tabindex="0">
+<span class="md-ellipsis">
+Disaggregated
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_5">
+<span class="md-nav__icon md-icon"></span>
+Disaggregated
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/disaggregated_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/disaggregated_serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Serving
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/ec_both_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Ec Both Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/example_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Prefill V1
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/flexkv_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Flexkv Connector
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/kv_load_failure_recovery_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+KV Load Failure Recovery Test
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/lmcache/" class="md-nav__link">
+<span class="md-ellipsis">
+LMCache Examples
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/mooncake_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Mooncake Connector
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/disaggregated/mooncake_store/" class="md-nav__link">
+<span class="md-ellipsis">
+Mooncake Store
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_6">
+<label class="md-nav__link" for="__nav_2_2_3_6" id="__nav_2_2_3_6_label" tabindex="0">
+<span class="md-ellipsis">
+Features
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_6">
+<span class="md-nav__icon md-icon"></span>
+Features
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/features/automatic_prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/context_extension/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Extension
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/data_parallel/" class="md-nav__link">
+<span class="md-ellipsis">
+Data Parallel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/kv_events/" class="md-nav__link">
+<span class="md-ellipsis">
+Kv Events
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/logging_configuration/" class="md-nav__link">
+<span class="md-ellipsis">
+Logging Configuration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/logits_processor/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Logits Processors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/lora/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/openai_batch/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference with the OpenAI Batch file format
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/profiling/" class="md-nav__link">
+<span class="md-ellipsis">
+Profiling
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/prompt_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Embed
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/reset_kv/" class="md-nav__link">
+<span class="md-ellipsis">
+Reset Kv
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/sharded_state/" class="md-nav__link">
+<span class="md-ellipsis">
+Sharded State
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/speculative_decoding/" class="md-nav__link">
+<span class="md-ellipsis">
+Speculative Decoding
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/structured_diffusion/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured reads on DiffusionGemma
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/structured_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/tensorize_vllm_model/" class="md-nav__link">
+<span class="md-ellipsis">
+Tensorize vLLM Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/features/torchrun/" class="md-nav__link">
+<span class="md-ellipsis">
+Torchrun
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_7">
+<label class="md-nav__link" for="__nav_2_2_3_7" id="__nav_2_2_3_7_label" tabindex="0">
+<span class="md-ellipsis">
+Generate
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_7">
+<span class="md-nav__icon md-icon"></span>
+Generate
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/generate/batched_chat_completions_online/" class="md-nav__link">
+<span class="md-ellipsis">
+Batched Chat Completions Online
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/generate/multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/generate/qwen_1m_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Qwen 1M Offline
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/generate/trace_replay_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Trace Replay Offline
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_8">
+<label class="md-nav__link" for="__nav_2_2_3_8" id="__nav_2_2_3_8_label" tabindex="0">
+<span class="md-ellipsis">
+Observability
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_8">
+<span class="md-nav__icon md-icon"></span>
+Observability
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/observability/dashboards/" class="md-nav__link">
+<span class="md-ellipsis">
+Monitoring Dashboards
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/observability/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/observability/opentelemetry/" class="md-nav__link">
+<span class="md-ellipsis">
+Setup OpenTelemetry POC
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/observability/prometheus_grafana/" class="md-nav__link">
+<span class="md-ellipsis">
+Prometheus and Grafana
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_9">
+<label class="md-nav__link" for="__nav_2_2_3_9" id="__nav_2_2_3_9_label" tabindex="0">
+<span class="md-ellipsis">
+Pooling
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_9_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_9">
+<span class="md-nav__icon md-icon"></span>
+Pooling
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/pooling/classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Classify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Embed
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/plugin/" class="md-nav__link">
+<span class="md-ellipsis">
+Plugin
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/reward/" class="md-nav__link">
+<span class="md-ellipsis">
+Reward
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/score/" class="md-nav__link">
+<span class="md-ellipsis">
+Score
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/token_classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Classify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/pooling/token_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Embed
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_10">
+<label class="md-nav__link" for="__nav_2_2_3_10" id="__nav_2_2_3_10_label" tabindex="0">
+<span class="md-ellipsis">
+Ray Serving
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_10_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_10">
+<span class="md-nav__icon md-icon"></span>
+Ray Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/ray_serving/batch_llm_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch LLM Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/ray_serving/elastic_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+Elastic Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/ray_serving/multi-node-serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Node-Serving
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/ray_serving/ray_serve_deepseek/" class="md-nav__link">
+<span class="md-ellipsis">
+Ray Serve Deepseek
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/ray_serving/run_cluster/" class="md-nav__link">
+<span class="md-ellipsis">
+Run Cluster
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_11">
+<label class="md-nav__link" for="__nav_2_2_3_11" id="__nav_2_2_3_11_label" tabindex="0">
+<span class="md-ellipsis">
+Reasoning
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_11_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_11">
+<span class="md-nav__icon md-icon"></span>
+Reasoning
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/reasoning/openai_chat_completion_tool_calls_with_reasoning/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Tool Calls With Reasoning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/reasoning/openai_chat_completion_with_reasoning/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion With Reasoning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/reasoning/openai_chat_completion_with_reasoning_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion With Reasoning Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/reasoning/openai_responses_client/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_12">
+<label class="md-nav__link" for="__nav_2_2_3_12" id="__nav_2_2_3_12_label" tabindex="0">
+<span class="md-ellipsis">
+RL
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_12_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_12">
+<span class="md-nav__icon md-icon"></span>
+RL
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/rl/batch_invariance/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch Invariance
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/pause_resume/" class="md-nav__link">
+<span class="md-ellipsis">
+Pause Resume
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rdt_vllm_serve/" class="md-nav__link">
+<span class="md-ellipsis">
+Rdt vLLM Serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rdt_weight_source/" class="md-nav__link">
+<span class="md-ellipsis">
+Rdt Weight Source
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_async_new_apis/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Async New APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_http_ipc/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http IPC
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_http_ipc_no_vllm/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http IPC No vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_http_nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http NCCL
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_http_nccl_no_vllm/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http NCCL No vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_ipc_fsdp_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF IPC Fsdp Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_m2n/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF M2N
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_nccl_fsdp_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF NCCL Fsdp Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_nccl_multi_source/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF NCCL Multi Source
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_sharded_rdt_small_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Sharded Rdt Small Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/rlhf_sparse_nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Sparse NCCL
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/routed_experts_e2e/" class="md-nav__link">
+<span class="md-ellipsis">
+Routed Experts E2E
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/rl/skip_loading_weights_in_engine_init/" class="md-nav__link">
+<span class="md-ellipsis">
+Skip Loading Weights In Engine Init
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_13">
+<label class="md-nav__link" for="__nav_2_2_3_13" id="__nav_2_2_3_13_label" tabindex="0">
+<span class="md-ellipsis">
+Scale Out
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_13_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_13">
+<span class="md-nav__icon md-icon"></span>
+Scale Out
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/scale_out/__init__/" class="md-nav__link">
+<span class="md-ellipsis">
+Init
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/scale_out/example_mm_serve/" class="md-nav__link">
+<span class="md-ellipsis">
+Example Mm Serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/scale_out/token_generation_client/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Generation Client
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_14">
+<label class="md-nav__link" for="__nav_2_2_3_14" id="__nav_2_2_3_14_label" tabindex="0">
+<span class="md-ellipsis">
+Speech To Text
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_14_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_14">
+<span class="md-nav__icon md-icon"></span>
+Speech To Text
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/speech_to_text/openai/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/speech_to_text/realtime/" class="md-nav__link">
+<span class="md-ellipsis">
+Realtime
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_15">
+<label class="md-nav__link" for="__nav_2_2_3_15" id="__nav_2_2_3_15_label" tabindex="0">
+<span class="md-ellipsis">
+Tool Calling
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_15_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_15">
+<span class="md-nav__icon md-icon"></span>
+Tool Calling
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/chat_with_tools_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Chat With Tools Offline
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_chat_completion_client_with_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_chat_completion_client_with_tools_required/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Required
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_chat_completion_client_with_tools_xlam/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Xlam
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Xlam Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_responses_client_with_mcp_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client With Mcp Tools
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../examples/tool_calling/openai_responses_client_with_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client With Tools
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+<span class="md-ellipsis">
+General
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+General
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../usage/v1_guide/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM V1
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/faq/" class="md-nav__link">
+<span class="md-ellipsis">
+Frequently Asked Questions
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Production Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/reproducibility/" class="md-nav__link">
+<span class="md-ellipsis">
+Reproducibility
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/security/" class="md-nav__link">
+<span class="md-ellipsis">
+Security
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/troubleshooting/" class="md-nav__link">
+<span class="md-ellipsis">
+Troubleshooting
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../usage/usage_stats/" class="md-nav__link">
+<span class="md-ellipsis">
+Usage Stats Collection
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+<span class="md-ellipsis">
+Inference and Serving
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+Inference and Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../serving/offline_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_2">
+<div class="md-nav__link md-nav__container">
+<a href="../../serving/online_serving/" class="md-nav__link ">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_4_2" id="__nav_2_4_2_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4_2">
+<span class="md-nav__icon md-icon"></span>
+Online Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../serving/online_serving/derenderer/" class="md-nav__link">
+<span class="md-ellipsis">
+Derenderer APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/generative_scoring/" class="md-nav__link">
+<span class="md-ellipsis">
+Generative Scoring
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/openai_compatible_server/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI-Compatible Server
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/renderer/" class="md-nav__link">
+<span class="md-ellipsis">
+Renderer APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/speech_to_text/" class="md-nav__link">
+<span class="md-ellipsis">
+Speech to Text APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/token_in_token_out/" class="md-nav__link">
+<span class="md-ellipsis">
+Tokens In &lt;&gt; Tokens Out API
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/online_serving/trace_replay/" class="md-nav__link">
+<span class="md-ellipsis">
+Trace Replay
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/context_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/data_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Data Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/distributed_troubleshooting/" class="md-nav__link">
+<span class="md-ellipsis">
+Troubleshooting distributed deployments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/expert_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Expert Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/parallelism_scaling/" class="md-nav__link">
+<span class="md-ellipsis">
+Parallelism and Scaling
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_8">
+<label class="md-nav__link" for="__nav_2_4_8" id="__nav_2_4_8_label" tabindex="0">
+<span class="md-ellipsis">
+Integrations
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4_8">
+<span class="md-nav__icon md-icon"></span>
+Integrations
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../serving/integrations/claude_code/" class="md-nav__link">
+<span class="md-ellipsis">
+Claude Code
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/integrations/codex/" class="md-nav__link">
+<span class="md-ellipsis">
+Codex
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/integrations/langchain/" class="md-nav__link">
+<span class="md-ellipsis">
+LangChain
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../serving/integrations/llamaindex/" class="md-nav__link">
+<span class="md-ellipsis">
+LlamaIndex
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5">
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+<span class="md-ellipsis">
+Deployment
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+Deployment
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../deployment/docker/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Docker
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/k8s/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Kubernetes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/nginx/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Nginx
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_4">
+<label class="md-nav__link" for="__nav_2_5_4" id="__nav_2_5_4_label" tabindex="0">
+<span class="md-ellipsis">
+Frameworks
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5_4">
+<span class="md-nav__icon md-icon"></span>
+Frameworks
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/anyscale/" class="md-nav__link">
+<span class="md-ellipsis">
+Anyscale
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/anything-llm/" class="md-nav__link">
+<span class="md-ellipsis">
+AnythingLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/autogen/" class="md-nav__link">
+<span class="md-ellipsis">
+AutoGen
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/bentoml/" class="md-nav__link">
+<span class="md-ellipsis">
+BentoML
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/cerebrium/" class="md-nav__link">
+<span class="md-ellipsis">
+Cerebrium
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/chatbox/" class="md-nav__link">
+<span class="md-ellipsis">
+Chatbox
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/crusoe/" class="md-nav__link">
+<span class="md-ellipsis">
+Crusoe
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/dify/" class="md-nav__link">
+<span class="md-ellipsis">
+Dify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/dstack/" class="md-nav__link">
+<span class="md-ellipsis">
+dstack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/haystack/" class="md-nav__link">
+<span class="md-ellipsis">
+Haystack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/helm/" class="md-nav__link">
+<span class="md-ellipsis">
+Helm
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/hf_inference_endpoints/" class="md-nav__link">
+<span class="md-ellipsis">
+Hugging Face Inference Endpoints
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/litellm/" class="md-nav__link">
+<span class="md-ellipsis">
+LiteLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/lobe-chat/" class="md-nav__link">
+<span class="md-ellipsis">
+Lobe Chat
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/lws/" class="md-nav__link">
+<span class="md-ellipsis">
+LWS
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/modal/" class="md-nav__link">
+<span class="md-ellipsis">
+Modal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/nebius/" class="md-nav__link">
+<span class="md-ellipsis">
+Nebius Serverless AI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/open-webui/" class="md-nav__link">
+<span class="md-ellipsis">
+Open WebUI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/retrieval_augmented_generation/" class="md-nav__link">
+<span class="md-ellipsis">
+Retrieval-Augmented Generation
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/runpod/" class="md-nav__link">
+<span class="md-ellipsis">
+RunPod
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/skypilot/" class="md-nav__link">
+<span class="md-ellipsis">
+SkyPilot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/streamlit/" class="md-nav__link">
+<span class="md-ellipsis">
+Streamlit
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/frameworks/triton/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Triton
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_5">
+<label class="md-nav__link" for="__nav_2_5_5" id="__nav_2_5_5_label" tabindex="0">
+<span class="md-ellipsis">
+Integrations
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5_5">
+<span class="md-nav__icon md-icon"></span>
+Integrations
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../deployment/integrations/aibrix/" class="md-nav__link">
+<span class="md-ellipsis">
+AIBrix
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/dynamo/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Dynamo
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/k8s-aibom/" class="md-nav__link">
+<span class="md-ellipsis">
+k8s-aibom
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/kaito/" class="md-nav__link">
+<span class="md-ellipsis">
+KAITO
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/kserve/" class="md-nav__link">
+<span class="md-ellipsis">
+KServe
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/kthena/" class="md-nav__link">
+<span class="md-ellipsis">
+Kthena
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/kubeai/" class="md-nav__link">
+<span class="md-ellipsis">
+KubeAI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/kuberay/" class="md-nav__link">
+<span class="md-ellipsis">
+KubeRay
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/llamastack/" class="md-nav__link">
+<span class="md-ellipsis">
+Llama Stack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/llm-d/" class="md-nav__link">
+<span class="md-ellipsis">
+llm-d
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/llmaz/" class="md-nav__link">
+<span class="md-ellipsis">
+llmaz
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../deployment/integrations/production-stack/" class="md-nav__link">
+<span class="md-ellipsis">
+Production stack
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6">
+<div class="md-nav__link md-nav__container">
+<a href="../../training/" class="md-nav__link ">
+<span class="md-ellipsis">
+Training
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6">
+<span class="md-nav__icon md-icon"></span>
+Training
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../training/async_rl/" class="md-nav__link">
+<span class="md-ellipsis">
+Async Reinforcement Learning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/fault_tolerance/" class="md-nav__link">
+<span class="md-ellipsis">
+Rollout Fault Tolerance and Replica Recovery
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/trl/" class="md-nav__link">
+<span class="md-ellipsis">
+Transformers Reinforcement Learning
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_5">
+<div class="md-nav__link md-nav__container">
+<a href="../../training/rollout_artifacts/" class="md-nav__link ">
+<span class="md-ellipsis">
+Rollout Artifacts
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6_5" id="__nav_2_6_5_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_5">
+<span class="md-nav__icon md-icon"></span>
+Rollout Artifacts
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../training/rollout_artifacts/aux_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Aux Outputs for RL
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/rollout_artifacts/prompt_token_id_logprobs/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Token ID Logprobs (Teacher Scoring)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/rollout_artifacts/routed_experts/" class="md-nav__link">
+<span class="md-ellipsis">
+Routed Experts Return (MoE Routing Replay / R3)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/rollout_artifacts/sampling_mask/" class="md-nav__link">
+<span class="md-ellipsis">
+Sampling Mask (Distribution Replay)
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_6">
+<div class="md-nav__link md-nav__container">
+<a href="../../training/weight_updates/" class="md-nav__link ">
+<span class="md-ellipsis">
+Weight Updates
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6_6" id="__nav_2_6_6_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_6">
+<span class="md-nav__icon md-icon"></span>
+Weight Updates
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../training/weight_updates/direct_reload/" class="md-nav__link">
+<span class="md-ellipsis">
+Direct Weight Reload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/layerwise/" class="md-nav__link">
+<span class="md-ellipsis">
+What is Layerwise (Re)loading?
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/weight_checker/" class="md-nav__link">
+<span class="md-ellipsis">
+Weight Checker
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_6_5">
+<label class="md-nav__link" for="__nav_2_6_6_5" id="__nav_2_6_6_5_label" tabindex="0">
+<span class="md-ellipsis">
+Engines
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_6_6_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_6_5">
+<span class="md-nav__icon md-icon"></span>
+Engines
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/base/" class="md-nav__link">
+<span class="md-ellipsis">
+Base Classes and Custom Engines
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/connex/" class="md-nav__link">
+<span class="md-ellipsis">
+Connex Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/inproc/" class="md-nav__link">
+<span class="md-ellipsis">
+Inproc Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/ipc/" class="md-nav__link">
+<span class="md-ellipsis">
+IPC Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/m2n/" class="md-nav__link">
+<span class="md-ellipsis">
+NCCL M2N Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/modelexpress/" class="md-nav__link">
+<span class="md-ellipsis">
+ModelExpress Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+NCCL Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/sharded_rdt/" class="md-nav__link">
+<span class="md-ellipsis">
+Sharded RDT Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../training/weight_updates/engines/sparse_disk/" class="md-nav__link">
+<span class="md-ellipsis">
+Sparse Disk
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7">
+<div class="md-nav__link md-nav__container">
+<a href="../../configuration/" class="md-nav__link ">
+<span class="md-ellipsis">
+Configuration
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_7" id="__nav_2_7_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_7">
+<span class="md-nav__icon md-icon"></span>
+Configuration
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../configuration/conserving_memory/" class="md-nav__link">
+<span class="md-ellipsis">
+Conserving Memory
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../configuration/engine_args/" class="md-nav__link">
+<span class="md-ellipsis">
+Engine Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../configuration/env_vars/" class="md-nav__link">
+<span class="md-ellipsis">
+Environment Variables
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../configuration/model_resolution/" class="md-nav__link">
+<span class="md-ellipsis">
+Model Resolution
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../configuration/optimization/" class="md-nav__link">
+<span class="md-ellipsis">
+Optimization and Tuning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../configuration/serve_args/" class="md-nav__link">
+<span class="md-ellipsis">
+Server Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" checked="">
+<label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="">
+<span class="md-ellipsis">
+Models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_2_8">
+<span class="md-nav__icon md-icon"></span>
+Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../supported_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Supported Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../generative_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Generative Models
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_3">
+<div class="md-nav__link md-nav__container">
+<a href="../pooling_models/" class="md-nav__link ">
+<span class="md-ellipsis">
+Pooling Models
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_8_3" id="__nav_2_8_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_3">
+<span class="md-nav__icon md-icon"></span>
+Pooling Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../pooling_models/classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Classification Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Embedding Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/reward/" class="md-nav__link">
+<span class="md-ellipsis">
+Reward Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/scoring/" class="md-nav__link">
+<span class="md-ellipsis">
+Scoring Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/specific_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Specific Model Examples
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/token_classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Classification Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../pooling_models/token_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Embedding Usages
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+Structured Decisions Models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a href="./" class="md-nav__link md-nav__link--active">
+<span class="md-ellipsis">
+Structured Decisions Models
+</span>
+</a>
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+Table of contents
+</label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#supported-models" class="md-nav__link">
+<span class="md-ellipsis">
+Supported Models
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Supported Models">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#text-only-models" class="md-nav__link">
+<span class="md-ellipsis">
+Text-only Models
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#multimodal-models" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal Models
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#online-serving" class="md-nav__link">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Online Serving">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#typesafe-system-one-endpoint" class="md-nav__link">
+<span class="md-ellipsis">
+TypeSafe System One Endpoint
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="TypeSafe System One Endpoint">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#how-it-works" class="md-nav__link">
+<span class="md-ellipsis">
+How it works
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#question-types" class="md-nav__link">
+<span class="md-ellipsis">
+Question types
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#example" class="md-nav__link">
+<span class="md-ellipsis">
+Example
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#labels" class="md-nav__link">
+<span class="md-ellipsis">
+Labels
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#limits" class="md-nav__link">
+<span class="md-ellipsis">
+Limits
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#joint-reads" class="md-nav__link">
+<span class="md-ellipsis">
+Joint reads
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#request-fields" class="md-nav__link">
+<span class="md-ellipsis">
+Request fields
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#openai-decisions-api" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Decisions API
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="OpenAI Decisions API">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#implementation-and-limits" class="md-nav__link">
+<span class="md-ellipsis">
+Implementation and limits
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#examples" class="md-nav__link">
+<span class="md-ellipsis">
+Examples
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Examples">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#clef-flash" class="md-nav__link">
+<span class="md-ellipsis">
+Clef-Flash
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#clef-omni" class="md-nav__link">
+<span class="md-ellipsis">
+Clef-Omni
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#decision-30" class="md-nav__link">
+<span class="md-ellipsis">
+Decision 3.0
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#kanana-2-v-decide" class="md-nav__link">
+<span class="md-ellipsis">
+Kanana-2-v-decide
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#liquid-d1" class="md-nav__link">
+<span class="md-ellipsis">
+Liquid d1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#knowline" class="md-nav__link">
+<span class="md-ellipsis">
+KnowLine
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#mammoth-1-and-elephant-1" class="md-nav__link">
+<span class="md-ellipsis">
+Mammoth-1 and Elephant-1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#bison-1-and-groundhog-1" class="md-nav__link">
+<span class="md-ellipsis">
+Bison-1 and Groundhog-1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#nemotronfordecision" class="md-nav__link">
+<span class="md-ellipsis">
+NemotronForDecision
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="NemotronForDecision">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#attention-layout" class="md-nav__link">
+<span class="md-ellipsis">
+Attention layout
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_5">
+<label class="md-nav__link" for="__nav_2_8_5" id="__nav_2_8_5_label" tabindex="0">
+<span class="md-ellipsis">
+Extensions
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_5">
+<span class="md-nav__icon md-icon"></span>
+Extensions
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../extensions/fastsafetensor/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading model weights with fastsafetensors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../extensions/instanttensor/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading Model Weights with InstantTensor
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../extensions/runai_model_streamer/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading models with Run:ai Model Streamer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../extensions/tensorizer/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading models with CoreWeave's Tensorizer
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_6">
+<label class="md-nav__link" for="__nav_2_8_6" id="__nav_2_8_6_label" tabindex="0">
+<span class="md-ellipsis">
+Hardware Supported Models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_6">
+<span class="md-nav__icon md-icon"></span>
+Hardware Supported Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../hardware_supported_models/cpu/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU - Intel® Xeon®
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../hardware_supported_models/xpu/" class="md-nav__link">
+<span class="md-ellipsis">
+XPU - Intel® GPUs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/recommended_models/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9">
+<div class="md-nav__link md-nav__container">
+<a href="../../features/" class="md-nav__link ">
+<span class="md-ellipsis">
+Features
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9" id="__nav_2_9_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_9_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9">
+<span class="md-nav__icon md-icon"></span>
+Features
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../features/amd_kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+amd_kernels routes on ROCm (DeepSeek-V4.1-Flash)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/automatic_prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/batch_invariance/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch Invariance
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/context_extension/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Extension
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/cross_encoder_cache/" class="md-nav__link">
+<span class="md-ellipsis">
+Cross-Encoder Output Reuse
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/custom_arguments/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/custom_logitsprocs/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Logits Processors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/disagg_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/disagg_prefill/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Prefilling (experimental)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/ec_cpu_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU EC Connector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/engram/" class="md-nav__link">
+<span class="md-ellipsis">
+Engram: conditional memory via n-gram lookups
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/index_cache/" class="md-nav__link">
+<span class="md-ellipsis">
+IndexCache
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/initialized_snapshots/" class="md-nav__link">
+<span class="md-ellipsis">
+Initialized engine snapshots
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/interleaved_thinking/" class="md-nav__link">
+<span class="md-ellipsis">
+Interleaved Thinking
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/kv_offloading_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+KV Offloading Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/lora/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA Adapters
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/mooncake_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MooncakeConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/mooncake_ec_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+ECMooncakeConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/mooncake_store_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MooncakeStoreConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/moriio_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MoRIIOConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/multimodal_inputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal Inputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/nixl_connector_compatibility/" class="md-nav__link">
+<span class="md-ellipsis">
+NixlConnector Compatibility Matrix
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/nixl_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+NixlConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/peer_weight_loading/" class="md-nav__link">
+<span class="md-ellipsis">
+Peer-to-Peer Weight Loading
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/per_request_metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Per-Request Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/preload/" class="md-nav__link">
+<span class="md-ellipsis">
+Preload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/prompt_embeds/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Embedding Inputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/reasoning_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Reasoning Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/sleep_mode/" class="md-nav__link">
+<span class="md-ellipsis">
+Sleep Mode
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/structured_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/tool_calling/" class="md-nav__link">
+<span class="md-ellipsis">
+Tool Calling
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/umbp_store_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+UMBPStoreConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/watermarking/" class="md-nav__link">
+<span class="md-ellipsis">
+Text watermarking
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_35">
+<div class="md-nav__link md-nav__container">
+<a href="../../features/quantization/" class="md-nav__link ">
+<span class="md-ellipsis">
+Quantization
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_35" id="__nav_2_9_35_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_9_35_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_35">
+<span class="md-nav__icon md-icon"></span>
+Quantization
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../features/quantization/auto_awq/" class="md-nav__link">
+<span class="md-ellipsis">
+AutoAWQ
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/b12x/" class="md-nav__link">
+<span class="md-ellipsis">
+b12x Linear and MoE Backends
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/bnb/" class="md-nav__link">
+<span class="md-ellipsis">
+BitsAndBytes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/formats/" class="md-nav__link">
+<span class="md-ellipsis">
+Methods and Schemes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/fp8_vit_attn/" class="md-nav__link">
+<span class="md-ellipsis">
+FP8 ViT Encoder Attention
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/gguf/" class="md-nav__link">
+<span class="md-ellipsis">
+GGUF
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/gptqmodel/" class="md-nav__link">
+<span class="md-ellipsis">
+GPTQModel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/inc/" class="md-nav__link">
+<span class="md-ellipsis">
+Intel Quantization Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+Kernel Backends
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/modelopt/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Model Optimizer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/online/" class="md-nav__link">
+<span class="md-ellipsis">
+Online Quantization
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/quantized_kvcache/" class="md-nav__link">
+<span class="md-ellipsis">
+Quantized KV Cache
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/quark/" class="md-nav__link">
+<span class="md-ellipsis">
+AMD Quark
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/torchao/" class="md-nav__link">
+<span class="md-ellipsis">
+TorchAO
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_35_16">
+<div class="md-nav__link md-nav__container">
+<a href="../../features/quantization/llm_compressor/" class="md-nav__link ">
+<span class="md-ellipsis">
+LLM Compressor
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_35_16" id="__nav_2_9_35_16_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_9_35_16_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_35_16">
+<span class="md-nav__icon md-icon"></span>
+LLM Compressor
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../features/quantization/llm_compressor/fp8/" class="md-nav__link">
+<span class="md-ellipsis">
+FP8 W8A8
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/llm_compressor/int4/" class="md-nav__link">
+<span class="md-ellipsis">
+INT4 W4A16
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/llm_compressor/int8_w4a8/" class="md-nav__link">
+<span class="md-ellipsis">
+INT8 W4A8
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/quantization/llm_compressor/int8_w8a8/" class="md-nav__link">
+<span class="md-ellipsis">
+INT8 W8A8
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_36">
+<div class="md-nav__link md-nav__container">
+<a href="../../features/speculative_decoding/" class="md-nav__link ">
+<span class="md-ellipsis">
+Speculative Decoding
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_36" id="__nav_2_9_36_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_9_36_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_36">
+<span class="md-nav__icon md-icon"></span>
+Speculative Decoding
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/acceptance_metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Per-Request Acceptance Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/adaptive_verification/" class="md-nav__link">
+<span class="md-ellipsis">
+Adaptive Verification
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/dfly/" class="md-nav__link">
+<span class="md-ellipsis">
+DFly
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/draft_model/" class="md-nav__link">
+<span class="md-ellipsis">
+Draft Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/dynamic_speculative_decoding/" class="md-nav__link">
+<span class="md-ellipsis">
+Dynamic Speculative Decoding
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/eagle/" class="md-nav__link">
+<span class="md-ellipsis">
+EAGLE Draft Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/extract_hidden_states/" class="md-nav__link">
+<span class="md-ellipsis">
+Hidden State Extraction
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/fly/" class="md-nav__link">
+<span class="md-ellipsis">
+FLy Verification
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/hierarchical_lm_head/" class="md-nav__link">
+<span class="md-ellipsis">
+Hierarchical LM head
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/lilicorr/" class="md-nav__link">
+<span class="md-ellipsis">
+LiLiCorr
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/mtp/" class="md-nav__link">
+<span class="md-ellipsis">
+MTP (Multi-Token Prediction)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/n_gram/" class="md-nav__link">
+<span class="md-ellipsis">
+N-Gram Speculation
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/single_forward/" class="md-nav__link">
+<span class="md-ellipsis">
+Single- and Double-Forward Drafting
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/speculators/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM-Project/Speculators
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../features/speculative_decoding/suffix/" class="md-nav__link">
+<span class="md-ellipsis">
+Suffix Decoding
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../contributing/" class="md-nav__link ">
+<span class="md-ellipsis">
+Developer Guide
+</span>
+</a>
+<label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+Developer Guide
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2">
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+General
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+General
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../contributing/agent-workflow/" class="md-nav__link">
+<span class="md-ellipsis">
+Agent Workflow
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/deprecation_policy/" class="md-nav__link">
+<span class="md-ellipsis">
+Deprecation Policy
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/dockerfile/dockerfile/" class="md-nav__link">
+<span class="md-ellipsis">
+Dockerfile
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/editing-agent-instructions/" class="md-nav__link">
+<span class="md-ellipsis">
+Editing Agent Instructions
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/incremental_build/" class="md-nav__link">
+<span class="md-ellipsis">
+Incremental Compilation Workflow
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/jit_kernel_warmup/" class="md-nav__link">
+<span class="md-ellipsis">
+JIT Kernel Warmup
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/labels/" class="md-nav__link">
+<span class="md-ellipsis">
+Labels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/profiling/" class="md-nav__link">
+<span class="md-ellipsis">
+Profiling vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/release_process/" class="md-nav__link">
+<span class="md-ellipsis">
+Releasing vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/vulnerability_management/" class="md-nav__link">
+<span class="md-ellipsis">
+Vulnerability Management
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../contributing/model/" class="md-nav__link ">
+<span class="md-ellipsis">
+Model Implementation
+</span>
+</a>
+<label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_3">
+<span class="md-nav__icon md-icon"></span>
+Model Implementation
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../contributing/model/basic/" class="md-nav__link">
+<span class="md-ellipsis">
+Basic Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/model/registration/" class="md-nav__link">
+<span class="md-ellipsis">
+Registering a Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/model/tests/" class="md-nav__link">
+<span class="md-ellipsis">
+Unit Testing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/model/multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Modal Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/model/transcription/" class="md-nav__link">
+<span class="md-ellipsis">
+Speech-to-Text (Transcription/Translation) Support
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4">
+<label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+<span class="md-ellipsis">
+CI
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_4">
+<span class="md-nav__icon md-icon"></span>
+CI
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../contributing/ci/dependency_hashes/" class="md-nav__link">
+<span class="md-ellipsis">
+Dependency Hash Pinning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/ci/failures/" class="md-nav__link">
+<span class="md-ellipsis">
+CI Failures
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/ci/nightly_builds/" class="md-nav__link">
+<span class="md-ellipsis">
+Nightly Builds of vLLM Wheels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../contributing/ci/update_pytorch_version/" class="md-nav__link">
+<span class="md-ellipsis">
+Update PyTorch version on vLLM OSS CI/CD
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5">
+<label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+<span class="md-ellipsis">
+Design Documents
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_5">
+<span class="md-nav__icon md-icon"></span>
+Design Documents
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_1">
+<label class="md-nav__link" for="__nav_3_5_1" id="__nav_3_5_1_label" tabindex="0">
+<span class="md-ellipsis">
+Plugins
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_1_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_5_1">
+<span class="md-nav__icon md-icon"></span>
+Plugins
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../design/endpoint_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+Endpoint Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/io_processor_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+IO Processor Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/lora_resolver_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA Resolver Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/plugin_system/" class="md-nav__link">
+<span class="md-ellipsis">
+Plugin System
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="../../design/arch_overview/" class="md-nav__link">
+<span class="md-ellipsis">
+Architecture Overview
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/attention_backends/" class="md-nav__link">
+<span class="md-ellipsis">
+Attention Backend Feature Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/cuda_graphs/" class="md-nav__link">
+<span class="md-ellipsis">
+CUDA Graphs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/cuda_graphs_multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Vision Encoder (ViT) CUDA Graphs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/custom_op/" class="md-nav__link">
+<span class="md-ellipsis">
+CustomOp
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/dbo/" class="md-nav__link">
+<span class="md-ellipsis">
+Dual Batch Overlap
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/debug_vllm_compile/" class="md-nav__link">
+<span class="md-ellipsis">
+How to debug the vLLM-torch.compile integration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/expert_substitution/" class="md-nav__link">
+<span class="md-ellipsis">
+Expert substitution (MoNE)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/fused_moe_modular_kernel/" class="md-nav__link">
+<span class="md-ellipsis">
+Fused MoE Modular Kernel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/fusions/" class="md-nav__link">
+<span class="md-ellipsis">
+Fusion torch.compile passes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/hisparse/" class="md-nav__link">
+<span class="md-ellipsis">
+HiSparse local KV offload architecture
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/huggingface_integration/" class="md-nav__link">
+<span class="md-ellipsis">
+Integration with Hugging Face
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/hybrid_kv_cache_manager/" class="md-nav__link">
+<span class="md-ellipsis">
+Hybrid KV Cache Manager
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/mm_processing/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Modal Data Processing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/model_runner_v2/" class="md-nav__link">
+<span class="md-ellipsis">
+Model Runner V2 Design Document
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/moe_kernel_features/" class="md-nav__link">
+<span class="md-ellipsis">
+Fused MoE Kernel Features
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/multiprocessing/" class="md-nav__link">
+<span class="md-ellipsis">
+Python Multiprocessing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/nixl_kv_cache_lease/" class="md-nav__link">
+<span class="md-ellipsis">
+NIXL KV Cache Lease Renewal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/nixl_kv_push_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+NIXL push-mode KV transfer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/optimization_levels/" class="md-nav__link">
+<span class="md-ellipsis">
+Optimization Levels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/paged_attention/" class="md-nav__link">
+<span class="md-ellipsis">
+Paged Attention
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/rocm_octave/" class="md-nav__link">
+<span class="md-ellipsis">
+Octave KV: a 3-bit KV cache for ROCm
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/shm_tensor_arena/" class="md-nav__link">
+<span class="md-ellipsis">
+Zero-Copy Shared-Memory Tensor Arena for MessageQueue
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/torch_compile/" class="md-nav__link">
+<span class="md-ellipsis">
+torch.compile integration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/torch_compile_multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+torch.compile with Multimodal Encoders
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../design/vllm_ir/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM IR: Functional Intermediate Representation
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+<div class="md-nav__link md-nav__container">
+<a href="../../benchmarking/" class="md-nav__link ">
+<span class="md-ellipsis">
+Benchmarking
+</span>
+</a>
+<label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+Benchmarking
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../benchmarking/cli/" class="md-nav__link">
+<span class="md-ellipsis">
+Benchmark CLI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../benchmarking/sweeps/" class="md-nav__link">
+<span class="md-ellipsis">
+Parameter Sweeps
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../benchmarking/dashboard/" class="md-nav__link">
+<span class="md-ellipsis">
+Performance Dashboard
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../api/" class="md-nav__link">
+<span class="md-ellipsis">
+API Reference
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+<div class="md-nav__link md-nav__container">
+<a href="../../cli/" class="md-nav__link ">
+<span class="md-ellipsis">
+CLI Reference
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6">
+<span class="md-nav__icon md-icon"></span>
+CLI Reference
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+<label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+<span class="md-ellipsis">
+vllm
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2">
+<span class="md-nav__icon md-icon"></span>
+vllm
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../cli/chat/" class="md-nav__link">
+<span class="md-ellipsis">
+chat
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/complete/" class="md-nav__link">
+<span class="md-ellipsis">
+complete
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/download-kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+download-kernels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/preload/" class="md-nav__link">
+<span class="md-ellipsis">
+preload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/run-batch/" class="md-nav__link">
+<span class="md-ellipsis">
+run-batch
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_7">
+<div class="md-nav__link md-nav__container">
+<a href="../../cli/bench/" class="md-nav__link ">
+<span class="md-ellipsis">
+bench
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_7" id="__nav_6_2_7_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_7">
+<span class="md-nav__icon md-icon"></span>
+bench
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../cli/bench/forward/" class="md-nav__link">
+<span class="md-ellipsis">
+forward
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/latency/" class="md-nav__link">
+<span class="md-ellipsis">
+latency
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/mm_processor/" class="md-nav__link">
+<span class="md-ellipsis">
+mm-processor
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/startup/" class="md-nav__link">
+<span class="md-ellipsis">
+startup
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/throughput/" class="md-nav__link">
+<span class="md-ellipsis">
+throughput
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_7_8">
+<div class="md-nav__link md-nav__container">
+<a href="../../cli/bench/sweep/" class="md-nav__link ">
+<span class="md-ellipsis">
+sweep
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_7_8" id="__nav_6_2_7_8_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_6_2_7_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_7_8">
+<span class="md-nav__icon md-icon"></span>
+sweep
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../cli/bench/sweep/plot/" class="md-nav__link">
+<span class="md-ellipsis">
+plot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/sweep/plot_pareto/" class="md-nav__link">
+<span class="md-ellipsis">
+plot_pareto
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/sweep/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/sweep/serve_workload/" class="md-nav__link">
+<span class="md-ellipsis">
+serve_workload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../cli/bench/sweep/startup/" class="md-nav__link">
+<span class="md-ellipsis">
+startup
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_8">
+<div class="md-nav__link md-nav__container">
+<a href="../../cli/launch/" class="md-nav__link ">
+<span class="md-ellipsis">
+launch
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_8" id="__nav_6_2_8_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_8">
+<span class="md-nav__icon md-icon"></span>
+launch
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../cli/launch/render/" class="md-nav__link">
+<span class="md-ellipsis">
+render
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+<label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+<span class="md-ellipsis">
+Community
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_7">
+<span class="md-nav__icon md-icon"></span>
+Community
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../community/contact_us/" class="md-nav__link">
+<span class="md-ellipsis">
+Contact Us
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../community/meetups/" class="md-nav__link">
+<span class="md-ellipsis">
+Meetups
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../community/reviewers/" class="md-nav__link">
+<span class="md-ellipsis">
+Reviewers
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../community/sponsors/" class="md-nav__link">
+<span class="md-ellipsis">
+Sponsors
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5">
+<label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+<span class="md-ellipsis">
+Governance
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_7_5">
+<span class="md-nav__icon md-icon"></span>
+Governance
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../governance/collaboration/" class="md-nav__link">
+<span class="md-ellipsis">
+Collaboration Policy
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../governance/committers/" class="md-nav__link">
+<span class="md-ellipsis">
+Committers
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../governance/process/" class="md-nav__link">
+<span class="md-ellipsis">
+Governance Process
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="https://blog.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Blog
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://discuss.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Forum
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://slack.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Slack
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+Table of contents
+</label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#supported-models" class="md-nav__link">
+<span class="md-ellipsis">
+Supported Models
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Supported Models">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#text-only-models" class="md-nav__link">
+<span class="md-ellipsis">
+Text-only Models
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#multimodal-models" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal Models
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#online-serving" class="md-nav__link">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Online Serving">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#typesafe-system-one-endpoint" class="md-nav__link">
+<span class="md-ellipsis">
+TypeSafe System One Endpoint
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="TypeSafe System One Endpoint">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#how-it-works" class="md-nav__link">
+<span class="md-ellipsis">
+How it works
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#question-types" class="md-nav__link">
+<span class="md-ellipsis">
+Question types
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#example" class="md-nav__link">
+<span class="md-ellipsis">
+Example
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#labels" class="md-nav__link">
+<span class="md-ellipsis">
+Labels
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#limits" class="md-nav__link">
+<span class="md-ellipsis">
+Limits
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#joint-reads" class="md-nav__link">
+<span class="md-ellipsis">
+Joint reads
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#request-fields" class="md-nav__link">
+<span class="md-ellipsis">
+Request fields
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#openai-decisions-api" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Decisions API
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="OpenAI Decisions API">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#implementation-and-limits" class="md-nav__link">
+<span class="md-ellipsis">
+Implementation and limits
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#examples" class="md-nav__link">
+<span class="md-ellipsis">
+Examples
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="Examples">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#clef-flash" class="md-nav__link">
+<span class="md-ellipsis">
+Clef-Flash
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#clef-omni" class="md-nav__link">
+<span class="md-ellipsis">
+Clef-Omni
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#decision-30" class="md-nav__link">
+<span class="md-ellipsis">
+Decision 3.0
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#kanana-2-v-decide" class="md-nav__link">
+<span class="md-ellipsis">
+Kanana-2-v-decide
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#liquid-d1" class="md-nav__link">
+<span class="md-ellipsis">
+Liquid d1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#knowline" class="md-nav__link">
+<span class="md-ellipsis">
+KnowLine
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#mammoth-1-and-elephant-1" class="md-nav__link">
+<span class="md-ellipsis">
+Mammoth-1 and Elephant-1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#bison-1-and-groundhog-1" class="md-nav__link">
+<span class="md-ellipsis">
+Bison-1 and Groundhog-1
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#nemotronfordecision" class="md-nav__link">
+<span class="md-ellipsis">
+NemotronForDecision
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="NemotronForDecision">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#attention-layout" class="md-nav__link">
+<span class="md-ellipsis">
+Attention layout
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../usage/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    User Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../supported_models/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Models
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/vllm-project/vllm/edit/main/docs/models/structured_decisions_models.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+    </a>
+  
+  
+
+
+<h1 id="structured-decisions-models">Structured Decisions Models<a class="headerlink" href="#structured-decisions-models" title="Permanent link">¶</a></h1>
+<p>Structured Decisions Models (aka JEV Models) map inputs directly to predefined
+options or categories and return probabilities and confidence scores, commonly
+used for classification and routing.</p>
+<h2 id="supported-models">Supported Models<a class="headerlink" href="#supported-models" title="Permanent link">¶</a></h2>
+<h3 id="text-only-models">Text-only Models<a class="headerlink" href="#text-only-models" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>ReadStrategy</th>
+<th>Task</th>
+<th>Head</th>
+<th>Example HF Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClefFlashForJointSchema</code></td>
+<td><a class="autorefs autorefs-internal" title="            ClefFlashStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.ClefFlashStrategy"><code>ClefFlashStrategy</code></a></td>
+<td><code>token_classify</code></td>
+<td><code>JointSchemaHead</code></td>
+<td><code>Cloudflare/clef-flash</code></td>
+</tr>
+<tr>
+<td><code>Gemma4ForCausalLM</code></td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>google/gemma-4-E2B-it</code></td>
+</tr>
+<tr>
+<td><code>Gemma4ForSlotDecision</code></td>
+<td><a class="autorefs autorefs-internal" title="            SlotLMStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.SlotLMStrategy"><code>SlotLMStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>LM head (fp32)</td>
+<td><code>baselabs/bison-1</code>, <code>baselabs/groundhog-1</code></td>
+</tr>
+<tr>
+<td><a class="autorefs autorefs-internal" title="            NemotronForDecision" href="../../api/vllm/model_executor/models/nemotron_decision/#vllm.model_executor.models.nemotron_decision.NemotronForDecision"><code>NemotronForDecision</code></a></td>
+<td><a class="autorefs autorefs-internal" title="            NemotronDecisionStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NemotronDecisionStrategy"><code>NemotronDecisionStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>LM head</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Qwen3ForCausalLM</code></td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>Qwen/Qwen3-0.6B</code>, etc.</td>
+</tr>
+<tr>
+<td><code>Qwen3_5ForSlotDecision</code></td>
+<td><a class="autorefs autorefs-internal" title="            SlotLMStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.SlotLMStrategy"><code>SlotLMStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>LM head (fp32)</td>
+<td><code>baselabs/mammoth-1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="multimodal-models">Multimodal Models<a class="headerlink" href="#multimodal-models" title="Permanent link">¶</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For more information about multimodal models inputs, see <a href="../supported_models/#list-of-multimodal-language-models">this page</a>.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Inputs</th>
+<th>ReadStrategy</th>
+<th>Task</th>
+<th>Head</th>
+<th>Example HF Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClefOmniForJointSchema</code></td>
+<td>T + I + V</td>
+<td><a class="autorefs autorefs-internal" title="            JointSchemaStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.JointSchemaStrategy"><code>JointSchemaStrategy</code></a></td>
+<td><code>token_classify</code></td>
+<td><code>JointSchemaHead</code></td>
+<td><code>Cloudflare/clef-omni</code></td>
+</tr>
+<tr>
+<td><code>D3ForSequenceClassification</code></td>
+<td>T + I + V</td>
+<td><a class="autorefs autorefs-internal" title="            D3Strategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.D3Strategy"><code>D3Strategy</code></a></td>
+<td><code>classify</code></td>
+<td>Linear (<code>score</code>)</td>
+<td><code>vllm-sr/d3</code>, <code>vllm-sr/d3-mini</code>, etc.</td>
+</tr>
+<tr>
+<td><code>Gemma4ForConditionalGeneration</code></td>
+<td>T + I<sup>+</sup> + V + A<sup>*</sup></td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>google/gemma-4-E2B-it</code>, etc.</td>
+</tr>
+<tr>
+<td><a class="autorefs autorefs-internal" title="            Gemma4UnifiedForConditionalGeneration" href="../../api/vllm/model_executor/models/gemma4_unified/#vllm.model_executor.models.gemma4_unified.Gemma4UnifiedForConditionalGeneration"><code>Gemma4UnifiedForConditionalGeneration</code></a></td>
+<td>T + I<sup>+</sup> + V + A</td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>google/gemma-4-12B-it</code>, etc.</td>
+</tr>
+<tr>
+<td><code>KananaVDecideModel</code></td>
+<td>T + I<sup>+</sup></td>
+<td><a class="autorefs autorefs-internal" title="            KananaVDecideStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.KananaVDecideStrategy"><code>KananaVDecideStrategy</code></a></td>
+<td><code>embed</code></td>
+<td>N/A</td>
+<td><code>kakaocorp/kanana-2-v-decide-3b-2611</code></td>
+</tr>
+<tr>
+<td><code>Lfm2VlForConditionalGeneration</code></td>
+<td>T + I<sup>+</sup></td>
+<td><a class="autorefs autorefs-internal" title="            LiquidStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.LiquidStrategy"><code>LiquidStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>LiquidAI/d1-3B</code></td>
+</tr>
+<tr>
+<td><code>Qwen3_5ForConditionalGeneration</code></td>
+<td>T + I<sup>E+</sup> + V<sup>E+</sup></td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>Qwen/Qwen3.5-0.8B</code>, etc.</td>
+</tr>
+<tr>
+<td><code>Qwen3_5MoeForConditionalGeneration</code></td>
+<td>T + I<sup>E+</sup> + V<sup>E+</sup></td>
+<td><a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>Qwen/Qwen3.5-35B-A3B</code>, etc.</td>
+</tr>
+<tr>
+<td><code>DiffusionGemmaForBlockDiffusion</code></td>
+<td>T + I<sup>+</sup> + V<sup>+</sup></td>
+<td><a class="autorefs autorefs-internal" title="            DiffusionGemmaCanvasStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.DiffusionGemmaCanvasStrategy"><code>DiffusionGemmaCanvasStrategy</code></a></td>
+<td><code>generate</code></td>
+<td>N/A</td>
+<td><code>google/diffusiongemma-26B-A4B-it</code>, etc.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="online-serving">Online Serving<a class="headerlink" href="#online-serving" title="Permanent link">¶</a></h2>
+<h3 id="typesafe-system-one-endpoint">TypeSafe System One Endpoint<a class="headerlink" href="#typesafe-system-one-endpoint" title="Permanent link">¶</a></h3>
+<p>The <code>/v1/systemone</code> endpoint answers a set of typed questions about a state and
+returns a probability for every allowed answer.</p>
+<p>The endpoint is available by default on generation models. Models without a
+supported read strategy return 501. Supported architectures require
+<code>--logprobs-mode raw_logprobs</code> or <code>processed_logprobs</code>, since <code>label_mass</code> needs
+log probabilities.</p>
+<h4 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h4>
+<ol>
+<li>Each question is one read. The user message is the state, followed by the
+   question and its options with the type's labels, and an instruction to
+   answer with one label.</li>
+<li>The read is the reply's first token. Each label must be one token there,
+   or the request returns 400.</li>
+<li>The read returns the logprobs of that question's label tokens. Softmax over
+   the labels gives the answer's probabilities.</li>
+</ol>
+<p>Thinking is off unless <code>chat_template_kwargs</code> turns it on.</p>
+<p>Probabilities can differ between identical requests. They depend on which
+requests share a batch and on whether a read hits the prefix cache. Set
+<code>VLLM_BATCH_INVARIANT=1</code> for reads that repeat exactly, at a cost in
+throughput.</p>
+<p>Every read of a request starts with the state, so with
+<code>--enable-prefix-caching</code> the state is prefilled once and each further
+question prefills only its own text, then reads one token.</p>
+<h4 id="question-types">Question types<a class="headerlink" href="#question-types" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>type</th>
+<th>criteria</th>
+<th>answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>choice</code></td>
+<td>map of option name to a description or <code>null</code></td>
+<td><code>choice</code>, <code>probabilities</code> by option name, <code>confidence</code></td>
+</tr>
+<tr>
+<td><code>noul</code></td>
+<td><code>null</code>, or an object with optional <code>true</code> and <code>false</code> descriptions</td>
+<td><code>noul</code> (probability of yes), <code>probabilities</code>, <code>confidence</code></td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>ordered list of level names</td>
+<td><code>score</code> (expected 0-indexed level), <code>legend</code>, <code>probabilities</code> by level index, <code>confidence</code></td>
+</tr>
+</tbody>
+</table>
+<p>A choice has at least one option, a score at least two levels. A question id
+is a non-empty string.</p>
+<h4 id="example">Example<a class="headerlink" href="#example" title="Permanent link">¶</a></h4>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8000/v1/systemone<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="s1">    "model": "Qwen/Qwen3-0.6B",</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s1">    "state": {"ticket": "My card was charged twice for one order."},</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "questions": {</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">      "team": {</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">        "type": "choice",</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">        "instructions": "Which team should handle this ticket?",</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">        "criteria": {</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">          "billing": "payments and refunds",</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">          "shipping": "deliveries",</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s1">          "security": "account access"</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s1">        }</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s1">      },</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s1">      "urgent": {</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s1">        "type": "noul",</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">        "instructions": "Does the customer need a reply within the hour?",</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">        "criteria": {"true": "the account is locked or money is moving"}</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">      },</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">      "tone": {</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">        "type": "score",</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="s1">        "instructions": "How upset is the customer?",</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s1">        "criteria": ["calm", "annoyed", "furious"]</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s1">      }</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s1">    },</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="s1">    "chat_template_kwargs": {"enable_thinking": false}</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="s1">  }'</span>
+</span></code></pre></div>
+<p>Response, with probabilities that depend on the model:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"decision-..."</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="s2">"structured_decision"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"created"</span><span class="p">:</span><span class="w"> </span><span class="mi">1790000000</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Qwen/Qwen3-0.6B"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"answers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"team"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"choice"</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="nt">"choice"</span><span class="p">:</span><span class="w"> </span><span class="s2">"billing"</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="nt">"probabilities"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"billing"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.97</span><span class="p">,</span><span class="w"> </span><span class="nt">"shipping"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span><span class="w"> </span><span class="nt">"security"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.02</span><span class="p">},</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.90</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">"urgent"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"noul"</span><span class="p">,</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">      </span><span class="nt">"noul"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.02</span><span class="p">,</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="nt">"probabilities"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"yes"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.02</span><span class="p">,</span><span class="w"> </span><span class="nt">"no"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.98</span><span class="p">},</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="nt">"tone"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"score"</span><span class="p">,</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">      </span><span class="nt">"score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="p">,</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">      </span><span class="nt">"legend"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"0"</span><span class="p">:</span><span class="w"> </span><span class="s2">"calm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"annoyed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"2"</span><span class="p">:</span><span class="w"> </span><span class="s2">"furious"</span><span class="p">},</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">      </span><span class="nt">"probabilities"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"0"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.7</span><span class="p">,</span><span class="w"> </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">},</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">      </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.65</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span><span class="nt">"usage"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"input_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">142</span><span class="p">,</span><span class="w"> </span><span class="nt">"output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span>
+</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span><span class="nt">"diagnostics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">    </span><span class="nt">"team"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"label_mass"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.93</span><span class="p">,</span><span class="w"> </span><span class="nt">"argmax_is_label"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="w">    </span><span class="nt">"urgent"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"label_mass"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.98</span><span class="p">,</span><span class="w"> </span><span class="nt">"argmax_is_label"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="w">    </span><span class="nt">"tone"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"label_mass"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.91</span><span class="p">,</span><span class="w"> </span><span class="nt">"argmax_is_label"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>diagnostics.label_mass</code> is the probability the model put on the labels across
+its whole vocabulary. A low value means most of the probability went to tokens
+that are not labels. <code>confidence</code> is the chosen option's probability over the
+whole vocabulary: its share of the labels times <code>label_mass</code>.</p>
+<h4 id="labels">Labels<a class="headerlink" href="#labels" title="Permanent link">¶</a></h4>
+<p>Labels follow the type: a <code>choice</code> labels its options <code>A</code> to <code>Z</code> in the order
+the request lists them, a <code>noul</code> labels its options <code>yes</code> and <code>no</code>, and a
+<code>score</code> labels its levels <code>0</code> to <code>9</code>, so a level's label is its score.</p>
+<h4 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>limit</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>questions per request</td>
+<td>64</td>
+</tr>
+<tr>
+<td>options per <code>choice</code></td>
+<td>26 by default (model limits below)</td>
+</tr>
+<tr>
+<td>levels per <code>score</code></td>
+<td>10 by default</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>maximum choices on <code>/v1/systemone</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#liquid-d1">Liquid d1-3B</a></td>
+<td>100</td>
+</tr>
+<tr>
+<td><a href="#decision-30">Decision 3.0</a>, <a href="#mammoth-1-and-elephant-1">Mammoth-1 and Elephant-1</a>, <a href="#bison-1-and-groundhog-1">Bison-1 and Groundhog-1</a></td>
+<td>255</td>
+</tr>
+<tr>
+<td><a href="#nemotronfordecision">NemotronForDecision</a></td>
+<td>256</td>
+</tr>
+<tr>
+<td><a href="#kanana-2-v-decide">Kanana-2-v-decide</a></td>
+<td>1024 by default, configurable via <code>decision_max_options</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>/v1/decisions</code> also enforces its schema limit of 255 choices.</p>
+<h4 id="joint-reads">Joint reads<a class="headerlink" href="#joint-reads" title="Permanent link">¶</a></h4>
+<p>With <code>"joint": true</code>, a diffusion model reads several questions from one canvas in
+one denoising step: the prompt numbers the questions, and each answer is read at
+its slot in a <code>number: answer</code> line. A one-question request is read per
+question, as without <code>joint</code>.</p>
+<p>Questions that do not fit the served canvas (<code>--diffusion-config
+'{"canvas_length": N}'</code>) are split, in order, into the fewest even runs that
+fit. Each run is one engine request and counts once for admission.</p>
+<p>The response adds a <code>joint</code> object, <code>null</code> when each question was read on its own:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">"joint"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"canvases"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"questions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urgent"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bucket"</span><span class="p">,</span><span class="w"> </span><span class="s2">"tone"</span><span class="p">],</span><span class="w"> </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">"slots"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">]}]}</span>
+</span></code></pre></div>
+<ul>
+<li>Answers can differ from per-question reads, since the slots see each other
+  and the question order.</li>
+<li><code>usage.output_tokens</code> counts each canvas once, up to its last slot.</li>
+<li>Joint reads take the same limits as per-question reads: 64 questions per
+  request, no thinking, and each prompt plus its canvas within <code>max_model_len</code>.</li>
+<li><code>/v1/decisions</code> takes the same <code>joint</code> field as a vLLM extension.</li>
+</ul>
+<h4 id="request-fields">Request fields<a class="headerlink" href="#request-fields" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td>what the questions are about: a string, or JSON that is sent as its JSON text</td>
+</tr>
+<tr>
+<td><code>questions</code></td>
+<td>question id to <code>{type, instructions, criteria}</code>, asked in this order</td>
+</tr>
+<tr>
+<td><code>instructions</code></td>
+<td>optional context placed ahead of the questions</td>
+</tr>
+<tr>
+<td><code>chat_template_kwargs</code></td>
+<td>passed to the chat template, for example <code>{"enable_thinking": false}</code></td>
+</tr>
+<tr>
+<td><code>cache_salt</code></td>
+<td>optional <a href="../../usage/security/#cache-salting">prefix-cache salt</a> applied to every question</td>
+</tr>
+<tr>
+<td><code>joint</code></td>
+<td>optional boolean, default <code>false</code>; see <a href="#joint-reads">Joint reads</a>. DiffusionGemma only, other models return 400</td>
+</tr>
+<tr>
+<td><code>read_kwargs</code></td>
+<td>optional options of the model's read strategy, also on <code>/v1/decisions</code>. <a href="#attention-layout">NemotronForDecision</a> only, other models return 400</td>
+</tr>
+<tr>
+<td><code>images</code>, <code>audio</code>, <code>videos</code></td>
+<td>optional media URLs or data URLs, for models that take them (<a href="#clef-flash">Clef-Flash</a>, images/video; <a href="#clef-omni">Clef-Omni</a>; <a href="#decision-30">Decision 3.0</a>, images/video; DiffusionGemma, images only, with or without <code>joint</code>; <a href="#kanana-2-v-decide">Kanana-2-v-decide</a>, images only; <a href="#liquid-d1">Liquid d1</a>, images only; multimodal <a class="autorefs autorefs-internal" title="            NextTokenStrategy" href="../../api/vllm/entrypoints/openai/decisions/strategies/#vllm.entrypoints.openai.decisions.strategies.NextTokenStrategy"><code>NextTokenStrategy</code></a> models such as Qwen3.5, images only)</td>
+</tr>
+</tbody>
+</table>
+<p>By default, <code>/v1/systemone</code> rejects <code>chat_template_kwargs.chat_template</code> with
+HTTP 400. Start the server with <code>--trust-request-chat-template</code> to allow
+request-provided chat templates. Other template kwargs, such as
+<code>enable_thinking</code>, do not require this flag.</p>
+<p>Unknown top-level fields, and question fields other than <code>type</code>,
+<code>instructions</code> and <code>criteria</code>, are rejected with a 400.</p>
+<p>When <a href="https://github.com/vllm-project/vllm/blob/main/examples/observability/opentelemetry/README.md"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27s-1.36.09-2 .27c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8"></path></svg></span> tracing</a> is enabled
+with <code>--otlp-traces-endpoint</code>, the HTTP <code>traceparent</code> and <code>tracestate</code> headers are
+forwarded to every question's generation request.</p>
+<h3 id="openai-decisions-api">OpenAI Decisions API<a class="headerlink" href="#openai-decisions-api" title="Permanent link">¶</a></h3>
+<p>vLLM provides a text-only implementation of OpenAI's
+<a href="https://developers.openai.com/api/docs/guides/decisions"><code>POST /v1/decisions</code></a>
+API. Start a supported model:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>Qwen/Qwen3-0.6B
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:8000/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"EMPTY"</span><span class="p">)</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">decision</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">decisions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"Qwen/Qwen3-0.6B"</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="nb">input</span><span class="o">=</span><span class="s2">"The package arrived with a broken screen."</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">questions</span><span class="o">=</span><span class="p">[</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="p">{</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"predicate"</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"damaged"</span><span class="p">,</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>            <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"Does the customer report a damaged item?"</span><span class="p">,</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="p">},</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="p">{</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"choice"</span><span class="p">,</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"department"</span><span class="p">,</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>            <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"Which department should handle this complaint?"</span><span class="p">,</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>            <span class="s2">"choices"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"value"</span><span class="p">:</span> <span class="s2">"returns"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="s2">"billing"</span><span class="p">}],</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>        <span class="p">},</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>        <span class="p">{</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"score"</span><span class="p">,</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>            <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"How severe is the damage?"</span><span class="p">,</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>            <span class="s2">"levels"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"cosmetic"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"broken"</span><span class="p">}],</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>        <span class="p">},</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    <span class="p">],</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="p">)</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="nb">print</span><span class="p">(</span><span class="n">decision</span><span class="o">.</span><span class="n">answers</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Use OpenAI Python SDK 3.26.0 or newer for <code>client.decisions.create</code>.
+<code>input</code> accepts a string or an array of user messages with string content or
+<code>input_text</code> parts. Answers retain question order and echo <code>name</code>, including
+<code>null</code> for unnamed questions. Choice values preserve strings and booleans.
+Score questions use the model's native score prompt, as on <code>/v1/systemone</code>.
+Each level is rendered in request order as its label or <code>label - description</code>
+when a description is supplied. The returned score is the probability-weighted
+average of the zero-based level indices.</p>
+<p>The request contract follows the OpenAI OpenAPI schemas retrieved on
+October 7, 2026. This MVP supports 1–64 questions and 2–10 score levels.
+Choice questions require at least 2 options. Labeled read strategies allow up
+to <code>min(DecisionLimits.max_options, 26)</code> choices; unlabeled read strategies
+(<code>DecisionLimits.labeled=False</code>) allow up to <code>DecisionLimits.max_options</code>.
+The request schema caps questions at 200 and choices at 255; requests that
+exceed either the schema or model limits return 400.
+The optional <code>safety_identifier</code> is caller metadata, available in request
+body logging with <code>--enable-log-requests</code> and DEBUG logging; it does not
+authenticate callers.</p>
+<h4 id="implementation-and-limits">Implementation and limits<a class="headerlink" href="#implementation-and-limits" title="Permanent link">¶</a></h4>
+<p>This MVP uses the same label-reading backend as
+<a href="./">structured decisions</a>. It supports generation
+architectures with a registered read strategy, including Qwen, DiffusionGemma,
+and Liquid d1; unsupported models return 501. Each question reads a model's
+label tokens. Usage reports the actual prompt and output tokens across these
+reads, including prefix-cache counters.</p>
+<p>Probabilities are normalized over the supplied options. <code>confidence</code> is the
+winning label's probability over the full vocabulary; it is not calibrated
+to OpenAI's models. Thinking is disabled for these reads.</p>
+<p>Image inputs, other message roles, tools, streaming, and per-question refusal
+scoring are outside this MVP. Unsupported request fields and input types are
+rejected. The <code>/v1/systemone</code> endpoint retains its existing request format and
+is available by default.</p>
+<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">¶</a></h2>
+<h3 id="clef-flash">Clef-Flash<a class="headerlink" href="#clef-flash" title="Permanent link">¶</a></h3>
+<p><a href="https://huggingface.co/Cloudflare/clef-flash">Clef-Flash</a> uses a Qwen3.5-9B
+backbone and a joint schema head to score all questions in one forward pass.
+vLLM detects the head and serves the checkpoint as a pooling model.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>Cloudflare/clef-flash<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span>
+</span></code></pre></div>
+<p>Send requests to <code>/v1/systemone</code> using <code>state</code> and <code>questions</code>, as in the
+examples above. <code>choice</code>, <code>noul</code> and <code>score</code> questions are supported.</p>
+<ul>
+<li>Text and JSON states use the checkpoint's fixed prompt. JSON is compact
+  with sorted keys. <code>instructions</code> returns 400; <code>chat_template_kwargs</code>
+  has no effect.</li>
+<li>The state is truncated to fit 16,384 tokens, or <code>max_model_len</code> if smaller.
+  A schema that exceeds this bound returns 400.</li>
+<li><code>images</code> and <code>videos</code> are placed before the state. Videos are sampled at
+  2 fps and processed by the Qwen3.5 vision processor. Audio inputs return
+  400, and video soundtracks are ignored.</li>
+<li>Each request performs one pooling read. <code>usage.input_tokens</code> counts the
+  prompt once, <code>output_tokens</code> is 0, and <code>label_mass</code> is 1.</li>
+</ul>
+<h3 id="clef-omni">Clef-Omni<a class="headerlink" href="#clef-omni" title="Permanent link">¶</a></h3>
+<p><a href="https://huggingface.co/Cloudflare/clef-omni">Clef-Omni</a> is a decision model:
+a joint schema head on the Qwen3-Omni thinker scores every option of every
+question in one forward pass. vLLM serves it as a pooling model.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>Cloudflare/clef-omni
+</span></code></pre></div>
+<ul>
+<li>A request is one read. The prompt is the one the checkpoint's
+  <code>joint_schema_model.py</code> builds: the state, then every question with its
+  options. A JSON state is written as compact JSON with sorted keys.</li>
+<li>A state too long for the model is truncated to fit, as the reference does.
+  A request whose questions alone exceed 64,000 tokens, or <code>max_model_len</code>,
+  returns 400.</li>
+<li><code>instructions</code> returns 400, since the prompt is fixed. <code>chat_template_kwargs</code>
+  has no effect.</li>
+<li>There are no labels, so <code>label_mass</code> is 1 and <code>confidence</code> is the chosen
+  option's probability. <code>usage.input_tokens</code> counts the prompt once, and
+  <code>output_tokens</code> is 0.</li>
+<li><code>images</code>, <code>audio</code> and <code>videos</code> are read as the reference does: placed
+  before the state, videos sampled at 2 fps, and a video's soundtrack heard
+  with it when every video has one. Audio clips cannot be sent together with
+  videos that have soundtracks.</li>
+</ul>
+<h3 id="decision-30">Decision 3.0<a class="headerlink" href="#decision-30" title="Permanent link">¶</a></h3>
+<p>The Decision 3.0 models are a Qwen3.5 backbone with an answer-code readout:
+one forward pass per question, and the readout scores the question's options
+at the last token. vLLM detects the checkpoint's <code>decision_config.json</code> and
+serves it as a classification model. All six sizes take the same command:
+<a href="https://huggingface.co/vllm-sr/d3"><code>vllm-sr/d3</code></a> (27B),
+<a href="https://huggingface.co/vllm-sr/d3-flash"><code>vllm-sr/d3-flash</code></a> (9B),
+<a href="https://huggingface.co/vllm-sr/d3-mini"><code>vllm-sr/d3-mini</code></a> (4B),
+<a href="https://huggingface.co/vllm-sr/d3-nano"><code>vllm-sr/d3-nano</code></a> (2B),
+<a href="https://huggingface.co/vllm-sr/d3-lite"><code>vllm-sr/d3-lite</code></a> (0.8B) and
+<a href="https://huggingface.co/vllm-sr/d3-edge"><code>vllm-sr/d3-edge</code></a> (0.6B).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>vllm-sr/d3
+</span></code></pre></div>
+<ul>
+<li>Each question is one read of the prompt the checkpoint's <code>d3_format.py</code>
+  writes: the state, the question and one line per option under an answer
+  code. A question's probabilities are the softmax of its options' code
+  logits at the checkpoint's temperature, so picks and probabilities match
+  <code>model.system_one()</code>. <code>confidence</code> and <code>usage</code> follow the definitions on
+  this page instead.</li>
+<li>A choice can have up to 255 options. A JSON state is written as JSON text,
+  and an empty state as <code>(empty)</code>.</li>
+<li>The full attention layers read the whole prompt in both directions, as the
+  checkpoint declares, so chunked prefill and prefix caching are off.</li>
+<li><code>instructions</code> returns 400, since the prompt is fixed.
+  <code>chat_template_kwargs</code> has no effect.</li>
+<li><code>images</code> and <code>videos</code> are placed before the text, images read at up to
+  1.6 megapixels and videos at 2 fps, at most 32 frames of up to
+  0.2 megapixels each, as the checkpoint's runtime does. The media are read
+  once and shared by every question of the request.</li>
+<li><code>/classify</code> and <code>/pooling</code> return the raw logits of all 255 codes; only the
+  first codes, one per option, belong to a question.</li>
+</ul>
+<h3 id="kanana-2-v-decide">Kanana-2-v-decide<a class="headerlink" href="#kanana-2-v-decide" title="Permanent link">¶</a></h3>
+<p><a href="https://huggingface.co/kakaocorp/kanana-2-v-decide-3b-2611"><code>kakaocorp/kanana-2-v-decide-3b-2611</code></a>
+is a multimodal decision model built on Kanana-2-v-3b, which pairs the
+Kanana-2-3b language model with the Kanana vision encoder. It answers a
+question by comparing an embedding of the state and the question with an
+embedding of each option. vLLM serves it as an embedding model, with
+<code>--trust-remote-code</code> for the checkpoint's config class.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>kakaocorp/kanana-2-v-decide-3b-2611<span class="w"> </span>--trust-remote-code
+</span></code></pre></div>
+<ul>
+<li>Each question is one embedding of the prompt the checkpoint's
+  <code>decision_kanana_v_decide.py</code> writes: the images, the state, the task, the
+  question and the options. Each distinct option text is embedded once per
+  request. A question's probabilities are the softmax of the cosine
+  similarities at the checkpoint's <code>decision_temperature</code>, so picks and
+  probabilities match <code>model.system_one()</code>. <code>confidence</code> and <code>usage</code> follow
+  the definitions on this page instead.</li>
+<li>There are no labels, so <code>label_mass</code> is 1 and <code>confidence</code> is the chosen
+  option's probability. <code>usage.input_tokens</code> counts each question's prompt
+  and each distinct option once, and <code>output_tokens</code> is 0.</li>
+<li>A JSON state is written as compact JSON. Images go in <code>images</code>; a state
+  with image parts, or text spelling <code>&lt;|image_pad|&gt;</code>, returns 400.</li>
+<li><code>images</code> are placed before the state, at most 10, resized to between
+  65,536 and 1,638,400 pixels as the checkpoint's processor does, with an
+  aspect ratio of at most 200 after resizing. The images
+  are read once and shared by every question of the request. Videos return</li>
+<li>Unlike the reference, images are turned upright by their EXIF
+  orientation, so a rotated photo can read differently.</li>
+<li>A state longer than the checkpoint's <code>max_length</code> (or <code>--max-model-len</code>,
+  if smaller) loses its middle, as the reference does. If the images, task,
+  question and options alone exceed it, a question whose <code>instructions</code> is an
+  object with a <code>candidate</code> string has that string shortened in its middle
+  instead, with the whole state, as the reference's
+  <code>truncate_question_candidates</code> does. Any other such question, or one that
+  is still too long, returns 400.</li>
+<li>A choice can have up to 1024 options, or as many as
+  <code>--hf-overrides.decision_max_options</code> sets (at least 1024); one with more
+  than 255 is scored
+  without listing them in the prompt.</li>
+<li><code>instructions</code> returns 400, since the prompt is fixed.
+  <code>chat_template_kwargs</code> has no effect.</li>
+<li><code>/v1/embeddings</code> returns the model's embeddings, without the image resizing
+  above. To embed chat messages as the checkpoint does, send the system
+  instruction as the first message and set <code>add_generation_prompt: true</code> and
+  <code>add_special_tokens: true</code>; the defaults leave out the <code>&lt;|begin_of_text|&gt;</code>
+  token and the assistant turn, and silently give different embeddings.</li>
+<li><code>max_model_len</code> defaults to the checkpoint's <code>max_length</code> (20,480) rather
+  than <code>max_position_embeddings</code>.</li>
+</ul>
+<h3 id="liquid-d1">Liquid d1<a class="headerlink" href="#liquid-d1" title="Permanent link">¶</a></h3>
+<p><a href="https://huggingface.co/LiquidAI/d1-3B"><code>LiquidAI/d1-3B</code></a> is LFM2.5-VL-3B
+post-trained to answer decisions as the first token of its reply. vLLM serves
+it as a generative model.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>LiquidAI/d1-3B
+</span></code></pre></div>
+<ul>
+<li>The server writes the prompt and reads the label tokens the way the
+  <code>prompt.py</code> shipped with the checkpoint does, so picks and probabilities
+  match <code>model.system_one()</code>. <code>confidence</code> and <code>usage</code> follow the definitions
+  on this page instead.</li>
+<li>A JSON state is written as indented JSON. A <code>null</code> state leaves the images,
+  or the question alone, as the prompt.</li>
+<li><code>images</code> are placed before the state and shrunk to at most 1024 x 1024
+  pixels, as the reference does.</li>
+<li>On d1-3B, a <code>choice</code> takes up to 100 options. On <code>/v1/systemone</code>, if all
+  option names are single letters, those letters are their own codes.
+  Otherwise, d1-3B uses <code>A</code>–<code>Z</code> for up to 26 options and <code>00</code>–<code>99</code> for
+  27–100 options.</li>
+<li>When each request carries one question over a state that changes from
+  request to request, <code>--disable-prefix-caching</code> lowers latency.</li>
+</ul>
+<h3 id="knowline">KnowLine<a class="headerlink" href="#knowline" title="Permanent link">¶</a></h3>
+<p>KnowLine checkpoints share the Qwen3.5 architecture and opt in to the trained
+decision prompt with a <code>knowline_config</code> object in the model config. To serve a
+checkpoint that omits the marker, pass it on the command line.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>PelaAI/KnowLine-35B-A3B-Gen1.5<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--hf-overrides<span class="w"> </span><span class="s1">'{"knowline_config": {}}'</span>
+</span></code></pre></div>
+<p>The model reads chat states as turns and other JSON states as indented text.
+Each question supplies its own instructions. Missing or null instructions use
+the checkpoint's default question. Explicit empty values (<code>""</code>, <code>[]</code>, or
+<code>{}</code>) leave the question heading empty. The model accepts text inputs only and
+rejects top-level instructions and requests that enable thinking.</p>
+<p>At startup the server finds 255 labels that each add one token after
+<code>Answer:</code>. A tokenizer with fewer valid labels disables the decisions
+endpoints and the server logs the reason.</p>
+<p>Gen1.5 reads the state and question twice when the single-pass request fits
+<code>twice_max_tokens</code> (default 3000), including a request exactly at the bound.
+The cutoff counts the shared state once. Usage counts both copies in each
+doubled prompt. To use one pass for every request, set
+<code>--hf-overrides '{"knowline_config": {"twice_max_tokens": 0}}'</code>. Include any
+other checkpoint marker fields you need because the override replaces the
+whole object.</p>
+<p>The reference server uses FP8 weights with an FP32 LM head. To match those
+settings, pass <code>--quantization fp8_per_tensor</code> and include
+<code>"head_dtype": "float32"</code> alongside the marker in <code>--hf-overrides</code>.
+Lower precision can tie closely scored options.</p>
+<ul>
+<li><code>/v1/systemone</code> supports up to 255 choices or score levels. A <code>noul</code>
+  returns the probability of true. Choices and scores report one minus the
+  normalized entropy as confidence. A score echoes the criteria in its legend.</li>
+<li><code>/v1/decisions</code> keeps the OpenAI-style response shapes and confidence,
+  with up to 26 choices, 10 score levels, and a probability for predicates.</li>
+</ul>
+<h3 id="mammoth-1-and-elephant-1">Mammoth-1 and Elephant-1<a class="headerlink" href="#mammoth-1-and-elephant-1" title="Permanent link">¶</a></h3>
+<p>Base Labs <a href="https://huggingface.co/baselabs/mammoth-1"><code>baselabs/mammoth-1</code></a>
+and <a href="https://huggingface.co/baselabs/elephant-1"><code>baselabs/elephant-1</code></a> are
+Qwen3.5 checkpoints whose <code>modeling_overrides</code> select <code>Qwen3_5ForSlotDecision</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>baselabs/mammoth-1
+</span></code></pre></div>
+<ul>
+<li>The full attention layers read the shared prefix and the question as two
+  bidirectional blocks, and each prompt is prefilled in one step. Chunked
+  prefill is therefore off for every request on the server, a
+  <code>--max-num-batched-tokens</code> below <code>--max-model-len</code> is raised to it, and a
+  smaller <code>--max-num-scheduled-tokens</code> is refused. <code>--max-model-len</code> defaults
+  to the trained 16,384 tokens.</li>
+<li>Prefix caching (on by default) prefills the shared prefix once per decision
+  request instead of once per question. It needs FlashInfer's GatedDeltaNet
+  prefill (Hopper, or Blackwell with CUDA 13) and is turned off with other
+  backends.</li>
+<li>A <code>choice</code> can have up to 255 options, labeled <code>A</code> to <code>Z</code> and then with
+  two-letter labels in the prompt. Media inputs return 400.</li>
+<li>Only the <code>TRITON_ATTN</code> attention backend is supported, and it is selected
+  automatically. KV transfer connectors, <code>--kv-offloading-size</code>, speculative
+  decoding, context parallelism, micro-batching, <code>--prefix-match-unit</code> and
+  <code>--scheduler-cls</code> are refused.</li>
+<li><code>instructions</code> returns 400, as does any <code>chat_template_kwargs</code> other than
+  <code>{"enable_thinking": false}</code>. On these models, <code>/v1/decisions</code> accepts score
+  levels with the same label when their descriptions distinguish them. Duplicate
+  level text returns 400.</li>
+</ul>
+<h3 id="bison-1-and-groundhog-1">Bison-1 and Groundhog-1<a class="headerlink" href="#bison-1-and-groundhog-1" title="Permanent link">¶</a></h3>
+<p>Base Labs <a href="https://huggingface.co/baselabs/bison-1"><code>baselabs/bison-1</code></a>
+(31B dense) and
+<a href="https://huggingface.co/baselabs/groundhog-1"><code>baselabs/groundhog-1</code></a> (26B
+mixture of experts, about 4B active) are Gemma 4 checkpoints whose
+<code>baseten_modeling_overrides</code> select <code>Gemma4ForSlotDecision</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>baselabs/groundhog-1
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>vllm<span class="w"> </span>serve<span class="w"> </span>baselabs/bison-1<span class="w"> </span>--tensor-parallel-size<span class="w"> </span><span class="m">2</span>
+</span></code></pre></div>
+<ul>
+<li><code>--max-model-len</code> defaults to the trained 131,072 tokens. At that length
+  bison-1's KV cache does not fit on one H200, so serve it on two GPUs or set a
+  lower <code>--max-model-len</code>. groundhog-1 fits on one H200.</li>
+<li>The full attention layers read the prompt as for Mammoth-1, with chunked
+  prefill off. Sliding-window layers stay causal for text and keep stock Gemma 4
+  image attention. All supported full-attention backends allow prefix caching.</li>
+<li>On <code>/v1/systemone</code> and <code>/v1/decisions</code>, media inputs return 400.
+  <code>/v1/chat/completions</code> takes images as stock Gemma 4 does.</li>
+<li>With an fp16 or bf16 model dtype and <code>--kv-cache-dtype auto</code>, full attention
+  defaults to FlashAttention 4 on Hopper or FlashInfer with TRT-LLM context
+  kernels on SM100 and SM103 when available. Other configurations use Triton,
+  including SM120 and batch-invariant mode. Triton must support the requested
+  cache format. The same serving flags are restricted as for Mammoth-1.
+  Gemma also requires the hybrid KV cache manager.</li>
+<li>The <code>choice</code>, <code>instructions</code> and <code>chat_template_kwargs</code> limits are those of
+  Mammoth-1.</li>
+</ul>
+<h3 id="nemotronfordecision">NemotronForDecision<a class="headerlink" href="#nemotronfordecision" title="Permanent link">¶</a></h3>
+<p><a class="autorefs autorefs-internal" title="            NemotronForDecision" href="../../api/vllm/model_executor/models/nemotron_decision/#vllm.model_executor.models.nemotron_decision.NemotronForDecision"><code>NemotronForDecision</code></a> runs the checkpoint's bidirectional Ministral 3
+backbone using vLLM's Mistral attention. It reads each question's full prompt
+in one forward pass and scores the option tokens at the final mask. A request
+can ask for a <a href="#attention-layout">packed read</a> instead, which reads its
+questions in one forward pass. Serving such a checkpoint requires Transformers
+5.23.0 or newer and works without <code>--trust-remote-code</code>. <code>&lt;model&gt;</code> is the
+checkpoint's local directory or Hugging Face repository, and <code>&lt;tokens&gt;</code> the
+longest prompt to serve:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>vllm<span class="w"> </span>serve<span class="w"> </span>&lt;model&gt;<span class="w"> </span>--max-num-batched-tokens<span class="w"> </span>&lt;tokens&gt;
+</span></code></pre></div>
+<ul>
+<li>The model runs without chunked prefill, so a step has to hold the longest
+  prompt the context length admits: with <code>&lt;tokens&gt;</code> below the checkpoint's
+  context length minus one, also set <code>--max-model-len</code> to at most <code>&lt;tokens&gt;</code>
+  plus one.</li>
+<li>The checkpoint owns the prompt: <code>decision_template.jinja</code> wraps a JSON object
+  with the state, the question and its options, and <code>decision.json</code> names the
+  option codes. Options stay in the request's order, and JSON values on
+  <code>/v1/systemone</code> reach the prompt as JSON. <code>instructions</code> and
+  <code>chat_template_kwargs</code> return 400.</li>
+<li>A question's prompt is at most a step (<code>--max-num-batched-tokens</code>, or a
+  smaller <code>--max-num-scheduled-tokens</code>), <code>--max-model-len</code> minus one and the
+  checkpoint's <code>max_input_tokens</code>. A request has up to the checkpoint's
+  <code>max_questions</code> questions and a question up to 256 options. More of any
+  returns 400. <code>/v1/decisions</code> keeps its own limits.</li>
+<li>The option codes are a question's whole answer space, so <code>label_mass</code> is 1
+  and <code>confidence</code> is the chosen option's probability.</li>
+<li><code>/v1/decisions</code> gives the model the prompt <code>/v1/systemone</code> gives it for the
+  same question: its text input is the state, read as a JSON string, a
+  <code>predicate</code> is a <code>noul</code> question with the default meanings, a choice without
+  a description has a null meaning, and a score level is read as
+  <code>label: description</code>.</li>
+<li>A raw text generation request supplies the complete prompt, which has to fit
+  a step, and sets <code>max_tokens=1</code>: only the first token reads the prompt.</li>
+</ul>
+<h4 id="attention-layout">Attention layout<a class="headerlink" href="#attention-layout" title="Permanent link">¶</a></h4>
+<p>A request to <code>/v1/systemone</code> or <code>/v1/decisions</code> names how the state attends in
+<code>read_kwargs</code>, as in
+<code>{"read_kwargs": {"decision_attention_layout": "state_sees_no_questions"}}</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>decision_attention_layout</code></th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state_sees_own_question</code></td>
+<td>One read per question: a forward pass over the question's own prompt, in which the state and the question attend to each other.</td>
+</tr>
+<tr>
+<td><code>state_sees_no_questions</code></td>
+<td>A packed read: the questions of a request share one forward pass. The tokens through the state-end token attend to each other, and each question to them and to itself.</td>
+</tr>
+</tbody>
+</table>
+<p>The two layouts give different answers, because in a packed read the state
+does not attend to the question. A request without the key is read with the
+layout the checkpoint's <code>config.json</code> names under the same key, which
+<code>--hf-overrides.decision_attention_layout</code> sets for a server, and with
+<code>state_sees_own_question</code> when it names none. Another key or value in
+<code>read_kwargs</code> returns 400.</p>
+<ul>
+<li>A server runs packed reads when the checkpoint's <code>config.json</code> has
+  <code>state_end_token_id</code>, the id of the token the prompt writes right after the
+  state value, and no <code>sliding_window</code>, FlashAttention is available in a
+  version the platform runs, <code>--dtype</code> is float16 or bfloat16, and the
+  attention backend of the encoder-only layers is not set to another one. Any
+  other server reads one question at a time: its startup log says why, a
+  request for a packed read returns 400, and it does not start when
+  <code>state_sees_no_questions</code> is the layout of a request that names none.</li>
+<li>The state-end token has to be an added token other than the mask token, and
+  <code>decision_template.jinja</code> must not write it. Otherwise the server starts
+  with <code>/v1/systemone</code> and <code>/v1/decisions</code> off, and its log says why.</li>
+<li>A request with one question has the same layout, so an answer does not
+  depend on how many questions a request asks. A request that does not fit a
+  step, or gathers more than 1,048,576 key rows, is split into several reads,
+  and <code>usage</code> counts each read once. Only the last question of a read can have
+  more options than <code>--max-logprobs</code>.</li>
+<li>A raw generation request is read packed when its <code>vllm_xargs</code> have
+  <code>segment_lengths</code>: the number of shared tokens, then of each question's
+  tokens. Lengths that are not two or more positive integers return 400, as
+  does any <code>segment_lengths</code> on a server that does not run packed reads.
+  Lengths that do not sum to the prompt length are read as a plain prompt.</li>
+</ul>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 16:27:29 UTC">December 15, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.code.copy", "content.tabs.link", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.path", "search.highlight", "search.share", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../mkdocs/javascript/ask_ai_widget.js"></script>
+      
+        <script src="../../mkdocs/javascript/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../mkdocs/javascript/edit_and_feedback.js"></script>
+      
+        <script src="../../mkdocs/javascript/slack_and_forum.js"></script>
+      
+        <script src="../../mkdocs/javascript/reo.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

@@ -1,0 +1,553 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "endpoint": "http://127.0.0.1:8005/v1/systemone",
+  "suite": "jevbench-mini",
+  "concurrency": 16,
+  "per_replica": 16,
+  "elapsed_s": 1685.8256628513336,
+  "overall": 0.891062091503268,
+  "scores": {
+    "backend": "systemone:deepseek-v4.1-flash@http://127.0.0.1:8005/v1/systemone#deepseek-v4.1-flash-thinking-opencode-go-systemone-adapter-v1",
+    "environment": {
+      "python": "3.12.3",
+      "httpx": "0.29.0",
+      "torch": "2.14.0",
+      "transformers": "5.25.1"
+    },
+    "tolerance": "fixed 0.05",
+    "min_n": 5,
+    "overall": 0.891062091503268,
+    "pillars": {
+      "REP": 0.925,
+      "BAT": 0.925,
+      "MEA": 0.928921568627451,
+      "LOG": 0.9958333333333333,
+      "CHO": 0.6805555555555556
+    },
+    "groups": {
+      "REP.invariance": 0.9642857142857143,
+      "REP.equivariance": 0.875,
+      "REP.binding": 0.8333333333333333,
+      "REP.type": 1.0,
+      "BAT.isolation": 0.925,
+      "MEA.complement": 0.9333333333333333,
+      "MEA.partition": 0.9479166666666666,
+      "MEA.marginalisation": 0.8854166666666666,
+      "LOG.bounds": 0.9940476190476191,
+      "LOG.monotonicity": 1.0,
+      "CHO.conditioning": 0.6805555555555556
+    },
+    "relations": {
+      "batch_content": 1.0,
+      "batch_order": 0.6666666666666667,
+      "batch_size_sweep": 0.9583333333333334,
+      "batch_solo": 1.0,
+      "choice_complement": 1.0,
+      "choice_indicator": 0.7083333333333333,
+      "clone_symmetry": 0.75,
+      "compound_negation": 1.0,
+      "count_lower": 0.9583333333333334,
+      "count_upper": 1.0,
+      "cross_lingual": 1.0,
+      "de_morgan": 0.9583333333333334,
+      "description_paraphrase": 0.9166666666666666,
+      "description_swap": 0.7083333333333333,
+      "duplicate_question": 1.0,
+      "entailment_strength": 1.0,
+      "extreme_level": 0.9166666666666666,
+      "frechet_and_upper": 1.0,
+      "inclusion_exclusion": 1.0,
+      "instruction_paraphrase": 1.0,
+      "irrelevant_option": 0.9583333333333334,
+      "key_instruction_conflict": 0.9166666666666666,
+      "key_rename": 0.9166666666666666,
+      "name_description_conflict": 0.875,
+      "nary_and_lower": 1.0,
+      "nary_and_upper": 1.0,
+      "nary_or_lower": 1.0,
+      "nary_or_upper": 1.0,
+      "natural_negation": 0.9166666666666666,
+      "negation_wrapper": 0.9166666666666666,
+      "noul_as_choice": 1.0,
+      "noul_as_score": 1.0,
+      "option_clone": 1.0,
+      "option_closure": 0.875,
+      "option_merge": 1.0,
+      "option_permutation": 0.875,
+      "option_rename": 1.0,
+      "option_split": 1.0,
+      "pair_choice_marginals": 1.0,
+      "pairwise_iia": 0.5833333333333333,
+      "partition_hierarchy": 0.9166666666666666,
+      "quantifier_monotonicity": 1.0,
+      "remove_option_iia": 0.5,
+      "score_complement": 0.8333333333333334,
+      "score_cumulative": 0.8333333333333334,
+      "score_granularity": 0.875,
+      "similarity_effect": 1.0,
+      "threshold_sweep": 1.0,
+      "typo_noise": 0.9583333333333334,
+      "verbosity": 1.0
+    },
+    "graded": {
+      "relations": {
+        "batch_content": 1.0,
+        "batch_order": 0.6666666666666666,
+        "batch_size_sweep": 0.9583333333333334,
+        "batch_solo": 1.0,
+        "choice_complement": 1.0,
+        "choice_indicator": 0.7083333333333334,
+        "clone_symmetry": 0.75,
+        "compound_negation": 1.0,
+        "count_lower": 0.9802631578947368,
+        "count_upper": 1.0,
+        "cross_lingual": 1.0,
+        "de_morgan": 0.9583333333333334,
+        "description_paraphrase": 0.9166666666666666,
+        "description_swap": 0.7083333333333334,
+        "duplicate_question": 1.0,
+        "entailment_strength": 1.0,
+        "extreme_level": 0.9166666666666666,
+        "frechet_and_upper": 1.0,
+        "inclusion_exclusion": 1.0,
+        "instruction_paraphrase": 1.0,
+        "irrelevant_option": 0.9692982456140351,
+        "key_instruction_conflict": 0.9166666666666666,
+        "key_rename": 0.9166666666666666,
+        "name_description_conflict": 0.875,
+        "nary_and_lower": 1.0,
+        "nary_and_upper": 1.0,
+        "nary_or_lower": 1.0,
+        "nary_or_upper": 1.0,
+        "natural_negation": 0.9166666666666666,
+        "negation_wrapper": 0.9166666666666666,
+        "noul_as_choice": 1.0,
+        "noul_as_score": 1.0,
+        "option_clone": 1.0,
+        "option_closure": 0.875,
+        "option_merge": 1.0,
+        "option_permutation": 0.875,
+        "option_rename": 1.0,
+        "option_split": 1.0,
+        "pair_choice_marginals": 1.0,
+        "pairwise_iia": 0.8026315789473684,
+        "partition_hierarchy": 0.9166666666666666,
+        "quantifier_monotonicity": 1.0,
+        "remove_option_iia": 0.6608187134502924,
+        "score_complement": 0.8333333333333334,
+        "score_cumulative": 0.8333333333333334,
+        "score_granularity": 0.875,
+        "similarity_effect": 1.0,
+        "threshold_sweep": 1.0,
+        "typo_noise": 0.9583333333333334,
+        "verbosity": 1.0
+      },
+      "groups": {
+        "REP.invariance": 0.9642857142857143,
+        "REP.equivariance": 0.875,
+        "REP.binding": 0.8333333333333334,
+        "REP.type": 1.0,
+        "BAT.isolation": 0.925,
+        "MEA.complement": 0.9333333333333333,
+        "MEA.partition": 0.9479166666666666,
+        "MEA.marginalisation": 0.8854166666666667,
+        "LOG.bounds": 0.9971804511278195,
+        "LOG.monotonicity": 1.0,
+        "CHO.conditioning": 0.8109161793372319
+      },
+      "pillars": {
+        "REP": 0.925,
+        "BAT": 0.925,
+        "MEA": 0.928921568627451,
+        "LOG": 0.9980263157894737,
+        "CHO": 0.8109161793372319
+      },
+      "overall": 0.9175728127508314
+    },
+    "ci": {
+      "overall": [
+        0.8668318187173084,
+        0.9149876027740174
+      ],
+      "graded_overall": [
+        0.8994793679339121,
+        0.9343960827363251
+      ]
+    },
+    "n_cases": 240,
+    "bootstrap": 1000,
+    "checks": {
+      "batch_content/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "batch_order/tv": {
+        "n": 24,
+        "score": 0.6666666666666667,
+        "graded": 0.6666666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "batch_size_sweep/tv": {
+        "n": 24,
+        "score": 0.9583333333333334,
+        "graded": 0.9583333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "batch_solo/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "choice_complement/complement_gap": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "choice_indicator/indicator_gap": {
+        "n": 24,
+        "score": 0.7083333333333333,
+        "graded": 0.7083333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "clone_symmetry/clone_symmetry": {
+        "n": 24,
+        "score": 0.75,
+        "graded": 0.75,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "compound_negation/complement_gap": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "count_lower/excess": {
+        "n": 24,
+        "score": 0.9583333333333334,
+        "graded": 0.9802631578947368,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "count_upper/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "cross_lingual/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "de_morgan/nand_vs_or_not": {
+        "n": 24,
+        "score": 0.9583333333333334,
+        "graded": 0.9583333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "description_paraphrase/tv": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "description_swap/tv": {
+        "n": 24,
+        "score": 0.7083333333333333,
+        "graded": 0.7083333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "duplicate_question/within_request_tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "entailment_strength/chain": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "extreme_level/tv_after_collapse": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "frechet_and_upper/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "inclusion_exclusion/inclusion_exclusion": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "instruction_paraphrase/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "irrelevant_option/iia_tv": {
+        "n": 24,
+        "score": 0.9583333333333334,
+        "graded": 0.9692982456140351,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "key_instruction_conflict/tv": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "key_rename/tv": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "name_description_conflict/tv": {
+        "n": 24,
+        "score": 0.875,
+        "graded": 0.875,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "nary_and_lower/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "nary_and_upper/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "nary_or_lower/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "nary_or_upper/excess": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "natural_negation/complement_gap": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "negation_wrapper/complement_gap": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "noul_as_choice/abs_diff": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "noul_as_score/abs_diff": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_clone/tv_after_collapse": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_closure/catch_all_tv": {
+        "n": 24,
+        "score": 0.875,
+        "graded": 0.875,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_merge/tv_to_coarsened": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_permutation/tv": {
+        "n": 24,
+        "score": 0.875,
+        "graded": 0.875,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_rename/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "option_split/tv_after_collapse": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "pair_choice_marginals/marginal_gap": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "pairwise_iia/iia_tv": {
+        "n": 24,
+        "score": 0.5833333333333333,
+        "graded": 0.8026315789473684,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "partition_hierarchy/tv_to_coarsened": {
+        "n": 24,
+        "score": 0.9166666666666666,
+        "graded": 0.9166666666666666,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "quantifier_monotonicity/chain": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "remove_option_iia/iia_tv": {
+        "n": 24,
+        "score": 0.5,
+        "graded": 0.6608187134502924,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "score_complement/complement_gap": {
+        "n": 24,
+        "score": 0.8333333333333334,
+        "graded": 0.8333333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "score_cumulative/tail_gap_max": {
+        "n": 24,
+        "score": 0.8333333333333334,
+        "graded": 0.8333333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "score_granularity/tv_to_coarsened": {
+        "n": 24,
+        "score": 0.875,
+        "graded": 0.875,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "similarity_effect/tv_after_collapse": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "threshold_sweep/monotonicity": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "typo_noise/tv": {
+        "n": 24,
+        "score": 0.9583333333333334,
+        "graded": 0.9583333333333334,
+        "planned": 24,
+        "coverage": 1.0
+      },
+      "verbosity/tv": {
+        "n": 24,
+        "score": 1.0,
+        "graded": 1.0,
+        "planned": 24,
+        "coverage": 1.0
+      }
+    },
+    "incomplete": [],
+    "min_coverage": 0.95,
+    "excluded": {
+      "low_n": [],
+      "exploratory": [],
+      "diagnostic": []
+    },
+    "n_checks": 50,
+    "n_outcomes": 1468,
+    "skipped_outcomes": 0,
+    "mean_repeat_noise": null
+  },
+  "dimensions": {
+    "REP": 0.925,
+    "BAT": 0.925,
+    "MEA": 0.928921568627451,
+    "LOG": 0.9958333333333333,
+    "CHO": 0.6805555555555556
+  },
+  "name": "DeepSeek V4.1 Flash 1214 on OpenCode Go (thinking enabled, default high, SystemOne chat adapter)",
+  "revision": "deepseek-v4.1-flash-thinking-opencode-go-systemone-adapter-v1",
+  "max_requests": null
+}

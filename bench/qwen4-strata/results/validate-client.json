@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "run_id": "run-20261216-143130",
+  "started": "2026-12-16T14:31:33+0800",
+  "base_url": "http://127.0.0.1:18080",
+  "model": "qwen4-35b-a3b-iq3-m-uncensored",
+  "cases": [
+    {
+      "label": "validate_short",
+      "warmup": false,
+      "request": {
+        "max_tokens": 16,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "content_chars": 178,
+        "content_sha256": "0a9f1d3b3ca5f4d57b3e912359c621a6757374aaaa39fed13f73e906bb699b6f",
+        "target_tokens": null,
+        "content_tokens": 61,
+        "short": true
+      },
+      "http_status": 200,
+      "client_elapsed_s": 0.313,
+      "response_id": "chatcmpl-3cdf30dc2d1841e491062dbc",
+      "model": "qwen4-35b-a3b-iq3-m-uncensored",
+      "usage": {
+        "prompt_tokens": 84,
+        "completion_tokens": 16,
+        "total_tokens": 100,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 84,
+        "prompt_ms": 183.3,
+        "prompt_per_token_ms": 2.182,
+        "prompt_per_second": 458.3,
+        "predicted_n": 16,
+        "predicted_ms": 122.0,
+        "predicted_per_token_ms": 7.625,
+        "predicted_per_second": 131.1,
+        "draft_n": 10,
+        "draft_n_accepted": 8
+      },
+      "finish_reason": "length",
+      "content_preview": "Caching hot experts on a 16 GB graphics card benefits a mixture-of",
+      "content_chars": 66,
+      "reasoning_preview": "",
+      "engine": {
+        "prompt_tokens": 84,
+        "reused_tokens": 0,
+        "read_tokens": 84,
+        "prompt_ms": 183.0,
+        "prompt_tok_s": 458.2,
+        "generated_tokens": 16,
+        "decode_ms": 122.0,
+        "decode_tok_s": 131.1,
+        "draft_accepted": 8,
+        "draft_total": 10,
+        "checkpoints": 1,
+        "expert_cache": {
+          "hit_rate_pct": 89.6,
+          "hits": 5113,
+          "lookups": 5708,
+          "over_pcie": 52,
+          "over_pcie_pct": 0.9,
+          "routed": 5760
+        },
+        "kv_streaming": {
+          "vram_hit_pct": 95.05,
+          "block_reads": 5050,
+          "ram_mib": 1.0
+        }
+      },
+      "engine_log_excerpt": "strata serve: prompt 84 tokens = 0 reused + 84 read in 183 ms (458.2 tok/s), 16 generated in 122 ms (131.1 tok/s), drafts accepted 8 of 10, 1 checkpoints\r\nstrata serve: decode expert cache hit rate: 89.6% (5113 hits / 5708 lookups); 52 more read by the GPU over PCIe or from another GPU (0.9% of all 5760 routed)\r\nstrata serve: KV streaming: 95.05% of 5050 block reads hit VRAM, 1.0 MiB read from RAM\r\nstrata serve: suffix drafts: 2 windows, 4 of 5 drafts accepted\r\n"
+    },
+    {
+      "label": "validate_1604",
+      "warmup": false,
+      "request": {
+        "max_tokens": 64,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "content_chars": 7912,
+        "content_sha256": "0c15c5b4978fdd96db9195503d9be73ea537d2a14e85d6c69631a2b12beaedfd",
+        "target_tokens": 1604,
+        "content_tokens": 1579,
+        "short": false,
+        "filler_tokens": 1149
+      },
+      "http_status": 200,
+      "client_elapsed_s": 0.898,
+      "response_id": "chatcmpl-b654b6e340f54c91a984e7af",
+      "model": "qwen4-35b-a3b-iq3-m-uncensored",
+      "usage": {
+        "prompt_tokens": 1602,
+        "completion_tokens": 64,
+        "total_tokens": 1666,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1602,
+        "prompt_ms": 506.8,
+        "prompt_per_token_ms": 0.316,
+        "prompt_per_second": 3161.0,
+        "predicted_n": 64,
+        "predicted_ms": 371.2,
+        "predicted_per_token_ms": 5.8,
+        "predicted_per_second": 172.4,
+        "draft_n": 32,
+        "draft_n_accepted": 27
+      },
+      "finish_reason": "length",
+      "content_preview": "# Technical Summary: Memory-Constrained Local LLM Inference\n\nLocal language-model inference is fundamentally governed by two constraints: **memory capacity** and **memory bandwidth**. A dense model must load all weights per token, whereas a sparse Mixture-of-Experts (MoE) architecture routes tokens to only a subset of expert",
+      "content_chars": 326,
+      "reasoning_preview": "",
+      "engine": {
+        "prompt_tokens": 1602,
+        "reused_tokens": 0,
+        "read_tokens": 1602,
+        "prompt_ms": 507.0,
+        "prompt_tok_s": 3160.9,
+        "generated_tokens": 64,
+        "decode_ms": 371.0,
+        "decode_tok_s": 172.4,
+        "draft_accepted": 27,
+        "draft_total": 32,
+        "checkpoints": 1,
+        "expert_cache": {
+          "hit_rate_pct": 94.0,
+          "hits": 20624,
+          "lookups": 21940,
+          "over_pcie": 140,
+          "over_pcie_pct": 0.6,
+          "routed": 22080
+        },
+        "kv_streaming": {
+          "vram_hit_pct": 98.6,
+          "block_reads": 298040,
+          "ram_mib": 16.8
+        }
+      },
+      "engine_log_excerpt": "strata serve: PCIe share: the CPU pool takes 67 us per missed expert (20.4 GB/s of expert bytes), the link 23.5 GB/s -> pcie_frac 0.45 (was 0.30; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)\r\nstrata serve: prompt 1602 tokens = 0 reused + 1602 read in 507 ms (3160.9 tok/s), 64 generated in 371 ms (172.4 tok/s), drafts accepted 27 of 32, 1 checkpoints\r\nstrata serve: decode expert cache hit rate: 94.0% (20624 hits / 21940 lookups); 140 more read by the GPU over PCIe or from another GPU (0.6% of all 22080 routed)\r\nstrata serve: KV streaming: 98.60% of 298040 block reads hit VRAM, 16.8 MiB read from RAM\r\nstrata serve: suffix drafts: 1 windows, 2 of 3 drafts accepted\r\n"
+    }
+  ]
+}

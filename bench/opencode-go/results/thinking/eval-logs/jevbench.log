@@ -1,0 +1,61 @@
+[2026-12-17 22:00:57] START jevbench
+  jevbench: 17 requests sent, 1 from cache
+  jevbench: 35 requests sent, 1 from cache
+  jevbench: 64 requests sent, 1 from cache
+  jevbench: 84 requests sent, 1 from cache
+  jevbench: 99 requests sent, 1 from cache
+  jevbench: 123 requests sent, 1 from cache
+  jevbench: 159 requests sent, 1 from cache
+  jevbench: 179 requests sent, 1 from cache
+  jevbench: 197 requests sent, 1 from cache
+  jevbench: 220 requests sent, 1 from cache
+  jevbench: 240 requests sent, 2 from cache
+  jevbench: 261 requests sent, 7 from cache
+  jevbench: 279 requests sent, 8 from cache
+  jevbench: 300 requests sent, 14 from cache
+  jevbench: 315 requests sent, 18 from cache
+  jevbench: 333 requests sent, 22 from cache
+  jevbench: 355 requests sent, 25 from cache
+  jevbench: 373 requests sent, 27 from cache
+  jevbench: 389 requests sent, 32 from cache
+  jevbench: 407 requests sent, 37 from cache
+  jevbench: 426 requests sent, 38 from cache
+  jevbench: 450 requests sent, 42 from cache
+  jevbench: 472 requests sent, 47 from cache
+  jevbench: 494 requests sent, 54 from cache
+  jevbench: 511 requests sent, 56 from cache
+  jevbench: 529 requests sent, 58 from cache
+  jevbench: 554 requests sent, 64 from cache
+  jevbench: 576 requests sent, 67 from cache
+  jevbench: 598 requests sent, 73 from cache
+  jevbench: 624 requests sent, 76 from cache
+  jevbench: 645 requests sent, 81 from cache
+  jevbench: 667 requests sent, 86 from cache
+  jevbench: 694 requests sent, 89 from cache
+  jevbench: 713 requests sent, 94 from cache
+  jevbench: 741 requests sent, 98 from cache
+  jevbench: 765 requests sent, 105 from cache
+  jevbench: 789 requests sent, 109 from cache
+  jevbench: 820 requests sent, 113 from cache
+  jevbench: 843 requests sent, 119 from cache
+  jevbench: 872 requests sent, 122 from cache
+  jevbench: 896 requests sent, 128 from cache
+  jevbench: 923 requests sent, 138 from cache
+  jevbench: 942 requests sent, 139 from cache
+  jevbench: 967 requests sent, 142 from cache
+  jevbench: 992 requests sent, 145 from cache
+  jevbench: 1015 requests sent, 150 from cache
+  jevbench: 1039 requests sent, 155 from cache
+  jevbench: 1061 requests sent, 160 from cache
+  jevbench: 1088 requests sent, 163 from cache
+  jevbench: 1111 requests sent, 170 from cache
+  jevbench: 1138 requests sent, 173 from cache
+  jevbench: 1164 requests sent, 178 from cache
+  jevbench: 1189 requests sent, 184 from cache
+  jevbench: 1216 requests sent, 188 from cache
+  jevbench: 1239 requests sent, 193 from cache
+OVERALL: 0.891062091503268
+SCORES: {"backend": "systemone:deepseek-v4.1-flash@http://127.0.0.1:8005/v1/systemone#deepseek-v4.1-flash-thinking-opencode-go-systemone-adapter-v1", "environment": {"python": "3.12.3", "httpx": "0.29.0", "torch": "2.14.0", "transformers": "5.25.1"}, "tolerance": "fixed 0.05", "min_n": 5, "overall": 0.891062091503268, "pillars": {"REP": 0.925, "BAT": 0.925, "MEA": 0.928921568627451, "LOG": 0.9958333333333333, "CHO": 0.6805555555555556}, "groups": {"REP.invariance": 0.9642857142857143, "REP.equivariance": 0.875, "REP.binding": 0.8333333333333333, "REP.type": 1.0, "BAT.isolation": 0.925, "MEA.complement": 0.9333333333333333, "MEA.partition": 0.9479166666666666, "MEA.marginalisation": 0.8854166666666666, "LOG.bounds": 0.9940476190476191, "LOG.monotonicity": 1.0, "CHO.conditioning": 0.6805555555555556}, "relations": {"batch_content": 1.0, "batch_order": 0.6666666666666667, "batch_size_sweep": 0.9583333333333334, "batch_solo": 1.0, "choice_complement": 1.0, "choice_indicator": 0.7083333333333333, "clone_symmetry": 0.75, "compound_negation": 1.0, "count_lower": 0.9583333333333334, "count_upper": 1.0, "cross_lingual": 1.0, "de_morgan": 0.9583333333333334, "description_paraphrase": 0.9166666666666666, "description_swap": 0.7083333333333333, "duplicate_question": 1.0, "entailment_strength": 1.0, "extreme_level": 0.9166666666666666, "frechet_and_upper": 1.0, "inclusion_exclusion": 1.0, "instruction_paraphrase": 1.0, "irrelevant_option": 0.9583333333333334, "key_instruction_conflict": 0.9166666666666666, "key_rename": 0.9166666666666666, "name_description_conflict": 0.875, "nary_and_lower": 1.0, "nary_and_upper": 1.0, "nary_or_lower": 1.0, "nary_or_upper": 1.0, "natural_negation": 0.9166666666666666, "negation_wrapper": 0.9166666666666666, "noul_as_choice": 1.0, "noul_as_score": 1.0, "option_clone": 1.0, "option_closure": 0.875, "option_merge": 1.0, "option_permutation": 0.875, "option_rename": 1.0, "option_split": 1.0, "pair_choice_marginals": 1.0, "pairwise_iia": 0.5833333333333333,
+DIMENSIONS: {"REP": 0.925, "BAT": 0.925, "MEA": 0.928921568627451, "LOG": 0.9958333333333333, "CHO": 0.6805555555555556}
+ELAPSED_S: 1685.83 OUT: /mnt/c/Users/admin/Documents/llm-study/bench/nemotron-decision/results/jevbench-mini-deepseek-thinking/result.json
+[2026-12-17 22:29:04] END jevbench rc=0

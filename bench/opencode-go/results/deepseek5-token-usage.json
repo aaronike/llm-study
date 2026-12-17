@@ -1,0 +1,157 @@
+{
+  "source": "C:\\Users\\admin\\Documents\\llm-study\\bench\\opencode-go\\logs\\deepseek-adapter-calls.jsonl",
+  "full_run_start_utc": "2026-12-17T08:22:04+00:00",
+  "full_run_end_utc": "2026-12-17T09:59:57+00:00",
+  "task_spans": [
+    {
+      "task": "when2call",
+      "start": "2026-12-17T16:22:04+08:00",
+      "end": "2026-12-17T16:30:29+08:00"
+    },
+    {
+      "task": "banking77",
+      "start": "2026-12-17T16:30:29+08:00",
+      "end": "2026-12-17T16:37:28+08:00"
+    },
+    {
+      "task": "clinc150",
+      "start": "2026-12-17T16:37:28+08:00",
+      "end": "2026-12-17T16:51:34+08:00"
+    },
+    {
+      "task": "evalsafe",
+      "start": "2026-12-17T16:51:34+08:00",
+      "end": "2026-12-17T17:11:24+08:00"
+    },
+    {
+      "task": "jevbench",
+      "start": "2026-12-17T17:26:49+08:00",
+      "end": "2026-12-17T17:59:57+08:00"
+    }
+  ],
+  "by_task": {
+    "when2call": {
+      "calls": 3652,
+      "groups": 3652,
+      "prompt_tokens": 3258317,
+      "completion_tokens": 7304,
+      "total_tokens": 3265621,
+      "cache_read_tokens": 23168,
+      "reasoning_tokens": 0,
+      "allowance": 0.5876690599999996,
+      "list_cost": 0.9794485400000005,
+      "ok": 3652,
+      "failed": 0,
+      "attempts": {
+        "0": 3652
+      },
+      "types": {
+        "choice": 3652
+      }
+    },
+    "banking77": {
+      "calls": 3080,
+      "groups": 3080,
+      "prompt_tokens": 2281521,
+      "completion_tokens": 6160,
+      "total_tokens": 2287681,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 0,
+      "allowance": 0.41510898000000057,
+      "list_cost": 0.6918483000000007,
+      "ok": 3080,
+      "failed": 0,
+      "attempts": {
+        "0": 3080
+      },
+      "types": {
+        "choice": 3080
+      }
+    },
+    "clinc150": {
+      "calls": 5500,
+      "groups": 5500,
+      "prompt_tokens": 5428914,
+      "completion_tokens": 11000,
+      "total_tokens": 5439914,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 0,
+      "allowance": 0.985124520000008,
+      "list_cost": 1.6418741999999966,
+      "ok": 5500,
+      "failed": 0,
+      "attempts": {
+        "0": 5500
+      },
+      "types": {
+        "choice": 5500
+      }
+    },
+    "evalsafe": {
+      "calls": 7500,
+      "groups": 7500,
+      "prompt_tokens": 12957354,
+      "completion_tokens": 15000,
+      "total_tokens": 12972354,
+      "cache_read_tokens": 8028544,
+      "reasoning_tokens": 0,
+      "allowance": 0.926886330000003,
+      "list_cost": 1.5448128500000022,
+      "ok": 7500,
+      "failed": 0,
+      "attempts": {
+        "0": 7500
+      },
+      "types": {
+        "noul": 4050,
+        "score": 2400,
+        "choice": 1050
+      }
+    },
+    "jevbench": {
+      "calls": 12072,
+      "groups": 12072,
+      "prompt_tokens": 4167438,
+      "completion_tokens": 24144,
+      "total_tokens": 4191582,
+      "cache_read_tokens": 2318592,
+      "reasoning_tokens": 0,
+      "allowance": 0.3585083999999992,
+      "list_cost": 0.59754156,
+      "ok": 12072,
+      "failed": 0,
+      "attempts": {
+        "0": 12072
+      },
+      "types": {
+        "noul": 7574,
+        "choice": 3073,
+        "score": 1425
+      }
+    }
+  },
+  "full_run_total": {
+    "calls": 31804,
+    "groups": 31804,
+    "prompt_tokens": 28093544,
+    "completion_tokens": 63608,
+    "total_tokens": 28157152,
+    "cache_read_tokens": 10370304,
+    "reasoning_tokens": 0,
+    "allowance": 3.2732972900000106,
+    "list_cost": 5.45552545,
+    "ok": 31804,
+    "failed": 0,
+    "attempts": {
+      "0": 31804
+    },
+    "types": {
+      "choice": 16355,
+      "noul": 11624,
+      "score": 3825
+    }
+  },
+  "excluded_calls_outside_run": 33,
+  "event_lines_skipped": 0,
+  "note": "Token counts come from OpenCode Go response usage. Attribution is by question group in log order (tasks run sequentially); 6 format-retry attempts would be counted inside their question groups. allowance and list_cost are the Go response's opencode accounting fields in USD."
+}

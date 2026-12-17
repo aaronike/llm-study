@@ -1,0 +1,28 @@
+{
+  "benchmark": "When2Call (mcq test)",
+  "source": "https://huggingface.co/datasets/nvidia/When2Call",
+  "n": 3,
+  "answered": 3,
+  "errors": 0,
+  "correct": 0,
+  "accuracy": 0.0,
+  "accuracy_answered": 0.0,
+  "by_source": {
+    "BFCL v2 Live Multiple": {
+      "n": 3,
+      "correct": 0,
+      "answered": 3,
+      "accuracy": 0.0,
+      "accuracy_answered": 0.0
+    }
+  },
+  "concurrency": 1,
+  "elapsed_s": 1.453552007675171,
+  "latencies_ms": {
+    "median": 387.76068599690916,
+    "p95": 655.2433626013226
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}

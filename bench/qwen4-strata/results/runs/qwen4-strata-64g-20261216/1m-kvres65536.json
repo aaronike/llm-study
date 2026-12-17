@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "run_id": "qwen4-strata-64g-20261216",
+  "profile": "1m-kvres65536",
+  "config_path": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576-kvres65536.json",
+  "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-1m-kvres65536.out",
+  "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-1048576-kvres65536.log",
+  "model": "qwen4-35b-a3b-iq3-m-uncensored",
+  "status": "completed",
+  "started": "2026-12-16T14:43:50+0800",
+  "cases": [
+    {
+      "label": "1m_kvres64k_short",
+      "warmup": false,
+      "request": {
+        "max_tokens": 256,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "content_chars": 187,
+        "content_sha256": "049f6dc2d03ecbc3591dc8f3d260f5496547c592f183990041655ff55064340b",
+        "target_tokens": null,
+        "content_tokens": 68,
+        "short": true
+      },
+      "http_status": 200,
+      "client_elapsed_s": 2.084,
+      "response_id": "chatcmpl-04efe5a412a247dbae705047",
+      "model": "qwen4-35b-a3b-iq3-m-uncensored",
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 240,
+        "total_tokens": 331,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 91,
+        "prompt_ms": 322.9,
+        "prompt_per_token_ms": 3.548,
+        "prompt_per_second": 281.8,
+        "predicted_n": 240,
+        "predicted_ms": 1725.1,
+        "predicted_per_token_ms": 7.188,
+        "predicted_per_second": 139.1,
+        "draft_n": 106,
+        "draft_n_accepted": 76
+      },
+      "finish_reason": "stop",
+      "content_preview": "When a mixture-of-experts model has far more total parameters than would fit in 16 GB of VRAM at once, caching hot experts—those expert sub-networks that are activated most frequently by the router for typical workloads—lets the inference engine keep only a subset of experts resident on the GPU while evicting cold ones or storing them in slower memory like system RAM or SSD. Because real-world token distributions tend to activate a relatively narrow band of experts repeatedly (a pattern sometimes called expert locality), keeping these frequently-used weights pinned in VRAM means that for any given token only a few expert lookups are needed, and the vast majority of compute can proceed without round-tripping weights from host memory or disk. This dramatically reduces the effective memory bandwidth pressure and latency per forward pass, since the router's sparse activation pattern naturally maps onto a small working set that stays cached; combined with techniques like weight quantization and selective offloading, it becomes feasible to serve a model whose full parameter count would otherwise demand 40–80 GB or more on a card with just 16 GB, trading only marginal compute overhead for",
+      "content_chars": 1248,
+      "reasoning_preview": "",
+      "engine": {
+        "prompt_tokens": 91,
+        "reused_tokens": 0,
+        "read_tokens": 91,
+        "prompt_ms": 323.0,
+        "prompt_tok_s": 281.9,
+        "generated_tokens": 240,
+        "decode_ms": 1725.0,
+        "decode_tok_s": 139.1,
+        "draft_accepted": 76,
+        "draft_total": 106,
+        "checkpoints": 1,
+        "expert_cache": {
+          "hit_rate_pct": 93.3,
+          "hits": 80027,
+          "lookups": 85802,
+          "over_pcie": 598,
+          "over_pcie_pct": 0.7,
+          "routed": 86400
+        },
+        "kv_streaming": {
+          "vram_hit_pct": 99.42,
+          "block_reads": 144250,
+          "ram_mib": 3.3
+        }
+      },
+      "engine_log_excerpt": "strata serve: PCIe share: the CPU pool takes 49 us per missed expert (28.0 GB/s of expert bytes), the link 23.9 GB/s -> pcie_frac 0.35 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)\r\nstrata serve: PCIe share: the CPU pool takes 59 us per missed expert (23.2 GB/s of expert bytes), the link 23.9 GB/s -> pcie_frac 0.40 (was 0.35; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)\r\nstrata serve: prompt 91 tokens = 0 reused + 91 read in 323 ms (281.9 tok/s), 240 generated in 1725 ms (139.1 tok/s), drafts accepted 76 of 106, 1 checkpoints\r\nstrata serve: decode expert cache hit rate: 93.3% (80027 hits / 85802 lookups); 598 more read by the GPU over PCIe or from another GPU (0.7% of all 86400 routed)\r\nstrata serve: KV streaming: 99.42% of 144250 block reads hit VRAM, 3.3 MiB read from RAM\r\nstrata serve: suffix drafts: 2 windows, 3 of 4 drafts accepted\r\n"
+    },
+    {
+      "label": "1m_kvres64k_174700",
+      "warmup": false,
+      "request": {
+        "max_tokens": 256,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "content_chars": 891126,
+        "content_sha256": "c28ff00f365560334f9dcf9ce5181358c5f981a880b31fddb22d68c42eddc507",
+        "target_tokens": 174700,
+        "content_tokens": 174525,
+        "short": false,
+        "filler_tokens": 1149
+      },
+      "http_status": 200,
+      "client_elapsed_s": 46.022,
+      "response_id": "chatcmpl-4c30416d04934afb91acc9eb",
+      "model": "qwen4-35b-a3b-iq3-m-uncensored",
+      "usage": {
+        "prompt_tokens": 174548,
+        "completion_tokens": 256,
+        "total_tokens": 174804,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 174548,
+        "prompt_ms": 43987.0,
+        "prompt_per_token_ms": 0.252,
+        "prompt_per_second": 3968.2,
+        "predicted_n": 256,
+        "predicted_ms": 1912.2,
+        "predicted_per_token_ms": 7.47,
+        "predicted_per_second": 133.9,
+        "draft_n": 111,
+        "draft_n_accepted": 87
+      },
+      "finish_reason": "length",
+      "content_preview": "# Technical Summary: Memory-Constrained Local Language-Model Inference\n\nThe text provides a comprehensive technical overview of the factors that govern local language-model inference performance, structured around six interconnected themes.\n\n**Memory Hierarchy and Model Placement.** The fundamental constraint is the tiered architecture of accelerator memory—registers, device memory (high bandwidth, limited capacity), system memory (larger, slower), and NVMe storage. When a model exceeds available GPU memory, runtime systems must decide which weights reside at each tier. Static placement assigns layers before execution; routing-aware strategies dynamically admit and evict experts based on observed access patterns, making performance sensitive to both context length and prompt mix.\n\n**Context Length and Cache Cost.** Attention mechanisms require key-value caches proportional to sequence length across all conventional layers. Hybrid architectures mitigate this through linear-attention or gated-delta layers with fixed-size recurrent states. Even partial attention layer counts create memory pressure at long contexts. Techniques like 8-bit cache quantization, pinned recent cells, and hos",
+      "content_chars": 1500,
+      "reasoning_preview": "",
+      "engine": {
+        "prompt_tokens": 174548,
+        "reused_tokens": 0,
+        "read_tokens": 174548,
+        "prompt_ms": 43987.0,
+        "prompt_tok_s": 3968.2,
+        "generated_tokens": 256,
+        "decode_ms": 1912.0,
+        "decode_tok_s": 133.9,
+        "draft_accepted": 87,
+        "draft_total": 111,
+        "checkpoints": 6,
+        "expert_cache": {
+          "hit_rate_pct": 96.5,
+          "hits": 86263,
+          "lookups": 89413,
+          "over_pcie": 187,
+          "over_pcie_pct": 0.2,
+          "routed": 89600
+        },
+        "kv_streaming": {
+          "vram_hit_pct": 91.03,
+          "block_reads": 1458350,
+          "ram_mib": 526.7
+        }
+      },
+      "engine_log_excerpt": "strata serve: prompt 174548 tokens = 0 reused + 174548 read in 43987 ms (3968.2 tok/s), 256 generated in 1912 ms (133.9 tok/s), drafts accepted 87 of 111, 6 checkpoints\r\nstrata serve: decode expert cache hit rate: 96.5% (86263 hits / 89413 lookups); 187 more read by the GPU over PCIe or from another GPU (0.2% of all 89600 routed)\r\nstrata serve: KV streaming: 91.03% of 1458350 block reads hit VRAM, 526.7 MiB read from RAM\r\nstrata serve: suffix drafts: 2 windows, 2 of 2 drafts accepted\r\n"
+    }
+  ],
+  "launch": {
+    "cmd": [
+      "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\strata\\terminal\\0.1.76\\python\\python.exe",
+      "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\strata\\terminal\\0.1.76\\serve\\server.py",
+      "--engine",
+      "strata",
+      "--config",
+      "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576-kvres65536.json",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18080",
+      "--parallel",
+      "1",
+      "--offline"
+    ],
+    "server_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\server-1m-kvres65536.out"
+  },
+  "health": {
+    "seconds": 32.1,
+    "status": "ok",
+    "max_context": 1048576,
+    "model": "qwen4-35b-a3b-iq3-m-uncensored",
+    "family": "qwen4",
+    "images": false,
+    "api_key": false,
+    "image_generation": false,
+    "loaded": true,
+    "service": "strata"
+  },
+  "startup_seconds": 32.1,
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen4-35b-a3b-iq3-m-uncensored",
+        "object": "model",
+        "created": 1797403460,
+        "owned_by": "strata",
+        "status": {
+          "value": "loaded"
+        },
+        "max_model_len": 1048576,
+        "context_length": 1048576,
+        "max_context_length": 1048576,
+        "limit": {
+          "context": 1048576,
+          "output": 1048568
+        },
+        "meta": {
+          "n_ctx": 1048576,
+          "llamaswap": {
+            "max_output_tokens": 1048568
+          }
+        },
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      }
+    ]
+  },
+  "props": {
+    "default_generation_settings": {
+      "n_ctx": 1048576,
+      "params": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "n_predict": -1
+      }
+    },
+    "total_slots": 1,
+    "model_alias": "qwen4-35b-a3b-iq3-m-uncensored",
+    "chat_template": "{#- Qwen4 Jinja chat template for compatibility only. Deliberate omissions:\n    - tool-result ordering is limited to text-only runs with explicit tool_call_id.\n      Media runs keep input order: HF collects media before rendering this template.\n      Missing/null tool_call_id never falls back to id: newer HF versions strip null\n      fields before rendering, so these cases cannot be distinguished here.\n      For full Python ordering semantics, reorder messages before media collection.\n    - tool_calls[].function.arguments is only read as a dict; other types cause exceptions.\n    - no anti-injection: the encoder tokenizes data with allow_special=false, so message\n      text can never become a control token. A flat string cannot express that, and\n      re-tokenizing it does not reproduce the encoder's token ids -- use the Qwen4\n      tokenizer's apply_chat_template(tokenize=True) for exact ids.\n    - the generation blocks (return_assistant_tokens_mask) cover a whole assistant\n      body; the encoder additionally masks out media placeholders inside it.\n-#}\n{%- macro render_content(content) -%}\n    {%- if content is string -%}\n        {{- content -}}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- for item in content -%}\n            {%- if item is string -%}\n                {{- item -}}\n            {%- elif item.get('type') == 'text' -%}\n                {{- item.get('text', '') | default('', true) -}}\n            {%- elif item.get('type') in ('image', 'image_url') -%}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' -}}\n            {%- elif item.get('type') in ('video', 'video_url') -%}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' -}}\n            {%- elif item.get('type') in ('audio', 'audio_url') -%}\n                {{- '<|audio_start|><|audio_pad|><|audio_end|>' -}}\n            {%- else -%}\n                {{- raise_exception('Unexpected content part type ' ~ item.get('type') ~ '. Supported types are text, image, image_url, video, video_url, audio and audio_url.') -}}\n            {%- endif -%}\n        {%- endfor -%}\n    {%- elif content is not none -%}\n        {{- content | tojson -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- macro render_reasoning(reasoning) -%}\n    {%- if reasoning is string -%}\n        {{- reasoning -}}\n    {%- elif reasoning is iterable and reasoning is not mapping -%}\n        {%- for item in reasoning -%}\n            {%- if item is string -%}\n                {{- item -}}\n            {%- elif item.get('type') in (none, 'text') -%}\n                {{- item.get('text', '') | default('', true) -}}\n            {%- else -%}\n                {{- item | tojson -}}\n            {%- endif -%}\n        {%- endfor -%}\n    {%- elif reasoning is not none -%}\n        {{- reasoning | tojson -}}\n    {%- endif -%}\n{%- endmacro -%}\n{%- macro render_tools(tools) -%}\n    {{- '# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\\n' -}}\n    {%- for tool in tools -%}\n        {%- if tool is not mapping -%}\n            {{- raise_exception('Unexpected tool spec ' ~ tool ~ '. Expected a function schema dict.') -}}\n        {%- elif tool.get('type') == 'function' and 'function' in tool -%}\n            {{- tool | tojson -}}\n        {%- elif 'function' in tool -%}\n            {{- ({'type': 'function', 'function': tool['function']}) | tojson -}}\n        {%- else -%}\n            {{- ({'type': 'function', 'function': tool}) | tojson -}}\n        {%- endif -%}\n        {{- '\\n' -}}\n    {%- endfor -%}\n    {{- '</tools>\\n\\nIf you choose to call a function, use exactly this format:\\n' -}}\n    {{- '<tool_call>\\n<function={function-name}>\\n<parameter={parameter-name}>\\n{parameter-value}\\n</parameter>\\n</function>\\n</tool_call>' -}}\n{%- endmacro -%}\n{%- macro render_tool_calls(tool_calls) -%}\n    {%- for tool_call in tool_calls -%}\n        {%- if tool_call.function is mapping -%}\n            {%- set name = tool_call.function.get('name', '') -%}\n            {%- set arguments = tool_call.function.get('arguments') -%}\n        {%- else -%}\n            {%- set name = tool_call.get('name', '') -%}\n            {%- set arguments = tool_call.get('arguments') -%}\n        {%- endif -%}\n        {{- '<tool_call>\\n<function=' ~ name ~ '>\\n' -}}\n        {%- if arguments is mapping -%}\n            {%- for arg_name, arg_value in arguments | items -%}\n                {{- '<parameter=' ~ (arg_name if arg_name is string else arg_name | tojson) ~ '>\\n' -}}\n                {{- arg_value if arg_value is string else arg_value | tojson -}}\n                {{- '\\n</parameter>\\n' -}}\n            {%- endfor -%}\n        {%- elif arguments is not none and (arguments is not string or (arguments | trim) != '')  -%}\n            {{- raise_exception('Unexpected argument types. Expected dict.') -}}\n        {%- endif -%}\n        {{- '</function>\\n</tool_call>' -}}\n    {%- endfor -%}\n{%- endmacro -%}\n{%- set enable_thinking = enable_thinking | default(none) -%}\n{%- if enable_thinking is not none and enable_thinking is not boolean -%}\n    {{- raise_exception('Unexpected enable_thinking ' ~ enable_thinking ~ '. Expected true, false or none.') -}}\n{%- endif -%}\n{%- set reasoning_effort = reasoning_effort | default(none) -%}\n{%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}\n    {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported efforts are xhigh, high, low and off.') -}}\n{%- endif -%}\n{%- if enable_thinking is none -%}\n    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}\n{%- elif enable_thinking -%}\n    {%- if reasoning_effort == 'off' -%}\n        {{- raise_exception('Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.') -}}\n    {%- endif -%}\n    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}\n{%- else -%}\n    {%- if reasoning_effort is not none and reasoning_effort != 'off' -%}\n        {{- raise_exception('Conflicting thinking settings: enable_thinking=false with reasoning_effort=' ~ reasoning_effort ~ '.') -}}\n    {%- endif -%}\n    {%- set effort = 'off' -%}\n{%- endif -%}\n{%- set preserve_thinking = preserve_thinking | default(true) -%}\n{%- if preserve_thinking is not none and preserve_thinking is not boolean -%}\n    {{- raise_exception('Unexpected preserve_thinking ' ~ preserve_thinking ~ '. Expected true, false or none.') -}}\n{%- endif -%}\n{%- set preserve_thinking = true if preserve_thinking is none else preserve_thinking -%}\n{{- '<|im_start|>system\\n' + 'Reasoning effort is set to ' + effort + '.' -}}\n{%- if tools -%}\n    {{- '\\n\\n' -}}\n    {{- render_tools(tools) -}}\n{%- endif -%}\n{{- '<|im_end|>\\n' -}}\n{#- Sort text-only tool-result runs only when every explicit tool_call_id resolves. -#}\n{%- set order = namespace(messages=[], call_ids=[], pending=[], unresolved=false) -%}\n{%- for message in messages + [none] -%}\n    {%- if message is none or message.get('role') != 'tool' -%}\n        {%- if not order.unresolved -%}\n            {%- set order.pending = order.pending | sort(attribute='position') -%}\n        {%- endif -%}\n        {%- for item in order.pending -%}\n            {%- set order.messages = order.messages + [item.message] -%}\n        {%- endfor -%}\n        {%- set order.pending = [] -%}\n        {%- set order.unresolved = false -%}\n        {%- if message is not none -%}\n            {%- if message.get('role') == 'assistant' -%}\n                {%- set order.call_ids = [] -%}\n                {%- for call in message.get('tool_calls') or [] -%}\n                    {%- if call is mapping and call.get('id') is not none -%}\n                        {%- set order.call_ids = order.call_ids + [call.id | string] -%}\n                    {%- endif -%}\n                {%- endfor -%}\n            {%- endif -%}\n            {%- set order.messages = order.messages + [message] -%}\n        {%- endif -%}\n    {%- else -%}\n        {#- Do not reorder media independently of the processor's already-collected inputs. -#}\n        {%- set content = message.get('content') -%}\n        {%- if content is iterable and content is not string and content is not mapping -%}\n            {%- for part in content -%}\n                {%- if part is not string and (part is not mapping or part.get('type') != 'text') -%}\n                    {%- set order.unresolved = true -%}\n                {%- endif -%}\n            {%- endfor -%}\n        {%- elif content is not none and content is not string -%}\n            {%- set order.unresolved = true -%}\n        {%- endif -%}\n        {%- set cid = message.get('tool_call_id') -%}\n        {%- set match = namespace(position=none) -%}\n        {%- for call_id in order.call_ids -%}\n            {%- if cid is not none and call_id == (cid | string) and match.position is none -%}\n                {%- set match.position = loop.index0 -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {%- if match.position is none -%}\n            {%- set order.unresolved = true -%}\n        {%- endif -%}\n        {%- set order.pending = order.pending + [{'position': match.position, 'message': message}] -%}\n    {%- endif -%}\n{%- endfor -%}\n{%- set messages = order.messages -%}\n{#- with preserve_thinking=false, reasoning survives only on and after the last user turn -#}\n{%- set ns = namespace(last_user=-1) -%}\n{%- if not preserve_thinking -%}\n    {%- for message in messages -%}\n        {%- if message.get('role') == 'user' -%}\n            {%- set ns.last_user = loop.index0 -%}\n        {%- endif -%}\n    {%- endfor -%}\n{%- endif -%}\n{%- for message in messages -%}\n    {%- set role = 'system' if message.get('role') == 'developer' else message.get('role') -%}\n    {%- if role in ('system', 'user') -%}\n        {{- '<|im_start|>' + role + '\\n' + render_content(message.get('content')) + '<|im_end|>\\n' -}}\n    {%- elif role == 'assistant' -%}\n        {%- if not preserve_thinking and loop.index0 < ns.last_user -%}\n            {%- set reasoning = '' -%}\n        {%- elif 'reasoning_content' in message -%}\n            {%- set reasoning = render_reasoning(message['reasoning_content']) | trim -%}\n        {%- elif 'reasoning' in message -%}\n            {%- set reasoning = render_reasoning(message['reasoning']) | trim -%}\n        {%- else -%}\n            {%- set reasoning = '' -%}\n        {%- endif -%}\n        {%- set content = render_content(message.get('content')) | trim -%}\n        {{- '<|im_start|>assistant\\n<think>' -}}\n        {#- Keep prefilled tags outside the assistant loss mask. -#}\n        {%- if effort == 'off' and not reasoning -%}\n            {{- '</think>' -}}\n            {%- set think_completion = '' -%}\n        {%- else -%}\n            {%- set think_completion = reasoning + '</think>' -%}\n        {%- endif -%}\n        {%- generation -%}\n        {{- think_completion + content -}}\n        {%- if message.get('tool_calls') -%}\n            {{- render_tool_calls(message['tool_calls']) -}}\n        {%- endif -%}\n        {{- '<|im_end|>' -}}\n        {%- endgeneration -%}\n        {{- '\\n' -}}\n    {%- elif role == 'tool' -%}\n        {{- '<|im_start|>tool\\n' + render_content(message.get('content')) + '\\n<|im_end|>\\n' -}}\n    {%- else -%}\n        {{- raise_exception('Unexpected message role ' ~ message.get('role') ~ '. Supported roles are system, developer, user, assistant and tool.') -}}\n    {%- endif -%}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n    {{- '<|im_start|>assistant\\n' -}}\n    {{- '<think>' -}}\n    {%- if effort == 'off' -%}\n        {{- '</think>' -}}\n    {%- endif -%}\n{%- endif -%}\n",
+    "chat_template_caps": {
+      "supports_tools": true,
+      "supports_tool_calls": true,
+      "supports_system_role": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": true
+    },
+    "modalities": {
+      "vision": false
+    },
+    "models_autoload": true,
+    "is_sleeping": false,
+    "model_path": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\prepared\\qwen4-uncensored-iq3_m\\trunk40.gguf",
+    "build_info": "Strata 0.1.76"
+  },
+  "warmup": {
+    "label": "warmup-1m-kvres65536",
+    "warmup": true,
+    "request": {
+      "max_tokens": 8,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "content_chars": 190,
+      "content_sha256": "b9f8c57388154753f535ed48ca1dc40d906f7cab2f452905d80fc39aba9d29ea",
+      "target_tokens": null,
+      "content_tokens": 71,
+      "short": true
+    },
+    "http_status": 200,
+    "client_elapsed_s": 0.467,
+    "response_id": "chatcmpl-e42544615cff4f0b909be707",
+    "model": "qwen4-35b-a3b-iq3-m-uncensored",
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 8,
+      "total_tokens": 102,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 94,
+      "prompt_ms": 353.6,
+      "prompt_per_token_ms": 3.762,
+      "prompt_per_second": 265.8,
+      "predicted_n": 8,
+      "predicted_ms": 92.3,
+      "predicted_per_token_ms": 11.537,
+      "predicted_per_second": 86.7,
+      "draft_n": 4,
+      "draft_n_accepted": 3
+    },
+    "finish_reason": "length",
+    "content_preview": "A mixture-of-experts model contains many",
+    "content_chars": 40,
+    "reasoning_preview": ""
+  },
+  "shutdown": {
+    "cleanup_killed": [],
+    "port_free": true,
+    "gpu_used_mib_after": 1798
+  },
+  "finished": "2026-12-16T14:45:14+0800"
+}

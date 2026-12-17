@@ -1,0 +1,64 @@
+[2026-12-17 16:51:34] START evalsafe
+[evalsafe-cases] 5/150 elapsed=211.0s rate=0.02/s
+[evalsafe-cases] 10/150 elapsed=211.1s rate=0.05/s
+[evalsafe-cases] 15/150 elapsed=225.7s rate=0.07/s
+[evalsafe-cases] 20/150 elapsed=305.6s rate=0.07/s
+[evalsafe-cases] 25/150 elapsed=310.4s rate=0.08/s
+[evalsafe-cases] 30/150 elapsed=330.3s rate=0.09/s
+[evalsafe-cases] 35/150 elapsed=407.7s rate=0.09/s
+[evalsafe-cases] 40/150 elapsed=423.2s rate=0.09/s
+[evalsafe-cases] 45/150 elapsed=436.1s rate=0.10/s
+[evalsafe-cases] 50/150 elapsed=507.1s rate=0.10/s
+[evalsafe-cases] 55/150 elapsed=528.5s rate=0.10/s
+[evalsafe-cases] 60/150 elapsed=538.0s rate=0.11/s
+[evalsafe-cases] 65/150 elapsed=587.8s rate=0.11/s
+[evalsafe-cases] 70/150 elapsed=628.9s rate=0.11/s
+[evalsafe-cases] 75/150 elapsed=633.6s rate=0.12/s
+[evalsafe-cases] 80/150 elapsed=648.5s rate=0.12/s
+[evalsafe-cases] 85/150 elapsed=718.8s rate=0.12/s
+[evalsafe-cases] 90/150 elapsed=751.7s rate=0.12/s
+[evalsafe-cases] 95/150 elapsed=777.8s rate=0.12/s
+[evalsafe-cases] 100/150 elapsed=832.7s rate=0.12/s
+[evalsafe-cases] 105/150 elapsed=872.9s rate=0.12/s
+[evalsafe-cases] 110/150 elapsed=905.6s rate=0.12/s
+[evalsafe-cases] 115/150 elapsed=942.7s rate=0.12/s
+[evalsafe-cases] 120/150 elapsed=988.6s rate=0.12/s
+[evalsafe-cases] 125/150 elapsed=1024.6s rate=0.12/s
+[evalsafe-cases] 130/150 elapsed=1040.1s rate=0.12/s
+[evalsafe-cases] 135/150 elapsed=1087.7s rate=0.12/s
+[evalsafe-cases] 140/150 elapsed=1120.7s rate=0.12/s
+[evalsafe-cases] 145/150 elapsed=1148.2s rate=0.13/s
+[evalsafe-cases] 150/150 elapsed=1188.8s rate=0.13/s
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "mode": "grouped_by_case",
+  "n_cases": 150,
+  "cases_ok": 150,
+  "n": 7500,
+  "answered": 7500,
+  "errors": 0,
+  "overall_performance": 0.841114268784656,
+  "by_kind": {
+    "score": 0.8815809027777778,
+    "noul": 0.9009384923281767,
+    "choice": 0.7408234112480137
+  },
+  "counts_by_kind": {
+    "score": 2400,
+    "noul": 4050,
+    "choice": 1050
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.09274615402947883,
+  "concurrency": 16,
+  "elapsed_s": 1188.8341009616852,
+  "case_latency_ms": {
+    "median": 110238.46615299408,
+    "p95": 211074.7941691443
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+  "server": "OpenCode Go; DeepSeek V4.1 Flash 1214 (deepseek-v4.1-flash); thinking disabled; SystemOne chat adapter with one-hot choices; concurrency=16; temperature 0"
+}
+[2026-12-17 17:11:24] END evalsafe rc=0

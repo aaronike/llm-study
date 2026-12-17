@@ -1,0 +1,163 @@
+{
+  "source": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\qwen-adapter-calls.jsonl",
+  "windows_utc": [
+    [
+      "when2call",
+      "2026-12-17T03:04:10+00:00",
+      "2026-12-17T03:31:37+00:00"
+    ],
+    [
+      "banking77",
+      "2026-12-17T03:31:37+00:00",
+      "2026-12-17T03:52:52+00:00"
+    ],
+    [
+      "clinc150",
+      "2026-12-17T03:52:52+00:00",
+      "2026-12-17T04:37:06+00:00"
+    ],
+    [
+      "evalsafe",
+      "2026-12-17T04:37:06+00:00",
+      "2026-12-17T05:47:48+00:00"
+    ],
+    [
+      "jevbench",
+      "2026-12-17T05:47:48+00:00",
+      "2026-12-17T06:45:11+00:00"
+    ]
+  ],
+  "by_task": {
+    "when2call": {
+      "calls": 3652,
+      "prompt_tokens": 3224342,
+      "completion_tokens": 7313,
+      "total_tokens": 3231655,
+      "reasoning_tokens": 0,
+      "cached_tokens": 0,
+      "ok": 3652,
+      "failed": 0,
+      "types": {
+        "choice": 3652
+      },
+      "attempts": {
+        "0": 3652
+      },
+      "max_prompt_tokens": 4307
+    },
+    "banking77": {
+      "calls": 3080,
+      "prompt_tokens": 2324152,
+      "completion_tokens": 8952,
+      "total_tokens": 2333104,
+      "reasoning_tokens": 0,
+      "cached_tokens": 0,
+      "ok": 3080,
+      "failed": 0,
+      "types": {
+        "choice": 3080
+      },
+      "attempts": {
+        "0": 3080
+      },
+      "max_prompt_tokens": 820
+    },
+    "clinc150": {
+      "calls": 5500,
+      "prompt_tokens": 6275737,
+      "completion_tokens": 17220,
+      "total_tokens": 6292957,
+      "reasoning_tokens": 0,
+      "cached_tokens": 0,
+      "ok": 5500,
+      "failed": 0,
+      "types": {
+        "choice": 5500
+      },
+      "attempts": {
+        "0": 5500
+      },
+      "max_prompt_tokens": 1164
+    },
+    "evalsafe": {
+      "calls": 7505,
+      "prompt_tokens": 14226690,
+      "completion_tokens": 15369,
+      "total_tokens": 14242059,
+      "reasoning_tokens": 0,
+      "cached_tokens": 0,
+      "ok": 7505,
+      "failed": 0,
+      "types": {
+        "score": 2401,
+        "noul": 4053,
+        "choice": 1051
+      },
+      "attempts": {
+        "0": 7500,
+        "1": 5
+      },
+      "max_prompt_tokens": 7890
+    },
+    "jevbench": {
+      "calls": 12073,
+      "prompt_tokens": 4562502,
+      "completion_tokens": 24176,
+      "total_tokens": 4586678,
+      "reasoning_tokens": 0,
+      "cached_tokens": 17850,
+      "ok": 12073,
+      "failed": 0,
+      "types": {
+        "noul": 7575,
+        "choice": 3073,
+        "score": 1425
+      },
+      "attempts": {
+        "0": 12072,
+        "1": 1
+      },
+      "max_prompt_tokens": 740
+    }
+  },
+  "full_run_total": {
+    "calls": 31810,
+    "prompt_tokens": 30613423,
+    "completion_tokens": 73030,
+    "total_tokens": 30686453,
+    "reasoning_tokens": 0,
+    "cached_tokens": 17850,
+    "ok": 31810,
+    "failed": 0,
+    "types": {
+      "choice": 16356,
+      "score": 3826,
+      "noul": 11628
+    },
+    "attempts": {
+      "0": 31804,
+      "1": 6
+    },
+    "max_prompt_tokens": 7890
+  },
+  "excluded_outside_windows": {
+    "calls": 172,
+    "prompt_tokens": 161989,
+    "completion_tokens": 366,
+    "total_tokens": 162355,
+    "reasoning_tokens": 0,
+    "cached_tokens": 0,
+    "ok": 172,
+    "failed": 0,
+    "types": {
+      "noul": 92,
+      "score": 25,
+      "choice": 55
+    },
+    "attempts": {
+      "0": 172
+    },
+    "max_prompt_tokens": 2810
+  },
+  "note": "Token counts come from the Strata chat-completions usage returned by the Qwen adapter log. Only calls inside the START/END windows of the full eval run are counted; pilots and other adapter calls are excluded. Windows are adjusted by one second at when2call/banking77/clinc150 boundaries because runner timestamps are truncated to whole seconds. Calls with attempt=1 are format-retry calls and are included in the token totals."
+}

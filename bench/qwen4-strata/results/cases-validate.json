@@ -1,0 +1,4 @@
+﻿[
+  {"label":"validate_short","short":true,"max_tokens":16},
+  {"label":"validate_1604","target_tokens":1604,"max_tokens":64}
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "label": "64k_short",
+    "short": true,
+    "max_tokens": 256
+  },
+  {
+    "label": "64k_1604",
+    "target_tokens": 1604,
+    "max_tokens": 256
+  },
+  {
+    "label": "64k_10500",
+    "target_tokens": 10500,
+    "max_tokens": 256
+  },
+  {
+    "label": "64k_14500",
+    "target_tokens": 14500,
+    "max_tokens": 256
+  },
+  {
+    "label": "64k_63000",
+    "target_tokens": 63000,
+    "max_tokens": 256
+  }
+]

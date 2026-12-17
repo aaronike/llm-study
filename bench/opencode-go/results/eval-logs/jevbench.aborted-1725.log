@@ -1,0 +1,30 @@
+[2026-12-17 17:11:24] START jevbench
+  jevbench: 2 requests sent, 1 from cache
+  jevbench: 4 requests sent, 1 from cache
+  jevbench: 5 requests sent, 1 from cache
+  jevbench: 6 requests sent, 1 from cache
+  jevbench: 8 requests sent, 1 from cache
+  jevbench: 9 requests sent, 1 from cache
+  jevbench: 11 requests sent, 1 from cache
+  jevbench: 12 requests sent, 1 from cache
+  jevbench: 13 requests sent, 1 from cache
+  jevbench: 15 requests sent, 1 from cache
+  jevbench: 17 requests sent, 1 from cache
+  jevbench: 18 requests sent, 1 from cache
+  jevbench: 19 requests sent, 1 from cache
+  jevbench: 21 requests sent, 1 from cache
+  jevbench: 22 requests sent, 1 from cache
+  jevbench: 24 requests sent, 1 from cache
+  jevbench: 25 requests sent, 1 from cache
+  jevbench: 26 requests sent, 1 from cache
+  jevbench: 28 requests sent, 1 from cache
+  jevbench: 29 requests sent, 1 from cache
+  jevbench: 31 requests sent, 1 from cache
+  jevbench: 32 requests sent, 1 from cache
+  jevbench: 34 requests sent, 1 from cache
+  jevbench: 35 requests sent, 1 from cache
+  jevbench: 36 requests sent, 1 from cache
+  jevbench: 38 requests sent, 1 from cache
+  jevbench: 39 requests sent, 1 from cache
+[2026-12-17 17:25:42] END jevbench rc=143
+step jevbench failed; stopping

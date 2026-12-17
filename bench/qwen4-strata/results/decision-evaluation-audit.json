@@ -1,0 +1,316 @@
+{
+  "generated_at": "2026-12-17 22:53",
+  "local": {
+    "nemotron": {
+      "when2call": {
+        "accuracy": 0.9082694414019715,
+        "n": 3652
+      },
+      "banking77": {
+        "accuracy": 0.8928571428571429,
+        "macro_f1_all": 0.8922694246234179,
+        "n": 3080
+      },
+      "clinc150": {
+        "accuracy": 0.9509090909090909,
+        "macro_f1_all": 0.9573247392428931,
+        "n": 5500
+      },
+      "evalsafe": {
+        "overall_performance": 0.8705732622773098,
+        "by_kind": {
+          "score": 0.8792058855083148,
+          "noul": 0.9321940149609812,
+          "choice": 0.8003198863626334
+        },
+        "n": 7500,
+        "selection_accuracy": {
+          "n": 7500,
+          "correct": 5671,
+          "accuracy": 0.7561333333333333,
+          "by_kind": {
+            "choice": {
+              "n": 1050,
+              "correct": 684,
+              "accuracy": 0.6514285714285715
+            },
+            "noul": {
+              "n": 4050,
+              "correct": 3522,
+              "accuracy": 0.8696296296296296
+            },
+            "score": {
+              "n": 2400,
+              "correct": 1465,
+              "accuracy": 0.6104166666666667
+            }
+          }
+        }
+      },
+      "jevbench": {
+        "coherence_overall": 0.857859477124183,
+        "base_accuracy": {
+          "n": 1938,
+          "correct": 1779,
+          "accuracy": 0.9179566563467493,
+          "unknown_gold": 302,
+          "missing_from_bases": 0,
+          "by_type": {
+            "choice": {
+              "n": 548,
+              "correct": 523,
+              "accuracy": 0.9543795620437956
+            },
+            "noul": {
+              "n": 1152,
+              "correct": 1146,
+              "accuracy": 0.9947916666666666
+            },
+            "score": {
+              "n": 238,
+              "correct": 110,
+              "accuracy": 0.46218487394957986
+            }
+          }
+        }
+      }
+    },
+    "qwen": {
+      "when2call": {
+        "accuracy": 0.6035049288061336,
+        "n": 3652
+      },
+      "banking77": {
+        "accuracy": 0.7327922077922078,
+        "macro_f1_all": 0.7244504023242361,
+        "n": 3080
+      },
+      "clinc150": {
+        "accuracy": 0.7910909090909091,
+        "macro_f1_all": 0.7934035878208989,
+        "n": 5500
+      },
+      "evalsafe": {
+        "overall_performance": 0.8058328771091748,
+        "by_kind": {
+          "score": 0.857753125,
+          "noul": 0.8536905339835517,
+          "choice": 0.7060549723439726
+        },
+        "n": 7500,
+        "selection_accuracy": {
+          "n": 7500,
+          "correct": 5595,
+          "accuracy": 0.746,
+          "by_kind": {
+            "choice": {
+              "n": 1050,
+              "correct": 702,
+              "accuracy": 0.6685714285714286
+            },
+            "noul": {
+              "n": 4050,
+              "correct": 3376,
+              "accuracy": 0.8335802469135802
+            },
+            "score": {
+              "n": 2400,
+              "correct": 1517,
+              "accuracy": 0.6320833333333333
+            }
+          }
+        }
+      },
+      "jevbench": {
+        "coherence_overall": 0.8479901960784314,
+        "base_accuracy": {
+          "n": 1938,
+          "correct": 1681,
+          "accuracy": 0.8673890608875129,
+          "unknown_gold": 302,
+          "missing_from_bases": 0,
+          "by_type": {
+            "choice": {
+              "n": 548,
+              "correct": 507,
+              "accuracy": 0.9251824817518248
+            },
+            "noul": {
+              "n": 1152,
+              "correct": 1078,
+              "accuracy": 0.9357638888888888
+            },
+            "score": {
+              "n": 238,
+              "correct": 96,
+              "accuracy": 0.40336134453781514
+            }
+          }
+        }
+      }
+    },
+    "deepseek": {
+      "when2call": {
+        "accuracy": 0.6749726177437021,
+        "n": 3652
+      },
+      "banking77": {
+        "accuracy": 0.7779220779220779,
+        "macro_f1_all": 0.7676853143738495,
+        "n": 3080
+      },
+      "clinc150": {
+        "accuracy": 0.8750909090909091,
+        "macro_f1_all": 0.8818538734949011,
+        "n": 5500
+      },
+      "evalsafe": {
+        "overall_performance": 0.841114268784656,
+        "by_kind": {
+          "score": 0.8815809027777778,
+          "noul": 0.9009384923281767,
+          "choice": 0.7408234112480137
+        },
+        "n": 7500,
+        "selection_accuracy": {
+          "n": 7500,
+          "correct": 6005,
+          "accuracy": 0.8006666666666666,
+          "by_kind": {
+            "choice": {
+              "n": 1050,
+              "correct": 755,
+              "accuracy": 0.719047619047619
+            },
+            "noul": {
+              "n": 4050,
+              "correct": 3577,
+              "accuracy": 0.8832098765432099
+            },
+            "score": {
+              "n": 2400,
+              "correct": 1673,
+              "accuracy": 0.6970833333333334
+            }
+          }
+        }
+      },
+      "jevbench": {
+        "coherence_overall": 0.88,
+        "base_accuracy": {
+          "n": 1938,
+          "correct": 1761,
+          "accuracy": 0.9086687306501547,
+          "unknown_gold": 302,
+          "missing_from_bases": 0,
+          "by_type": {
+            "choice": {
+              "n": 548,
+              "correct": 515,
+              "accuracy": 0.9397810218978102
+            },
+            "noul": {
+              "n": 1152,
+              "correct": 1142,
+              "accuracy": 0.9913194444444444
+            },
+            "score": {
+              "n": 238,
+              "correct": 104,
+              "accuracy": 0.4369747899159664
+            }
+          }
+        }
+      }
+    },
+    "deepseek_thinking": {
+      "when2call": {
+        "accuracy": 0.7839539978094195,
+        "n": 3652
+      },
+      "banking77": {
+        "accuracy": 0.8094155844155844,
+        "macro_f1_all": 0.8026980193734226,
+        "n": 3080
+      },
+      "clinc150": {
+        "accuracy": 0.9132727272727272,
+        "macro_f1_all": 0.9193368823920152,
+        "n": 5500
+      },
+      "evalsafe": {
+        "overall_performance": 0.8627841809314747,
+        "by_kind": {
+          "score": 0.8859663194444446,
+          "noul": 0.9230346321855176,
+          "choice": 0.7793515911644618
+        },
+        "n": 7500,
+        "selection_accuracy": {
+          "n": 7500,
+          "correct": 6416,
+          "accuracy": 0.8554666666666667,
+          "by_kind": {
+            "choice": {
+              "n": 1050,
+              "correct": 827,
+              "accuracy": 0.7876190476190477
+            },
+            "noul": {
+              "n": 4050,
+              "correct": 3723,
+              "accuracy": 0.9192592592592592
+            },
+            "score": {
+              "n": 2400,
+              "correct": 1866,
+              "accuracy": 0.7775
+            }
+          }
+        }
+      },
+      "jevbench": {
+        "coherence_overall": 0.891062091503268,
+        "base_accuracy": {
+          "n": 1938,
+          "correct": 1784,
+          "accuracy": 0.9205366357069144,
+          "unknown_gold": 302,
+          "missing_from_bases": 0,
+          "by_type": {
+            "choice": {
+              "n": 548,
+              "correct": 525,
+              "accuracy": 0.958029197080292
+            },
+            "noul": {
+              "n": 1152,
+              "correct": 1143,
+              "accuracy": 0.9921875
+            },
+            "score": {
+              "n": 238,
+              "correct": 116,
+              "accuracy": 0.48739495798319327
+            }
+          }
+        }
+      }
+    }
+  },
+  "published": {
+    "jev": {
+      "when2call": 0.8165,
+      "banking77": 0.7994,
+      "clinc150": 0.9028,
+      "evalsafe": 0.9338604228141348
+    },
+    "nemotron_official": {
+      "when2call": 0.9148,
+      "banking77": 0.9153,
+      "clinc150": 0.9668
+    },
+    "evalsafe_official_aa_component": 83,
+    "jevbench_typeSafe_jev_published": null
+  }
+}

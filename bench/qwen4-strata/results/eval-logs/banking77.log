@@ -1,0 +1,86 @@
+[2026-12-17 11:31:36] START banking77
+[banking77] 50/3080 elapsed=20.6s rate=2.43/s
+[banking77] 100/3080 elapsed=41.4s rate=2.41/s
+[banking77] 150/3080 elapsed=62.5s rate=2.40/s
+[banking77] 200/3080 elapsed=83.3s rate=2.40/s
+[banking77] 250/3080 elapsed=104.2s rate=2.40/s
+[banking77] 300/3080 elapsed=125.0s rate=2.40/s
+[banking77] 350/3080 elapsed=145.9s rate=2.40/s
+[banking77] 400/3080 elapsed=166.8s rate=2.40/s
+[banking77] 450/3080 elapsed=187.7s rate=2.40/s
+[banking77] 500/3080 elapsed=208.3s rate=2.40/s
+[banking77] 550/3080 elapsed=229.3s rate=2.40/s
+[banking77] 600/3080 elapsed=250.4s rate=2.40/s
+[banking77] 650/3080 elapsed=271.3s rate=2.40/s
+[banking77] 700/3080 elapsed=292.3s rate=2.39/s
+[banking77] 750/3080 elapsed=313.3s rate=2.39/s
+[banking77] 800/3080 elapsed=334.3s rate=2.39/s
+[banking77] 850/3080 elapsed=354.9s rate=2.39/s
+[banking77] 900/3080 elapsed=375.0s rate=2.40/s
+[banking77] 950/3080 elapsed=395.9s rate=2.40/s
+[banking77] 1000/3080 elapsed=416.6s rate=2.40/s
+[banking77] 1050/3080 elapsed=437.5s rate=2.40/s
+[banking77] 1100/3080 elapsed=458.4s rate=2.40/s
+[banking77] 1150/3080 elapsed=479.0s rate=2.40/s
+[banking77] 1200/3080 elapsed=499.7s rate=2.40/s
+[banking77] 1250/3080 elapsed=520.5s rate=2.40/s
+[banking77] 1300/3080 elapsed=541.3s rate=2.40/s
+[banking77] 1350/3080 elapsed=561.9s rate=2.40/s
+[banking77] 1400/3080 elapsed=582.6s rate=2.40/s
+[banking77] 1450/3080 elapsed=603.5s rate=2.40/s
+[banking77] 1500/3080 elapsed=624.5s rate=2.40/s
+[banking77] 1550/3080 elapsed=645.2s rate=2.40/s
+[banking77] 1600/3080 elapsed=665.9s rate=2.40/s
+[banking77] 1650/3080 elapsed=686.8s rate=2.40/s
+[banking77] 1700/3080 elapsed=707.4s rate=2.40/s
+[banking77] 1750/3080 elapsed=727.5s rate=2.41/s
+[banking77] 1800/3080 elapsed=748.0s rate=2.41/s
+[banking77] 1850/3080 elapsed=768.6s rate=2.41/s
+[banking77] 1900/3080 elapsed=789.0s rate=2.41/s
+[banking77] 1950/3080 elapsed=809.4s rate=2.41/s
+[banking77] 2000/3080 elapsed=829.9s rate=2.41/s
+[banking77] 2050/3080 elapsed=850.5s rate=2.41/s
+[banking77] 2100/3080 elapsed=871.1s rate=2.41/s
+[banking77] 2150/3080 elapsed=891.7s rate=2.41/s
+[banking77] 2200/3080 elapsed=912.3s rate=2.41/s
+[banking77] 2250/3080 elapsed=932.9s rate=2.41/s
+[banking77] 2300/3080 elapsed=953.6s rate=2.41/s
+[banking77] 2350/3080 elapsed=974.4s rate=2.41/s
+[banking77] 2400/3080 elapsed=994.9s rate=2.41/s
+[banking77] 2450/3080 elapsed=1015.5s rate=2.41/s
+[banking77] 2500/3080 elapsed=1036.3s rate=2.41/s
+[banking77] 2550/3080 elapsed=1057.1s rate=2.41/s
+[banking77] 2600/3080 elapsed=1077.4s rate=2.41/s
+[banking77] 2650/3080 elapsed=1097.4s rate=2.41/s
+[banking77] 2700/3080 elapsed=1118.0s rate=2.42/s
+[banking77] 2750/3080 elapsed=1138.5s rate=2.42/s
+[banking77] 2800/3080 elapsed=1158.8s rate=2.42/s
+[banking77] 2850/3080 elapsed=1179.6s rate=2.42/s
+[banking77] 2900/3080 elapsed=1200.2s rate=2.42/s
+[banking77] 2950/3080 elapsed=1221.0s rate=2.42/s
+[banking77] 3000/3080 elapsed=1241.8s rate=2.42/s
+[banking77] 3050/3080 elapsed=1262.3s rate=2.42/s
+[banking77] 3080/3080 elapsed=1274.6s rate=2.42/s
+{
+  "benchmark": "banking77",
+  "source": "https://huggingface.co/datasets/PolyAI/banking77",
+  "n": 3080,
+  "answered": 3080,
+  "errors": 0,
+  "label_count": 77,
+  "accuracy": 0.7327922077922078,
+  "accuracy_answered": 0.7327922077922078,
+  "macro_f1_all": 0.7244504023242361,
+  "macro_f1_answered": 0.7244504023242361,
+  "concurrency": 1,
+  "elapsed_s": 1274.5793888568878,
+  "latencies_ms": {
+    "median": 409.9433909977961,
+    "p95": 449.8722744971019
+  },
+  "layout": "throughput",
+  "criteria": "minimal",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "Strata 0.2.28; Qwen4-35B-A3B (IQ3_M uncensored, thinking off); SystemOne chat adapter with one-hot choices; single engine slot; max_model_len 65536"
+}
+[2026-12-17 11:52:51] END banking77 rc=0

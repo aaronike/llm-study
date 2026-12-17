@@ -1,0 +1,160 @@
+{
+  "source": "/mnt/c/Users/admin/Documents/llm-study/bench/opencode-go/logs/deepseek-thinking-adapter-calls.jsonl",
+  "full_run_start_utc": "2026-12-17T13:03:18+00:00",
+  "full_run_end_utc": "2026-12-17T14:29:04+00:00",
+  "task_spans": [
+    {
+      "task": "when2call",
+      "start": "2026-12-17T21:03:18+08:00",
+      "end": "2026-12-17T21:18:56+08:00"
+    },
+    {
+      "task": "banking77",
+      "start": "2026-12-17T21:18:56+08:00",
+      "end": "2026-12-17T21:25:58+08:00"
+    },
+    {
+      "task": "clinc150",
+      "start": "2026-12-17T21:25:58+08:00",
+      "end": "2026-12-17T21:38:23+08:00"
+    },
+    {
+      "task": "evalsafe",
+      "start": "2026-12-17T21:38:23+08:00",
+      "end": "2026-12-17T22:00:57+08:00"
+    },
+    {
+      "task": "jevbench",
+      "start": "2026-12-17T22:00:57+08:00",
+      "end": "2026-12-17T22:29:04+08:00"
+    }
+  ],
+  "by_task": {
+    "when2call": {
+      "calls": 3654,
+      "groups": 3652,
+      "prompt_tokens": 3351574,
+      "completion_tokens": 499042,
+      "total_tokens": 3850616,
+      "cache_read_tokens": 1152,
+      "reasoning_tokens": 489869,
+      "allowance": 0.4811951700000013,
+      "list_cost": 0.8019919500000001,
+      "ok": 3654,
+      "failed": 0,
+      "attempts": {
+        "0": 3652,
+        "1": 2
+      },
+      "types": {
+        "choice": 3654
+      }
+    },
+    "banking77": {
+      "calls": 3080,
+      "groups": 3080,
+      "prompt_tokens": 2358521,
+      "completion_tokens": 292966,
+      "total_tokens": 2651487,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 286804,
+      "allowance": 0.3177346500000005,
+      "list_cost": 0.5295577500000013,
+      "ok": 3080,
+      "failed": 0,
+      "attempts": {
+        "0": 3080
+      },
+      "types": {
+        "choice": 3080
+      }
+    },
+    "clinc150": {
+      "calls": 5500,
+      "groups": 5500,
+      "prompt_tokens": 5566414,
+      "completion_tokens": 352798,
+      "total_tokens": 5919212,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 341797,
+      "allowance": 0.6279845399999997,
+      "list_cost": 1.0466409000000008,
+      "ok": 5500,
+      "failed": 0,
+      "attempts": {
+        "0": 5500
+      },
+      "types": {
+        "choice": 5500
+      }
+    },
+    "evalsafe": {
+      "calls": 7712,
+      "groups": 7500,
+      "prompt_tokens": 13572744,
+      "completion_tokens": 1471900,
+      "total_tokens": 15044644,
+      "cache_read_tokens": 8114037,
+      "reasoning_tokens": 1457294,
+      "allowance": 1.0357709299999993,
+      "list_cost": 1.7262898499999897,
+      "ok": 7712,
+      "failed": 0,
+      "attempts": {
+        "0": 7500,
+        "1": 212
+      },
+      "types": {
+        "noul": 4159,
+        "score": 2469,
+        "choice": 1084
+      }
+    },
+    "jevbench": {
+      "calls": 12072,
+      "groups": 12072,
+      "prompt_tokens": 4469238,
+      "completion_tokens": 799533,
+      "total_tokens": 5268771,
+      "cache_read_tokens": 3225094,
+      "reasoning_tokens": 775386,
+      "allowance": 0.40560128999999867,
+      "list_cost": 0.6760075700000022,
+      "ok": 12072,
+      "failed": 0,
+      "attempts": {
+        "0": 12072
+      },
+      "types": {
+        "noul": 7574,
+        "choice": 3073,
+        "score": 1425
+      }
+    }
+  },
+  "full_run_total": {
+    "calls": 32018,
+    "groups": 31804,
+    "prompt_tokens": 29318491,
+    "completion_tokens": 3416239,
+    "total_tokens": 32734730,
+    "cache_read_tokens": 11340283,
+    "reasoning_tokens": 3351150,
+    "allowance": 2.868286579999999,
+    "list_cost": 4.780488019999994,
+    "ok": 32018,
+    "failed": 0,
+    "attempts": {
+      "0": 31804,
+      "1": 214
+    },
+    "types": {
+      "choice": 16391,
+      "noul": 11733,
+      "score": 3894
+    }
+  },
+  "excluded_calls_outside_run": 0,
+  "event_lines_skipped": 205,
+  "note": "Token counts come from OpenCode Go response usage. Attribution is by question group in log order (tasks run sequentially); retry attempts are counted inside their question groups. allowance and list_cost are the Go response's opencode accounting fields in USD."
+}

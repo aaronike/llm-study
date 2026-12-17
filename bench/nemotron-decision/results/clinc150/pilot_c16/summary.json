@@ -1,0 +1,27 @@
+{
+  "benchmark": "clinc150",
+  "source": "https://huggingface.co/datasets/clinc/clinc_oos",
+  "n": 64,
+  "answered": 64,
+  "errors": 0,
+  "label_count": 151,
+  "accuracy": 0.984375,
+  "accuracy_answered": 0.984375,
+  "macro_f1_all": 0.0197553036255472,
+  "macro_f1_answered": 0.0197553036255472,
+  "pred_label_counts": {
+    "61": 30,
+    "133": 29,
+    "5": 1,
+    "32": 4
+  },
+  "concurrency": 16,
+  "elapsed_s": 27.15022850036621,
+  "latencies_ms": {
+    "median": 6298.752624998087,
+    "p95": 7573.426042099527
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}

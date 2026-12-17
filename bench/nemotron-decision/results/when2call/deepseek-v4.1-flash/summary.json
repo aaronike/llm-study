@@ -1,0 +1,35 @@
+{
+  "benchmark": "When2Call (mcq test)",
+  "source": "https://huggingface.co/datasets/nvidia/When2Call",
+  "n": 3652,
+  "answered": 3652,
+  "errors": 0,
+  "correct": 2465,
+  "accuracy": 0.6749726177437021,
+  "accuracy_answered": 0.6749726177437021,
+  "by_source": {
+    "BFCL v2 Live Multiple": {
+      "n": 2901,
+      "correct": 1949,
+      "answered": 2901,
+      "accuracy": 0.6718372974836263,
+      "accuracy_answered": 0.6718372974836263
+    },
+    "BFCL v2 Live Simple": {
+      "n": 751,
+      "correct": 516,
+      "answered": 751,
+      "accuracy": 0.6870838881491345,
+      "accuracy_answered": 0.6870838881491345
+    }
+  },
+  "concurrency": 16,
+  "elapsed_s": 503.3929913043976,
+  "latencies_ms": {
+    "median": 1839.9081020033918,
+    "p95": 3254.4074900964897
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+  "server": "OpenCode Go; DeepSeek V4.1 Flash 1214 (deepseek-v4.1-flash); thinking disabled; SystemOne chat adapter with one-hot choices; concurrency=16; temperature 0"
+}

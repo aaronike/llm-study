@@ -1,0 +1,32 @@
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "mode": "grouped_by_case",
+  "n_cases": 150,
+  "cases_ok": 150,
+  "n": 7500,
+  "answered": 7500,
+  "errors": 0,
+  "overall_performance": 0.8058328771091748,
+  "by_kind": {
+    "score": 0.857753125,
+    "noul": 0.8536905339835517,
+    "choice": 0.7060549723439726
+  },
+  "counts_by_kind": {
+    "score": 2400,
+    "noul": 4050,
+    "choice": 1050
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.12802754570496,
+  "concurrency": 1,
+  "elapsed_s": 4240.1966099739075,
+  "case_latency_ms": {
+    "median": 25588.940408495546,
+    "p95": 51879.27096604754
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+  "server": "Strata 0.2.28; Qwen4-35B-A3B (IQ3_M uncensored, thinking off); SystemOne chat adapter with one-hot choices; single engine slot; max_model_len 65536"
+}

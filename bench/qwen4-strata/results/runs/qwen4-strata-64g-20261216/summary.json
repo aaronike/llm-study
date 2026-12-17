@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "qwen4-strata-64g-20261216",
+  "started": "2026-12-16T14:37:52+0800",
+  "results_dir": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216",
+  "profiles": [
+    {
+      "name": "64k",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-65536.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\64k.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-65536.log",
+      "startup_seconds": 28.1,
+      "error": null
+    },
+    {
+      "name": "128k",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-131072.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\128k.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-131072.log",
+      "startup_seconds": 28.0,
+      "error": null
+    },
+    {
+      "name": "256k",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-262144.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\256k.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-262144.log",
+      "startup_seconds": 28.6,
+      "error": null
+    },
+    {
+      "name": "512k",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-524288.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\512k.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-524288.log",
+      "startup_seconds": 29.1,
+      "error": null
+    },
+    {
+      "name": "1m",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\1m.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-1048576.log",
+      "startup_seconds": 32.1,
+      "error": null
+    },
+    {
+      "name": "1m-kvres65536",
+      "status": "completed",
+      "config": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\configs\\qwen4-uncensored-iq3_m-1048576-kvres65536.json",
+      "result": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\results\\runs\\qwen4-strata-64g-20261216\\1m-kvres65536.json",
+      "engine_log": "C:\\Users\\admin\\Documents\\llm-study\\bench\\qwen4-strata\\logs\\engine-1048576-kvres65536.log",
+      "startup_seconds": 32.1,
+      "error": null
+    }
+  ],
+  "finished": "2026-12-16T14:45:17+0800",
+  "gpu_used_mib_baseline": 1852
+}

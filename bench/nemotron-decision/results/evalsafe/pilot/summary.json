@@ -1,0 +1,27 @@
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "n": 10,
+  "answered": 10,
+  "errors": 0,
+  "overall_performance": 0.9275953716968579,
+  "by_kind": {
+    "score": 0.8588892507040324,
+    "noul": 0.9963014926896833
+  },
+  "counts_by_kind": {
+    "score": 7,
+    "noul": 3
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.006265051117276932,
+  "concurrency": 4,
+  "elapsed_s": 3.164212465286255,
+  "latencies_ms": {
+    "median": 1217.7881370007526,
+    "p95": 1272.4706289500318
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split (7,500 questions); consensus target; noul/choice score = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of noul/choice/score means (failures=0).",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288; tag=pilot"
+}

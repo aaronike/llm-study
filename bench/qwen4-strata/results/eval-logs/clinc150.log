@@ -1,0 +1,134 @@
+[2026-12-17 11:52:51] START clinc150
+[clinc150] 50/5500 elapsed=25.3s rate=1.97/s
+[clinc150] 100/5500 elapsed=50.2s rate=1.99/s
+[clinc150] 150/5500 elapsed=74.9s rate=2.00/s
+[clinc150] 200/5500 elapsed=99.6s rate=2.01/s
+[clinc150] 250/5500 elapsed=124.5s rate=2.01/s
+[clinc150] 300/5500 elapsed=149.3s rate=2.01/s
+[clinc150] 350/5500 elapsed=173.2s rate=2.02/s
+[clinc150] 400/5500 elapsed=197.7s rate=2.02/s
+[clinc150] 450/5500 elapsed=222.0s rate=2.03/s
+[clinc150] 500/5500 elapsed=247.0s rate=2.02/s
+[clinc150] 550/5500 elapsed=271.9s rate=2.02/s
+[clinc150] 600/5500 elapsed=296.5s rate=2.02/s
+[clinc150] 650/5500 elapsed=321.5s rate=2.02/s
+[clinc150] 700/5500 elapsed=346.3s rate=2.02/s
+[clinc150] 750/5500 elapsed=370.8s rate=2.02/s
+[clinc150] 800/5500 elapsed=395.5s rate=2.02/s
+[clinc150] 850/5500 elapsed=420.0s rate=2.02/s
+[clinc150] 900/5500 elapsed=444.6s rate=2.02/s
+[clinc150] 950/5500 elapsed=469.2s rate=2.02/s
+[clinc150] 1000/5500 elapsed=493.8s rate=2.03/s
+[clinc150] 1050/5500 elapsed=518.4s rate=2.03/s
+[clinc150] 1100/5500 elapsed=542.6s rate=2.03/s
+[clinc150] 1150/5500 elapsed=567.1s rate=2.03/s
+[clinc150] 1200/5500 elapsed=591.8s rate=2.03/s
+[clinc150] 1250/5500 elapsed=615.9s rate=2.03/s
+[clinc150] 1300/5500 elapsed=640.7s rate=2.03/s
+[clinc150] 1350/5500 elapsed=665.4s rate=2.03/s
+[clinc150] 1400/5500 elapsed=690.5s rate=2.03/s
+[clinc150] 1450/5500 elapsed=715.2s rate=2.03/s
+[clinc150] 1500/5500 elapsed=739.8s rate=2.03/s
+[clinc150] 1550/5500 elapsed=764.5s rate=2.03/s
+[clinc150] 1600/5500 elapsed=789.1s rate=2.03/s
+[clinc150] 1650/5500 elapsed=813.9s rate=2.03/s
+[clinc150] 1700/5500 elapsed=838.0s rate=2.03/s
+[clinc150] 1750/5500 elapsed=862.6s rate=2.03/s
+[clinc150] 1800/5500 elapsed=886.9s rate=2.03/s
+[clinc150] 1850/5500 elapsed=911.3s rate=2.03/s
+[clinc150] 1900/5500 elapsed=936.2s rate=2.03/s
+[clinc150] 1950/5500 elapsed=960.8s rate=2.03/s
+[clinc150] 2000/5500 elapsed=985.7s rate=2.03/s
+[clinc150] 2050/5500 elapsed=1010.4s rate=2.03/s
+[clinc150] 2100/5500 elapsed=1034.7s rate=2.03/s
+[clinc150] 2150/5500 elapsed=1059.0s rate=2.03/s
+[clinc150] 2200/5500 elapsed=1083.7s rate=2.03/s
+[clinc150] 2250/5500 elapsed=1108.2s rate=2.03/s
+[clinc150] 2300/5500 elapsed=1132.9s rate=2.03/s
+[clinc150] 2350/5500 elapsed=1157.5s rate=2.03/s
+[clinc150] 2400/5500 elapsed=1182.3s rate=2.03/s
+[clinc150] 2450/5500 elapsed=1207.0s rate=2.03/s
+[clinc150] 2500/5500 elapsed=1231.3s rate=2.03/s
+[clinc150] 2550/5500 elapsed=1254.9s rate=2.03/s
+[clinc150] 2600/5500 elapsed=1279.4s rate=2.03/s
+[clinc150] 2650/5500 elapsed=1304.2s rate=2.03/s
+[clinc150] 2700/5500 elapsed=1328.9s rate=2.03/s
+[clinc150] 2750/5500 elapsed=1353.2s rate=2.03/s
+[clinc150] 2800/5500 elapsed=1377.7s rate=2.03/s
+[clinc150] 2850/5500 elapsed=1402.1s rate=2.03/s
+[clinc150] 2900/5500 elapsed=1426.7s rate=2.03/s
+[clinc150] 2950/5500 elapsed=1451.4s rate=2.03/s
+[clinc150] 3000/5500 elapsed=1476.3s rate=2.03/s
+[clinc150] 3050/5500 elapsed=1501.2s rate=2.03/s
+[clinc150] 3100/5500 elapsed=1525.0s rate=2.03/s
+[clinc150] 3150/5500 elapsed=1548.1s rate=2.03/s
+[clinc150] 3200/5500 elapsed=1571.5s rate=2.04/s
+[clinc150] 3250/5500 elapsed=1595.2s rate=2.04/s
+[clinc150] 3300/5500 elapsed=1617.6s rate=2.04/s
+[clinc150] 3350/5500 elapsed=1641.0s rate=2.04/s
+[clinc150] 3400/5500 elapsed=1664.2s rate=2.04/s
+[clinc150] 3450/5500 elapsed=1687.5s rate=2.04/s
+[clinc150] 3500/5500 elapsed=1710.8s rate=2.05/s
+[clinc150] 3550/5500 elapsed=1734.0s rate=2.05/s
+[clinc150] 3600/5500 elapsed=1757.1s rate=2.05/s
+[clinc150] 3650/5500 elapsed=1780.3s rate=2.05/s
+[clinc150] 3700/5500 elapsed=1803.3s rate=2.05/s
+[clinc150] 3750/5500 elapsed=1826.4s rate=2.05/s
+[clinc150] 3800/5500 elapsed=1849.5s rate=2.05/s
+[clinc150] 3850/5500 elapsed=1872.7s rate=2.06/s
+[clinc150] 3900/5500 elapsed=1895.6s rate=2.06/s
+[clinc150] 3950/5500 elapsed=1918.6s rate=2.06/s
+[clinc150] 4000/5500 elapsed=1941.9s rate=2.06/s
+[clinc150] 4050/5500 elapsed=1965.2s rate=2.06/s
+[clinc150] 4100/5500 elapsed=1987.7s rate=2.06/s
+[clinc150] 4150/5500 elapsed=2010.7s rate=2.06/s
+[clinc150] 4200/5500 elapsed=2033.6s rate=2.07/s
+[clinc150] 4250/5500 elapsed=2057.1s rate=2.07/s
+[clinc150] 4300/5500 elapsed=2080.0s rate=2.07/s
+[clinc150] 4350/5500 elapsed=2103.2s rate=2.07/s
+[clinc150] 4400/5500 elapsed=2126.0s rate=2.07/s
+[clinc150] 4450/5500 elapsed=2150.5s rate=2.07/s
+[clinc150] 4500/5500 elapsed=2175.1s rate=2.07/s
+[clinc150] 4550/5500 elapsed=2199.3s rate=2.07/s
+[clinc150] 4600/5500 elapsed=2223.7s rate=2.07/s
+[clinc150] 4650/5500 elapsed=2248.4s rate=2.07/s
+[clinc150] 4700/5500 elapsed=2273.2s rate=2.07/s
+[clinc150] 4750/5500 elapsed=2297.9s rate=2.07/s
+[clinc150] 4800/5500 elapsed=2321.9s rate=2.07/s
+[clinc150] 4850/5500 elapsed=2345.9s rate=2.07/s
+[clinc150] 4900/5500 elapsed=2370.7s rate=2.07/s
+[clinc150] 4950/5500 elapsed=2395.2s rate=2.07/s
+[clinc150] 5000/5500 elapsed=2420.5s rate=2.07/s
+[clinc150] 5050/5500 elapsed=2443.8s rate=2.07/s
+[clinc150] 5100/5500 elapsed=2466.8s rate=2.07/s
+[clinc150] 5150/5500 elapsed=2490.2s rate=2.07/s
+[clinc150] 5200/5500 elapsed=2513.6s rate=2.07/s
+[clinc150] 5250/5500 elapsed=2536.9s rate=2.07/s
+[clinc150] 5300/5500 elapsed=2560.5s rate=2.07/s
+[clinc150] 5350/5500 elapsed=2583.7s rate=2.07/s
+[clinc150] 5400/5500 elapsed=2607.4s rate=2.07/s
+[clinc150] 5450/5500 elapsed=2630.7s rate=2.07/s
+[clinc150] 5500/5500 elapsed=2654.3s rate=2.07/s
+{
+  "benchmark": "clinc150",
+  "source": "https://huggingface.co/datasets/clinc/clinc_oos",
+  "n": 5500,
+  "answered": 5500,
+  "errors": 0,
+  "label_count": 151,
+  "accuracy": 0.7910909090909091,
+  "accuracy_answered": 0.7910909090909091,
+  "macro_f1_all": 0.7934035878208989,
+  "macro_f1_answered": 0.7934035878208989,
+  "concurrency": 1,
+  "elapsed_s": 2654.2869918346405,
+  "latencies_ms": {
+    "median": 479.93350149772596,
+    "p95": 519.9116999574471
+  },
+  "layout": "throughput",
+  "criteria": "minimal",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "Strata 0.2.28; Qwen4-35B-A3B (IQ3_M uncensored, thinking off); SystemOne chat adapter with one-hot choices; single engine slot; max_model_len 65536"
+}
+[2026-12-17 12:37:06] END clinc150 rc=0

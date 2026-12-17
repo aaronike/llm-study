@@ -1,0 +1,46 @@
+{
+  "evalsafe": {
+    "n": 7500,
+    "total_chars": 56313464,
+    "est_total_prompt_tokens": 16588642,
+    "chars_mean": 7508.5,
+    "chars_p50": 6311.0,
+    "chars_p95": 17573.1,
+    "chars_max": 34345,
+    "est_low_throughput_hours": 2.57,
+    "est_high_throughput_hours": 1.15
+  },
+  "when2call": {
+    "n": 3652,
+    "total_chars": 13845800,
+    "est_total_prompt_tokens": 4078652,
+    "chars_mean": 3791.3,
+    "chars_p50": 3451.5,
+    "chars_p95": 7270.7,
+    "chars_max": 21420,
+    "est_low_throughput_hours": 0.63,
+    "est_high_throughput_hours": 0.28
+  },
+  "banking77": {
+    "n": 3080,
+    "total_chars": 7894776,
+    "est_total_prompt_tokens": 2325618,
+    "chars_mean": 2563.2,
+    "chars_p50": 2554.0,
+    "chars_p95": 2633.0,
+    "chars_max": 2877,
+    "est_low_throughput_hours": 0.36,
+    "est_high_throughput_hours": 0.16
+  },
+  "clinc150": {
+    "n": 5500,
+    "total_chars": 17601009,
+    "est_total_prompt_tokens": 5184850,
+    "chars_mean": 3200.2,
+    "chars_p50": 3198.0,
+    "chars_p95": 3229.0,
+    "chars_max": 3285,
+    "est_low_throughput_hours": 0.8,
+    "est_high_throughput_hours": 0.36
+  }
+}

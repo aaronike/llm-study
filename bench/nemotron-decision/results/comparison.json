@@ -1,0 +1,126 @@
+{
+  "sources": {
+    "decision_index": "https://huggingface.co/spaces/multimodalart/jev-decision-index (data/index.json, generated 2026-12-12T11:17:10Z, 0.4.1; Jev 1.14 lab run; Nemotron-3.5-Decision-8B)",
+    "jevbench": "https://huggingface.co/datasets/JevBench/jevbench and pip jevbench==0.1.0",
+    "evalsafe": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+    "when2call": "https://huggingface.co/datasets/nvidia/When2Call",
+    "banking77": "https://huggingface.co/datasets/PolyAI/banking77",
+    "clinc150": "https://huggingface.co/datasets/clinc/clinc_oos",
+    "nemotron_card": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+    "aa_article": "https://artificialanalysis.ai/articles/nvidia-nemotron-3-5-decision"
+  },
+  "index_level": {
+    "jev_decision_index_0_4_1": {
+      "jev_1_14": {
+        "full": 60.24,
+        "public": 60.7,
+        "breadth": 60.07,
+        "raw_balanced": 69.98
+      },
+      "nemotron_3_5_decision_8b": {
+        "full": 56.53,
+        "public": 70.61,
+        "breadth": 69.96,
+        "raw_balanced": 77.68
+      },
+      "note": "Published leaderboard values; Nemotron used NVFP4 throughput mode on RTX PRO 6000; Jev used its API. These are not locally reproduced."
+    },
+    "aa_decision_index_v2_1": {
+      "jev_1_14": 66,
+      "nemotron_3_5_decision_8b": 66,
+      "note": "Published Artificial Analysis Decision Index values; not locally reproduced."
+    }
+  },
+  "local": {
+    "jevbench_mini": {
+      "metric": "JevBench coherence overall (0-1)",
+      "n_requests": 1248,
+      "suite": "jevbench-mini",
+      "overall": 0.857859477124183,
+      "dimensions": {
+        "REP": 0.8916666666666667,
+        "BAT": 1.0,
+        "MEA": 0.6740196078431372,
+        "LOG": 0.9875,
+        "CHO": 0.736111111111111
+      },
+      "concurrency": 1,
+      "layout": "accuracy (state_sees_own_question)",
+      "config_note": "vLLM 0.36 nightly; BF16->online FP8; max_model_len 8192; one server replica, sequential requests",
+      "jev_published_same_suite": null,
+      "jevbench_reference_baselines": {
+        "uniform": 0.8941176470588236,
+        "open_jev_9b": 0.8385457516339869
+      },
+      "note": "TypeSafe Jev is not in the public JevBench leaderboard rows; JevBench is JEV's metamorphic coherence benchmark. Reference baselines listed are from JevBench/jevbench data/leaderboard.jsonl."
+    },
+    "when2call": {
+      "metric": "accuracy",
+      "n": 3652,
+      "answered": 3652,
+      "local": 0.9082694414019715,
+      "local_answered": 0.9082694414019715,
+      "jev_published": 0.8165,
+      "nemotron_official": 0.9148,
+      "source_official": "Jev Decision Index 0.4.1 data/index.json, benchmark 62 (When2Call)",
+      "layout": "throughput",
+      "concurrency": 16,
+      "elapsed_s": 423.28260707855225,
+      "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+      "config_note": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+    },
+    "banking77": {
+      "metric": "macro-F1",
+      "n": 3080,
+      "answered": 3080,
+      "local": 0.8922694246234179,
+      "local_answered": 0.8922694246234179,
+      "accuracy": 0.8928571428571429,
+      "jev_published": 0.7994,
+      "nemotron_official": 0.9153,
+      "layout": "throughput",
+      "criteria": "minimal",
+      "concurrency": 16,
+      "elapsed_s": 610.1174418926239,
+      "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+      "config_note": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+    },
+    "clinc150": {
+      "metric": "macro-F1",
+      "n": 5500,
+      "answered": 5500,
+      "local": 0.9573247392428931,
+      "local_answered": 0.9573247392428931,
+      "accuracy": 0.9509090909090909,
+      "jev_published": 0.9028,
+      "nemotron_official": 0.9668,
+      "layout": "throughput",
+      "criteria": "minimal",
+      "concurrency": 16,
+      "elapsed_s": 1992.6782774925232,
+      "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+      "config_note": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+    },
+    "evalsafe_onet": {
+      "metric": "overall_performance (noul/choice 1-JSD base 2; score 1-mean error/range; equal-weight type mean)",
+      "n": 7500,
+      "answered": 7500,
+      "local": 0.8705732622773098,
+      "by_kind": {
+        "score": 0.8792058855083148,
+        "noul": 0.9321940149609812,
+        "choice": 0.8003198863626334
+      },
+      "jev_published": 0.9338604228141348,
+      "jev_version": "typesafe/jev-1.13.0 (dataset snapshot 2026-09-29)",
+      "nemotron_official_aa_evalsafe_component": 83,
+      "nemotron_official_aa_note": "Artificial Analysis EvalSafe-O*NET-AA component (NVFP4 throughput): score 83, 76% accuracy, 0.14 Brier; not the same as the EvalSafe O*NET consensus-overall metric used here.",
+      "layout": "throughput",
+      "mode": "grouped_by_case",
+      "concurrency": 8,
+      "elapsed_s": 274.81657004356384,
+      "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+      "config_note": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+    }
+  }
+}

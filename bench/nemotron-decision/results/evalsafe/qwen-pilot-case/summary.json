@@ -1,0 +1,32 @@
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "mode": "grouped_by_case",
+  "n_cases": 1,
+  "cases_ok": 1,
+  "n": 50,
+  "answered": 50,
+  "errors": 0,
+  "overall_performance": 0.7985031965827196,
+  "by_kind": {
+    "score": 0.8082291666666667,
+    "noul": 0.8551347025520631,
+    "choice": 0.7321457205294291
+  },
+  "counts_by_kind": {
+    "score": 16,
+    "noul": 27,
+    "choice": 7
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.13535722623141522,
+  "concurrency": 1,
+  "elapsed_s": 32.83180356025696,
+  "case_latency_ms": {
+    "median": 32806.54489299923,
+    "p95": 32806.54489299923
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}

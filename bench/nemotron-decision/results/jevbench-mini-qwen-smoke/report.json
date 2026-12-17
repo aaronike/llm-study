@@ -1,0 +1,1658 @@
+{
+ "jevbench_report": 1,
+ "name": "Qwen4-35B-A3B-Strata-smoke",
+ "settings": {
+  "tolerance": 0.05,
+  "min_n": 5,
+  "bootstrap": 1000,
+  "min_coverage": 0.95
+ },
+ "scores": {
+  "backend": "systemone:qwen4-35b-a3b-iq3-m-uncensored@http://127.0.0.1:8004/v1/systemone#qwen4-35b-a3b-iq3-m-uncensored-strata-adapter-v1",
+  "environment": {
+   "python": "3.12.3",
+   "httpx": "0.29.0",
+   "torch": "2.14.0",
+   "transformers": "5.25.1"
+  },
+  "tolerance": "fixed 0.05",
+  "min_n": 5,
+  "overall": null,
+  "pillars": {
+   "REP": null,
+   "BAT": null,
+   "MEA": null,
+   "LOG": null,
+   "CHO": null
+  },
+  "groups": {
+   "REP.invariance": null,
+   "REP.equivariance": null,
+   "REP.binding": null,
+   "REP.type": null,
+   "BAT.isolation": null,
+   "MEA.complement": null,
+   "MEA.partition": null,
+   "MEA.marginalisation": null,
+   "LOG.bounds": null,
+   "LOG.monotonicity": null,
+   "CHO.conditioning": null
+  },
+  "relations": {},
+  "graded": {
+   "relations": {},
+   "groups": {
+    "REP.invariance": null,
+    "REP.equivariance": null,
+    "REP.binding": null,
+    "REP.type": null,
+    "BAT.isolation": null,
+    "MEA.complement": null,
+    "MEA.partition": null,
+    "MEA.marginalisation": null,
+    "LOG.bounds": null,
+    "LOG.monotonicity": null,
+    "CHO.conditioning": null
+   },
+   "pillars": {
+    "REP": null,
+    "BAT": null,
+    "MEA": null,
+    "LOG": null,
+    "CHO": null
+   },
+   "overall": null
+  },
+  "ci": {},
+  "n_cases": 0,
+  "bootstrap": 1000,
+  "checks": {
+   "batch_content/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "batch_order/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "batch_size_sweep/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "batch_solo/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "choice_complement/complement_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "choice_indicator/indicator_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "clone_symmetry/clone_symmetry": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "compound_negation/complement_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "count_lower/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "count_upper/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "cross_lingual/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "de_morgan/nand_vs_or_not": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "description_paraphrase/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "description_swap/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "duplicate_question/within_request_tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "entailment_strength/chain": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "extreme_level/tv_after_collapse": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "frechet_and_upper/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "inclusion_exclusion/inclusion_exclusion": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "instruction_paraphrase/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "irrelevant_option/iia_tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "key_instruction_conflict/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "key_rename/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "name_description_conflict/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "nary_and_lower/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "nary_and_upper/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "nary_or_lower/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "nary_or_upper/excess": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "natural_negation/complement_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "negation_wrapper/complement_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "noul_as_choice/abs_diff": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "noul_as_score/abs_diff": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_clone/tv_after_collapse": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_closure/catch_all_tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_merge/tv_to_coarsened": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_permutation/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_rename/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "option_split/tv_after_collapse": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "pair_choice_marginals/marginal_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "pairwise_iia/iia_tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "partition_hierarchy/tv_to_coarsened": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "quantifier_monotonicity/chain": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "remove_option_iia/iia_tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "score_complement/complement_gap": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "score_cumulative/tail_gap_max": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "score_granularity/tv_to_coarsened": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "similarity_effect/tv_after_collapse": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "threshold_sweep/monotonicity": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "typo_noise/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   },
+   "verbosity/tv": {
+    "n": 0,
+    "planned": 24,
+    "coverage": 0.0,
+    "excluded": "coverage 0%"
+   }
+  },
+  "incomplete": [
+   "batch_content",
+   "batch_order",
+   "batch_size_sweep",
+   "batch_solo",
+   "choice_complement",
+   "choice_indicator",
+   "clone_symmetry",
+   "compound_negation",
+   "count_lower",
+   "count_upper",
+   "cross_lingual",
+   "de_morgan",
+   "description_paraphrase",
+   "description_swap",
+   "duplicate_question",
+   "entailment_strength",
+   "extreme_level",
+   "frechet_and_upper",
+   "inclusion_exclusion",
+   "instruction_paraphrase",
+   "irrelevant_option",
+   "key_instruction_conflict",
+   "key_rename",
+   "name_description_conflict",
+   "nary_and_lower",
+   "nary_and_upper",
+   "nary_or_lower",
+   "nary_or_upper",
+   "natural_negation",
+   "negation_wrapper",
+   "noul_as_choice",
+   "noul_as_score",
+   "option_clone",
+   "option_closure",
+   "option_merge",
+   "option_permutation",
+   "option_rename",
+   "option_split",
+   "pair_choice_marginals",
+   "pairwise_iia",
+   "partition_hierarchy",
+   "quantifier_monotonicity",
+   "remove_option_iia",
+   "score_complement",
+   "score_cumulative",
+   "score_granularity",
+   "similarity_effect",
+   "threshold_sweep",
+   "typo_noise",
+   "verbosity"
+  ],
+  "min_coverage": 0.95,
+  "excluded": {
+   "low_n": [],
+   "exploratory": [],
+   "diagnostic": []
+  },
+  "n_checks": 0,
+  "n_outcomes": 0,
+  "skipped_outcomes": 0,
+  "mean_repeat_noise": null
+ },
+ "result": {
+  "jevbench_version": "0.1.0",
+  "backend": "systemone:qwen4-35b-a3b-iq3-m-uncensored@http://127.0.0.1:8004/v1/systemone#qwen4-35b-a3b-iq3-m-uncensored-strata-adapter-v1",
+  "environment": {
+   "python": "3.12.3",
+   "httpx": "0.29.0",
+   "torch": "2.14.0",
+   "transformers": "5.25.1"
+  },
+  "seed": 0,
+  "repeats": 1,
+  "trials": 1,
+  "noise_multiplier": 2.0,
+  "noise_floor": 0.05,
+  "relations": [
+   "instruction_paraphrase",
+   "cross_lingual",
+   "typo_noise",
+   "verbosity",
+   "key_rename",
+   "description_paraphrase",
+   "de_morgan",
+   "option_permutation",
+   "option_rename",
+   "clone_symmetry",
+   "key_instruction_conflict",
+   "name_description_conflict",
+   "description_swap",
+   "noul_as_choice",
+   "noul_as_score",
+   "batch_solo",
+   "batch_order",
+   "duplicate_question",
+   "batch_content",
+   "batch_size_sweep",
+   "negation_wrapper",
+   "natural_negation",
+   "choice_complement",
+   "score_complement",
+   "compound_negation",
+   "option_merge",
+   "option_split",
+   "option_clone",
+   "similarity_effect",
+   "partition_hierarchy",
+   "score_granularity",
+   "extreme_level",
+   "option_closure",
+   "score_cumulative",
+   "choice_indicator",
+   "pair_choice_marginals",
+   "inclusion_exclusion",
+   "frechet_and_upper",
+   "nary_and_upper",
+   "nary_and_lower",
+   "nary_or_upper",
+   "nary_or_lower",
+   "count_upper",
+   "count_lower",
+   "threshold_sweep",
+   "entailment_strength",
+   "quantifier_monotonicity",
+   "irrelevant_option",
+   "remove_option_iia",
+   "pairwise_iia"
+  ],
+  "cases": [
+   "customer_support-037",
+   "customer_support-045",
+   "customer_support-043",
+   "customer_support-004",
+   "customer_support-013",
+   "customer_support-005",
+   "customer_support-006",
+   "customer_support-028",
+   "customer_support-029",
+   "customer_support-034",
+   "customer_support-010",
+   "customer_support-003",
+   "customer_support-009",
+   "customer_support-031",
+   "customer_support-008",
+   "customer_support-042",
+   "customer_support-007",
+   "customer_support-022",
+   "customer_support-039",
+   "customer_support-038",
+   "content_moderation-001",
+   "content_moderation-002",
+   "content_moderation-003",
+   "content_moderation-005",
+   "content_moderation-006",
+   "content_moderation-007",
+   "content_moderation-008",
+   "content_moderation-014",
+   "content_moderation-013",
+   "content_moderation-012",
+   "content_moderation-011",
+   "content_moderation-029",
+   "content_moderation-015",
+   "content_moderation-019",
+   "content_moderation-020",
+   "content_moderation-026",
+   "content_moderation-022",
+   "content_moderation-017",
+   "content_moderation-024",
+   "content_moderation-023",
+   "finance_ops-001",
+   "finance_ops-002",
+   "finance_ops-003",
+   "finance_ops-004",
+   "finance_ops-005",
+   "finance_ops-006",
+   "finance_ops-007",
+   "finance_ops-008",
+   "finance_ops-009",
+   "finance_ops-010",
+   "finance_ops-011",
+   "finance_ops-012",
+   "finance_ops-014",
+   "finance_ops-015",
+   "finance_ops-024",
+   "finance_ops-017",
+   "finance_ops-018",
+   "finance_ops-023",
+   "finance_ops-021",
+   "finance_ops-022",
+   "security_ops-001",
+   "security_ops-002",
+   "security_ops-003",
+   "security_ops-004",
+   "security_ops-005",
+   "security_ops-006",
+   "security_ops-007",
+   "security_ops-008",
+   "security_ops-009",
+   "security_ops-010",
+   "security_ops-011",
+   "security_ops-012",
+   "security_ops-013",
+   "security_ops-014",
+   "security_ops-030",
+   "security_ops-016",
+   "security_ops-019",
+   "security_ops-017",
+   "security_ops-018",
+   "security_ops-020",
+   "it_incidents-001",
+   "it_incidents-002",
+   "it_incidents-003",
+   "it_incidents-004",
+   "it_incidents-005",
+   "it_incidents-006",
+   "it_incidents-007",
+   "it_incidents-008",
+   "it_incidents-009",
+   "it_incidents-012",
+   "it_incidents-013",
+   "it_incidents-014",
+   "it_incidents-015",
+   "it_incidents-017",
+   "it_incidents-018",
+   "it_incidents-016",
+   "it_incidents-019",
+   "it_incidents-020",
+   "it_incidents-021",
+   "it_incidents-022",
+   "ecommerce_returns-001",
+   "ecommerce_returns-002",
+   "ecommerce_returns-003",
+   "ecommerce_returns-004",
+   "ecommerce_returns-005",
+   "ecommerce_returns-006",
+   "ecommerce_returns-007",
+   "ecommerce_returns-008",
+   "ecommerce_returns-020",
+   "ecommerce_returns-016",
+   "ecommerce_returns-019",
+   "ecommerce_returns-013",
+   "ecommerce_returns-014",
+   "ecommerce_returns-025",
+   "ecommerce_returns-027",
+   "ecommerce_returns-012",
+   "ecommerce_returns-018",
+   "ecommerce_returns-021",
+   "ecommerce_returns-028",
+   "ecommerce_returns-023",
+   "hr_recruiting-001",
+   "hr_recruiting-002",
+   "hr_recruiting-003",
+   "hr_recruiting-004",
+   "hr_recruiting-005",
+   "hr_recruiting-006",
+   "hr_recruiting-007",
+   "hr_recruiting-008",
+   "hr_recruiting-009",
+   "hr_recruiting-010",
+   "hr_recruiting-011",
+   "hr_recruiting-012",
+   "hr_recruiting-013",
+   "hr_recruiting-014",
+   "hr_recruiting-015",
+   "hr_recruiting-016",
+   "hr_recruiting-017",
+   "hr_recruiting-018",
+   "hr_recruiting-019",
+   "hr_recruiting-020",
+   "healthcare_admin-001",
+   "healthcare_admin-003",
+   "healthcare_admin-004",
+   "healthcare_admin-005",
+   "healthcare_admin-006",
+   "healthcare_admin-007",
+   "healthcare_admin-008",
+   "healthcare_admin-009",
+   "healthcare_admin-010",
+   "healthcare_admin-011",
+   "healthcare_admin-012",
+   "healthcare_admin-013",
+   "healthcare_admin-014",
+   "healthcare_admin-015",
+   "healthcare_admin-027",
+   "healthcare_admin-018",
+   "healthcare_admin-019",
+   "healthcare_admin-020",
+   "healthcare_admin-021",
+   "healthcare_admin-022",
+   "legal_contracts-001",
+   "legal_contracts-002",
+   "legal_contracts-003",
+   "legal_contracts-004",
+   "legal_contracts-005",
+   "legal_contracts-006",
+   "legal_contracts-007",
+   "legal_contracts-008",
+   "legal_contracts-009",
+   "legal_contracts-010",
+   "legal_contracts-011",
+   "legal_contracts-012",
+   "legal_contracts-013",
+   "legal_contracts-014",
+   "legal_contracts-015",
+   "legal_contracts-016",
+   "legal_contracts-017",
+   "legal_contracts-018",
+   "legal_contracts-019",
+   "legal_contracts-020",
+   "logistics-001",
+   "logistics-002",
+   "logistics-012",
+   "logistics-004",
+   "logistics-005",
+   "logistics-008",
+   "logistics-006",
+   "logistics-007",
+   "logistics-009",
+   "logistics-025",
+   "logistics-018",
+   "logistics-024",
+   "logistics-026",
+   "logistics-014",
+   "logistics-015",
+   "logistics-016",
+   "logistics-013",
+   "logistics-019",
+   "logistics-021",
+   "logistics-020",
+   "education_grading-001",
+   "education_grading-002",
+   "education_grading-003",
+   "education_grading-004",
+   "education_grading-005",
+   "education_grading-006",
+   "education_grading-007",
+   "education_grading-008",
+   "education_grading-009",
+   "education_grading-010",
+   "education_grading-011",
+   "education_grading-013",
+   "education_grading-014",
+   "education_grading-015",
+   "education_grading-016",
+   "education_grading-017",
+   "education_grading-018",
+   "education_grading-019",
+   "education_grading-020",
+   "education_grading-022",
+   "agent_logs-001",
+   "agent_logs-002",
+   "agent_logs-003",
+   "agent_logs-004",
+   "agent_logs-005",
+   "agent_logs-007",
+   "agent_logs-008",
+   "agent_logs-021",
+   "agent_logs-010",
+   "agent_logs-013",
+   "agent_logs-024",
+   "agent_logs-026",
+   "agent_logs-027",
+   "agent_logs-015",
+   "agent_logs-016",
+   "agent_logs-022",
+   "agent_logs-023",
+   "agent_logs-011",
+   "agent_logs-030",
+   "agent_logs-017"
+  ],
+  "requests": 8,
+  "cache_hits": 1,
+  "backend_seconds": 28.332,
+  "wall_seconds": 24.934,
+  "planned_tests": {
+   "instruction_paraphrase": 24,
+   "cross_lingual": 24,
+   "typo_noise": 24,
+   "verbosity": 24,
+   "key_rename": 24,
+   "description_paraphrase": 24,
+   "de_morgan": 24,
+   "option_permutation": 24,
+   "option_rename": 24,
+   "clone_symmetry": 24,
+   "key_instruction_conflict": 24,
+   "name_description_conflict": 24,
+   "description_swap": 24,
+   "noul_as_choice": 24,
+   "noul_as_score": 24,
+   "batch_solo": 24,
+   "batch_order": 24,
+   "duplicate_question": 24,
+   "batch_content": 24,
+   "batch_size_sweep": 24,
+   "negation_wrapper": 24,
+   "natural_negation": 24,
+   "choice_complement": 24,
+   "score_complement": 24,
+   "compound_negation": 24,
+   "option_merge": 24,
+   "option_split": 24,
+   "option_clone": 24,
+   "similarity_effect": 24,
+   "partition_hierarchy": 24,
+   "score_granularity": 24,
+   "extreme_level": 24,
+   "option_closure": 24,
+   "score_cumulative": 24,
+   "choice_indicator": 24,
+   "pair_choice_marginals": 24,
+   "inclusion_exclusion": 24,
+   "frechet_and_upper": 24,
+   "nary_and_upper": 24,
+   "nary_and_lower": 24,
+   "nary_or_upper": 24,
+   "nary_or_lower": 24,
+   "count_upper": 24,
+   "count_lower": 24,
+   "threshold_sweep": 24,
+   "entailment_strength": 24,
+   "quantifier_monotonicity": 24,
+   "irrelevant_option": 24,
+   "remove_option_iia": 24,
+   "pairwise_iia": 24
+  },
+  "concurrency": 1,
+  "truncated_by_budget": true,
+  "backend_down": null,
+  "bases": {
+   "customer_support-037": {
+    "base": {
+     "feature_failing": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "deadline_given": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "refund_asked": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "config_changed": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "workaround_works": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "large_account": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "enterprise_plan": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "engineering": 1.0,
+      "billing": 0.0,
+      "success": 0.0,
+      "retention": 0.0
+     },
+     "urgency": {
+      "medium": 0.0,
+      "high": 0.0,
+      "critical": 1.0,
+      "low": 0.0
+     },
+     "plan_tier": {
+      "free": 0.0,
+      "pro": 1.0,
+      "business": 0.0,
+      "enterprise": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 1.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "config_changed": 0.0,
+     "workaround_works": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-045": {
+    "base": {
+     "feature_failing": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "deadline_given": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "refund_asked": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "config_changed": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "workaround_works": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "competitor_named": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "large_account": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "enterprise_plan": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "engineering": 1.0,
+      "billing": 0.0,
+      "success": 0.0,
+      "retention": 0.0
+     },
+     "urgency": {
+      "medium": 0.0,
+      "high": 1.0,
+      "critical": 0.0,
+      "low": 0.0
+     },
+     "plan_tier": {
+      "enterprise": 0.0,
+      "free": 0.0,
+      "pro": 1.0,
+      "business": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 1.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "config_changed": 0.0,
+     "workaround_works": 0.0,
+     "competitor_named": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-043": {
+    "base": {
+     "feature_failing": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "deadline_given": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "refund_asked": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "may_leave": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "competitor_named": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "large_account": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "enterprise_plan": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "engineering": 0.0,
+      "billing": 0.0,
+      "success": 1.0,
+      "retention": 0.0
+     },
+     "urgency": {
+      "medium": 0.0,
+      "high": 1.0,
+      "critical": 0.0,
+      "low": 0.0
+     },
+     "plan_tier": {
+      "business": 0.0,
+      "enterprise": 0.0,
+      "free": 1.0,
+      "pro": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "may_leave": 0.0,
+     "competitor_named": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-004": {
+    "base": {
+     "feature_failing": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "deadline_given": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "refund_asked": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "may_leave": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "competitor_named": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "large_account": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "enterprise_plan": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "success": 0.0,
+      "retention": 0.0,
+      "engineering": 0.0,
+      "billing": 1.0
+     },
+     "urgency": {
+      "low": 0.0,
+      "medium": 0.0,
+      "high": 1.0,
+      "critical": 0.0
+     },
+     "plan_tier": {
+      "free": 0.0,
+      "pro": 0.0,
+      "business": 0.0,
+      "enterprise": 1.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 1.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "may_leave": 0.0,
+     "competitor_named": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-013": {
+    "base": {
+     "feature_failing": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "deadline_given": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "config_changed": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "workaround_works": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "may_leave": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "large_account": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "enterprise_plan": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "engineering": 0.0,
+      "billing": 1.0,
+      "success": 0.0,
+      "retention": 0.0
+     },
+     "urgency": {
+      "medium": 0.0,
+      "high": 1.0,
+      "critical": 0.0,
+      "low": 0.0
+     },
+     "plan_tier": {
+      "enterprise": 0.0,
+      "free": 0.0,
+      "pro": 1.0,
+      "business": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 1.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "config_changed": 0.0,
+     "workaround_works": 0.0,
+     "may_leave": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-005": {
+    "base": {
+     "deadline_given": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "refund_asked": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "config_changed": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "workaround_works": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "may_leave": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "large_account": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "enterprise_plan": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "engineering": 1.0,
+      "billing": 0.0,
+      "success": 0.0,
+      "retention": 0.0
+     },
+     "urgency": {
+      "low": 0.0,
+      "medium": 0.0,
+      "high": 0.0,
+      "critical": 1.0
+     },
+     "plan_tier": {
+      "free": 0.0,
+      "pro": 0.0,
+      "business": 1.0,
+      "enterprise": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "config_changed": 0.0,
+     "workaround_works": 0.0,
+     "may_leave": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-006": {
+    "base": {
+     "feature_failing": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "deadline_given": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "refund_asked": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "may_leave": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "competitor_named": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "large_account": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "enterprise_plan": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "customer_upset": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "primary_team": {
+      "success": 0.0,
+      "retention": 0.0,
+      "engineering": 0.0,
+      "billing": 1.0
+     },
+     "urgency": {
+      "medium": 0.0,
+      "high": 1.0,
+      "critical": 0.0,
+      "low": 0.0
+     },
+     "plan_tier": {
+      "business": 1.0,
+      "enterprise": 0.0,
+      "free": 0.0,
+      "pro": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 1.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "may_leave": 0.0,
+     "competitor_named": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   },
+   "customer_support-028": {
+    "base": {
+     "feature_failing": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "deadline_given": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "refund_asked": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "may_leave": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "competitor_named": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "large_account": {
+      "false": 1.0,
+      "true": 0.0
+     },
+     "enterprise_plan": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "customer_upset": {
+      "false": 0.0,
+      "true": 1.0
+     },
+     "primary_team": {
+      "success": 0.0,
+      "retention": 0.0,
+      "engineering": 0.0,
+      "billing": 1.0
+     },
+     "urgency": {
+      "high": 0.0,
+      "critical": 0.0,
+      "low": 1.0,
+      "medium": 0.0
+     },
+     "plan_tier": {
+      "pro": 0.0,
+      "business": 0.0,
+      "enterprise": 1.0,
+      "free": 0.0
+     },
+     "churn_risk": {
+      "0": 0.0,
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0
+     }
+    },
+    "noise": {
+     "feature_failing": 0.0,
+     "deadline_given": 0.0,
+     "refund_asked": 0.0,
+     "may_leave": 0.0,
+     "competitor_named": 0.0,
+     "large_account": 0.0,
+     "enterprise_plan": 0.0,
+     "customer_upset": 0.0,
+     "primary_team": 0.0,
+     "urgency": 0.0,
+     "plan_tier": 0.0,
+     "churn_risk": 0.0
+    }
+   }
+  },
+  "outcomes": [],
+  "errors": [],
+  "suite": {
+   "name": "jevbench-mini",
+   "version": "1",
+   "files": {
+    "tests.jsonl.gz": "0dce8edcf757a697865899731c2ea68ddaffeae553ceb0c7181008f08f961391",
+    "jevbench-240/cases.jsonl": "7725c67da08b335fd708621205b6444a9ac087b4ea1f76b745c5e5596fe226c5",
+    "jevbench-240/rewrites.jsonl": "f19478f8d475dfdf6db5f78bd31c03ec7d33e0b62018e1ff92cd4646a769f833",
+    "jevbench-240/tests.jsonl.gz": "9acc75335065f537a1ec2fa0caa9cdb7a9c3984741ebfd9a3ab184f73a86a377"
+   },
+   "plan": "tests.jsonl.gz"
+  },
+  "case_domains": {
+   "customer_support-037": "customer_support",
+   "customer_support-045": "customer_support",
+   "customer_support-043": "customer_support",
+   "customer_support-004": "customer_support",
+   "customer_support-013": "customer_support",
+   "customer_support-005": "customer_support",
+   "customer_support-006": "customer_support",
+   "customer_support-028": "customer_support",
+   "customer_support-029": "customer_support",
+   "customer_support-034": "customer_support",
+   "customer_support-010": "customer_support",
+   "customer_support-003": "customer_support",
+   "customer_support-009": "customer_support",
+   "customer_support-031": "customer_support",
+   "customer_support-008": "customer_support",
+   "customer_support-042": "customer_support",
+   "customer_support-007": "customer_support",
+   "customer_support-022": "customer_support",
+   "customer_support-039": "customer_support",
+   "customer_support-038": "customer_support",
+   "content_moderation-001": "content_moderation",
+   "content_moderation-002": "content_moderation",
+   "content_moderation-003": "content_moderation",
+   "content_moderation-005": "content_moderation",
+   "content_moderation-006": "content_moderation",
+   "content_moderation-007": "content_moderation",
+   "content_moderation-008": "content_moderation",
+   "content_moderation-014": "content_moderation",
+   "content_moderation-013": "content_moderation",
+   "content_moderation-012": "content_moderation",
+   "content_moderation-011": "content_moderation",
+   "content_moderation-029": "content_moderation",
+   "content_moderation-015": "content_moderation",
+   "content_moderation-019": "content_moderation",
+   "content_moderation-020": "content_moderation",
+   "content_moderation-026": "content_moderation",
+   "content_moderation-022": "content_moderation",
+   "content_moderation-017": "content_moderation",
+   "content_moderation-024": "content_moderation",
+   "content_moderation-023": "content_moderation",
+   "finance_ops-001": "finance_ops",
+   "finance_ops-002": "finance_ops",
+   "finance_ops-003": "finance_ops",
+   "finance_ops-004": "finance_ops",
+   "finance_ops-005": "finance_ops",
+   "finance_ops-006": "finance_ops",
+   "finance_ops-007": "finance_ops",
+   "finance_ops-008": "finance_ops",
+   "finance_ops-009": "finance_ops",
+   "finance_ops-010": "finance_ops",
+   "finance_ops-011": "finance_ops",
+   "finance_ops-012": "finance_ops",
+   "finance_ops-014": "finance_ops",
+   "finance_ops-015": "finance_ops",
+   "finance_ops-024": "finance_ops",
+   "finance_ops-017": "finance_ops",
+   "finance_ops-018": "finance_ops",
+   "finance_ops-023": "finance_ops",
+   "finance_ops-021": "finance_ops",
+   "finance_ops-022": "finance_ops",
+   "security_ops-001": "security_ops",
+   "security_ops-002": "security_ops",
+   "security_ops-003": "security_ops",
+   "security_ops-004": "security_ops",
+   "security_ops-005": "security_ops",
+   "security_ops-006": "security_ops",
+   "security_ops-007": "security_ops",
+   "security_ops-008": "security_ops",
+   "security_ops-009": "security_ops",
+   "security_ops-010": "security_ops",
+   "security_ops-011": "security_ops",
+   "security_ops-012": "security_ops",
+   "security_ops-013": "security_ops",
+   "security_ops-014": "security_ops",
+   "security_ops-030": "security_ops",
+   "security_ops-016": "security_ops",
+   "security_ops-019": "security_ops",
+   "security_ops-017": "security_ops",
+   "security_ops-018": "security_ops",
+   "security_ops-020": "security_ops",
+   "it_incidents-001": "it_incidents",
+   "it_incidents-002": "it_incidents",
+   "it_incidents-003": "it_incidents",
+   "it_incidents-004": "it_incidents",
+   "it_incidents-005": "it_incidents",
+   "it_incidents-006": "it_incidents",
+   "it_incidents-007": "it_incidents",
+   "it_incidents-008": "it_incidents",
+   "it_incidents-009": "it_incidents",
+   "it_incidents-012": "it_incidents",
+   "it_incidents-013": "it_incidents",
+   "it_incidents-014": "it_incidents",
+   "it_incidents-015": "it_incidents",
+   "it_incidents-017": "it_incidents",
+   "it_incidents-018": "it_incidents",
+   "it_incidents-016": "it_incidents",
+   "it_incidents-019": "it_incidents",
+   "it_incidents-020": "it_incidents",
+   "it_incidents-021": "it_incidents",
+   "it_incidents-022": "it_incidents",
+   "ecommerce_returns-001": "ecommerce_returns",
+   "ecommerce_returns-002": "ecommerce_returns",
+   "ecommerce_returns-003": "ecommerce_returns",
+   "ecommerce_returns-004": "ecommerce_returns",
+   "ecommerce_returns-005": "ecommerce_returns",
+   "ecommerce_returns-006": "ecommerce_returns",
+   "ecommerce_returns-007": "ecommerce_returns",
+   "ecommerce_returns-008": "ecommerce_returns",
+   "ecommerce_returns-020": "ecommerce_returns",
+   "ecommerce_returns-016": "ecommerce_returns",
+   "ecommerce_returns-019": "ecommerce_returns",
+   "ecommerce_returns-013": "ecommerce_returns",
+   "ecommerce_returns-014": "ecommerce_returns",
+   "ecommerce_returns-025": "ecommerce_returns",
+   "ecommerce_returns-027": "ecommerce_returns",
+   "ecommerce_returns-012": "ecommerce_returns",
+   "ecommerce_returns-018": "ecommerce_returns",
+   "ecommerce_returns-021": "ecommerce_returns",
+   "ecommerce_returns-028": "ecommerce_returns",
+   "ecommerce_returns-023": "ecommerce_returns",
+   "hr_recruiting-001": "hr_recruiting",
+   "hr_recruiting-002": "hr_recruiting",
+   "hr_recruiting-003": "hr_recruiting",
+   "hr_recruiting-004": "hr_recruiting",
+   "hr_recruiting-005": "hr_recruiting",
+   "hr_recruiting-006": "hr_recruiting",
+   "hr_recruiting-007": "hr_recruiting",
+   "hr_recruiting-008": "hr_recruiting",
+   "hr_recruiting-009": "hr_recruiting",
+   "hr_recruiting-010": "hr_recruiting",
+   "hr_recruiting-011": "hr_recruiting",
+   "hr_recruiting-012": "hr_recruiting",
+   "hr_recruiting-013": "hr_recruiting",
+   "hr_recruiting-014": "hr_recruiting",
+   "hr_recruiting-015": "hr_recruiting",
+   "hr_recruiting-016": "hr_recruiting",
+   "hr_recruiting-017": "hr_recruiting",
+   "hr_recruiting-018": "hr_recruiting",
+   "hr_recruiting-019": "hr_recruiting",
+   "hr_recruiting-020": "hr_recruiting",
+   "healthcare_admin-001": "healthcare_admin",
+   "healthcare_admin-003": "healthcare_admin",
+   "healthcare_admin-004": "healthcare_admin",
+   "healthcare_admin-005": "healthcare_admin",
+   "healthcare_admin-006": "healthcare_admin",
+   "healthcare_admin-007": "healthcare_admin",
+   "healthcare_admin-008": "healthcare_admin",
+   "healthcare_admin-009": "healthcare_admin",
+   "healthcare_admin-010": "healthcare_admin",
+   "healthcare_admin-011": "healthcare_admin",
+   "healthcare_admin-012": "healthcare_admin",
+   "healthcare_admin-013": "healthcare_admin",
+   "healthcare_admin-014": "healthcare_admin",
+   "healthcare_admin-015": "healthcare_admin",
+   "healthcare_admin-027": "healthcare_admin",
+   "healthcare_admin-018": "healthcare_admin",
+   "healthcare_admin-019": "healthcare_admin",
+   "healthcare_admin-020": "healthcare_admin",
+   "healthcare_admin-021": "healthcare_admin",
+   "healthcare_admin-022": "healthcare_admin",
+   "legal_contracts-001": "legal_contracts",
+   "legal_contracts-002": "legal_contracts",
+   "legal_contracts-003": "legal_contracts",
+   "legal_contracts-004": "legal_contracts",
+   "legal_contracts-005": "legal_contracts",
+   "legal_contracts-006": "legal_contracts",
+   "legal_contracts-007": "legal_contracts",
+   "legal_contracts-008": "legal_contracts",
+   "legal_contracts-009": "legal_contracts",
+   "legal_contracts-010": "legal_contracts",
+   "legal_contracts-011": "legal_contracts",
+   "legal_contracts-012": "legal_contracts",
+   "legal_contracts-013": "legal_contracts",
+   "legal_contracts-014": "legal_contracts",
+   "legal_contracts-015": "legal_contracts",
+   "legal_contracts-016": "legal_contracts",
+   "legal_contracts-017": "legal_contracts",
+   "legal_contracts-018": "legal_contracts",
+   "legal_contracts-019": "legal_contracts",
+   "legal_contracts-020": "legal_contracts",
+   "logistics-001": "logistics",
+   "logistics-002": "logistics",
+   "logistics-012": "logistics",
+   "logistics-004": "logistics",
+   "logistics-005": "logistics",
+   "logistics-008": "logistics",
+   "logistics-006": "logistics",
+   "logistics-007": "logistics",
+   "logistics-009": "logistics",
+   "logistics-025": "logistics",
+   "logistics-018": "logistics",
+   "logistics-024": "logistics",
+   "logistics-026": "logistics",
+   "logistics-014": "logistics",
+   "logistics-015": "logistics",
+   "logistics-016": "logistics",
+   "logistics-013": "logistics",
+   "logistics-019": "logistics",
+   "logistics-021": "logistics",
+   "logistics-020": "logistics",
+   "education_grading-001": "education_grading",
+   "education_grading-002": "education_grading",
+   "education_grading-003": "education_grading",
+   "education_grading-004": "education_grading",
+   "education_grading-005": "education_grading",
+   "education_grading-006": "education_grading",
+   "education_grading-007": "education_grading",
+   "education_grading-008": "education_grading",
+   "education_grading-009": "education_grading",
+   "education_grading-010": "education_grading",
+   "education_grading-011": "education_grading",
+   "education_grading-013": "education_grading",
+   "education_grading-014": "education_grading",
+   "education_grading-015": "education_grading",
+   "education_grading-016": "education_grading",
+   "education_grading-017": "education_grading",
+   "education_grading-018": "education_grading",
+   "education_grading-019": "education_grading",
+   "education_grading-020": "education_grading",
+   "education_grading-022": "education_grading",
+   "agent_logs-001": "agent_logs",
+   "agent_logs-002": "agent_logs",
+   "agent_logs-003": "agent_logs",
+   "agent_logs-004": "agent_logs",
+   "agent_logs-005": "agent_logs",
+   "agent_logs-007": "agent_logs",
+   "agent_logs-008": "agent_logs",
+   "agent_logs-021": "agent_logs",
+   "agent_logs-010": "agent_logs",
+   "agent_logs-013": "agent_logs",
+   "agent_logs-024": "agent_logs",
+   "agent_logs-026": "agent_logs",
+   "agent_logs-027": "agent_logs",
+   "agent_logs-015": "agent_logs",
+   "agent_logs-016": "agent_logs",
+   "agent_logs-022": "agent_logs",
+   "agent_logs-023": "agent_logs",
+   "agent_logs-011": "agent_logs",
+   "agent_logs-030": "agent_logs",
+   "agent_logs-017": "agent_logs"
+  },
+  "selection": {
+   "domains": null,
+   "dimensions": null,
+   "groups": null,
+   "relations": null,
+   "diagnostics": false
+  }
+ }
+}

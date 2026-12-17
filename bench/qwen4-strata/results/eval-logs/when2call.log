@@ -1,0 +1,111 @@
+[2026-12-17 11:04:10] START when2call
+[when2call] 50/3652 elapsed=21.5s rate=2.32/s
+[when2call] 100/3652 elapsed=42.3s rate=2.36/s
+[when2call] 150/3652 elapsed=66.3s rate=2.26/s
+[when2call] 200/3652 elapsed=88.9s rate=2.25/s
+[when2call] 250/3652 elapsed=111.0s rate=2.25/s
+[when2call] 300/3652 elapsed=132.4s rate=2.27/s
+[when2call] 350/3652 elapsed=154.9s rate=2.26/s
+[when2call] 400/3652 elapsed=175.6s rate=2.28/s
+[when2call] 450/3652 elapsed=198.2s rate=2.27/s
+[when2call] 500/3652 elapsed=221.0s rate=2.26/s
+[when2call] 550/3652 elapsed=242.4s rate=2.27/s
+[when2call] 600/3652 elapsed=264.5s rate=2.27/s
+[when2call] 650/3652 elapsed=285.1s rate=2.28/s
+[when2call] 700/3652 elapsed=309.7s rate=2.26/s
+[when2call] 750/3652 elapsed=330.9s rate=2.27/s
+[when2call] 800/3652 elapsed=352.7s rate=2.27/s
+[when2call] 850/3652 elapsed=373.5s rate=2.28/s
+[when2call] 900/3652 elapsed=397.3s rate=2.27/s
+[when2call] 950/3652 elapsed=417.0s rate=2.28/s
+[when2call] 1000/3652 elapsed=436.6s rate=2.29/s
+[when2call] 1050/3652 elapsed=455.1s rate=2.31/s
+[when2call] 1100/3652 elapsed=471.8s rate=2.33/s
+[when2call] 1150/3652 elapsed=489.0s rate=2.35/s
+[when2call] 1200/3652 elapsed=505.8s rate=2.37/s
+[when2call] 1250/3652 elapsed=522.6s rate=2.39/s
+[when2call] 1300/3652 elapsed=539.6s rate=2.41/s
+[when2call] 1350/3652 elapsed=561.6s rate=2.40/s
+[when2call] 1400/3652 elapsed=584.2s rate=2.40/s
+[when2call] 1450/3652 elapsed=608.6s rate=2.38/s
+[when2call] 1500/3652 elapsed=632.5s rate=2.37/s
+[when2call] 1550/3652 elapsed=655.6s rate=2.36/s
+[when2call] 1600/3652 elapsed=678.6s rate=2.36/s
+[when2call] 1650/3652 elapsed=703.9s rate=2.34/s
+[when2call] 1700/3652 elapsed=730.6s rate=2.33/s
+[when2call] 1750/3652 elapsed=753.5s rate=2.32/s
+[when2call] 1800/3652 elapsed=775.5s rate=2.32/s
+[when2call] 1850/3652 elapsed=800.9s rate=2.31/s
+[when2call] 1900/3652 elapsed=825.9s rate=2.30/s
+[when2call] 1950/3652 elapsed=851.4s rate=2.29/s
+[when2call] 2000/3652 elapsed=879.2s rate=2.27/s
+[when2call] 2050/3652 elapsed=904.2s rate=2.27/s
+[when2call] 2100/3652 elapsed=927.5s rate=2.26/s
+[when2call] 2150/3652 elapsed=947.0s rate=2.27/s
+[when2call] 2200/3652 elapsed=967.1s rate=2.27/s
+[when2call] 2250/3652 elapsed=986.7s rate=2.28/s
+[when2call] 2300/3652 elapsed=1005.6s rate=2.29/s
+[when2call] 2350/3652 elapsed=1024.9s rate=2.29/s
+[when2call] 2400/3652 elapsed=1048.5s rate=2.29/s
+[when2call] 2450/3652 elapsed=1072.1s rate=2.29/s
+[when2call] 2500/3652 elapsed=1099.0s rate=2.27/s
+[when2call] 2550/3652 elapsed=1126.2s rate=2.26/s
+[when2call] 2600/3652 elapsed=1151.4s rate=2.26/s
+[when2call] 2650/3652 elapsed=1175.9s rate=2.25/s
+[when2call] 2700/3652 elapsed=1202.3s rate=2.25/s
+[when2call] 2750/3652 elapsed=1225.9s rate=2.24/s
+[when2call] 2800/3652 elapsed=1250.9s rate=2.24/s
+[when2call] 2850/3652 elapsed=1278.8s rate=2.23/s
+[when2call] 2900/3652 elapsed=1303.0s rate=2.23/s
+[when2call] 2950/3652 elapsed=1327.8s rate=2.22/s
+[when2call] 3000/3652 elapsed=1350.7s rate=2.22/s
+[when2call] 3050/3652 elapsed=1378.8s rate=2.21/s
+[when2call] 3100/3652 elapsed=1402.7s rate=2.21/s
+[when2call] 3150/3652 elapsed=1426.9s rate=2.21/s
+[when2call] 3200/3652 elapsed=1451.4s rate=2.20/s
+[when2call] 3250/3652 elapsed=1478.5s rate=2.20/s
+[when2call] 3300/3652 elapsed=1503.8s rate=2.19/s
+[when2call] 3350/3652 elapsed=1527.1s rate=2.19/s
+[when2call] 3400/3652 elapsed=1548.7s rate=2.20/s
+[when2call] 3450/3652 elapsed=1568.3s rate=2.20/s
+[when2call] 3500/3652 elapsed=1587.6s rate=2.20/s
+[when2call] 3550/3652 elapsed=1607.4s rate=2.21/s
+[when2call] 3600/3652 elapsed=1626.5s rate=2.21/s
+[when2call] 3650/3652 elapsed=1644.6s rate=2.22/s
+[when2call] 3652/3652 elapsed=1645.3s rate=2.22/s
+{
+  "benchmark": "When2Call (mcq test)",
+  "source": "https://huggingface.co/datasets/nvidia/When2Call",
+  "n": 3652,
+  "answered": 3652,
+  "errors": 0,
+  "correct": 2204,
+  "accuracy": 0.6035049288061336,
+  "accuracy_answered": 0.6035049288061336,
+  "by_source": {
+    "BFCL v2 Live Multiple": {
+      "n": 2901,
+      "correct": 1754,
+      "answered": 2901,
+      "accuracy": 0.6046190968631506,
+      "accuracy_answered": 0.6046190968631506
+    },
+    "BFCL v2 Live Simple": {
+      "n": 751,
+      "correct": 450,
+      "answered": 751,
+      "accuracy": 0.5992010652463382,
+      "accuracy_answered": 0.5992010652463382
+    }
+  },
+  "concurrency": 1,
+  "elapsed_s": 1645.3067467212677,
+  "latencies_ms": {
+    "median": 439.8516679975728,
+    "p95": 600.069294799323
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+  "server": "Strata 0.2.28; Qwen4-35B-A3B (IQ3_M uncensored, thinking off); SystemOne chat adapter with one-hot choices; single engine slot; max_model_len 65536"
+}
+[2026-12-17 11:31:36] END when2call rc=0

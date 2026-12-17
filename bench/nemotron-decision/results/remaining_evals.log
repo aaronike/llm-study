@@ -1,0 +1,397 @@
+=== evals start 2026-12-16T23:53:44+08:00 ===
+--- EvalSafe grouped 2026-12-16T23:53:44+08:00 ---
+[evalsafe-cases] 5/150 elapsed=9.7s rate=0.51/s
+[evalsafe-cases] 10/150 elapsed=18.9s rate=0.53/s
+[evalsafe-cases] 15/150 elapsed=29.3s rate=0.51/s
+[evalsafe-cases] 20/150 elapsed=47.4s rate=0.42/s
+[evalsafe-cases] 25/150 elapsed=59.1s rate=0.42/s
+[evalsafe-cases] 30/150 elapsed=68.4s rate=0.44/s
+[evalsafe-cases] 35/150 elapsed=81.8s rate=0.43/s
+[evalsafe-cases] 40/150 elapsed=93.1s rate=0.43/s
+[evalsafe-cases] 45/150 elapsed=105.7s rate=0.43/s
+[evalsafe-cases] 50/150 elapsed=119.3s rate=0.42/s
+[evalsafe-cases] 55/150 elapsed=129.7s rate=0.42/s
+[evalsafe-cases] 60/150 elapsed=139.5s rate=0.43/s
+[evalsafe-cases] 65/150 elapsed=146.2s rate=0.44/s
+[evalsafe-cases] 70/150 elapsed=155.1s rate=0.45/s
+[evalsafe-cases] 75/150 elapsed=162.6s rate=0.46/s
+[evalsafe-cases] 80/150 elapsed=171.0s rate=0.47/s
+[evalsafe-cases] 85/150 elapsed=178.9s rate=0.48/s
+[evalsafe-cases] 90/150 elapsed=187.0s rate=0.48/s
+[evalsafe-cases] 95/150 elapsed=193.6s rate=0.49/s
+[evalsafe-cases] 100/150 elapsed=200.5s rate=0.50/s
+[evalsafe-cases] 105/150 elapsed=206.9s rate=0.51/s
+[evalsafe-cases] 110/150 elapsed=216.4s rate=0.51/s
+[evalsafe-cases] 115/150 elapsed=224.3s rate=0.51/s
+[evalsafe-cases] 120/150 elapsed=231.8s rate=0.52/s
+[evalsafe-cases] 125/150 elapsed=239.0s rate=0.52/s
+[evalsafe-cases] 130/150 elapsed=246.1s rate=0.53/s
+[evalsafe-cases] 135/150 elapsed=253.3s rate=0.53/s
+[evalsafe-cases] 140/150 elapsed=260.4s rate=0.54/s
+[evalsafe-cases] 145/150 elapsed=267.3s rate=0.54/s
+[evalsafe-cases] 150/150 elapsed=274.8s rate=0.55/s
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "mode": "grouped_by_case",
+  "n_cases": 150,
+  "cases_ok": 150,
+  "n": 7500,
+  "answered": 7500,
+  "errors": 0,
+  "overall_performance": 0.8705732622773098,
+  "by_kind": {
+    "score": 0.8792058855083148,
+    "noul": 0.9321940149609812,
+    "choice": 0.8003198863626334
+  },
+  "counts_by_kind": {
+    "score": 2400,
+    "noul": 4050,
+    "choice": 1050
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.06328716053682504,
+  "concurrency": 8,
+  "elapsed_s": 274.81657004356384,
+  "case_latency_ms": {
+    "median": 13206.957417500234,
+    "p95": 21979.438293701423
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}
+EvalSafe exit=0
+--- When2Call 2026-12-16T23:58:20+08:00 ---
+[when2call] 50/3652 elapsed=6.1s rate=8.24/s
+[when2call] 100/3652 elapsed=11.1s rate=8.98/s
+[when2call] 150/3652 elapsed=17.6s rate=8.50/s
+[when2call] 200/3652 elapsed=24.3s rate=8.24/s
+[when2call] 250/3652 elapsed=29.6s rate=8.44/s
+[when2call] 300/3652 elapsed=34.8s rate=8.61/s
+[when2call] 350/3652 elapsed=40.7s rate=8.60/s
+[when2call] 400/3652 elapsed=45.6s rate=8.77/s
+[when2call] 450/3652 elapsed=52.9s rate=8.51/s
+[when2call] 500/3652 elapsed=59.5s rate=8.40/s
+[when2call] 550/3652 elapsed=65.0s rate=8.46/s
+[when2call] 600/3652 elapsed=71.1s rate=8.44/s
+[when2call] 650/3652 elapsed=76.1s rate=8.54/s
+[when2call] 700/3652 elapsed=84.0s rate=8.34/s
+[when2call] 750/3652 elapsed=89.2s rate=8.41/s
+[when2call] 800/3652 elapsed=94.6s rate=8.46/s
+[when2call] 850/3652 elapsed=99.9s rate=8.51/s
+[when2call] 900/3652 elapsed=107.2s rate=8.40/s
+[when2call] 950/3652 elapsed=110.9s rate=8.56/s
+[when2call] 1000/3652 elapsed=115.0s rate=8.69/s
+[when2call] 1050/3652 elapsed=118.0s rate=8.90/s
+[when2call] 1100/3652 elapsed=120.0s rate=9.16/s
+[when2call] 1150/3652 elapsed=122.1s rate=9.42/s
+[when2call] 1200/3652 elapsed=124.0s rate=9.67/s
+[when2call] 1250/3652 elapsed=126.1s rate=9.91/s
+[when2call] 1300/3652 elapsed=128.2s rate=10.14/s
+[when2call] 1350/3652 elapsed=134.2s rate=10.06/s
+[when2call] 1400/3652 elapsed=141.6s rate=9.88/s
+[when2call] 1450/3652 elapsed=149.7s rate=9.68/s
+[when2call] 1500/3652 elapsed=156.7s rate=9.57/s
+[when2call] 1550/3652 elapsed=163.3s rate=9.49/s
+[when2call] 1600/3652 elapsed=170.3s rate=9.39/s
+[when2call] 1650/3652 elapsed=179.1s rate=9.21/s
+[when2call] 1700/3652 elapsed=188.5s rate=9.02/s
+[when2call] 1750/3652 elapsed=195.9s rate=8.93/s
+[when2call] 1800/3652 elapsed=201.5s rate=8.93/s
+[when2call] 1850/3652 elapsed=210.6s rate=8.79/s
+[when2call] 1900/3652 elapsed=217.6s rate=8.73/s
+[when2call] 1950/3652 elapsed=224.6s rate=8.68/s
+[when2call] 2000/3652 elapsed=232.7s rate=8.59/s
+[when2call] 2050/3652 elapsed=239.1s rate=8.57/s
+[when2call] 2100/3652 elapsed=245.1s rate=8.57/s
+[when2call] 2150/3652 elapsed=248.3s rate=8.66/s
+[when2call] 2200/3652 elapsed=251.9s rate=8.73/s
+[when2call] 2250/3652 elapsed=255.0s rate=8.82/s
+[when2call] 2300/3652 elapsed=257.5s rate=8.93/s
+[when2call] 2350/3652 elapsed=260.6s rate=9.02/s
+[when2call] 2400/3652 elapsed=266.5s rate=9.01/s
+[when2call] 2450/3652 elapsed=271.9s rate=9.01/s
+[when2call] 2500/3652 elapsed=280.2s rate=8.92/s
+[when2call] 2550/3652 elapsed=288.3s rate=8.84/s
+[when2call] 2600/3652 elapsed=295.4s rate=8.80/s
+[when2call] 2650/3652 elapsed=301.6s rate=8.79/s
+[when2call] 2700/3652 elapsed=309.3s rate=8.73/s
+[when2call] 2750/3652 elapsed=315.1s rate=8.73/s
+[when2call] 2800/3652 elapsed=322.1s rate=8.69/s
+[when2call] 2850/3652 elapsed=332.3s rate=8.58/s
+[when2call] 2900/3652 elapsed=339.4s rate=8.54/s
+[when2call] 2950/3652 elapsed=346.4s rate=8.52/s
+[when2call] 3000/3652 elapsed=352.6s rate=8.51/s
+[when2call] 3050/3652 elapsed=362.5s rate=8.41/s
+[when2call] 3100/3652 elapsed=368.6s rate=8.41/s
+[when2call] 3150/3652 elapsed=375.0s rate=8.40/s
+[when2call] 3200/3652 elapsed=381.9s rate=8.38/s
+[when2call] 3250/3652 elapsed=390.6s rate=8.32/s
+[when2call] 3300/3652 elapsed=398.0s rate=8.29/s
+[when2call] 3350/3652 elapsed=403.7s rate=8.30/s
+[when2call] 3400/3652 elapsed=408.0s rate=8.33/s
+[when2call] 3450/3652 elapsed=411.3s rate=8.39/s
+[when2call] 3500/3652 elapsed=414.4s rate=8.45/s
+[when2call] 3550/3652 elapsed=417.4s rate=8.51/s
+[when2call] 3600/3652 elapsed=420.4s rate=8.56/s
+[when2call] 3650/3652 elapsed=423.2s rate=8.62/s
+[when2call] 3652/3652 elapsed=423.3s rate=8.63/s
+{
+  "benchmark": "When2Call (mcq test)",
+  "source": "https://huggingface.co/datasets/nvidia/When2Call",
+  "n": 3652,
+  "answered": 3652,
+  "errors": 0,
+  "correct": 3317,
+  "accuracy": 0.9082694414019715,
+  "accuracy_answered": 0.9082694414019715,
+  "by_source": {
+    "BFCL v2 Live Multiple": {
+      "n": 2901,
+      "correct": 2660,
+      "answered": 2901,
+      "accuracy": 0.9169251982075146,
+      "accuracy_answered": 0.9169251982075146
+    },
+    "BFCL v2 Live Simple": {
+      "n": 751,
+      "correct": 657,
+      "answered": 751,
+      "accuracy": 0.8748335552596538,
+      "accuracy_answered": 0.8748335552596538
+    }
+  },
+  "concurrency": 16,
+  "elapsed_s": 423.28260707855225,
+  "latencies_ms": {
+    "median": 1779.9043164995965,
+    "p95": 3294.1631360999963
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}
+When2Call exit=0
+--- BANKING77 2026-12-17T00:05:24+08:00 ---
+[banking77] 50/3080 elapsed=11.1s rate=4.49/s
+[banking77] 100/3080 elapsed=20.6s rate=4.84/s
+[banking77] 150/3080 elapsed=30.2s rate=4.97/s
+[banking77] 200/3080 elapsed=39.7s rate=5.04/s
+[banking77] 250/3080 elapsed=50.6s rate=4.94/s
+[banking77] 300/3080 elapsed=60.1s rate=4.99/s
+[banking77] 350/3080 elapsed=69.6s rate=5.03/s
+[banking77] 400/3080 elapsed=79.5s rate=5.03/s
+[banking77] 450/3080 elapsed=90.3s rate=4.98/s
+[banking77] 500/3080 elapsed=99.8s rate=5.01/s
+[banking77] 550/3080 elapsed=109.4s rate=5.03/s
+[banking77] 600/3080 elapsed=118.8s rate=5.05/s
+[banking77] 650/3080 elapsed=129.7s rate=5.01/s
+[banking77] 700/3080 elapsed=139.3s rate=5.03/s
+[banking77] 750/3080 elapsed=148.8s rate=5.04/s
+[banking77] 800/3080 elapsed=158.7s rate=5.04/s
+[banking77] 850/3080 elapsed=169.6s rate=5.01/s
+[banking77] 900/3080 elapsed=179.1s rate=5.03/s
+[banking77] 950/3080 elapsed=188.6s rate=5.04/s
+[banking77] 1000/3080 elapsed=198.1s rate=5.05/s
+[banking77] 1050/3080 elapsed=209.0s rate=5.02/s
+[banking77] 1100/3080 elapsed=218.5s rate=5.03/s
+[banking77] 1150/3080 elapsed=228.0s rate=5.04/s
+[banking77] 1200/3080 elapsed=237.9s rate=5.04/s
+[banking77] 1250/3080 elapsed=248.8s rate=5.02/s
+[banking77] 1300/3080 elapsed=258.3s rate=5.03/s
+[banking77] 1350/3080 elapsed=267.8s rate=5.04/s
+[banking77] 1400/3080 elapsed=277.3s rate=5.05/s
+[banking77] 1450/3080 elapsed=288.2s rate=5.03/s
+[banking77] 1500/3080 elapsed=297.7s rate=5.04/s
+[banking77] 1550/3080 elapsed=307.2s rate=5.05/s
+[banking77] 1600/3080 elapsed=317.1s rate=5.05/s
+[banking77] 1650/3080 elapsed=328.0s rate=5.03/s
+[banking77] 1700/3080 elapsed=337.5s rate=5.04/s
+[banking77] 1750/3080 elapsed=347.0s rate=5.04/s
+[banking77] 1800/3080 elapsed=356.6s rate=5.05/s
+[banking77] 1850/3080 elapsed=367.5s rate=5.03/s
+[banking77] 1900/3080 elapsed=377.0s rate=5.04/s
+[banking77] 1950/3080 elapsed=386.5s rate=5.05/s
+[banking77] 2000/3080 elapsed=396.4s rate=5.05/s
+[banking77] 2050/3080 elapsed=407.3s rate=5.03/s
+[banking77] 2100/3080 elapsed=416.8s rate=5.04/s
+[banking77] 2150/3080 elapsed=426.3s rate=5.04/s
+[banking77] 2200/3080 elapsed=435.8s rate=5.05/s
+[banking77] 2250/3080 elapsed=446.7s rate=5.04/s
+[banking77] 2300/3080 elapsed=456.2s rate=5.04/s
+[banking77] 2350/3080 elapsed=465.8s rate=5.05/s
+[banking77] 2400/3080 elapsed=475.7s rate=5.05/s
+[banking77] 2450/3080 elapsed=486.5s rate=5.04/s
+[banking77] 2500/3080 elapsed=496.0s rate=5.04/s
+[banking77] 2550/3080 elapsed=505.5s rate=5.04/s
+[banking77] 2600/3080 elapsed=515.1s rate=5.05/s
+[banking77] 2650/3080 elapsed=525.9s rate=5.04/s
+[banking77] 2700/3080 elapsed=535.4s rate=5.04/s
+[banking77] 2750/3080 elapsed=545.0s rate=5.05/s
+[banking77] 2800/3080 elapsed=554.9s rate=5.05/s
+[banking77] 2850/3080 elapsed=565.7s rate=5.04/s
+[banking77] 2900/3080 elapsed=575.2s rate=5.04/s
+[banking77] 2950/3080 elapsed=584.8s rate=5.04/s
+[banking77] 3000/3080 elapsed=594.3s rate=5.05/s
+[banking77] 3050/3080 elapsed=605.2s rate=5.04/s
+[banking77] 3080/3080 elapsed=610.1s rate=5.05/s
+{
+  "benchmark": "banking77",
+  "source": "https://huggingface.co/datasets/PolyAI/banking77",
+  "n": 3080,
+  "answered": 3080,
+  "errors": 0,
+  "label_count": 77,
+  "accuracy": 0.8928571428571429,
+  "accuracy_answered": 0.8928571428571429,
+  "macro_f1_all": 0.8922694246234179,
+  "macro_f1_answered": 0.8922694246234179,
+  "concurrency": 16,
+  "elapsed_s": 610.1174418926239,
+  "latencies_ms": {
+    "median": 3166.583587997593,
+    "p95": 3180.666061298325
+  },
+  "layout": "throughput",
+  "criteria": "minimal",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}
+BANKING77 exit=0
+--- CLINC150 2026-12-17T00:15:35+08:00 ---
+[clinc150] 50/5500 elapsed=19.3s rate=2.60/s
+[clinc150] 100/5500 elapsed=36.6s rate=2.73/s
+[clinc150] 150/5500 elapsed=55.5s rate=2.70/s
+[clinc150] 200/5500 elapsed=72.9s rate=2.75/s
+[clinc150] 250/5500 elapsed=91.7s rate=2.73/s
+[clinc150] 300/5500 elapsed=109.1s rate=2.75/s
+[clinc150] 350/5500 elapsed=127.9s rate=2.74/s
+[clinc150] 400/5500 elapsed=145.3s rate=2.75/s
+[clinc150] 450/5500 elapsed=164.1s rate=2.74/s
+[clinc150] 500/5500 elapsed=181.5s rate=2.75/s
+[clinc150] 550/5500 elapsed=200.4s rate=2.75/s
+[clinc150] 600/5500 elapsed=217.7s rate=2.76/s
+[clinc150] 650/5500 elapsed=236.6s rate=2.75/s
+[clinc150] 700/5500 elapsed=253.9s rate=2.76/s
+[clinc150] 750/5500 elapsed=272.8s rate=2.75/s
+[clinc150] 800/5500 elapsed=290.2s rate=2.76/s
+[clinc150] 850/5500 elapsed=309.0s rate=2.75/s
+[clinc150] 900/5500 elapsed=326.4s rate=2.76/s
+[clinc150] 950/5500 elapsed=345.2s rate=2.75/s
+[clinc150] 1000/5500 elapsed=362.6s rate=2.76/s
+[clinc150] 1050/5500 elapsed=381.4s rate=2.75/s
+[clinc150] 1100/5500 elapsed=398.8s rate=2.76/s
+[clinc150] 1150/5500 elapsed=417.6s rate=2.75/s
+[clinc150] 1200/5500 elapsed=435.0s rate=2.76/s
+[clinc150] 1250/5500 elapsed=453.9s rate=2.75/s
+[clinc150] 1300/5500 elapsed=471.3s rate=2.76/s
+[clinc150] 1350/5500 elapsed=490.1s rate=2.75/s
+[clinc150] 1400/5500 elapsed=507.5s rate=2.76/s
+[clinc150] 1450/5500 elapsed=526.3s rate=2.75/s
+[clinc150] 1500/5500 elapsed=543.7s rate=2.76/s
+[clinc150] 1550/5500 elapsed=562.5s rate=2.76/s
+[clinc150] 1600/5500 elapsed=579.9s rate=2.76/s
+[clinc150] 1650/5500 elapsed=598.7s rate=2.76/s
+[clinc150] 1700/5500 elapsed=616.1s rate=2.76/s
+[clinc150] 1750/5500 elapsed=635.0s rate=2.76/s
+[clinc150] 1800/5500 elapsed=652.3s rate=2.76/s
+[clinc150] 1850/5500 elapsed=671.2s rate=2.76/s
+[clinc150] 1900/5500 elapsed=688.6s rate=2.76/s
+[clinc150] 1950/5500 elapsed=707.4s rate=2.76/s
+[clinc150] 2000/5500 elapsed=724.8s rate=2.76/s
+[clinc150] 2050/5500 elapsed=743.6s rate=2.76/s
+[clinc150] 2100/5500 elapsed=761.0s rate=2.76/s
+[clinc150] 2150/5500 elapsed=779.9s rate=2.76/s
+[clinc150] 2200/5500 elapsed=797.2s rate=2.76/s
+[clinc150] 2250/5500 elapsed=816.1s rate=2.76/s
+[clinc150] 2300/5500 elapsed=833.5s rate=2.76/s
+[clinc150] 2350/5500 elapsed=852.3s rate=2.76/s
+[clinc150] 2400/5500 elapsed=869.7s rate=2.76/s
+[clinc150] 2450/5500 elapsed=888.6s rate=2.76/s
+[clinc150] 2500/5500 elapsed=905.9s rate=2.76/s
+[clinc150] 2550/5500 elapsed=924.8s rate=2.76/s
+[clinc150] 2600/5500 elapsed=942.2s rate=2.76/s
+[clinc150] 2650/5500 elapsed=961.0s rate=2.76/s
+[clinc150] 2700/5500 elapsed=978.4s rate=2.76/s
+[clinc150] 2750/5500 elapsed=997.2s rate=2.76/s
+[clinc150] 2800/5500 elapsed=1014.6s rate=2.76/s
+[clinc150] 2850/5500 elapsed=1033.5s rate=2.76/s
+[clinc150] 2900/5500 elapsed=1050.8s rate=2.76/s
+[clinc150] 2950/5500 elapsed=1069.7s rate=2.76/s
+[clinc150] 3000/5500 elapsed=1087.1s rate=2.76/s
+[clinc150] 3050/5500 elapsed=1105.9s rate=2.76/s
+[clinc150] 3100/5500 elapsed=1123.3s rate=2.76/s
+[clinc150] 3150/5500 elapsed=1142.2s rate=2.76/s
+[clinc150] 3200/5500 elapsed=1159.6s rate=2.76/s
+[clinc150] 3250/5500 elapsed=1178.4s rate=2.76/s
+[clinc150] 3300/5500 elapsed=1195.8s rate=2.76/s
+[clinc150] 3350/5500 elapsed=1214.7s rate=2.76/s
+[clinc150] 3400/5500 elapsed=1232.1s rate=2.76/s
+[clinc150] 3450/5500 elapsed=1250.9s rate=2.76/s
+[clinc150] 3500/5500 elapsed=1268.3s rate=2.76/s
+[clinc150] 3550/5500 elapsed=1287.1s rate=2.76/s
+[clinc150] 3600/5500 elapsed=1304.5s rate=2.76/s
+[clinc150] 3650/5500 elapsed=1323.4s rate=2.76/s
+[clinc150] 3700/5500 elapsed=1340.7s rate=2.76/s
+[clinc150] 3750/5500 elapsed=1359.6s rate=2.76/s
+[clinc150] 3800/5500 elapsed=1377.0s rate=2.76/s
+[clinc150] 3850/5500 elapsed=1395.8s rate=2.76/s
+[clinc150] 3900/5500 elapsed=1413.2s rate=2.76/s
+[clinc150] 3950/5500 elapsed=1432.1s rate=2.76/s
+[clinc150] 4000/5500 elapsed=1449.5s rate=2.76/s
+[clinc150] 4050/5500 elapsed=1468.3s rate=2.76/s
+[clinc150] 4100/5500 elapsed=1485.7s rate=2.76/s
+[clinc150] 4150/5500 elapsed=1504.5s rate=2.76/s
+[clinc150] 4200/5500 elapsed=1521.9s rate=2.76/s
+[clinc150] 4250/5500 elapsed=1540.8s rate=2.76/s
+[clinc150] 4300/5500 elapsed=1558.2s rate=2.76/s
+[clinc150] 4350/5500 elapsed=1577.0s rate=2.76/s
+[clinc150] 4400/5500 elapsed=1594.4s rate=2.76/s
+[clinc150] 4450/5500 elapsed=1613.3s rate=2.76/s
+[clinc150] 4500/5500 elapsed=1630.7s rate=2.76/s
+[clinc150] 4550/5500 elapsed=1649.5s rate=2.76/s
+[clinc150] 4600/5500 elapsed=1666.9s rate=2.76/s
+[clinc150] 4650/5500 elapsed=1685.7s rate=2.76/s
+[clinc150] 4700/5500 elapsed=1703.1s rate=2.76/s
+[clinc150] 4750/5500 elapsed=1722.0s rate=2.76/s
+[clinc150] 4800/5500 elapsed=1739.4s rate=2.76/s
+[clinc150] 4850/5500 elapsed=1758.2s rate=2.76/s
+[clinc150] 4900/5500 elapsed=1775.6s rate=2.76/s
+[clinc150] 4950/5500 elapsed=1794.4s rate=2.76/s
+[clinc150] 5000/5500 elapsed=1811.8s rate=2.76/s
+[clinc150] 5050/5500 elapsed=1830.7s rate=2.76/s
+[clinc150] 5100/5500 elapsed=1848.1s rate=2.76/s
+[clinc150] 5150/5500 elapsed=1866.9s rate=2.76/s
+[clinc150] 5200/5500 elapsed=1884.3s rate=2.76/s
+[clinc150] 5250/5500 elapsed=1903.2s rate=2.76/s
+[clinc150] 5300/5500 elapsed=1920.5s rate=2.76/s
+[clinc150] 5350/5500 elapsed=1939.4s rate=2.76/s
+[clinc150] 5400/5500 elapsed=1956.8s rate=2.76/s
+[clinc150] 5450/5500 elapsed=1975.6s rate=2.76/s
+[clinc150] 5500/5500 elapsed=1992.7s rate=2.76/s
+{
+  "benchmark": "clinc150",
+  "source": "https://huggingface.co/datasets/clinc/clinc_oos",
+  "n": 5500,
+  "answered": 5500,
+  "errors": 0,
+  "label_count": 151,
+  "accuracy": 0.9509090909090909,
+  "accuracy_answered": 0.9509090909090909,
+  "macro_f1_all": 0.9573247392428931,
+  "macro_f1_answered": 0.9573247392428931,
+  "concurrency": 16,
+  "elapsed_s": 1992.6782774925232,
+  "latencies_ms": {
+    "median": 5796.348294499694,
+    "p95": 5801.276246600173
+  },
+  "layout": "throughput",
+  "criteria": "minimal",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "vLLM 0.36.0rc1.dev146+g5807f6957; Nemotron-3.5-Decision-8B-BF16 online FP8 per-tensor; layout=throughput; max_model_len 12288; max_num_batched_tokens 12288"
+}
+CLINC150 exit=0
+=== evals done 2026-12-17T00:48:50+08:00 ===
