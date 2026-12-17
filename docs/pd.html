@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study/pd · KV 分离 / P-D 分离</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.72 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+           overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap;flex:0 0 auto}
+  nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent;white-space:nowrap;flex:0 0 auto;transition:.15s}
+  nav.tabs a:hover{color:var(--text);background:var(--panel)}
+  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+  nav.tabs .sp{flex:1 0 8px}
+
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted);text-decoration:none;font-size:12px;padding:4px 10px;
+                border-radius:6px;border:1px solid transparent;white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text);background:var(--panel)}
+  nav.subtabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+         border-bottom:1px solid var(--line);padding-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.2px}
+  h1 .sub{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px;
+          font-family:ui-monospace,Consolas,monospace;letter-spacing:.2px}
+  .spacer{flex:1}
+  .meta{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+
+  .lead{background:linear-gradient(180deg,var(--panel),rgba(23,26,33,.45));
+        border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px}
+  .lead p{margin:0 0 9px}
+  .lead p:last-child{margin-bottom:0}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
+
+  h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+     font-weight:600;scroll-margin-top:72px}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px;flex:none}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.1px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  h3{font-size:13px;margin:18px 0 8px;font-weight:600;color:#d8dde6}
+  p{margin:7px 0}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:11.8px;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:11.8px}
+  .small{font-size:11.5px;color:var(--muted)}
+  .dim{color:var(--muted)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .ct{font-size:12px;font-weight:600;color:#d8dde6;margin-bottom:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+  .def{color:#cbd3e1;background:var(--panel2);border:1px dashed var(--line);
+       border-radius:9px;padding:9px 13px;font-size:12.8px;margin:10px 0 12px}
+  .def b{color:var(--text)}
+  .note{border-left:3px solid var(--accent);background:rgba(76,141,255,.07);
+        border-radius:0 8px 8px 0;padding:9px 13px;font-size:12.4px;color:#c8d0dd;margin:10px 0}
+  .note b{color:#9ecbff}
+  .note.warn{border-left-color:var(--red);background:rgba(255,107,107,.06)}
+  .note.warn b{color:#ffb1b1}
+  .note ul{margin:4px 0 0;padding-left:18px}
+  .note li{margin:2px 0}
+
+  .formula{margin:10px 0;padding:10px 13px;border:1px solid #2b3440;border-radius:9px;
+           background:#0d1015;color:#c6cfdd;font-size:12.2px;line-height:1.75;overflow-x:auto}
+  .formula code{background:transparent;border:0;padding:0;font-size:12px;color:#a9c6ff;white-space:nowrap}
+  pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:9px 12px;
+      font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9ecbff;
+      overflow-x:auto;margin:8px 0 10px;line-height:1.65}
+  pre .c{color:#5d6675}
+  .tblwrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel);margin:10px 0 12px}
+  table.q{width:100%;border-collapse:collapse;font-size:12px}
+  table.q th,table.q td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);
+                        vertical-align:top}
+  table.q th{color:var(--muted);font-weight:500;font-size:10.8px;letter-spacing:.3px;
+             white-space:nowrap;background:var(--panel)}
+  table.q tr:last-child td{border-bottom:0}
+  table.q td:first-child{white-space:nowrap;color:#d8dde6}
+
+  .steps{margin:8px 0 10px;padding-left:22px;color:#c8d0dd;font-size:12.6px}
+  .steps li{margin:5px 0}
+  .steps b{color:var(--text)}
+  .flowline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 12px}
+  @media(max-width:900px){.flowline{grid-template-columns:1fr 1fr}}
+  .flowline .step{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .flowline .n{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--accent)}
+  .flowline .t{font-size:12.5px;font-weight:600;margin:2px 0 3px}
+  .flowline .d{font-size:11.3px;color:var(--muted);line-height:1.55}
+
+  /* ---------- figures ---------- */
+  .fig{margin:12px 0 4px}
+  .figscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0b0d11}
+  .figscroll svg{display:block;width:100%;height:auto;min-width:860px}
+  .figcap{font-size:11.5px;line-height:1.7;color:var(--muted);margin:6px 2px 13px}
+  .figcap b{color:#d8dde6}
+  .figcap code{font-size:11px}
+  .dg-box{fill:#1c2029;stroke:#2f3745;stroke-width:1.2}
+  .dg-box.target{fill:#15233a;stroke:#4c8dff}
+  .dg-box.draft{fill:#281f10;stroke:#f0b429}
+  .dg-box.ok{fill:#11251c;stroke:#2ecc71}
+  .dg-box.bad{fill:#29171b;stroke:#ff6b6b}
+  .dg-box.purple{fill:#1d1930;stroke:#a78bfa}
+  .dg-box.cyan{fill:#10262a;stroke:#22d3ee}
+  .dg-box.dim{fill:#141820;stroke:#3a4250}
+  .dg-t{fill:#e6e9ef;font-size:13px}
+  .dg-b{fill:#e6e9ef;font-size:13px;font-weight:600}
+  .dg-s{fill:#98a2b3;font-size:11.5px}
+  .dg-xs{fill:#7f8999;font-size:10.6px}
+  .dg-m{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .dg-mono-s{font-family:ui-monospace,Consolas,monospace;font-size:10.8px}
+  .dg-blue{fill:#8ab4ff}.dg-green{fill:#7ee2a8}.dg-amber{fill:#f0b429}
+  .dg-red{fill:#ffb1b1}.dg-purple{fill:#c4b5fd}.dg-cyan{fill:#67e8f9}
+  .dg-line{stroke:#6b7485;stroke-width:1.4;fill:none}
+  .dg-arrow{stroke:#8a93a3;stroke-width:1.5;fill:none}
+  .dg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 0;
+             font-size:11px;color:var(--muted)}
+  .dg-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;
+               border:1px solid;vertical-align:-1px}
+  .dg-legend .lb{background:#15233a;border-color:#4c8dff}
+  .dg-legend .lo{background:#11251c;border-color:#2ecc71}
+  .dg-legend .ld{background:#281f10;border-color:#f0b429}
+  .dg-legend .lr{background:#29171b;border-color:#ff6b6b}
+  .dg-legend .lm{background:#141820;border-color:#3a4250}
+
+  .src{margin-top:24px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+       background:#12151b;color:var(--muted);font-size:11.6px;line-height:1.75}
+  .src b{color:#d8dde6}
+  .src ul{margin:5px 0 0;padding-left:18px}
+  .src li{margin:2px 0}
+  footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">模型</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning" class="active">调优</a>
+  <a href="/study/eval">评测</a>
+  <a href="/study/deploy" data-live-only>部署管理</a>
+  <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="调优子页">
+  <a href="/study/tuning">调优手册</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/pd" class="active">KV 分离 / P-D</a>
+</nav>
+
+<div class="wrap">
+<header>
+  <h1>KV 分离 / P-D 分离 <span class="sub">PREFILL / DECODE DISAGGREGATION</span></h1>
+  <span class="spacer"></span>
+  <span class="meta">调优专题子页 · 概念框架 · 本机单卡 16 GB 当前不启用</span>
+</header>
+
+<div class="lead">
+  <p><b>P/D 分离</b>（Prefill / Decode Disaggregation，也常写 PD 分离）把一次生成请求的两段计算——<b>Prefill</b>（整段 prompt 的并行计算，算力密集）和 <b>Decode</b>（逐 token 自回归，显存带宽与 KV 容量密集）——放到独立的 worker 池。Prefill 池算出 prompt 的 KV cache，经 KV connector 交给 Decode 池继续生成。本仓库把这套“按请求阶段拆分并把 prompt KV 交接给另一个池”的机制简称为 <b>KV 分离</b>；拆的是<b>请求阶段与 KV 的归属</b>，不是把某一层的张量或模型权重切开。</p>
+  <p><b>先划清边界：</b>① KV offload（把 KV 放到 CPU/远端存储）是容量层的事，不等于 P/D 分离；② TP/PP/EP 拆的是权重/层/专家，不等于按 prefill/decode 分池；③ 投机解码、MTP 是解码加速，可以和 P/D 分离叠加，但不是它的组成部分；④ P/D 分离不是免费加速——它把计算争用换成了 KV 交接、池化匹配和更多故障模式。</p>
+  <div class="toc">
+    <a href="#overview">1 框架总览</a>
+    <a href="#lifecycle">2 请求时序</a>
+    <a href="#kvhandoff">3 KV 交接</a>
+    <a href="#capacity">4 容量与调度</a>
+    <a href="#failure">5 故障与一致性</a>
+    <a href="#worth">6 何时值得</a>
+    <a href="#local">7 本机结论</a>
+  </div>
+</div>
+
+<h2 id="overview">1. 框架总览：两池、一路由、一条 KV 通道 <span class="en">SYSTEM MAP</span></h2>
+<p>P/D 分离把原来在一个 vLLM 实例里交替发生的 prefill 与 decode，拆成两个可以独立扩缩容、独立配并行策略的池。入口多了一个代理/路由层：它要把每个请求配给一对 P/D worker，并处理 KV 就绪、流式返回和重试。</p>
+
+<div class="fig" id="fig-p1">
+  <div class="figscroll">
+    <svg viewBox="0 0 1120 430" role="img" aria-labelledby="figp1-title figp1-desc">
+      <title id="figp1-title">合设与 P/D 分离的系统拓扑对比</title>
+      <desc id="figp1-desc">上方合设：客户端、一个 vLLM 实例，prefill 与 decode 共享 GPU。下方 P/D 分离：客户端经路由/代理到 Prefill 池，KV 经 KV connector 交给 Decode 池，输出流式返回。</desc>
+      <defs>
+        <marker id="arp1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+        </marker>
+      </defs>
+      <rect x="20" y="16" width="1080" height="158" rx="12" fill="#101319" stroke="#262b35"/>
+      <text x="40" y="42" class="dg-b">对照：合设（co-located）——所有阶段共享同一组 GPU</text>
+      <rect x="40" y="66" width="150" height="58" rx="8" class="dg-box"/>
+      <text x="115" y="93" text-anchor="middle" class="dg-t">客户端</text>
+      <text x="115" y="112" text-anchor="middle" class="dg-xs">prompt · 流式输出</text>
+      <path d="M190,95 L218,95" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="222" y="62" width="850" height="84" rx="9" class="dg-box target"/>
+      <text x="647" y="90" text-anchor="middle" class="dg-t">同一 vLLM 实例 / 同一组 GPU：prefill 与 decode 交替共用 SM、KV 池与队列</text>
+      <text x="647" y="113" text-anchor="middle" class="dg-s">长 prompt 的 prefill 会占住计算；decode 的 ITL 与 prefill 的 TTFT 会互相影响</text>
+      <text x="647" y="135" text-anchor="middle" class="dg-xs">GPU 显存同时装权重、KV 和中间激活；并发、上下文长度与队列在同一张预算里竞争</text>
+
+      <rect x="20" y="194" width="1080" height="220" rx="12" fill="#101319" stroke="#262b35"/>
+      <text x="40" y="220" class="dg-b">P/D 分离：prefill、decode 各用独立资源池，KV 经 connector 显式交接</text>
+      <rect x="40" y="252" width="120" height="66" rx="8" class="dg-box"/>
+      <text x="100" y="278" text-anchor="middle" class="dg-t">客户端</text>
+      <text x="100" y="298" text-anchor="middle" class="dg-xs">prompt</text>
+      <path d="M160,285 L182,285" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="186" y="246" width="160" height="80" rx="8" class="dg-box purple"/>
+      <text x="266" y="272" text-anchor="middle" class="dg-t">路由 / 代理</text>
+      <text x="266" y="293" text-anchor="middle" class="dg-xs">P/D 配对 · 排队</text>
+      <text x="266" y="311" text-anchor="middle" class="dg-xs">重试 · 流式转发</text>
+      <path d="M346,285 L376,285" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="380" y="236" width="190" height="98" rx="8" class="dg-box cyan"/>
+      <text x="475" y="262" text-anchor="middle" class="dg-b">Prefill 池</text>
+      <text x="475" y="282" text-anchor="middle" class="dg-xs">compute-bound</text>
+      <text x="475" y="302" text-anchor="middle" class="dg-s">整段 prompt 并行</text>
+      <text x="475" y="320" text-anchor="middle" class="dg-s">产出 prompt KV blocks</text>
+      <path d="M570,285 L596,285" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="600" y="236" width="130" height="98" rx="8" class="dg-box draft"/>
+      <text x="665" y="262" text-anchor="middle" class="dg-t">KV connector</text>
+      <text x="665" y="282" text-anchor="middle" class="dg-xs">RDMA / NVLink</text>
+      <text x="665" y="302" text-anchor="middle" class="dg-s">KV 块 + 元数据</text>
+      <text x="665" y="320" text-anchor="middle" class="dg-xs">push / pull</text>
+      <path d="M730,285 L761,285" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="765" y="236" width="195" height="98" rx="8" class="dg-box target"/>
+      <text x="862" y="262" text-anchor="middle" class="dg-b">Decode 池</text>
+      <text x="862" y="282" text-anchor="middle" class="dg-xs">memory-bound</text>
+      <text x="862" y="302" text-anchor="middle" class="dg-s">装载 KV → 逐 token</text>
+      <text x="862" y="320" text-anchor="middle" class="dg-s">每步读 KV + 权重</text>
+      <path d="M960,285 L981,285" class="dg-arrow" marker-end="url(#arp1)"/>
+      <rect x="985" y="252" width="100" height="66" rx="8" class="dg-box"/>
+      <text x="1035" y="278" text-anchor="middle" class="dg-t">SSE 输出</text>
+      <text x="1035" y="298" text-anchor="middle" class="dg-xs">逐 token</text>
+      <text x="186" y="364" class="dg-s">为什么拆：P 的瓶颈在算力与 prompt 长度；D 的瓶颈在显存带宽与 KV 容量；P→D 链路另有带宽与延迟约束。</text>
+      <text x="186" y="385" class="dg-xs">返回流可经代理；本页时序按 vLLM 代理示例：D 生成包括首 token 在内的输出。不同实现的返回时机不同。</text>
+    </svg>
+  </div>
+  <div class="figcap"><b>图 P-1 · 合设 vs P/D 分离。</b>上面公用一组 GPU，prefill 与 decode 争用 SM、显存与 KV 预算；下面把阶段拆开，代价是多了一个路由/代理、KV connector 和显式交接。图中箭头是数据流，不是网络拓扑；实际 P/D 可以同机多卡，也可以跨机多节点。示意图，不含本机 P/D 实测数据。</div>
+</div>
+
+<div class="tblwrap">
+  <table class="q">
+    <thead><tr><th>组件</th><th>职责</th><th>关键状态 / 指标</th></tr></thead>
+    <tbody>
+      <tr><td>接入 / 代理 / 路由</td><td>接收 HTTP（通常 OpenAI 兼容）；选择 P、D 实例；把 prompt 交给 P，把 KV 元数据和续写请求交给 D；向客户端流式转发；处理超时与重试。</td><td>P/D 队列长度、配对成功率、端到端 TTFT、重试次数</td></tr>
+      <tr><td>Prefill 池</td><td>对 prompt（或 prefix cache 命中的后缀）做一次并行前向；写出各层的 K/V blocks；计算首步所需状态。prefill 期间没有自回归循环。</td><td>prefill 吞吐、prompt token 数、KV 写入量、P 队列</td></tr>
+      <tr><td>KV connector + fabric</td><td>把 prompt 的 KV blocks 和元数据从 P 的内存/显存送到 D；建立配对、注册/分配块、传输完成通知；失败时可重算或报错。</td><td>KV 传输带宽、交接 P50/P95 延迟、失败/重算率</td></tr>
+      <tr><td>Decode 池</td><td>装载 KV 后逐 token 自回归；每步读权重与 KV、追加新 KV 并流式输出；直到 EOS/停止词/长度上限/客户端断开。</td><td>ITL / TPOT、KV 块占用、并发数、D 队列</td></tr>
+      <tr><td>调度与控制面</td><td>按 SLO、KV 容量、前缀命中与队列把请求配给 P、D；背压/准入；超时与熔断；观测每次交接。</td><td>P:D 配比、KV 利用率、队列等待、阶段追踪</td></tr>
+      <tr><td>可选 KV store</td><td>跨请求/多轮复用前缀或共享 KV 池（连接器体系如 LMCache/Mooncake 等）；把“容量”从单实例显存扩展到共享层。</td><td>前缀命中率、共享存储读写、一致性与驱逐</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">Prefill 侧：算力密集</div>
+    <p class="small" style="margin:0">整段 prompt 的 token 可以并行进入注意力和 GEMM；batch/序列里看到的是大矩阵计算，通常受 FLOPs 与注意力算力约束。长 prompt 的 prefill 耗时与 KV 写入量都随长度增长。</p>
+  </div>
+  <div class="card">
+    <div class="ct">Decode 侧：显存带宽 / KV 容量密集</div>
+    <p class="small" style="margin:0">每步只生成 1 个 token，却要读模型权重和该请求的 KV cache；小 batch 时带宽是墙。并发数受 KV 块预算限制，ITL 对调度、批处理和 KV 访问延迟敏感。</p>
+  </div>
+</div>
+
+<h2 id="lifecycle">2. 一次请求的完整时序 <span class="en">REQUEST LIFECYCLE</span></h2>
+<ol class="steps">
+  <li><b>到达与路由：</b>代理解析请求，按 prompt、prefix cache 命中、P/D 队列与 KV 余量选择 P 和 D；KV 同型号布局/并行配置是前提。若容量不足，在入口排队或拒绝，避免无限堆积。</li>
+  <li><b>Prefill：</b>P 池处理整段 prompt（缓存命中时只处理后缀），写出各层 KV blocks，并完成首步所需计算。P 不进入逐 token 的自回归循环。</li>
+  <li><b>KV 交接：</b>P/D 握手并建立请求 ID 对应关系；P 把 KV 块和元数据交给 D，D 在自己的 KV 池中准备好目标块。传输可 push 或 pull，可分块/流水进行，并与 P 的剩余计算重叠。</li>
+  <li><b>Decode：</b>D 装载 KV 后逐 token 解码，每步追加新 token 的 KV，边生成边流式返回；直到请求结束或异常断开，释放两池的 KV。</li>
+  <li><b>返回与观测：</b>代理汇总阶段信息（排队、prefill、交接、D 首步、稳态 ITL）；客户端断开或超时也要驱动资源回收，不能让 P/D 块泄漏。</li>
+</ol>
+<div class="note">
+  <b>首 token 的口径（重要）：</b>概念上 prefill 已经算完 prompt 的条件状态，但“谁把首个输出 token 发给客户端”是实现细节。vLLM 的代理示例给 prefill 的请求设置 <span class="mono">max_tokens=1</span> 来完成 KV 生产，随后由 decode 实例生成并返回包括首 token 在内的全部输出；按这个口径，TTFT 包含 KV 交接和 D 的首步。另一些系统让 prefill 直接返回首 token，TTFT 会前移，但 KV 交接仍会进入第二个 token 的时间。本页后续时序图按“D 生成全部输出 token”的 vLLM 代理口径画；比较 TTFT 时先对齐口径。
+</div>
+
+<div class="fig" id="fig-p2">
+  <div class="figscroll">
+    <svg viewBox="0 0 1120 400" role="img" aria-labelledby="figp2-title figp2-desc">
+      <title id="figp2-title">P/D 分离一次请求的时间线</title>
+      <desc id="figp2-desc">请求经排队后进入 prefill 池做并行 prompt 计算，接着交接 KV 块给 decode 池，decode 池装载后逐 token 生成并流式返回；TTFT 从请求到首 token，后续 token 间隔为 ITL。</desc>
+      <defs>
+        <marker id="arp2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+        </marker>
+      </defs>
+      <text x="200" y="27" class="dg-xs dg-blue">TTFT：端到端到首 token</text>
+      <path d="M200,40 L647,40" class="dg-arrow" marker-end="url(#arp2)"/>
+      <path d="M650,52 L650,302" class="dg-line" stroke-dasharray="5 5"/>
+      <text x="660" y="52" class="dg-xs dg-blue">首 token 到达</text>
+
+      <text x="24" y="80" class="dg-s">路由 / 代理</text>
+      <rect x="200" y="58" width="60" height="34" rx="6" class="dg-box draft"/>
+      <text x="230" y="80" text-anchor="middle" class="dg-xs">排队</text>
+      <rect x="260" y="58" width="780" height="34" rx="6" class="dg-box dim"/>
+      <text x="650" y="80" text-anchor="middle" class="dg-xs">等待首 token；之后转发流式 token（含重试 / 背压）</text>
+
+      <text x="24" y="134" class="dg-s">Prefill 池</text>
+      <rect x="260" y="112" width="240" height="34" rx="6" class="dg-box cyan"/>
+      <text x="380" y="134" text-anchor="middle" class="dg-t">prefill（prompt 并行）</text>
+
+      <text x="24" y="188" class="dg-s">KV 交接</text>
+      <rect x="480" y="166" width="130" height="34" rx="6" class="dg-box draft"/>
+      <text x="545" y="188" text-anchor="middle" class="dg-t">KV 块交接</text>
+
+      <text x="24" y="242" class="dg-s">Decode 池</text>
+      <rect x="610" y="220" width="40" height="34" rx="6" class="dg-box dim"/>
+      <text x="630" y="242" text-anchor="middle" class="dg-xs">装载</text>
+      <rect x="650" y="220" width="390" height="34" rx="6" class="dg-box target"/>
+      <text x="845" y="242" text-anchor="middle" class="dg-t">decode：逐 token（每次 1 token）</text>
+
+      <text x="24" y="292" class="dg-s">输出 token（示意）</text>
+      <circle cx="650" cy="286" r="6" fill="#2ecc71" stroke="#0b0d11"/>
+      <circle cx="740" cy="286" r="6" fill="#2ecc71" stroke="#0b0d11"/>
+      <circle cx="830" cy="286" r="6" fill="#2ecc71" stroke="#0b0d11"/>
+      <circle cx="920" cy="286" r="6" fill="#2ecc71" stroke="#0b0d11"/>
+      <circle cx="1010" cy="286" r="6" fill="#2ecc71" stroke="#0b0d11"/>
+      <text x="650" y="312" text-anchor="middle" class="dg-xs dg-green">首 token</text>
+      <text x="830" y="312" text-anchor="middle" class="dg-xs">后续 token 间隔 = ITL</text>
+      <path d="M650,272 L738,272" class="dg-arrow" marker-end="url(#arp2)"/>
+      <text x="694" y="264" text-anchor="middle" class="dg-xs dg-blue">ITL</text>
+
+      <text x="24" y="348" class="dg-xs">TTFT 口径（vLLM 代理示例）：prefill 用 max_tokens=1 完成 KV 生产；decode 实例生成包括首 token 在内的输出。</text>
+      <text x="24" y="368" class="dg-xs">若实现让 prefill 直接返回首 token，TTFT 会前移；但 KV 交接仍会影响第二个 token 的延迟。</text>
+      <text x="24" y="388" class="dg-xs">时间条仅示意排队与重叠关系（KV 交接可与剩余 prefill / 装载重叠），不是按比例实测。</text>
+    </svg>
+  </div>
+  <div class="figcap"><b>图 P-2 · 从请求进入到首 token、再到稳态 ITL 的时间线。</b>图中的竖线是“首 token 到达”的边界（按 D 生成首 token 的口径）；TTFT 是入口到这条线的完整路径，包含排队、prefill、KV 交接、D 装载与首步。KV 交接如果和剩余 prefill 重叠，落在关键路径上的时间会少于图中的整段宽度。prefix cache 命中时，P 的工作和交接量都会减少。</div>
+</div>
+
+<div class="formula">
+  <b>按本页口径的近似拆解：</b><br>
+  <code>TTFT ≈ queue_P + prefill(P) + KV_transfer + queue_D + first_decode(D)</code><br>
+  <code>ITL（稳态）≈ decode_step(D) + 调度 / 流式开销</code><br>
+  <span class="small">首 token 之后的第一次间隔还可能包含 D 的装载/首步尾部开销；具体边界随代理与引擎实现变化。prefix cache 能减少 <code>prefill(P)</code> 与对应的 <code>KV_transfer</code>。</span>
+</div>
+
+<h2 id="kvhandoff">3. KV 交接：数据、协议与传输 <span class="en">KV HANDOFF</span></h2>
+<p>交接的对象是<b>每个请求各层的 K/V 张量</b>，通常以 PagedAttention 的块（block）为单位存储；另外还有请求 ID、块号、token 范围、层/TP 布局和完成状态等元数据。D 必须先在自己的 KV 池里准备可写块，并在数据可用后把逻辑块映射接上，decode attention 才能读取。</p>
+
+<div class="fig" id="fig-p3">
+  <div class="figscroll">
+    <svg viewBox="0 0 1120 450" role="img" aria-labelledby="figp3-title figp3-desc">
+      <title id="figp3-title">KV 块与元数据从 prefill 池交接给 decode 池</title>
+      <desc id="figp3-desc">左侧 prefill 池的 paged KV blocks 和 block table，经中间的 KV connector 传递元数据和 K/V 块数据到右侧 decode 池的 KV pool；失败时按策略重算或报错。</desc>
+      <defs>
+        <marker id="arp3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+        </marker>
+      </defs>
+      <text x="25" y="34" class="dg-b">KV 交接的对象：KV 数据块 + 控制元数据（不是模型权重，不是完整请求状态）</text>
+      <rect x="25" y="60" width="360" height="300" rx="10" fill="#101319" stroke="#262b35"/>
+      <text x="45" y="90" class="dg-t">Prefill 池（kv_producer）</text>
+      <text x="45" y="110" class="dg-xs">Paged KV blocks · GPU HBM</text>
+      <g>
+        <rect x="45" y="138" width="70" height="42" rx="6" class="dg-box cyan"/><text x="80" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="123" y="138" width="70" height="42" rx="6" class="dg-box cyan"/><text x="158" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="201" y="138" width="70" height="42" rx="6" class="dg-box cyan"/><text x="236" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="279" y="138" width="70" height="42" rx="6" class="dg-box cyan"/><text x="314" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="45" y="186" width="70" height="42" rx="6" class="dg-box cyan"/><text x="80" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="123" y="186" width="70" height="42" rx="6" class="dg-box cyan"/><text x="158" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="201" y="186" width="70" height="42" rx="6" class="dg-box cyan"/><text x="236" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="279" y="186" width="70" height="42" rx="6" class="dg-box cyan"/><text x="314" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+      </g>
+      <text x="45" y="262" class="dg-s">block table：逻辑块 → 物理块</text>
+      <text x="45" y="284" class="dg-s">prefix cache 命中时复用已有块</text>
+      <text x="45" y="306" class="dg-s">请求完成后释放显存</text>
+      <text x="45" y="328" class="dg-s">P 的 TP/PP 配置须与 D 兼容</text>
+
+      <rect x="430" y="124" width="260" height="176" rx="10" class="dg-box draft"/>
+      <text x="560" y="154" text-anchor="middle" class="dg-t">KV connector</text>
+      <text x="560" y="182" text-anchor="middle" class="dg-s">元数据：request_id / block_ids</text>
+      <text x="560" y="204" text-anchor="middle" class="dg-s">token 范围 / TP 布局 / dtype</text>
+      <text x="560" y="228" text-anchor="middle" class="dg-s">payload：K/V blocks</text>
+      <text x="560" y="252" text-anchor="middle" class="dg-s">RDMA / NVLink / 共享内存</text>
+      <text x="560" y="274" text-anchor="middle" class="dg-s">push（P 写 D）或 pull（D 读 P）</text>
+      <text x="560" y="294" text-anchor="middle" class="dg-s">完成事件后才触发 D 消费</text>
+
+      <rect x="735" y="60" width="360" height="300" rx="10" fill="#101319" stroke="#262b35"/>
+      <text x="755" y="90" class="dg-t">Decode 池（kv_consumer）</text>
+      <text x="755" y="110" class="dg-xs">Paged KV blocks · GPU HBM</text>
+      <g>
+        <rect x="755" y="138" width="70" height="42" rx="6" class="dg-box ok"/><text x="790" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="833" y="138" width="70" height="42" rx="6" class="dg-box ok"/><text x="868" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="911" y="138" width="70" height="42" rx="6" class="dg-box ok"/><text x="946" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="989" y="138" width="70" height="42" rx="6" class="dg-box ok"/><text x="1024" y="164" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="755" y="186" width="70" height="42" rx="6" class="dg-box ok"/><text x="790" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="833" y="186" width="70" height="42" rx="6" class="dg-box ok"/><text x="868" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="911" y="186" width="70" height="42" rx="6" class="dg-box ok"/><text x="946" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+        <rect x="989" y="186" width="70" height="42" rx="6" class="dg-box ok"/><text x="1024" y="212" text-anchor="middle" class="dg-mono-s">KV</text>
+      </g>
+      <text x="755" y="262" class="dg-s">先分配/注册可写目标块</text>
+      <text x="755" y="284" class="dg-s">KV 到达后才能进入 decode</text>
+      <text x="755" y="306" class="dg-s">新生成 token 的 KV 继续追加</text>
+      <text x="755" y="328" class="dg-s">失败时释放并按策略处理</text>
+
+      <path d="M385,200 L426,200" class="dg-arrow" marker-end="url(#arp3)"/>
+      <path d="M690,200 L731,200" class="dg-arrow" marker-end="url(#arp3)"/>
+      <rect x="25" y="378" width="1070" height="42" rx="8" class="dg-box dim"/>
+      <text x="45" y="404" class="dg-xs">失败处理：按 kv_load_failure_policy 重算或报错；先释放已占用的块，避免 P/D 两侧泄漏；校验/完成事件通过前，D 不应消费半截 KV。</text>
+    </svg>
+  </div>
+  <div class="figcap"><b>图 P-3 · KV 交接的读写端。</b>P 的 KV 池与 D 的 KV 池可以位于同一节点不同 GPU，也可以跨节点；中间通过 connector 交换元数据和 K/V 块。push 模式由 P 写入 D 的内存（D 提前注册块），pull 模式由 D 从 P 拉取；是否允许重叠、如何分块和重试由 connector 实现决定。</div>
+</div>
+
+<div class="formula">
+  <b>交接量级：</b>对标准 GQA Transformer 中某个 worker 上的一份 KV 分片，粗略有<br>
+  <code>bytes_per_prompt = 2 × L × H_kv,local × d_head × b × prompt_tokens</code><br>
+  <span class="small">因子 2 是 K 和 V，<code>L</code> 为层数，<code>H_kv,local</code> 为该 worker 持有的 KV 头数（TP 时是分片，GQA 下小于注意力头数），<code>d_head</code> 为头维，<code>b</code> 为每元素字节数（BF16 为 2，FP8 KV 为 1）。MLA / 混合架构的 KV 形状不同，按各自实现计算。prefix cache 命中的块可以复用，实际传输量会减少。</span>
+</div>
+<p class="small">用数量级示意：如果某模型的 KV 约为 4 KiB/token（小模型）或 128 KiB/token（长上下文的大模型），4,096-token prompt 就是约 16 MiB 或 512 MiB 的数据量；后者在 50 GB/s 的有效链路上仅纯传输就约 10 ms，还不含握手、排队与同步。这说明长 prompt 场景下 KV 链路的带宽和延迟会直接进入关键路径，也说明为什么需要 RDMA/NVLink 这类高速互联；实际有效带宽、压缩比与重叠程度需单独测量。</p>
+<div class="note">
+  <b>vLLM 的连接器接口：</b>P/D worker 通过 <span class="mono">--kv-transfer-config</span> 指定 <span class="mono">kv_connector</span> 与 <span class="mono">kv_role</span>（<span class="mono">kv_producer</span> / <span class="mono">kv_consumer</span>）。已有 connector 形态包括 <span class="mono">NixlConnector</span>、<span class="mono">MooncakeConnector</span>、<span class="mono">LMCacheConnectorV1</span>、<span class="mono">MultiConnector</span> 等；P/D 之外还需要代理/路由层把请求配对并转发。KV 加载失败策略（如 <span class="mono">recompute</span>）和校验/事件机制也在 connector 一侧配置；不同版本字段可能变化，启用前按实际安装版本的文档/代码核对。
+</div>
+<pre><span class="c"># 调优手册 §13 里已经核对过的 vLLM 0.35 字段（示意；本机当前未启用 P/D）</span>
+--kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer",
+  "kv_port":14579,"kv_load_failure_policy":"recompute"}'   <span class="c"># Prefill 实例</span>
+--kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer",
+  "kv_port":14579}'                                      <span class="c"># Decode 实例</span></pre>
+<p class="small">注：这些字段与 <a href="/study/tuning#s13">调优手册 §13</a> 一致；vLLM 官方文档的 connector 细节（push/pull、校验、失败策略、多轮双向传输等）更新较快，以实际安装版本为准。本文不把“连上 connector”等同于“完成 P/D 服务”：还缺代理、调度与容量配比。</p>
+
+<h2 id="capacity">4. 容量与调度：两池怎么配对 <span class="en">CAPACITY &amp; SCHEDULING</span></h2>
+<p>P/D 分离后，端到端能力由三条独立的容量线共同决定：P 的算力与队列、KV 链路的有效带宽与延迟、D 的 KV 显存与带宽。任何一条线先满，请求就会在别处排队或被迫等待。</p>
+<div class="fig" id="fig-p4">
+  <div class="figscroll">
+    <svg viewBox="0 0 1120 420" role="img" aria-labelledby="figp4-title figp4-desc">
+      <title id="figp4-title">P/D 分离的三条容量瓶颈</title>
+      <desc id="figp4-desc">调度器同时受 prefill 池算力、KV 交接链路带宽与 decode 池显存带宽/KV 容量约束；任一条线饱和都会让请求排队。</desc>
+      <defs>
+        <marker id="arp4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+        </marker>
+      </defs>
+      <rect x="320" y="22" width="480" height="54" rx="9" class="dg-box purple"/>
+      <text x="560" y="45" text-anchor="middle" class="dg-t">路由 / 调度：按队列、KV 容量与 SLO 配对 P↔D</text>
+      <text x="560" y="63" text-anchor="middle" class="dg-xs">输入：prompt 长度 / 目标输出长度 / 前缀命中 / 当前 KV 余量</text>
+      <path d="M560,76 L560,94 L210,94 M560,94 L910,94" class="dg-line"/>
+      <path d="M210,94 L210,112" class="dg-arrow" marker-end="url(#arp4)"/>
+      <path d="M560,94 L560,112" class="dg-arrow" marker-end="url(#arp4)"/>
+      <path d="M910,94 L910,112" class="dg-arrow" marker-end="url(#arp4)"/>
+
+      <rect x="60" y="116" width="300" height="180" rx="10" class="dg-box cyan"/>
+      <text x="210" y="144" text-anchor="middle" class="dg-b">Prefill 池</text>
+      <text x="85" y="170" class="dg-s">瓶颈：算力 / prompt 长度</text>
+      <text x="85" y="192" class="dg-s">指标：P 队列 · prefill tok/s</text>
+      <text x="85" y="214" class="dg-s">扩容：加 P，或增大 TP/PP</text>
+      <text x="85" y="242" class="dg-xs dg-cyan">P 跟不上 → 请求排队，TTFT 变长</text>
+
+      <rect x="410" y="116" width="300" height="180" rx="10" class="dg-box draft"/>
+      <text x="560" y="144" text-anchor="middle" class="dg-b">KV 交接链路</text>
+      <text x="435" y="170" class="dg-s">瓶颈：有效带宽 + 固定延迟</text>
+      <text x="435" y="192" class="dg-s">指标：KV GB/s · 交接 P95</text>
+      <text x="435" y="214" class="dg-s">扩容：RDMA/NVLink / 分层流水</text>
+      <text x="435" y="242" class="dg-xs dg-amber">链路饱和 → 后续 token 变慢</text>
+
+      <rect x="760" y="116" width="300" height="180" rx="10" class="dg-box target"/>
+      <text x="910" y="144" text-anchor="middle" class="dg-b">Decode 池</text>
+      <text x="785" y="170" class="dg-s">瓶颈：KV 显存 / 显存带宽</text>
+      <text x="785" y="192" class="dg-s">指标：ITL · KV 占用 · D 队列</text>
+      <text x="785" y="214" class="dg-s">扩容：加 D，或减少 KV 占用</text>
+      <text x="785" y="242" class="dg-xs dg-blue">KV 池满 → 并发受限，ITL 变差</text>
+
+      <rect x="60" y="326" width="1000" height="58" rx="9" class="dg-box dim"/>
+      <text x="80" y="350" class="dg-s">稳态目标：P 的产出速率 ≈ KV 链路的可搬运速率 ≈ D 的可消费速率；任一列慢都会在另一列堆队列。</text>
+      <text x="80" y="372" class="dg-s">配比随 prompt 长度、输出长度、并发与 prefix cache 命中率变化；P:D 不能一次配死。</text>
+    </svg>
+  </div>
+  <div class="figcap"><b>图 P-4 · 容量不是只看 GPU 数量。</b>P、KV 链路、D 各有自己的饱和点；调度器还要保证“发给 P 的 KV 有地方落”。图中只画容量约束，不表示三者之间有串联顺序。实际系统还要处理背压、准入和超时。</div>
+</div>
+
+<ul>
+  <li><b>D 侧并发上限：</b>活跃请求数 ≈ <span class="mono">KV 池总块数 / 每请求占用块数</span>；每请求要容纳 prompt + 已生成 + 未来 max_tokens 的 KV（按块向上取整）。prefix cache 共享块能降低占用，但输出增长仍会吃块。</li>
+  <li><b>KV 链路时间：</b><span class="mono">t_transfer ≈ KV_bytes / 有效带宽 + 固定延迟</span>；长 prompt、批处理大、链路拥塞会放大它。layerwise/piecewise 传输或与 prefill 重叠能隐藏一部分，但不能超过带宽上限。</li>
+  <li><b>P 侧吞吐：</b>由 prompt token 数、GEMM/注意力效率与并行策略决定；batching 能提高 GPU 利用率，但排队会直接加到 TTFT。prefix 命中或前缀缓存可把 P 的工作量降到只剩后缀。</li>
+  <li><b>调度与背压：</b>路由要避免 P 已经算完 KV 却没有 D 余量；可以在 P 之前按 KV 容量做准入，或允许少量在途交接作为缓冲。超时要能取消 P、D 两端任务并释放块，不能只杀掉客户端连接。</li>
+  <li><b>不是省显存：</b>交接期间 prompt KV 在 P 和 D 之间可能有临时副本；D 还需要预留新生成 token 的块。P/D 分离换来的是资源配比与 SLO 解耦，不是集群 KV 总量减少——想减总量要用 KV 量化、prefix 共享、KV offload/分级存储等独立手段。</li>
+</ul>
+
+<h2 id="failure">5. 故障、重试与一致性 <span class="en">FAILURE MODES</span></h2>
+<p>P/D 分离把一个请求的生命周期跨到两个池和一条网络链路上，故障面比单实例更大。排障时先定位出错的是“哪一段”（P、交接、D）和是否已经向客户端输出了 token；重试必须保证不重复输出、不泄漏块。</p>
+<div class="tblwrap">
+  <table class="q">
+    <thead><tr><th>故障 / 风险</th><th>表现</th><th>处理方向</th></tr></thead>
+    <tbody>
+      <tr><td>KV 交接失败 / 超时</td><td>P 已完成但 D 拿不到完整 KV；请求卡在首 token 或第二个 token 前</td><td>按策略重算或报错（如 <code>recompute</code>）；释放目标块；限制重试次数；记录失效环节</td></tr>
+      <tr><td>只收到半截 KV / 某层缺失</td><td>错误结果或 D 无法执行 attention</td><td>完成事件 + 校验通过后才消费；按块/层重试；不要让 D 在半截 KV 上跳过检查</td></tr>
+      <tr><td>D 实例崩溃 / 重启</td><td>流中断；已输出部分 token；KV 丢失</td><td>取消 P 侧任务；请求级重试或结束；避免重复流式 token；清点孤儿块</td></tr>
+      <tr><td>P 实例崩溃</td><td>prefill 没完成；D 未收到交接；请求一直排队</td><td>代理超时并换 P；已分配给 D 的预留块回收；对请求 ID 去重</td></tr>
+      <tr><td>P/D 配比失衡或 KV 池满</td><td>P 队列短但 D 长，或 P 算完没有 D 可接</td><td>准入控制/背压；扩 D 或加 KV 容量；调 P:D；避免无限在途缓冲</td></tr>
+      <tr><td>配置不兼容</td><td>交接失败、精度/布局错误或输出异常</td><td>对齐模型、TP/PP、KV dtype/布局、attention 后端与引擎版本；升级后重新验证</td></tr>
+      <tr><td>重试造成重复计算 / 重复 token</td><td>重复 prefill 或客户端看到重复输出</td><td>请求 ID 贯穿 P/D/代理；对输出位置幂等；重试预算与超时统一在代理层管理</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="note warn">
+  <b>观测建议：</b>至少分开记录 P 排队、prefill、KV 交接、D 排队、D 首步与稳态 ITL；只看端到端均值会把交接失败/慢链路掩盖掉。KV 块占用、孤儿块数量、交接失败率、重算次数和每阶段 P95 是排查 P/D 的关键指标。
+</div>
+
+<h2 id="worth">6. 什么时候值得拆分 <span class="en">WHEN TO DISAGGREGATE</span></h2>
+<p>P/D 分离的收益来自“两类负载资源画像不同 + 有足够大的负载和足够快的互联”。它是一次系统架构选择，不是单个模型开关；先满足硬件、网络和运维前提，再谈是否启用。</p>
+<div class="tblwrap">
+  <table class="q">
+    <thead><tr><th>维度</th><th>合设（co-located）</th><th>P/D 分离</th></tr></thead>
+    <tbody>
+      <tr><td>资源需求</td><td>单池同时装权重、KV、prefill 峰值激活；P/D 互相争用</td><td>两池独立配置并行度、实例数和 KV 预算；需要额外代理和互联</td></tr>
+      <tr><td>延迟与 SLO</td><td>TTFT 与 ITL 互相牵连；长 prompt 会扰动 decode</td><td>可分别扩 P 或 D、分别设 SLO；但 TTFT 可能多出 KV 交接路径</td></tr>
+      <tr><td>网络</td><td>节点内走显存/PCIe/NVLink</td><td>需要高带宽、低延迟网络（RDMA/NVLink/InfiniBand 等），否则交接是硬瓶颈</td></tr>
+      <tr><td>规模</td><td>小模型/单卡最简单，通常更划算</td><td>适合多卡/多机、高并发、长短 prompt 混合、资源配比差异大的大模型服务</td></tr>
+      <tr><td>故障面</td><td>单个实例内处理</td><td>P、D、交接、路由与容量匹配都可能失败；需要请求级幂等与观测</td></tr>
+      <tr><td>哪里不适</td><td>需要将算力集中给大 prompt 且无空闲 GPU 时，会互相阻塞</td><td>无高速互联、小模型、低并发、只跑短请求或单卡环境通常不划算</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>一个实用判据：先测出同类负载下 prefill 与 decode 的资源画像是否真的不同，再检查 KV 交接量 × 有效带宽是否落在可接受延迟内。如果 P 和 D 在同机已经没有争用，或者网络交接比省下的排队还慢，拆分会增加复杂度而不增加吞吐。</p>
+
+<h2 id="local">7. 回到本机：当前结论 <span class="en">LOCAL STATUS</span></h2>
+<div class="def"><b>本部署结论：</b>当前是一张 <b>RTX 4070 Ti SUPER 16 GB</b> 的单卡 WSL2 环境，面向的是小模型调优；P/D 分离需要两个独立实例/池，并且没有可用的高速互联来支撑 KV 交接。按<a href="/study/tuning#s13">调优手册 §13</a> 与《KV 分离 / P-D 分离》当前状态，<b>本机不启用、也不提供能直接粘贴的启用命令</b>。这里的内容是生产多卡/多机框架的完整说明，不是本机已经跑通的实测。</div>
+<ul>
+  <li>当前单卡上，调优重点仍是 chunked prefill、prefix caching、批处理与显存/KV 预算；P/D 分离不是现阶段合适的手段。</li>
+  <li>未来若有多卡/多机，可用 vLLM 的 <span class="mono">--kv-transfer-config</span> + connector + 外部代理搭建最小实验，再按本页的 TTFT/ITL/KV 交接指标验收；没有高速网络时，先用合设或 KV offload 更实际。</li>
+  <li>相关基础：<a href="/study/kvcache">KV Cache 诊断与容量账本</a>；<a href="/study/quant">量化</a>；<a href="/study/tuning#s13">调优手册 §13</a>；<a href="/study/tuning#s14">§14 KV 卸载 / 共享</a>。</li>
+</ul>
+
+<div class="src">
+  <b>资料与口径（访问于 2026-12-16）：</b>
+  <ul>
+    <li><a href="https://docs.vllm.ai/en/latest/features/disagg_prefill/" target="_blank" rel="noopener">vLLM · Disaggregated Prefilling (experimental)</a>：P/D 实例拆分、KV connector 与代理示例；具体行为随版本变化。</li>
+    <li><a href="https://docs.vllm.ai/en/latest/features/nixl_connector_usage/" target="_blank" rel="noopener">vLLM · NixlConnector Usage Guide</a>：producer/consumer、传输后端、失败策略与多实例配置。</li>
+    <li><a href="https://docs.vllm.ai/en/latest/examples/disaggregated/disaggregated_serving/" target="_blank" rel="noopener">vLLM · Disaggregated Serving 示例</a>：代理转发、prefill/decode 请求与 KV 参数的交互。</li>
+    <li>本仓库 <a href="/study/tuning#s13">调优手册 §13</a>：本机 vLLM 0.35.0 实际核对过的 flag；官方文档通常更新更快，启用前请按本机版本重新核对字段。</li>
+  </ul>
+</div>
+
+<footer>
+  <span>调优专题子页</span>
+  <span><a href="/study/tuning#s13">← 调优手册 §13</a></span>
+  <span><a href="/study/kvcache">KV Cache 诊断</a></span>
+  <span><a href="/study">概览</a></span>
+</footer>
+</div>
+<script src="assets/runtime.js"></script>
+</body>
+</html>

@@ -349,20 +349,108 @@
   ::-webkit-scrollbar-thumb{background:#2b3240;border-radius:6px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
+<style>
+  /* grouped navigation: second-level tabs under the primary bar */
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line, #262b35);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted, #8b93a3);text-decoration:none;font-size:12px;
+                padding:4px 10px;border-radius:6px;border:1px solid transparent;
+                white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text, #e6e9ef);background:var(--panel, #171a21)}
+  nav.subtabs a.active{color:var(--text, #e6e9ef);background:var(--panel, #171a21);
+                       border-color:var(--line, #262b35)}
+</style>
+<style>
+  nav.tabs{overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
+  nav.tabs > .sp{flex:1 0 8px}
+  nav.tabs > .llm-env-badge{flex:0 0 auto}
+</style>
+<style>
+  /* ---------- 决策模型对照（Nemotron-3.5-Decision-8B vs 开源聊天模型：Qwen / DeepSeek thinking off·on） ---------- */
+  .dec-section{margin:18px 0 4px;scroll-margin-top:66px}
+  .dec-section h2{margin-top:24px;flex-wrap:wrap}
+  .dec-section .hint a{text-decoration:none}
+  .dec-systems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 11px}
+  @media(max-width:1180px){.dec-systems{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){.dec-systems{grid-template-columns:1fr}}
+  .dec-sys{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px 11px;
+           border-left:3px solid var(--line);min-width:0}
+  .dec-sys.s1{border-left-color:var(--purple);background:linear-gradient(100deg,rgba(167,139,250,.07),var(--panel) 56%)}
+  .dec-sys.q{border-left-color:var(--accent);background:linear-gradient(100deg,rgba(76,141,255,.06),var(--panel) 56%)}
+  .dec-sys.d{border-left-color:var(--cyan);background:linear-gradient(100deg,rgba(34,211,238,.065),var(--panel) 56%)}
+  .dec-sys.dt{border-left-color:var(--amber);background:linear-gradient(100deg,rgba(240,180,41,.065),var(--panel) 56%)}
+  .dec-kindrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+  .dec-kind{font-size:10px;letter-spacing:.6px;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;
+            color:var(--muted)}
+  .dec-sys.s1 .dec-kind{color:#c4b5fd}
+  .dec-sys.q .dec-kind{color:#93c5fd}
+  .dec-sys.d .dec-kind{color:#67e8f9}
+  .dec-sys.dt .dec-kind{color:#fcd34d}
+  .dec-role{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;
+            background:var(--panel2);white-space:nowrap}
+  .dec-name{font-size:14px;font-weight:600;line-height:1.45;color:#edf2fa;overflow-wrap:anywhere}
+  .dec-detail{font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+  .dec-tablewrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  table.dectable{width:100%;min-width:1180px;border-collapse:collapse;font-size:12px}
+  table.dectable th,table.dectable td{border-bottom:1px solid rgba(38,43,53,.78);padding:9px 12px;
+                                       vertical-align:top;text-align:left}
+  table.dectable thead th{color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.5px;
+                          text-transform:uppercase;background:rgba(255,255,255,.012);white-space:nowrap}
+  table.dectable thead th:nth-child(2){color:#c4b5fd}
+  table.dectable thead th:nth-child(3){color:#93c5fd}
+  table.dectable thead th:nth-child(4){color:#67e8f9}
+  table.dectable thead th:nth-child(5){color:#fcd34d}
+  table.dectable tbody tr:last-child th,table.dectable tbody tr:last-child td{border-bottom:0}
+  table.dectable tbody tr:hover{background:rgba(76,141,255,.035)}
+  table.dectable th.dec-rowhead{width:22%;min-width:200px;font-weight:500}
+  table.dectable th.dec-rowhead .dec-rown{display:block;font-size:12.5px;font-weight:600;color:#eef2f8;line-height:1.45}
+  table.dectable th.dec-rowhead .dec-rowmeta{display:block;font-size:9.5px;color:var(--muted);line-height:1.55;
+                                               margin-top:2px;font-family:ui-monospace,Consolas,monospace;
+                                               overflow-wrap:anywhere}
+  table.dectable td.dec-cell{width:13%;white-space:normal;min-width:115px}
+  .dec-val{font-size:14px;font-weight:700;line-height:1.4;color:#eef2f8;font-family:ui-monospace,Consolas,monospace;
+           font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .dec-s1 .dec-val{color:#d6ccff}
+  .dec-q .dec-val{color:#bfd8ff}
+  .dec-d .dec-val{color:#a5f3fc}
+  .dec-dt .dec-val{color:#fde68a}
+  .dec-ref .dec-val{font-size:12.5px;font-weight:500;color:#d3dbe8}
+  .dec-tag{display:inline-block;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+           font-size:9px;line-height:1.5;font-weight:400;color:#8b93a3;border:1px solid var(--line);
+           border-radius:999px;padding:0 5px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+  .dec-subval{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:2px;overflow-wrap:anywhere}
+  .dec-dash{color:#5e6879;font-size:12px}
+  .dec-notes{margin:11px 0 0;padding:11px 14px 11px 28px;background:var(--panel2);border:1px solid var(--line);
+            border-radius:10px}
+  .dec-notes li{font-size:11px;color:#aeb8c8;line-height:1.75;margin:3px 0}
+  .dec-notes li:first-child{margin-top:0}
+  .dec-notes li:last-child{margin-bottom:0}
+  .dec-foot{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.65}
+  .dec-empty{background:var(--panel);border:1px dashed var(--line);border-radius:11px;padding:12px 15px;
+             font-size:12px;color:var(--muted);line-height:1.7}
+  .dec-empty b{color:var(--text);font-weight:600}
+  .dec-empty .mini{margin-top:4px}
+</style>
 </head>
 <body>
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study">概览</a>
-  <a href="/study/model">多模型</a>
-  <a href="/study/models">谱系</a>
+  <a href="/study/model">模型</a>
   <a href="/study/arch">架构</a>
   <a href="/study/tuning">调优</a>
-  <a href="/study/kvcache">KV Cache</a>
-  <a href="/study/quant">量化</a>
   <a href="/study/eval" class="active">评测</a>
   <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="评测子页">
+  <a href="/study/eval" class="active">评测控制台</a>
+  <a href="/study/strata">Strata 实测</a>
 </nav>
 
 <div class="wrap">
@@ -384,6 +472,15 @@
       或内置 native runner 通过 HTTP 调用本地 vLLM，逐项与官方 model card 分数对比。
       <span id="dataSourceBadge"></span>
     </p>
+
+    <section id="decision-compare" class="dec-section" aria-labelledby="decTitle">
+      <h2 id="decTitle">决策模型对照 <span class="en">NEMOTRON-3.5-DECISION-8B vs OPEN-SOURCE CHAT MODELS</span>
+        <span class="hint"><span class="mini">5 个 decision 测试集 · Qwen / DeepSeek（thinking off / on）· 独立于下方 lm-eval 矩阵</span><a class="link" href="/study/systemone">为什么 Nemotron-3.5-Decision-8B 更快 →</a></span>
+      </h2>
+      <div id="decBody" class="dec-body">
+        <div class="dec-empty">读取 data/decision-evals.json …</div>
+      </div>
+    </section>
 
     <div class="sum-grid" id="sumGrid">
       <div class="sum"><div class="k">已评测模型</div><div class="v skel" style="width:60%;height:26px"></div><div class="sub">加载中…</div></div>
@@ -2087,6 +2184,103 @@ function bindEvents(){
   }, 45000);
 })();
 
+</script>
+<script>
+/* ==========================================================================
+   决策模型对照（独立数据快照：data/decision-evals.json）
+   与上面的 lm-eval 总览矩阵分开；这里的 5 个测试集、四套本机结果、JEV 参考值
+   全部由生成脚本写入 docs/data/decision-evals.json。
+   ========================================================================== */
+(function(){
+  "use strict";
+  const body = document.getElementById("decBody");
+  if(!body) return;
+  function esc(v){
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c];
+    });
+  }
+  function decCell(c){
+    if(!c) return '<span class="dec-dash">—</span>';
+    const display = c.display == null ? "—" : String(c.display);
+    const tag = c.tag ? '<span class="dec-tag">' + esc(c.tag) + "</span>" : "";
+    const sub = c.sub ? '<div class="dec-subval">' + esc(c.sub) + "</div>" : "";
+    return '<div class="dec-val">' + esc(display) + tag + "</div>" + sub;
+  }
+  function decRender(data){
+    const s1 = (data && data.systems && data.systems.systemone) || {};
+    const q  = (data && data.systems && data.systems.qwen) || {};
+    const d  = (data && data.systems && data.systems.deepseek) || {};
+    const dt = (data && data.systems && data.systems.deepseek_thinking) || {};
+    const rows = Array.isArray(data && data.rows) ? data.rows : [];
+    const notes = Array.isArray(data && data.notes) ? data.notes : [];
+    const rowsHtml = rows.map(function(r){
+      return '<tr>' +
+        '<th scope="row" class="dec-rowhead"><span class="dec-rown">' + esc(r.name) + '</span>' +
+          '<span class="dec-rowmeta">' + esc(r.scale || "") +
+          (r.metric ? " · " + esc(r.metric) : "") + '</span></th>' +
+        '<td class="dec-cell dec-s1">' + decCell(r.systemone) + '</td>' +
+        '<td class="dec-cell dec-q">' + decCell(r.qwen) + '</td>' +
+        '<td class="dec-cell dec-d">' + decCell(r.deepseek) + '</td>' +
+        '<td class="dec-cell dec-dt">' + decCell(r.deepseek_thinking) + '</td>' +
+        '<td class="dec-cell dec-ref">' + decCell(r.jev) + '</td>' +
+        '<td class="dec-cell dec-ref">' + decCell(r.official) + '</td>' +
+      '</tr>';
+    }).join("");
+    body.innerHTML =
+      '<div class="dec-systems">' +
+        '<div class="dec-sys s1"><div class="dec-kindrow"><span class="dec-kind">Nemotron-3.5-Decision-8B</span>' +
+          '<span class="dec-role">' + esc(s1.role || "原生概率") + '</span></div>' +
+          '<div class="dec-name">' + esc(s1.name || "Nemotron-3.5-Decision-8B") + '</div>' +
+          '<div class="dec-detail">' + esc(s1.detail || "") + '</div></div>' +
+        '<div class="dec-sys q"><div class="dec-kindrow"><span class="dec-kind">Strata + Qwen</span>' +
+          '<span class="dec-role">' + esc(q.role || "聊天 LLM") + '</span></div>' +
+          '<div class="dec-name">' + esc(q.name || "Qwen4 on Strata") + '</div>' +
+          '<div class="dec-detail">' + esc(q.detail || "") + '</div></div>' +
+        '<div class="dec-sys d"><div class="dec-kindrow"><span class="dec-kind">OpenCode Go + DeepSeek · off</span>' +
+          '<span class="dec-role">' + esc(d.role || "聊天 LLM") + '</span></div>' +
+          '<div class="dec-name">' + esc(d.name || "DeepSeek V4.1 Flash") + '</div>' +
+          '<div class="dec-detail">' + esc(d.detail || "") + '</div></div>' +
+        '<div class="dec-sys dt"><div class="dec-kindrow"><span class="dec-kind">OpenCode Go + DeepSeek · on</span>' +
+          '<span class="dec-role">' + esc(dt.role || "聊天 LLM") + '</span></div>' +
+          '<div class="dec-name">' + esc(dt.name || "DeepSeek V4.1 Flash (thinking on)") + '</div>' +
+          '<div class="dec-detail">' + esc(dt.detail || "") + '</div></div>' +
+      '</div>' +
+      '<div class="dec-tablewrap"><table class="dectable">' +
+        '<thead><tr><th scope="col">测评集</th><th scope="col">Nemotron-3.5-Decision-8B 本机</th>' +
+        '<th scope="col">Strata+Qwen 本机</th><th scope="col">DeepSeek 本机 · thinking off</th>' +
+        '<th scope="col">DeepSeek 本机 · thinking on</th>' +
+        '<th scope="col">JEV 公开</th><th scope="col">官方参考</th></tr></thead>' +
+        '<tbody>' + (rowsHtml || '<tr><td colspan="7" class="dec-dash">暂无结果</td></tr>') + '</tbody>' +
+      '</table></div>' +
+      (notes.length ? '<ul class="dec-notes">' + notes.map(function(n){ return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
+      '<div class="dec-foot">' +
+        (data && data.generated_at ? "本机实测快照 · 生成于 " + esc(data.generated_at) : "本机实测快照") +
+        (data && data.meta ? " · " + esc(data.meta) : "") +
+      '</div>';
+  }
+  function decMissing(err){
+    body.innerHTML = '<div class="dec-empty"><b>决策对照数据尚未生成。</b> ' +
+      '需要先生成 <code>data/decision-evals.json</code>。' +
+      (err ? '<div class="mini">' + esc(err) + "</div>" : "") + '</div>';
+  }
+  function decJump(){
+    if(location.hash === "#decision-compare"){
+      const el = document.getElementById("decision-compare");
+      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
+    }
+  }
+  fetch("data/decision-evals.json", {cache:"no-store"})
+    .then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(data){ decRender(data); })
+    .then(decJump)
+    .catch(function(e){ decMissing(e && e.message ? e.message : String(e)); });
+  window.addEventListener("hashchange", decJump);
+  window.addEventListener("load", decJump);
+})();
 </script>
 </body>
 </html>

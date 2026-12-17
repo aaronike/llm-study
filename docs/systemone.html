@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>/study/systemone · SystemOne 原理</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 22px 80px}
+
+  /* ---------- staged navigation ---------- */
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35;
+           overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.15s}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1;min-width:8px}
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted);text-decoration:none;font-size:12px;
+                padding:4px 10px;border-radius:6px;border:1px solid transparent;
+                white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text);background:var(--panel)}
+  nav.subtabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+
+  /* ---------- headings / hero ---------- */
+  h2{font-size:15px;margin:38px 0 13px;display:flex;align-items:center;gap:9px;
+     font-weight:600;scroll-margin-top:96px}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  header.top{padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .hrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hrow h1{font-size:25px;margin:0}
+  .hrow .en{font-size:11px;letter-spacing:1.6px;color:var(--muted);
+            font-family:ui-monospace,Consolas,monospace}
+  .hrow .spacer{flex:1}
+  .src{font-size:11px;color:var(--muted);border:1px solid var(--line);
+       border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  .src.live{color:var(--cyan);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.06)}
+  .lead{margin:12px 0 0;font-size:15px;color:#cbd3e1;line-height:1.75;max-width:980px}
+  .tldr{margin-top:15px;background:linear-gradient(105deg,rgba(76,141,255,.14),rgba(167,139,250,.06));
+        border:1px solid #2d3f5e;border-radius:12px;padding:15px 18px;font-size:14px;color:#e4ebf8;line-height:1.75}
+  .tldr b{color:#fff}
+  .tldr .mark{color:var(--cyan);font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.7px;
+              display:block;margin-bottom:4px}
+
+  /* ---------- cards / grids ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card.llm{border-top:2px solid #3d5f9a}
+  .card.s1{border-top:2px solid #765ac6;background:linear-gradient(180deg,rgba(167,139,250,.055),var(--panel) 42%)}
+  .card .hd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+  .card .hd b{font-size:14px}
+  .card .hd .tag{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+                 border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:860px){.compare{grid-template-columns:1fr}}
+  .bullets{margin:0;padding-left:17px}
+  .bullets li{font-size:12.8px;color:#c3cbdb;margin:5px 0;line-height:1.7}
+  .bullets li b{color:#edf1f8}
+  .footline{font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+
+  /* ---------- flow diagram ---------- */
+  .flowpanel{background:#11141a;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .flow-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .flow-head b{font-size:13px}
+  .flow-head span{font-size:11px;color:var(--muted)}
+  .flow{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap}
+  .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+        padding:8px 11px;font-size:11.5px;color:#c8d0df;display:flex;flex-direction:column;
+        justify-content:center;gap:2px;min-width:96px;line-height:1.4}
+  .node small{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .node.prefill{border-color:#2f4d7a;background:#111a2e;color:#a9ccff}
+  .node.decode{border-color:#5b4a1f;background:#221d12;color:#ffd98a}
+  .node.s1{border-color:#4b3d79;background:#1a162a;color:#d3c7ff}
+  .node.readout{border-color:#26624a;background:#11251c;color:#9be7be}
+  .node.answer{border-color:#2f4d7a;background:#111a2e;color:#c7ddff}
+  .flow .arr{color:#566174;font-size:13px;display:flex;align-items:center}
+  .loop{font-size:10px;color:var(--amber);font-family:ui-monospace,Consolas,monospace;margin-top:6px}
+  .flowrow + .flowrow{margin-top:13px;padding-top:13px;border-top:1px solid rgba(38,43,53,.7)}
+  .flowrow .fl-label{font-size:10.5px;letter-spacing:.5px;color:var(--muted);
+                     font-family:ui-monospace,Consolas,monospace;margin-bottom:7px}
+  .layoutgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media(max-width:760px){.layoutgrid{grid-template-columns:1fr}}
+  .layout{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 13px}
+  .layout b{display:block;font-size:12px;margin-bottom:3px}
+  .layout small{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .layout p{margin:4px 0 0;font-size:11.5px;color:#bcc5d5;line-height:1.65}
+
+  /* ---------- formulas ---------- */
+  .formula{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:820px){.formula{grid-template-columns:1fr}}
+  .fbox{background:#0b0d11;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .fbox .fname{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+               letter-spacing:.4px;margin-bottom:5px}
+  .fbox .expr{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#9ecbff;line-height:1.7}
+  .fbox .fnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px}
+  .fbox.s1 .expr{color:#c4b5fd}
+
+  /* ---------- tables ---------- */
+  .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-top:12px}
+  table.cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:12px}
+  table.cmp th,table.cmp td{padding:9px 12px;border-bottom:1px solid rgba(38,43,53,.78);
+                            vertical-align:top;text-align:left;line-height:1.65}
+  table.cmp thead th{color:var(--muted);font-weight:500;font-size:10.5px;letter-spacing:.3px;
+                     background:rgba(255,255,255,.012)}
+  table.cmp td:first-child{color:var(--muted);white-space:nowrap;font-weight:500}
+  table.cmp td:nth-child(2){color:#c7d0df}
+  table.cmp td:nth-child(3){color:#d8d0ff}
+  table.cmp tr:last-child td{border-bottom:0}
+  table.cmp tbody tr:hover{background:rgba(76,141,255,.035)}
+  .reqtable{min-width:620px}
+
+  /* ---------- why cards ---------- */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:820px){.why{grid-template-columns:1fr}}
+  .why .item{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px;
+             position:relative;overflow:hidden}
+  .why .item::before{content:attr(data-n);position:absolute;right:12px;top:5px;font-size:32px;
+                     color:rgba(255,255,255,.035);font-family:ui-monospace,Consolas,monospace;font-weight:800}
+  .why .item b{display:block;font-size:13px;margin-bottom:3px;color:#eef2f8}
+  .why .item b span{font-size:10px;color:var(--muted);font-weight:400;font-family:ui-monospace,Consolas,monospace;
+                    letter-spacing:.4px;margin-left:7px}
+  .why .item p{margin:0;font-size:12.2px;color:#b9c2d1;line-height:1.7}
+  .why .item.wide{grid-column:1 / -1}
+  .why .item.special{border-color:#3a3761;background:linear-gradient(160deg,rgba(167,139,250,.07),var(--panel) 55%)}
+
+  /* ---------- notes ---------- */
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.055);border-radius:0 9px 9px 0;
+        padding:12px 16px;font-size:12.5px;color:#d8dde6;margin-top:14px;line-height:1.75}
+  .note b{color:var(--amber)}
+  .note.blue{border-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.blue b{color:#9ecbff}
+  .note.purple{border-color:var(--purple);background:rgba(167,139,250,.06)}
+  .note.purple b{color:#d3c7ff}
+  .note.green{border-color:var(--green);background:rgba(46,204,113,.055)}
+  .note.green b{color:#8be6b2}
+
+  /* ---------- code / request ---------- */
+  .split{display:grid;grid-template-columns:1.06fr .94fr;gap:12px}
+  @media(max-width:960px){.split{grid-template-columns:1fr}}
+  pre.code{margin:0;background:#0b0d11;border:1px solid var(--line);border-radius:9px;
+           padding:13px 14px;font-size:11px;line-height:1.72;color:#c7d4e9;overflow-x:auto;
+           font-family:ui-monospace,Consolas,monospace;white-space:pre;tab-size:2}
+  pre.code .k{color:#c4b5fd}
+  pre.code .s{color:#a7d7a1}
+  pre.code .c{color:#5d6675}
+  pre.code .n{color:#f0c674}
+  .codewrap .lbl{font-size:10.5px;letter-spacing:.4px;color:var(--muted);
+                 font-family:ui-monospace,Consolas,monospace;margin-bottom:6px}
+
+  /* ---------- link cards / footer ---------- */
+  .links{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:12px}
+  @media(max-width:820px){.links{grid-template-columns:1fr}}
+  .lcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+         padding:14px 16px;text-decoration:none;transition:.15s}
+  .lcard:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-1px)}
+  .lcard .lt{font-size:13px;color:var(--text);font-weight:600}
+  .lcard .ld{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .lcard .lu{font-size:10.5px;color:var(--accent);font-family:ui-monospace,Consolas,monospace;margin-top:6px}
+  .lcard.big{border-color:#2f4d7a;background:linear-gradient(135deg,#17202e,#171a21)}
+  .lcard.big .lt{font-size:15px}
+  .source-list{margin:8px 0 0;padding-left:18px}
+  .source-list li{font-size:11.5px;color:var(--muted);line-height:1.75;margin:3px 0}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+<style>
+  nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
+  nav.tabs > .sp{flex:1 0 8px}
+  nav.tabs > .llm-env-badge{flex:0 0 auto}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model" class="active">模型</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/eval">评测</a>
+  <a href="/study/deploy" data-live-only>部署管理</a>
+  <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="模型子页">
+  <a href="/study/model">多模型</a>
+  <a href="/study/models">谱系</a>
+  <a href="/study/systemone" class="active">SystemOne 原理</a>
+</nav>
+
+<div class="wrap">
+  <header class="top" id="top">
+    <div class="hrow">
+      <h1>SystemOne 决策模型</h1>
+      <span class="en">DECISION, NOT GENERATION</span>
+      <span class="spacer"></span>
+      <span class="src live">原理解析 · 与普通 LLM 对照</span>
+    </div>
+    <p class="lead">
+      普通 LLM 通过<b>逐个生成 token</b>把答案“说出来”；SystemOne 则把决策写成带类型的问题，
+      <b>读一次上下文，直接给所有选项打分</b>。所以它快的根本原因不是“推理算法变快了一点”，
+      而是从时间轴上删掉了整个自回归生成循环。
+    </p>
+    <div class="tldr">
+      <span class="mark">WHY IT'S FAST · 一句话版本</span>
+      聊天 LLM 的成本是 <b>prefill（读输入）+ N 步 decode（写答案）</b>；SystemOne 对一问只做
+      <b>一次 read（读 state、问题、选项）+ 一次 readout（同时读取每个候选标签的分数）</b>。
+      一句话：<b>不用写答案，而是在一次前向里“看一遍题、打一轮分”。</b>
+    </div>
+  </header>
+
+  <!-- ================= 1. 核心区别 ================= -->
+  <h2 id="core">核心区别 <span class="en">CORE DIFFERENCE</span>
+    <span class="hint">不是把聊天模型加大，而是换一种决策接口与读取方式</span>
+  </h2>
+
+  <div class="compare">
+    <section class="card llm">
+      <div class="hd"><b>普通 LLM · 聊天 / 生成路径</b><span class="tag">AUTOREGRESSIVE</span></div>
+      <div class="flowrow">
+        <div class="flow">
+          <div class="node prefill">Prompt<small>messages</small></div>
+          <span class="arr">→</span>
+          <div class="node prefill">Prefill<small>并行读输入</small></div>
+          <span class="arr">→</span>
+          <div class="node decode">token 1<small>decode</small></div>
+          <span class="arr">→</span>
+          <div class="node decode">token 2</div>
+          <span class="arr">→</span>
+          <div class="node decode">…</div>
+          <span class="arr">→</span>
+          <div class="node decode">token N</div>
+          <span class="arr">→</span>
+          <div class="node answer">文本 / 解析<small>answer</small></div>
+        </div>
+        <div class="loop">decode 串行：N 个 token 需要 N 次增量前向；KV cache 只是让每步更便宜</div>
+      </div>
+      <ul class="bullets">
+        <li><b>输出是文本：</b>要得到“选 3”或一段解释，模型必须一个 token 接一个 token 地生成。</li>
+        <li><b>成本随输出增长：</b>答案、思维链、格式说明都会延长串行 decode；这是一个不能跳步的循环。</li>
+        <li><b>答案是后处理出来的：</b>“哪一个选项”“有多大个把握”通常要靠提示词、解析、重采样或额外打分获得。</li>
+        <li><b>典型接口：</b><code>/v1/chat/completions</code>、<code>/v1/completions</code>。</li>
+      </ul>
+    </section>
+
+    <section class="card s1">
+      <div class="hd"><b>SystemOne · 决策读取路径</b><span class="tag">TYPED DECISION</span></div>
+      <div class="flowrow">
+        <div class="flow">
+          <div class="node s1">state<small>证据 / 上下文</small></div>
+          <span class="arr">→</span>
+          <div class="node s1">question<small>typed</small></div>
+          <span class="arr">→</span>
+          <div class="node s1">options<small>候选集合</small></div>
+          <span class="arr">→</span>
+          <div class="node s1">一次 read<small>one forward</small></div>
+          <span class="arr">→</span>
+          <div class="node readout">readout<small>给候选打分</small></div>
+          <span class="arr">→</span>
+          <div class="node answer">概率 / 答案<small>structured</small></div>
+        </div>
+        <div class="loop">默认每题一次 read；吞吐布局可让一个 state 的多个问题共享 packed read</div>
+      </div>
+      <ul class="bullets">
+        <li><b>输出是结构化决策：</b><code>choice</code> 选项分布、<code>noul</code> 真假概率、<code>score</code> 分数分布/期望值；不是一段自由文本。</li>
+        <li><b>一次 read 直接打分：</b>本机 Nemotron 3.5 Decision 在 readout token 位置为候选答案评分，<b>一次前向读一个决策</b>；不做逐 token 自回归，也不做迭代扩散解码。</li>
+        <li><b>原生双向模型：</b>本机部署的 Nemotron 3.5 Decision 是 Ministral 3 dense Transformer + 双向注意力；每个 read 内 state、问题、选项可以互相看见。</li>
+        <li><b>典型接口：</b><code>POST /v1/systemone</code>，请求由 <code>state</code> 和若干带类型问题组成。</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="tablewrap">
+    <table class="cmp">
+      <thead>
+        <tr><th>维度</th><th>普通 LLM（聊天 / 生成路径）</th><th>Nemotron-3.5-Decision-8B（本机原生决策模型）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>输入</td>
+          <td>messages / prompt 文本，包含历史对话和指令。</td>
+          <td><code>state</code>（证据）+ <code>questions</code>：每个问题声明类型、指令、候选选项/评分等级。</td>
+        </tr>
+        <tr>
+          <td>输出</td>
+          <td>一段 token 序列；需由调用方解析成标签、JSON 或分数。</td>
+          <td>每个问题的结构化答案：choice 的选项与概率、noul 的真概率、score 的分布/期望值、confidence。</td>
+        </tr>
+        <tr>
+          <td>时间花在哪</td>
+          <td><b>prefill + 串行 decode</b>。即使只生成一个短标签，也至少有一个读取 token 的 decode 步；写解释/推理会让 N 显著变大。</td>
+          <td><b>一次读取 + readout</b>。默认一个 read 读一个问题的完整 state/问题/选项；吞吐布局下，多个问题共享同一 state 的读取，减少重复 prefill。</td>
+        </tr>
+        <tr>
+          <td>选项概率</td>
+          <td>模型每一步给的是词表上的概率；看到最终文本后，选项概率通常需要另行提取、约束或采样。</td>
+          <td>选项/等级是问题定义的一部分；readout 直接在这些标签上产生分布，softmax 归一化后返回。</td>
+        </tr>
+        <tr>
+          <td>多问题共享</td>
+          <td>每个问题通常要一段生成；服务端 prefix cache 可以复用重复前缀的 prefill，但不能消除 decode 循环。</td>
+          <td>原生支持同 state 的多 typed questions；<code>state_sees_no_questions</code> 布局把问题 pack 进一次 read，共享 state 只读一份。</td>
+        </tr>
+        <tr>
+          <td>注意力 / 计算形态</td>
+          <td>decoder-only 因果自注意力；用 KV cache 增量解码，生成长度决定串行步数。</td>
+          <td>本机模型在每个 read 内是双向注意力；readout token 一次看到完整 state、问题、选项。<b>无逐 token decode 循环</b>。</td>
+        </tr>
+        <tr>
+          <td>优势场景</td>
+          <td>开放式生成、对话、代码、写作、需要长链推理/工具规划的任务。</td>
+          <td>有界决策：分类、路由、门控、风险分级、抽取式判断、该不该升级给人或更大模型。</td>
+        </tr>
+        <tr>
+          <td>不擅长</td>
+          <td>要求<b>低延迟且只选一个标签</b>的窄决策时，生成文本与解析是额外成本。</td>
+          <td>自由文本、开放式推理链、没有预设选项的任务；选项之外没有“即兴发挥”的空间。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note purple">
+    <b>先把接口、模型、调用方式分开：</b>SystemOne 是 TypeSafe 的 typed-decision 接口（vLLM 中的
+    <code>/v1/systemone</code>），不是一个具体的权重文件。vLLM 也能让<b>部分生成模型</b>通过“读取回复第一个 token
+    的标签 logprob”来提供这个接口；而本机部署的 Nemotron 3.5 Decision 是<b>原生决策模型</b>：
+    双向注意力、每个问题一次 read、在 readout 给候选答案打分。因此，“SystemOne 很快”要分成两层看：
+    第一层是<b>不写出文本、直接对选项打分</b>（接口与调用方式带来的收益）；第二层是
+    <b>原生决策模型</b>（一次前向 + 双向读取 + 候选 readout，本机模型与众不同的部分）。
+  </div>
+
+  <!-- ================= 2. 为什么快 ================= -->
+  <h2 id="fast">为什么快 <span class="en">WHY IT'S FAST</span>
+    <span class="hint">把“答案生成”换成“读取一次后打分”</span>
+  </h2>
+
+  <div class="flowpanel">
+    <div class="flow-head">
+      <b>两条时间线</b>
+      <span>横向 = 顺序发生的阶段；越往右，越晚得到最终答案</span>
+    </div>
+    <div class="flowrow">
+      <div class="fl-label">普通 LLM（本机 Strata+Qwen 对照走的就是 chat / 生成路径）</div>
+      <div class="flow">
+        <div class="node prefill">读 prompt<small>prefill，可并行</small></div>
+        <span class="arr">→</span>
+        <div class="node decode">生成 token 1</div>
+        <span class="arr">→</span>
+        <div class="node decode">token 2</div>
+        <span class="arr">→</span>
+        <div class="node decode">…</div>
+        <span class="arr">→</span>
+        <div class="node decode">token N</div>
+        <span class="arr">→</span>
+        <div class="node answer">解析最终文本</div>
+      </div>
+      <div class="loop">N = 实际生成的 token 数；答案、推理、格式都可能让它变大</div>
+    </div>
+    <div class="flowrow">
+      <div class="fl-label">Nemotron-3.5-Decision-8B / 原生决策模型（默认精度布局）</div>
+      <div class="flow">
+        <div class="node s1">state + question + options</div>
+        <span class="arr">→</span>
+        <div class="node s1">一次 read<small>bidirectional</small></div>
+        <span class="arr">→</span>
+        <div class="node readout">readout 读候选分数<small>全部选项同时看</small></div>
+        <span class="arr">→</span>
+        <div class="node answer">概率 / 标签 / 期望值</div>
+      </div>
+      <div class="loop">没有 decode 循环；输出长度不是延迟变量（默认时另有 packed 布局可共享 state）</div>
+    </div>
+    <div class="layoutgrid">
+      <div class="layout">
+        <b>精度布局 · <code>state_sees_own_question</code></b>
+        <small>DEFAULT · 一题一 read</small>
+        <p>state 与问题互相可见。每个问题按完整的 state + 问题 + 选项读取一次，通常更准确，作为默认。</p>
+      </div>
+      <div class="layout">
+        <b>吞吐布局 · <code>state_sees_no_questions</code></b>
+        <small>PACKED · 多题共享 state</small>
+        <p>同一请求里的多个问题共享一次 state 读取；state 只注意自己，问题注意 state 与自身。长 state 上能省重复处理，但输出可能变化，需要实测。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="formula">
+    <div class="fbox">
+      <div class="fname">CHAT / GENERATIVE LLM</div>
+      <div class="expr">
+        T ≈ T<sub>prefill</sub>(context)<br>
+        &nbsp;&nbsp;+ Σ<sub>t = 1..N</sub> T<sub>decode</sub>(token<sub>t</sub>)
+      </div>
+      <div class="fnote">prefill 读输入是并行的；decode 写答案是一步接一步的。N 越长，差距越大，KV cache 只能降低每一步的代价，不能把 N 变成 1。</div>
+    </div>
+    <div class="fbox s1">
+      <div class="fname">SYSTEMONE / NATIVE DECISION</div>
+      <div class="expr">
+        T ≈ T<sub>read</sub>(state, question, options)<br>
+        &nbsp;&nbsp;+ O(1) <sub>readout</sub>
+      </div>
+      <div class="fnote">一次 read 的结果直接产生选项分布；没有 N 步文本 decode。读入的 state/选项越长，read 仍会更贵，但“答案写多长”不再是变量。</div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="item" data-n="01">
+      <b>不生成答案 <span>NO DECODE LOOP</span></b>
+      <p>聊天模型要说出“答案是 3”或先写一段理由；SystemOne 直接返回选项分布。省掉的是整段串行 token 生成，不是把同样的生成过程做快了一点。</p>
+    </div>
+    <div class="item" data-n="02">
+      <b>一次看完全部候选 <span>SCORE ALL OPTIONS AT ONCE</span></b>
+      <p>候选标签是问题的一部分，readout 在同一次前向里给所有选项打分，再做 softmax。无需为每个候选项生成一次答案，也无需在词表里事后匹配文本。</p>
+    </div>
+    <div class="item" data-n="03">
+      <b>一次 read，不是一次回答 <span>ONE READ PER QUESTION</span></b>
+      <p>本机 Nemotron 3.5 Decision 的每个问题默认只读一次；在 readout token 位置评分。它不做自回归 token 解码，也不使用迭代扩散解码。</p>
+    </div>
+    <div class="item" data-n="04">
+      <b>原生双向注意力 <span>BIDIRECTIONAL READ</span></b>
+      <p>本机模型是 Ministral 3 dense Transformer + 双向注意力。问题、选项和证据在一次读取里互相关注，不像 decoder 那样逐步向右生成并维护 KV cache。</p>
+    </div>
+    <div class="item" data-n="05">
+      <b>State 可复用 <span>PACKED READ</span></b>
+      <p>吞吐布局让同一个请求里的多个问题共享 state 的一次读取，避免在长证据上重复 prefill。代价是 state 看不到具体问题，预测可能与精度布局不同。</p>
+    </div>
+    <div class="item" data-n="06">
+      <b>决策模型专职打分 <span>SPECIALIZED READOUT</span></b>
+      <p>本机 8.49B 模型的训练目标就是有界决策与选项打分，而不是写文章。它的输出空间、训练信号和 readout 对齐，因此能以更小的模型承担路由、分类、门控等步骤。</p>
+    </div>
+  </div>
+
+  <div class="note blue">
+    <b>“快”的边界：</b>这里的优势是<b>有界决策</b>的结构性优势。SystemOne 不生成自由文本，也不提供外部可见的长链推理草稿；
+    如果任务需要开放式写作、复杂多步推演或代码生成，较大的生成 LLM 仍然更合适。实际系统常让 SystemOne 先做路由/筛选，
+    再让大模型处理真正需要生成的步骤。概率也不是“正确率保证”：它反映模型内部的答案分布，遇到分布外问题时仍可能过度自信。
+  </div>
+
+  <!-- ================= 3. 请求形态 ================= -->
+  <h2 id="request">一次 SystemOne 请求 <span class="en">TYPED QUESTIONS</span>
+    <span class="hint">state 是证据；questions 是有类型的任务</span>
+  </h2>
+
+  <div class="split">
+    <div class="codewrap">
+      <div class="lbl">POST /v1/systemone · request（结构示意）</div>
+      <pre class="code">{
+  <span class="k">"model"</span>: <span class="s">"nemotron-3.5-decision-8b"</span>,
+  <span class="k">"state"</span>: {
+    <span class="k">"user_request"</span>: <span class="s">"帮我查一下上个月的账单，并解释异常扣费"</span>,
+    <span class="k">"available_tools"</span>: [ <span class="c">/* … */</span> ]
+  },
+  <span class="k">"questions"</span>: {
+    <span class="k">"action"</span>: {
+      <span class="k">"type"</span>: <span class="s">"choice"</span>,
+      <span class="k">"instructions"</span>: <span class="s">"Choose the best next action."</span>,
+      <span class="k">"criteria"</span>: {
+        <span class="k">"tool_call"</span>: <span class="s">"Call a tool to look up the bill."</span>,
+        <span class="k">"direct"</span>: <span class="s">"Answer directly without a tool."</span>,
+        <span class="k">"request_for_info"</span>: <span class="s">"Ask the user for more information."</span>
+      }
+    },
+    <span class="k">"needs_review"</span>: {
+      <span class="k">"type"</span>: <span class="s">"noul"</span>,
+      <span class="k">"instructions"</span>: <span class="s">"Should this be escalated to a person?"</span>
+    },
+    <span class="k">"risk"</span>: {
+      <span class="k">"type"</span>: <span class="s">"score"</span>,
+      <span class="k">"instructions"</span>: <span class="s">"Rate the risk of an incorrect charge."</span>,
+      <span class="k">"criteria"</span>: [<span class="s">"Low"</span>, <span class="s">"Medium"</span>, <span class="s">"High"</span>]
+    }
+  }
+}</pre>
+    </div>
+    <div>
+      <div class="tablewrap" style="margin-top:0">
+        <table class="cmp reqtable">
+          <thead><tr><th>问题类型</th><th>回答什么</th><th>返回</th></tr></thead>
+          <tbody>
+            <tr><td><code>choice</code></td><td>从一组明确选项里选一个</td><td>选项标签 + 每个选项的概率 + confidence</td></tr>
+            <tr><td><code>noul</code></td><td>一个是/否命题</td><td>真值概率 <code>noul</code>（0…1）+ confidence</td></tr>
+            <tr><td><code>score</code></td><td>在有序等级里打分</td><td>概率分布、期望分数、等级 legend + confidence</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note" style="margin-top:12px">
+        <b>和聊天接口的关键差异：</b>一次请求可以携带多个命名问题；问题有机器可读的类型、候选集合和评分等级。
+        答案不是“模型随便写的一句话”，而是可以直接被调用方检查、路由和聚合的 <code>choice / noul / score</code>。
+        普通聊天模型需要额外的提示词和解析层，才能把文本变回这个形状。
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. 本机对照 ================= -->
+  <h2 id="local">本机对照怎么看 <span class="en">LOCAL COMPARISON</span>
+    <span class="hint">同题面 · 不同模型与引擎 · 结果在评测页</span>
+  </h2>
+
+  <div class="card">
+    <p style="margin:0 0 10px;color:#d4dbe8;font-size:13px;line-height:1.8">
+      本机部署的 <b>Nemotron-3.5-Decision-8B</b> 通过 <code>/v1/systemone</code> 服务；同一组 5 个
+      decision 测评集的普通 LLM 对照包括 <b>Strata + Qwen4-35B-A3B</b> 与 <b>OpenCode Go 的 DeepSeek V4.1 Flash</b>
+      （thinking off 与 thinking on 两套配置），
+      两者都走 <code>/v1/chat/completions</code>。它们没有原生 `/v1/systemone` 接口，所以评测时用适配层把同一个
+      state / 问题 / 选项拼成普通聊天选择题，再把选出的标签回填成 SystemOne 答案。对照结果、样本量、指标口径和 JEV 公开参考都汇总在
+      <a href="/study/eval#decision-compare">评测页的“决策模型对照”</a>，详细部署与复现实验见
+      <a href="/study/eval">评测控制台</a> 和仓库的
+      <span class="mono">bench/nemotron-decision/REPORT.md</span>；Qwen 与 DeepSeek 基线的全量数字与限制见
+      <span class="mono">bench/qwen4-strata/EVAL_REPORT.md</span>、<span class="mono">bench/opencode-go/EVAL_REPORT.md</span>、
+      <span class="mono">bench/opencode-go/THINKING_EVAL_REPORT.md</span>。
+    </p>
+    <ul class="bullets" style="margin-top:0">
+      <li><b>比较的是有效吞吐与任务结果，不是同模型换引擎：</b>Nemotron-3.5-Decision-8B 侧是 8.49B 原生决策模型 + vLLM 隔离环境 + 在线 FP8；
+        Qwen 侧是 35B-A3B（每 token 激活约 3B）MoE 模型 + IQ3_M + 单引擎槽位；DeepSeek 对照通过 OpenCode Go 托管 API
+        运行（V4.1 Flash 1214，thinking disabled 与 thinking enabled/default high 两种配置，并发 16）。
+        绝对毫秒数会同时受模型、量化、硬件和并发影响。</li>
+      <li><b>普通 LLM 的概率是离散选择：</b>Qwen / DeepSeek 都只输出一个选项，适配层把该选择编码成 one-hot 概率。因此依赖概率质量的指标
+        （例如 EvalSafe 的 1−JSD、JevBench 的一致性分数）不是“Qwen / DeepSeek 校准概率”的测量；页面会同时标明口径。</li>
+      <li><b>速度结论来自推理结构：</b>Nemotron-3.5-Decision-8B 不生成答案文本；Qwen / DeepSeek 对照走 chat 生成。Qwen 与本机 Nemotron-3.5-Decision-8B
+        先后运行在同一张 16GB 显卡上（无法同时驻留），DeepSeek 通过 API 运行；请求路径天然不同 —— 这正是本页解释的内容。</li>
+    </ul>
+  </div>
+
+  <!-- ================= 5. 入口与来源 ================= -->
+  <h2 id="links">入口与来源 <span class="en">ENTRY & SOURCES</span>
+    <span class="hint">先看原理，再看实测</span>
+  </h2>
+  <div class="links">
+    <a class="lcard big" href="/study/eval#decision-compare">
+      <div class="lt">评测页 · 决策模型对照 →</div>
+      <div class="ld">同一组 5 个 decision 测评集：Nemotron 3.5 Decision 与 Qwen、DeepSeek（thinking off/on）开源模型的本机结果、JEV 公开参考与口径说明。</div>
+      <div class="lu">/study/eval#decision-compare</div>
+    </a>
+    <a class="lcard" href="/study/model">
+      <div class="lt">多模型结构</div>
+      <div class="ld">查看当前部署模型的参数量、层结构、配置与实时健康状态。</div>
+      <div class="lu">/study/model</div>
+    </a>
+    <a class="lcard" href="/study/strata">
+      <div class="lt">Strata 实测</div>
+      <div class="ld">Qwen4-35B-A3B 在 Strata 上的同机推理速度与复现实验。</div>
+      <div class="lu">/study/strata</div>
+    </a>
+  </div>
+
+  <ul class="source-list">
+    <li>vLLM 文档：<a href="https://docs.vllm.ai/en/latest/models/structured_decisions_models/" target="_blank" rel="noopener">Structured Decisions Models / TypeSafe System One Endpoint</a>（接口、typed questions、首 token 标签读取、attention layout）。</li>
+    <li>NVIDIA 模型卡：<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16" target="_blank" rel="noopener">NVIDIA-Nemotron-3.5-Decision-8B-BF16</a>（Ministral 3 dense + 双向注意力、one forward pass per read、readout 评分、无迭代扩散解码）。</li>
+    <li>NVIDIA 模型卡（NVFP4 部署版本）：<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4" target="_blank" rel="noopener">NVIDIA-Nemotron-3.5-Decision-8B-NVFP4</a>。</li>
+    <li>本机代码与复现：<span class="mono">bench/nemotron-decision/REPORT.md</span>（部署、5 个评测集、JEV 参考与限制）；<span class="mono">server/gateway.py</span>、<span class="mono">scripts/start-model.sh</span>（服务注册与启停）。</li>
+    <li>OpenCode Go 文档：<a href="https://opencode.ai/docs/console/go/" target="_blank" rel="noopener">Go plan / endpoints / model list</a>（DeepSeek V4.1 Flash 1214 通过 Chat Completions 调用；对照覆盖 thinking.type=disabled 与 enabled，默认 effort high）。</li>
+  </ul>
+
+  <footer>
+    <span>SystemOne 原理 · 与普通聊天 LLM 对照</span>
+    <span>来源：vLLM Structured Decisions 文档 / NVIDIA Nemotron 3.5 Decision model card</span>
+    <span><a href="#top">↑ 回到页首</a></span>
+  </footer>
+</div>
+
+<script src="assets/runtime.js"></script>
+</body>
+</html>

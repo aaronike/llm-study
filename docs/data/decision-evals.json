@@ -1,0 +1,195 @@
+{
+  "generated_at": "2026-12-17 22:53",
+  "meta": "JEV / 官方分数为公开参考值，未在本机复现。",
+  "systems": {
+    "systemone": {
+      "name": "Nemotron-3.5-Decision-8B",
+      "role": "原生概率",
+      "detail": "vLLM 0.36 nightly · BF16→在线 FP8 · 12K 上下文 · /v1/systemone"
+    },
+    "qwen": {
+      "name": "Qwen4-35B-A3B on Strata",
+      "role": "chat 适配 · one-hot",
+      "detail": "Strata 0.2.28 · IQ3_M · thinking off · 单引擎槽 · 64K"
+    },
+    "deepseek": {
+      "name": "DeepSeek V4.1 Flash 1214 on OpenCode Go (thinking off)",
+      "role": "chat 适配 · one-hot",
+      "detail": "OpenCode Go · thinking disabled · 1M 上下文 · c16"
+    },
+    "deepseek_thinking": {
+      "name": "DeepSeek V4.1 Flash 1214 on OpenCode Go (thinking on)",
+      "role": "chat 适配 · one-hot",
+      "detail": "OpenCode Go · thinking enabled · effort default high · max_tokens 4096 · c16"
+    }
+  },
+  "rows": [
+    {
+      "id": "when2call",
+      "name": "When2Call",
+      "scale": "3,652 题 · 4 个动作选项",
+      "metric": "accuracy",
+      "systemone": {
+        "display": "90.83%",
+        "sub": ""
+      },
+      "qwen": {
+        "display": "60.35%",
+        "sub": ""
+      },
+      "deepseek": {
+        "display": "67.50%",
+        "sub": ""
+      },
+      "deepseek_thinking": {
+        "display": "78.40%",
+        "sub": ""
+      },
+      "jev": {
+        "display": "81.65%",
+        "sub": "Jev 1.14"
+      },
+      "official": {
+        "display": "91.48%",
+        "sub": "Nemotron 官方"
+      }
+    },
+    {
+      "id": "banking77",
+      "name": "BANKING77",
+      "scale": "3,080 题 · 77 类",
+      "metric": "macro-F1",
+      "systemone": {
+        "display": "89.23%",
+        "sub": "accuracy 89.29%"
+      },
+      "qwen": {
+        "display": "72.45%",
+        "sub": "accuracy 73.28%"
+      },
+      "deepseek": {
+        "display": "76.77%",
+        "sub": "accuracy 77.79%"
+      },
+      "deepseek_thinking": {
+        "display": "80.27%",
+        "sub": "accuracy 80.94%"
+      },
+      "jev": {
+        "display": "79.94%",
+        "sub": "Jev 1.14"
+      },
+      "official": {
+        "display": "91.53%",
+        "sub": "Nemotron 官方"
+      }
+    },
+    {
+      "id": "clinc150",
+      "name": "CLINC150+OOS",
+      "scale": "5,500 题 · 151 类（含 OOS）",
+      "metric": "macro-F1",
+      "systemone": {
+        "display": "95.73%",
+        "sub": "accuracy 95.09%"
+      },
+      "qwen": {
+        "display": "79.34%",
+        "sub": "accuracy 79.11%"
+      },
+      "deepseek": {
+        "display": "88.19%",
+        "sub": "accuracy 87.51%"
+      },
+      "deepseek_thinking": {
+        "display": "91.93%",
+        "sub": "accuracy 91.33%"
+      },
+      "jev": {
+        "display": "90.28%",
+        "sub": "Jev 1.14"
+      },
+      "official": {
+        "display": "96.68%",
+        "sub": "Nemotron 官方"
+      }
+    },
+    {
+      "id": "evalsafe",
+      "name": "EvalSafe O*NET",
+      "scale": "150 文档 · 7,500 题",
+      "metric": "overall_performance",
+      "systemone": {
+        "display": "0.8706",
+        "sub": "argmax 准确率 75.61%"
+      },
+      "qwen": {
+        "display": "0.8058",
+        "sub": "argmax 准确率 74.60%",
+        "tag": "one-hot"
+      },
+      "deepseek": {
+        "display": "0.8411",
+        "sub": "argmax 准确率 80.07%",
+        "tag": "one-hot"
+      },
+      "deepseek_thinking": {
+        "display": "0.8628",
+        "sub": "argmax 准确率 85.55% · 含 203 题回退",
+        "tag": "one-hot"
+      },
+      "jev": {
+        "display": "0.9339",
+        "sub": "Jev 1.13.0"
+      },
+      "official": {
+        "display": "AA 83",
+        "sub": "异口径组件分"
+      }
+    },
+    {
+      "id": "jevbench",
+      "name": "JevBench-mini",
+      "scale": "240 cases · 1,248 requests",
+      "metric": "coherence overall",
+      "systemone": {
+        "display": "0.8579",
+        "sub": "base accuracy 91.80%"
+      },
+      "qwen": {
+        "display": "0.8480",
+        "sub": "base accuracy 86.74%",
+        "tag": "one-hot"
+      },
+      "deepseek": {
+        "display": "0.8800",
+        "sub": "base accuracy 90.87%",
+        "tag": "one-hot"
+      },
+      "deepseek_thinking": {
+        "display": "0.8911",
+        "sub": "base accuracy 92.05%",
+        "tag": "one-hot"
+      },
+      "jev": {
+        "display": "—",
+        "sub": "公开榜无 TypeSafe Jev 行"
+      },
+      "official": {
+        "display": "—",
+        "sub": "无直接条目"
+      }
+    }
+  ],
+  "notes": [
+    "Nemotron-3.5-Decision-8B（BF16 权重、在线 FP8，12K 上下文，vLLM 0.36 nightly）。沿用本轮对照前已完成的同题面结果，不重跑；When2Call / BANKING77 / CLINC150 / EvalSafe 用吞吐布局，JevBench 用默认精度布局；BANKING77 / CLINC150 为最小标签列表（无类别描述）。",
+    "Strata+Qwen：Qwen4-35B-A3B（本地 IQ3_M 社区 uncensored 权重）在 Strata 0.2.28 上运行；thinking off、temperature 0、单引擎槽、64K 上下文。聊天模型仅回答单个选项，适配层把同一个 state / 问题 / 选项拼成选择题后返回 one-hot 概率。这是一个无 few-shot、thinking off 的本机低成本聊天基线，不应视为 Qwen 家族的质量上限。",
+    "OpenCode Go + DeepSeek：DeepSeek V4.1 Flash 1214（deepseek-v4.1-flash，开源权重模型）通过 OpenCode Go 的 OpenAI 兼容 Chat Completions 接口运行；thinking disabled、temperature 0、同一题面/选项、并发 16。模型只输出一个选项编号，适配层同样回填 one-hot；这是无 few-shot、thinking off 的聊天基线。",
+    "OpenCode Go + DeepSeek（thinking on）：同一 DeepSeek V4.1 Flash 1214、同一题面与适配层；thinking.type=enabled、reasoning effort 使用 API 默认（high）、temperature 0、max_tokens 4096、并发 16。这是无 few-shot 的 thinking 单次运行，不是 best-of-N 或原生概率校准。",
+    "Qwen / DeepSeek（thinking off 与 thinking on）的 EvalSafe overall_performance 与 JevBench coherence 是把离散选择按 one-hot 代入原计分器的结果，不代表原生概率校准；小字 EvalSafe argmax 准确率（noul 按 0.5 阈值，choice/score 取分布 argmax）与 JevBench base accuracy 是各系统都能计算的硬标签指标（JevBench 仅统计已知 gold 的 base 题）。",
+    "Thinking on 的解析/上游限制：31,804 个问题组有 214 个发生一次自动重试（When2Call 2、EvalSafe 212）；重试后 9 个成功，205 个仍因上游 content_filter 或 max_tokens=4096 截断返回空文本，适配器按既有规则回退到首选项（EvalSafe 203 题，含 4 个完整 case；When2Call 2 题）。汇总中的 errors=0 不含这类解析回退；该 205 个回退会影响 thinking on 的准确率；若从 EvalSafe 去掉 203 个回退题做敏感性计算，则 overall 0.8771、argmax 87.26%（非正式口径）。",
+    "公开参考：When2Call / BANKING77 / CLINC150 为 Jev Decision Index 0.4.1（Jev 1.14）；EvalSafe 为 Jev 1.13.0。JevBench 公开榜未收录 TypeSafe Jev 条目。官方列为 Jev Decision Index 的 Nemotron 3.5 Decision 8B 分数；EvalSafe 的 AA 83 是不同口径的组件分。",
+    "Token 实测（完整 5 集单次运行，API usage，含格式重试，不含 pilot 与中止重跑）：Qwen4 30,686,453 tokens（输入 30,613,423，其中缓存 17,850 + 输出 73,030；31,810 次调用）；DeepSeek V4.1 Flash thinking off 28,157,152 tokens（输入 28,093,544，其中缓存 10,370,304 + 输出 63,608；31,804 次调用）；DeepSeek V4.1 Flash thinking on 32,734,730 tokens（输入 29,318,491，其中缓存 11,340,283 + 输出 3,416,239，其中 reasoning 3,351,150；32,018 次调用 = 31,804 个问题组 + 214 次重试）。三者均低于 3 亿 token 预算。",
+    "以上本机结果不是官方 Decision Index 提交；JEV 未在本机运行。Nemotron-3.5-Decision-8B、Strata+Qwen 与 OpenCode Go DeepSeek（thinking off/on）使用不同模型规模、量化与推理引擎，DeepSeek 为托管 API、部署细节未公开；thinking off/on 是同一模型的两种参数配置、均为单次运行；此表用于同题面方法对照，不是硬件隔离的架构消融实验。"
+  ]
+}

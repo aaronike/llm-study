@@ -44,6 +44,21 @@
         "extra_args": [],
         "note": "Gemma4 架构，多模态；官方建议 chat 模板 + thinking"
       }
+    },
+    {
+      "name": "nemotron-3.5-decision-8b",
+      "port": 8004,
+      "path": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+      "label": "Nemotron-3.5-Decision-8B",
+      "launch": {
+        "ctx": 12288,
+        "gpu_util": 0.80,
+        "quantization": "fp8_per_tensor",
+        "trust_remote_code": false,
+        "vllm_bin": "/opt/venv-nemotron/bin/vllm",
+        "extra_args": ["--dtype", "bfloat16", "--max-num-batched-tokens", "12288"],
+        "note": "决策模型（/v1/systemone）；须用隔离 /opt/venv-nemotron 的 vLLM nightly；BF16≈17GB，16GB 卡仅能在线 FP8；显存独占，先停其它模型"
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 /*!
  * runtime.js — environment-adaptive runtime for the vLLM console.
  *
- * The eight pages under docs/ are self-contained and call the live console APIs
+ * The pages under docs/ are self-contained and call the live console APIs
  * with absolute paths (/study/api/..., /api/..., /v1/...).  This file makes the
  * same pages work when they are served from a plain static file server:
  *
@@ -51,10 +51,13 @@
     '/study/model': 'model.html',
     '/study/model-multi': 'model.html',
     '/study/models': 'models.html',
+    '/study/systemone': 'systemone.html',
     '/study/arch': 'arch.html',
     '/study/tuning': 'tuning.html',
     '/study/kvcache': 'kvcache.html',
     '/study/quant': 'quant.html',
+    '/study/pd': 'pd.html',
+    '/study/strata': 'strata.html',
     '/study/eval': 'eval.html'
   };
 

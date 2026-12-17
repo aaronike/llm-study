@@ -2,16 +2,23 @@
 
 在 **Windows 11 + WSL2（Ubuntu 24.04）+ RTX 4070 Ti SUPER 16GB** 上从零搭起来的本地大模型实验平台：
 
-- **多模型推理**：vLLM 0.35 同时托管 Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B（9B 可单独切换），统一走 OpenAI 兼容的 `/v1` 接口；
-- **监控 / 教学页面**：9 个零外部依赖的页面 —— 8 个知识页（概览、多模型、谱系、架构、调优手册、KV Cache、FP8 量化漂移、评测）
+- **多模型推理**：vLLM 0.35 同时托管 Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B（Qwen3.5-9B 可单独切换），统一走 OpenAI 兼容的 `/v1` 接口；另部署 **Nemotron-3.5-Decision-8B**（隔离 vLLM 0.36 nightly，在线 FP8，独占 16GB 显存，服务 `/v1/systemone`）；
+- **监控 / 教学页面**：12 个零外部依赖的页面 —— 11 个知识页（概览、多模型、谱系、SystemOne 原理、架构、调优手册、KV Cache、FP8 量化漂移、KV 分离 / P-D 分离、评测、Strata 实测）
   加 1 个仅本机可用的 **部署管理**（选模型、启停、看该模型指标、压测）。部署管理需要本机后端，**排在导航最后，不发布到 GitHub Pages**；
 - **评测控制台**：lm-eval 0.4.13 + 自研 native runner，13 个可跑测试集 × 3 个模型，页面发起、实时进度、历史 78 个 run；
-- **可静态发布**：8 个知识页 + 静态快照可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
+- **可静态发布**：11 个知识页 + 静态快照可直接部署到 **GitHub Pages**（本仓库已内置工作流）。
 
 > **在线站点**：<https://aaronike.github.io/llm-study/> —— 静态快照模式（无后端，读 `docs/data/*.json`），
 > 压测/发起评测/对话等写操作不可用；**部署管理页不在静态站上**，本机实时版看 <http://localhost:8000/study/deploy>。
 
-> 模型权重不在本仓库内（`/models`，约 30GB）；本仓库只保留代码、页面、评测数据与截图。
+> 模型权重不在本仓库内（`/models`，约 47GB）；本仓库只保留代码、页面、评测数据与截图。
+
+> **导航分组**：一级导航只有 **概览 / 模型 / 架构 / 调优 / 评测 / 部署管理（仅本机）** 六项。
+> - 模型：多模型 / 谱系 / SystemOne 原理
+> - 调优：调优手册 / KV Cache / 量化 / KV 分离（P-D 分离）
+> - 评测：评测控制台 / Strata 实测
+>
+> 子页面在对应父页的顶部二级栏，以及调优页相应章节的专题子页入口（例如第 08 节的量化专题、第 13 节的 KV 分离 / P-D 专题）中进入；原有 URL 不变。
 
 ## 页面速览
 
@@ -35,8 +42,9 @@
 ### 0. 前置条件
 
 - Windows 11 + WSL2，发行版 `Ubuntu-24.04`（本项目用 `wsl --import` 导入 rootfs 创建，见 [`notes/SESSION_HANDOFF.md`](notes/SESSION_HANDOFF.md)）；
-- WSL 内 `/opt/venv`：Python 3.12 + **vLLM 0.35.0** + torch（cu128）+ **lm-eval 0.4.13**；
-- 模型已下载到 `/models`：`Qwen3.5-9B`、`Qwen3.5-0.8B`、`Nemotron-3.5-Bolt-E2B-BF16`；
+- WSL 内 `/opt/venv`：Python 3.12 + **vLLM 0.35.0** + torch 2.14.0（cu130）+ **lm-eval 0.4.13**；
+- 决策模型使用隔离环境 `/opt/venv-nemotron`：**vLLM 0.36.0rc1.dev146 nightly**（包含 `NemotronForDecision` 支持）；安装脚本见 `bench/nemotron-decision/tools/setup_vllm_nightly.sh`；
+- 模型已下载到 `/models`：`Qwen3.5-9B`、`Qwen3.5-0.8B`、`Nemotron-3.5-Bolt-E2B-BF16`、`NVIDIA-Nemotron-3.5-Decision-8B-BF16`（约 17GB BF16）；
 - HuggingFace 走镜像：`HF_ENDPOINT=https://hf-mirror.com`、`HF_HOME=/models/.hf`、`HF_HUB_DISABLE_XET=1`。
 
 ### 1. 启动推理实例（WSL，root）
@@ -72,13 +80,16 @@ bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
 |---|---|
 | <http://localhost:8000/study> | **概览**：大模型推理基础知识（prefill/decode、TTFT/ITL、KV Cache、批处理、量化、投机解码…），不含实时指标 |
 | <http://localhost:8000/study/deploy> | **部署管理**（仅本机、需后端、不发布到 Pages）：选择要部署的模型（启停走 `scripts/start-model.sh`），并查看该模型的 TTFT/ITL/吞吐/KV 曲线、指标明细与压测 |
-| <http://localhost:8000/study/model> | 当前模型结构（按已部署模型动态渲染，可切换） |
-| <http://localhost:8000/study/models> | 模型谱系与横向对比 |
+| <http://localhost:8000/study/model> | **模型 · 多模型**：当前模型结构（按已部署模型动态渲染，可切换） |
+| <http://localhost:8000/study/models> | **模型 · 谱系**：模型谱系与横向对比 |
+| <http://localhost:8000/study/systemone> | **模型 · SystemOne 原理**：为什么决策模型能一次 read 直接打分、凭什么比聊天 LLM 快，以及接口/模型的区别 |
 | <http://localhost:8000/study/arch> | 部署架构：算子 → kernel → 指令 → 硬件单元 |
-| <http://localhost:8000/study/tuning> | 调优手册（20 项优化手段与本部署状态） |
-| <http://localhost:8000/study/kvcache> | KV Cache 诊断与容量账本 |
-| <http://localhost:8000/study/quant> | FP8 量化覆盖与逐层漂移 |
-| <http://localhost:8000/study/eval> | 评测控制台：总览矩阵、测试集说明、逐模型细节 |
+| <http://localhost:8000/study/tuning> | **调优 · 调优手册**：20 项优化手段与本部署状态 |
+| <http://localhost:8000/study/kvcache> | **调优 · KV Cache**：诊断与容量账本 |
+| <http://localhost:8000/study/quant> | **调优 · 量化**：FP8 量化覆盖与逐层漂移 |
+| <http://localhost:8000/study/pd> | **调优 · KV 分离 / P-D**：P/D 分离拓扑、请求时序、KV 交接、池化与故障模型（带图例） |
+| <http://localhost:8000/study/strata> | **评测 · Strata 实测**：Qwen4 同机对比 llama.cpp、1M / kv-resident 复现与“为什么快”的机制拆解 |
+| <http://localhost:8000/study/eval> | **评测 · 评测控制台**：总览矩阵、测试集说明、逐模型细节；顶部含 Nemotron-3.5-Decision-8B vs 开源聊天模型（Qwen / DeepSeek thinking off·on）的 5 个 decision 测试集对照 |
 | <http://localhost:8080> | 对话页（经网关转发到 vLLM） |
 | <http://localhost:8000/v1> | OpenAI 兼容 API（`/v1/models`、`/v1/chat/completions`、`/v1/completions`、`/metrics`） |
 | <http://localhost:8010/api/health> | 评测后端 API（`/api/tasks`、`/api/overview`、`/api/runs` …，也可经 `:8000/api/*` 访问） |
@@ -101,6 +112,34 @@ bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
 bash scripts/start-model.sh qwen3.5-9b     # FP8 在线量化，ctx 2048，单流约 55 tok/s
 ```
 
+### 5. Nemotron-3.5-Decision-8B（独占显存）
+
+决策模型与对话模型不同：它由 `state` + 若干 typed `questions` 组成请求，返回每个选项的概率与置信度，**不走 `/v1/chat/completions`**，而是 `POST /v1/systemone`。显存占用约 15GB，启动前先停掉其它模型实例。
+
+```bash
+# 先停掉 0.8B / Nemotron E2B / 9B 等其它实例
+bash scripts/start-model.sh nemotron-3.5-decision-8b
+
+# 通过网关闭名访问（默认走当前唯一健康的实例，也可显式指定模型名）
+curl -s http://localhost:8000/v1/models
+curl -s http://localhost:8000/v1/systemone -H 'Content-Type: application/json' -d '{
+  "model": "nemotron-3.5-decision-8b",
+  "state": {"ticket": "The service is down."},
+  "questions": {
+    "team": {"type": "choice", "instructions": "Which team should handle this ticket?",
+             "criteria": {"billing": "Payments and invoices", "operations": "Service outages"}}
+  }
+}'
+```
+
+固定部署参数：`ctx=12288`、`gpu_util=0.80`、`max-num-batched-tokens=12288`、在线 `fp8_per_tensor`。模型卡要求 BF16 约 17GB 加推理开销，BF16 放不进 16GB 卡；NVFP4 官方版本的原生 FP4 执行需要 Blackwell，本机 Ada 也不适用，因此采用 BF16 权重加载时的在线 FP8 量化。默认是 `state_sees_own_question`（精度布局）；单请求可用 `"read_kwargs":{"decision_attention_layout":"state_sees_no_questions"}` 切到 packed read（吞吐布局）。受 16GB 显存限制，实际上下文为 **12K**（模型原生 128K）。
+
+启动后网关 `/v1/models`、`/study/api/models` 和部署管理页会自动包含 `nemotron-3.5-decision-8b`（注册表热加载，无需重启网关）。决策模型的测评脚本、原始结果和对比见 [`bench/nemotron-decision/REPORT.md`](bench/nemotron-decision/REPORT.md)。
+
+决策模型接口与普通 LLM 的核心区别、为什么快（一次 read 直接给选项打分，不生成答案文本）见 [模型 · 决策接口原理](http://localhost:8000/study/systemone)。评测页顶部另设决策模型对照区，汇总本机 **Nemotron-3.5-Decision-8B** 与 Strata+Qwen、OpenCode Go DeepSeek（thinking off / thinking on）的 5 个 decision 测试集结果及 JEV / 官方公开参考；Qwen 基线的适配方法、全量数字、耗时与限制见 [`bench/qwen4-strata/EVAL_REPORT.md`](bench/qwen4-strata/EVAL_REPORT.md)，DeepSeek/OpenCode Go 与 token 预算见 [`bench/opencode-go/EVAL_REPORT.md`](bench/opencode-go/EVAL_REPORT.md)，thinking on 全文对照见 [`bench/opencode-go/THINKING_EVAL_REPORT.md`](bench/opencode-go/THINKING_EVAL_REPORT.md)。
+
+全量 5 集实测 token（API usage，含各自重试；pilot / 中止重跑不计）：**Qwen4 基线 30,686,453**，**DeepSeek V4.1 Flash thinking off 28,157,152**，**thinking on 32,734,730**（32,018 次 API 调用；其中 205 个问题因上游过滤/截断回退）；三者都低于 3 亿 token。thinking-on 的 EvalSafe 含 provider `content_filter` 回退，详见 [thinking-on 报告](bench/opencode-go/THINKING_EVAL_REPORT.md)。
+
 ## 目录结构
 
 ```text
@@ -110,8 +149,8 @@ llm-study/
 │   ├── index.html                # 入口（study 页副本，由 deploy/export_static.py 生成）
 │   ├── study.html                # 概览：大模型推理基础知识（纯静态，无实时指标）
 │   ├── deploy.html               # 部署管理：选模型 / 启停 / 该模型指标 + 压测（仅本机，不上 Pages）
-│   ├── model.html  models.html  arch.html
-│   ├── tuning.html kvcache.html quant.html eval.html
+│   ├── model.html  models.html  systemone.html  arch.html
+│   ├── tuning.html kvcache.html quant.html pd.html strata.html eval.html
 │   ├── assets/runtime.js         # 静态模式：拦截 API → docs/data/*.json、重写导航、移除 data-live-only
 │   └── data/*.json               # 静态快照（metrics/models/overview/runs/benchmarks/...）
 ├── server/                       # 控制台后端（纯标准库，无第三方 Web 框架）
@@ -242,9 +281,9 @@ curl -s 'http://localhost:8010/api/runs/<run_id>/log?tail=50'
 | OS | Windows 11 26200 + WSL2（kernel 5.15.167.4）+ Ubuntu 24.04（`wsl --import`） |
 | GPU | NVIDIA RTX 4070 Ti SUPER 16GB（Ada sm_89），驱动 621.47 / CUDA UMD 13.5 |
 | CPU / 内存 | i7-14700KF（20C/28T）/ 64GB |
-| 推理栈 | vLLM 0.35.0、torch cu128、Python 3.12（`/opt/venv`） |
+| 推理栈 | vLLM 0.35.0、torch 2.14.0+cu130、Python 3.12（`/opt/venv`）；决策模型另用隔离的 `/opt/venv-nemotron`（vLLM 0.36 nightly） |
 | 评测栈 | lm-eval 0.4.13、math_verify、antlr4-python3-runtime==4.11 |
-| 模型 | `/models/Qwen3.5-9B`（18GB bf16）、`/models/Qwen3.5-0.8B`（1.7GB）、`/models/Nemotron-3.5-Bolt-E2B-BF16`（9.7GB） |
+| 模型 | `/models/Qwen3.5-9B`（18GB bf16）、`/models/Qwen3.5-0.8B`（1.7GB）、`/models/Nemotron-3.5-Bolt-E2B-BF16`（9.7GB）、`/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16`（17GB bf16，在线 FP8 部署） |
 | 磁盘 | `/models` 1007GB（评测期占用 47GB）；本仓库约 17MB（含截图和评测数据，不含模型权重） |
 
 ## 常见问题
@@ -263,12 +302,12 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
 曾有游戏占用 93% 导致 135M 模型只有 38 tok/s，关掉后恢复 2400+ tok/s。
 
 **Q4. 端口被占用 / 服务起不来？**
-端口：`:8000` 网关、`:8080` 对话、`:8010` 评测、`:8001/:8002/:8003` 推理实例。
+端口：`:8000` 网关、`:8080` 对话、`:8010` 评测、`:8001/:8002/:8003` 对话/多模态推理实例、`:8004` 决策模型推理实例。
 先 `bash scripts/stop-services.sh`、`bash scripts/stop-model.sh <name>`，
 再用 `ss -ltnp` 或 `data/logs/*.pid` 排查残留进程；启动日志在 `data/logs/`。
 
 **Q5. 打开页面显示「xxx.html 尚未生成」（503）？**
-`docs/` 缺页或网关启动时页面未就绪；确认 9 个 HTML 存在。GitHub Pages 上出现白屏/数据为空，
+`docs/` 缺页或网关启动时页面未就绪；确认页面 HTML 文件齐全。GitHub Pages 上出现白屏/数据为空，
 通常是静态数据未提交（`docs/data/*.json` 不应被 .gitignore 排除）或引用了绝对路径 `/assets/...`。
 
 **Q6. 评测里 loglikelihood 类任务（HellaSwag/ARC/Winogrande/TruthfulQA/INCLUDE）报 400？**
@@ -289,12 +328,11 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
 - **[notes/SESSION_HANDOFF.md](notes/SESSION_HANDOFF.md)**：★ 新会话/新目录接手必读——完整时间线、当前部署状态、
   关键决策与 12 个踩坑、评测矩阵、未完成项、下一步建议。
 - **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**：评测方法（3 种 runner）、官方分来源、样本量、3 模型 × 13 测试集结果表。
+- **[bench/nemotron-decision/REPORT.md](bench/nemotron-decision/REPORT.md)**：Nemotron-3.5-Decision-8B 本机部署、Decision 测评（JevBench / When2Call / EvalSafe O*NET / BANKING77 / CLINC150）与 JEV/官方的对比、复现实验命令。
+- **[bench/qwen4-strata/EVAL_REPORT.md](bench/qwen4-strata/EVAL_REPORT.md)**：同一组 5 个 decision 测试集上的 Strata+Qwen 对照基线；`/v1/systemone` 适配器、one-hot 口径、全量结果、耗时与限制。
+- **[bench/opencode-go/EVAL_REPORT.md](bench/opencode-go/EVAL_REPORT.md)**：同一组 5 个 decision 测试集上的 OpenCode Go DeepSeek V4.1 Flash 对照；OpenCode Go 接口、适配器、token 消耗/预算、全量结果与限制。
+- **[bench/opencode-go/THINKING_EVAL_REPORT.md](bench/opencode-go/THINKING_EVAL_REPORT.md)**：DeepSeek V4.1 Flash **thinking on** 五集全量；token 32.7M、与 thinking-off/其它基线对照、上游 content_filter 回退与敏感性分析。
 - **[notes/deploy_2models.md](notes/deploy_2models.md)**：0.8B + Nemotron 双实例部署与首轮评测简报。
 - **[notes/PAGE_DYNAMICS_PLAN.md](notes/PAGE_DYNAMICS_PLAN.md)**：知识页面动态化改进方案（每页 1–2 个可交互动效，讲清推理与调优机制；未实施）。
 - **[notes/SFT_TASK.md](notes/SFT_TASK.md)**：小型 SFT 任务设计（SmolLM2-135M-Instruct · vLLM 控制台 FAQ 格式化问答；未实施）。
 - **[notes/PARALLEL_WORK.md](notes/PARALLEL_WORK.md)**：多会话并行开发（worktree / 运行时租约）。
-
-
-
-
-

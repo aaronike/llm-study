@@ -3,6 +3,7 @@
 
   GET  /study               -> overview page (LLM inference basics, no live metrics)
   GET  /study/deploy        -> deployment page (pick a model, start/stop it, see its metrics)
+  GET  /study/strata        -> Strata / llama.cpp Qwen4 reproduction page (static charts)
   GET  /study/api/metrics   -> current snapshot + history for sparklines
                                ?model=<registry name> scopes it to that instance
   GET  /study/api/models    -> every model in model_registry.json (health + config summary)
@@ -63,10 +64,13 @@ PAGES = {
     "/study/model": "model.html",
     "/study/model-multi": "model.html",
     "/study/models": "models.html",
+    "/study/systemone": "systemone.html",
     "/study/arch": "arch.html",
     "/study/tuning": "tuning.html",
     "/study/kvcache": "kvcache.html",
     "/study/quant": "quant.html",
+    "/study/pd": "pd.html",
+    "/study/strata": "strata.html",
     "/study/eval": "eval.html",
 }
 

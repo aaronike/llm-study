@@ -149,12 +149,9 @@
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study" class="active">概览</a>
-  <a href="/study/model">多模型</a>
-  <a href="/study/models">谱系</a>
+  <a href="/study/model">模型</a>
   <a href="/study/arch">架构</a>
   <a href="/study/tuning">调优</a>
-  <a href="/study/kvcache">KV Cache</a>
-  <a href="/study/quant">量化</a>
   <a href="/study/eval">评测</a>
   <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>
@@ -688,7 +685,7 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
   </div>
 </div>
 
-<div class="ct" style="margin-top:22px">继续阅读 <span class="tag" id="entry-count">7 个入口</span></div>
+<div class="ct" style="margin-top:22px">继续阅读 <span class="tag" id="entry-count">8 个入口</span></div>
 <div class="entries">
   <a class="entry" href="/study/deploy" data-live-only>
     <b>部署管理</b>
@@ -718,6 +715,11 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
   <a class="entry" href="/study/quant">
     <b>量化</b>
     <span>FP8 逐层漂移、W8A8 细节与精度对照。</span>
+    <i>→</i>
+  </a>
+  <a class="entry" href="/study/strata">
+    <b>Strata 实测</b>
+    <span>同一台机器上的 Qwen4：对比 llama.cpp、1M / kv-resident 复现、图表与机制解释。</span>
     <i>→</i>
   </a>
   <a class="entry" href="/study/eval">

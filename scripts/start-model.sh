@@ -30,6 +30,7 @@ print("KVM=%s" % shlex.quote(str(L.get("kv_cache_memory") or "")))
 print("QUANT=%s" % shlex.quote(str(L.get("quantization") or "")))
 print("TRUST=%s" % shlex.quote("1" if L.get("trust_remote_code") else "0"))
 print("EXTRA=%s" % shlex.quote(" ".join(L.get("extra_args") or [])))
+print("VLLM_BIN=%s" % shlex.quote(str(L.get("vllm_bin") or "/opt/venv/bin/vllm")))
 PY
 )"
 
@@ -46,7 +47,7 @@ args=(--served-model-name "$NAME" --host 0.0.0.0 --port "$PORT"
 # shellcheck disable=SC2086
 [ -n "$EXTRA" ] && args+=($EXTRA)
 
-setsid nohup /opt/venv/bin/vllm serve "$MPATH" "${args[@]}" \
+setsid nohup "$VLLM_BIN" serve "$MPATH" "${args[@]}" \
   > "$ROOT/data/logs/model-$NAME.log" 2>&1 < /dev/null &
 echo "[$NAME] launching pid $! on :$PORT (log: data/logs/model-$NAME.log)"
 

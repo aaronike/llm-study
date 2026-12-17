@@ -12,7 +12,7 @@
 
 所以本脚本检查的是**覆盖关系**，不是"禁止绝对路径"：
 
-1. 9 个页面 + `assets/runtime.js` 齐全，页面不是空壳；
+1. PAGES 列表中的 HTML + `assets/runtime.js` 齐全，页面不是空壳；
 2. `docs/data/*.json` 全部可解析，`overview.json` 有模型分数；
 3. `API_MAP` 指向的每个快照文件都真实存在；
 4. 页面里每个绝对 `<a href>` 都能被 `PAGE_MAP` 接住（或属于已知的 `/docs`）；
@@ -40,7 +40,8 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
 
 PAGES = [
     "index.html", "study.html", "deploy.html", "model.html", "models.html",
-    "arch.html", "tuning.html", "kvcache.html", "quant.html", "eval.html",
+    "systemone.html", "arch.html", "tuning.html", "kvcache.html", "quant.html",
+    "pd.html", "strata.html", "eval.html",
 ]
 
 # 需要后端支持、不上传到 GitHub Pages 的文件（上传前由 pages.yml 剔除）

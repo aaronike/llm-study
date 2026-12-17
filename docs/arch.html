@@ -236,18 +236,22 @@
          color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
   a{color:var(--accent)}
 </style>
+<style>
+  nav.tabs{overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
+  nav.tabs > .sp{flex:1 0 8px}
+  nav.tabs > .llm-env-badge{flex:0 0 auto}
+</style>
 </head>
 <body>
 
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study">概览</a>
-  <a href="/study/model">多模型</a>
-  <a href="/study/models">谱系</a>
+  <a href="/study/model">模型</a>
   <a href="/study/arch" class="active">架构</a>
   <a href="/study/tuning">调优</a>
-  <a href="/study/kvcache">KV Cache</a>
-  <a href="/study/quant">量化</a>
   <a href="/study/eval">评测</a>
   <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>

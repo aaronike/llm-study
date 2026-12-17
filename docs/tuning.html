@@ -182,21 +182,94 @@
   a{color:var(--accent)}
   ::selection{background:rgba(76,141,255,.35)}
 </style>
+<style>
+  /* grouped navigation: second-level tabs under the primary bar */
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line, #262b35);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted, #8b93a3);text-decoration:none;font-size:12px;
+                padding:4px 10px;border-radius:6px;border:1px solid transparent;
+                white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text, #e6e9ef);background:var(--panel, #171a21)}
+  nav.subtabs a.active{color:var(--text, #e6e9ef);background:var(--panel, #171a21);
+                       border-color:var(--line, #262b35)}
+</style>
+<style>
+  nav.tabs{overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
+  nav.tabs > .sp{flex:1 0 8px}
+  nav.tabs > .llm-env-badge{flex:0 0 auto}
+</style>
+<style>
+  /* ---------- tutorial figures (07 / 11 / 13) ---------- */
+  .subhd{margin:17px 0 6px;font-size:12.6px;color:#d8dde6;font-weight:600;letter-spacing:.2px;
+         display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .subhd .tag{font-size:10.5px;color:var(--muted);font-weight:400;letter-spacing:.4px}
+  .tutlead{font-size:12.3px;color:#c8d0dd;margin:5px 0 3px}
+  .tutlead b{color:var(--text)}
+  .tutlist{margin:4px 0 8px;padding-left:18px;font-size:12.3px;color:#c8d0dd}
+  .tutlist li{margin:3px 0}
+  .tutnote{border-left:3px solid var(--accent);background:rgba(76,141,255,.06);
+           border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0;font-size:12.3px;color:#c8d0dd}
+  .tutnote b{color:#9ecbff}
+  .tutnote code{font-size:11.3px}
+  .fig{margin:11px 0 3px}
+  .figscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0b0d11}
+  .figscroll svg{display:block;width:100%;height:auto;min-width:860px}
+  .figcap{font-size:11.5px;line-height:1.7;color:var(--muted);margin:6px 2px 13px}
+  .figcap b{color:#d8dde6}
+  .figcap code{font-size:11px}
+  .dg-box{fill:#1c2029;stroke:#2f3745;stroke-width:1.2}
+  .dg-box.target{fill:#15233a;stroke:#4c8dff}
+  .dg-box.draft{fill:#281f10;stroke:#f0b429}
+  .dg-box.ok{fill:#11251c;stroke:#2ecc71}
+  .dg-box.bad{fill:#29171b;stroke:#ff6b6b}
+  .dg-box.purple{fill:#1d1930;stroke:#a78bfa}
+  .dg-box.cyan{fill:#10262a;stroke:#22d3ee}
+  .dg-box.dim{fill:#141820;stroke:#3a4250}
+  .dg-t{fill:#e6e9ef;font-size:13px}
+  .dg-b{fill:#e6e9ef;font-size:13px;font-weight:600}
+  .dg-s{fill:#98a2b3;font-size:11.5px}
+  .dg-xs{fill:#7f8999;font-size:10.5px}
+  .dg-m{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .dg-mono-s{font-family:ui-monospace,Consolas,monospace;font-size:10.8px}
+  .dg-blue{fill:#8ab4ff}.dg-green{fill:#7ee2a8}.dg-amber{fill:#f0b429}
+  .dg-red{fill:#ffb1b1}.dg-purple{fill:#c4b5fd}.dg-cyan{fill:#67e8f9}
+  .dg-line{stroke:#6b7485;stroke-width:1.4;fill:none}
+  .dg-arrow{stroke:#8a93a3;stroke-width:1.5;fill:none}
+  .dg-cell-on{fill:#163321;stroke:#2ecc71;stroke-width:1}
+  .dg-cell-off{fill:#12161e;stroke:#262b35;stroke-width:1}
+  .dg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 0;
+             font-size:11px;color:var(--muted)}
+  .dg-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;
+               margin-right:5px;border:1px solid;vertical-align:-1px}
+  .dg-legend .lb{background:#15233a;border-color:#4c8dff}
+  .dg-legend .lo{background:#11251c;border-color:#2ecc71}
+  .dg-legend .ld{background:#281f10;border-color:#f0b429}
+  .dg-legend .lr{background:#29171b;border-color:#ff6b6b}
+  .dg-legend .lm{background:#141820;border-color:#3a4250}
+</style>
 </head>
 <body>
 
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study">概览</a>
-  <a href="/study/model">多模型</a>
-  <a href="/study/models">谱系</a>
+  <a href="/study/model">模型</a>
   <a href="/study/arch">架构</a>
   <a href="/study/tuning" class="active">调优</a>
-  <a href="/study/kvcache">KV Cache</a>
-  <a href="/study/quant">量化</a>
   <a href="/study/eval">评测</a>
   <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="调优子页">
+  <a href="/study/tuning" class="active">调优手册</a>
+  <a href="/study/kvcache">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/pd">KV 分离 / P-D</a>
 </nav>
 
 <div class="wrap">
@@ -247,7 +320,7 @@
   <a href="#s11"><i>11</i>算子融合</a>
   <div class="grp">二、并行与架构</div>
   <a href="#s12"><i>12</i>并行策略</a>
-  <a href="#s13"><i>13</i>P/D 分离</a>
+  <a href="#s13"><i>13</i>P/D 分离（KV 分离）</a>
   <a href="#s14"><i>14</i>KV 卸载 / 共享</a>
   <div class="grp">三、调度与服务</div>
   <a href="#s15"><i>15</i>调度与批处理参数</a>
@@ -287,7 +360,7 @@
     <tr><td class="mono">10</td><td class="nw">注意力后端（FA2/FA3/FlashInfer/Triton）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">FA2 已启用</span></td><td>FA3 仅 sm90 / FA4 仅 sm90+，Ada 用不了；FlashInfer 因缺 cubin/nvcc 被禁用，装依赖后可选。</td></tr>
     <tr><td class="mono">11</td><td class="nw">算子融合（RMSNorm+残差 / RoPE / SiLU·Mul）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>QKV/gate_up 权重融合 + RMSNorm CustomOp + Inductor 融合，日志可验证；无需手动开。</td></tr>
     <tr><td class="mono">12</td><td class="nw">并行策略 TP / PP / DP / EP</td><td><span class="ty calc">计算</span><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge na">不适用</span></td><td>只有 1 张 GPU、模型 0.25 GiB，任何并行都无收益且需要更多设备。</td></tr>
-    <tr><td class="mono">13</td><td class="nw">Prefill / Decode 分离部署</td><td><span class="ty sys">系统</span><span class="ty sched">调度</span></td><td><span class="mat trial">试验</span></td><td><span class="badge na">不适用</span></td><td>需要至少两个实例与高速 KV 传输；单卡 135M 场景复杂度远大于收益。</td></tr>
+    <tr><td class="mono">13</td><td class="nw">P/D 分离（KV 分离）</td><td><span class="ty sys">系统</span><span class="ty sched">调度</span></td><td><span class="mat trial">试验</span></td><td><span class="badge na">不适用</span></td><td>需要至少两个实例与高速 KV 传输；单卡 135M 场景复杂度远大于收益。</td></tr>
     <tr><td class="mono">14</td><td class="nw">KV cache 卸载 / 远端共享（LMCache、connector）</td><td><span class="ty mem">显存</span><span class="ty sys">系统</span></td><td><span class="mat trial">试验</span></td><td><span class="badge trial">可试验</span></td><td>0.35 有原生 CPU 卸载与 LMCache/NIXL 连接器；单机无跨实例共享需求，收益低，可留作实验。</td></tr>
     <tr><td class="mono">15</td><td class="nw">调度与批处理参数（max-num-seqs 等）</td><td><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">建议调</span></td><td>当前只显式给了 2 个参数；把 gpu-memory-utilization 从 0.30 提到 0.50–0.60 是性价比最高的改动。</td></tr>
     <tr><td class="mono">16</td><td class="nw">多 LoRA 服务</td><td><span class="ty sys">系统</span><span class="ty mem">显存</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">可启用</span></td><td>V1 LoRA 成熟，本机显存余量足够；当前没有适配体需求，属于「随时可加」。</td></tr>
@@ -481,6 +554,10 @@ vllm serve /models/SmolLM2-135M-Instruct \
   <div class="status on"><b>本部署状态：已启用（默认）。</b>
     <span class="why">block_size=64、2,816 块、3.87 GiB、180,224 token、2048 ctx 下最大并发 88.0×（引擎日志 <span class="mono">Maximum concurrency for 2,048 tokens per request: 88.00x</span>）。</span>
     <div class="how">不建议改。若想精确控制 KV 大小：重启用 <span class="mono">--kv-cache-memory-bytes</span>（0.35 日志也会直接给出建议值，如 <span class="mono">4107754087</span>）。</div>
+  </div>
+  <div class="note blue" style="margin-top:10px">
+    <b>KV Cache 专题子页：</b>分块/容量账本、prefix cache 命中率、抢占与实测复现见
+    <a href="/study/kvcache" data-subpage-link="kvcache">打开「KV Cache 诊断」→</a>
   </div>
 </section>
 
@@ -685,6 +762,247 @@ vllm serve /models/SmolLM2-135M-Instruct \
     <span class="badge trial">可试验</span>
   </div>
   <div class="def"><b>一句话定义：</b>用便宜的草稿（小模型 / 训练过的 EAGLE 头 / n-gram 查表）先猜出 k 个候选 token，再让目标模型一次前向并行验证，猜对的 token 直接接受，从而用一次大模型 forward 产出多个 token。</div>
+  <div class="tutnote">
+    <b>先分清两个词：投机解码是“推理协议”，MTP 是“模型的一种预测结构/训练目标”。</b>
+    投机解码规定的是「草稿先猜 → 目标模型验证 → 接受或修正」这套流程；草稿可以来自 n-gram 查表、独立的小 draft 模型、EAGLE 草稿头，也可以来自模型自带的 MTP 头。MTP（Multi-Token Prediction）让模型学习预测当前位置之后的多个 token；带 MTP 的模型可以把这些 MTP 头当作 drafter，但它本身不等于“已经在使用投机解码”，更不是某种验证算法。
+  </div>
+  <div class="subhd">① 一轮完整流程：草稿 → 一次验证 → 接受 / 修正 → 回滚 <span class="tag">DRAFT · VERIFY · ROLLBACK</span></div>
+  <p class="tutlead">下面用 K=4 个草稿 token 举例。草稿 q 由小模型、草稿头或 n-gram 产生；目标 p 只做<b>一次</b>前向，把已知的前缀和这些草稿一起看，给出每个位置的“正确答案”分布。接受前缀后，把没用上的后缀 KV 回滚。</p>
+  <div class="fig" id="fig-7-1">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 360" role="img" aria-labelledby="fig71-title fig71-desc">
+        <title id="fig71-title">投机解码一轮：草稿、目标验证、接受与回滚</title>
+        <desc id="fig71-desc">前缀后先顺序生成四个草稿 token；目标模型一次前向算出各位置的目标分布；前两个草稿被接受，第三个被拒绝并换成目标 token，第四个被丢弃；提交前缀、接受草稿与修正 token，并回滚被拒后缀的 KV。</desc>
+        <defs>
+          <marker id="ar71" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+          </marker>
+        </defs>
+        <rect x="25" y="54" width="150" height="58" rx="8" class="dg-box ok"/>
+        <text x="100" y="80" text-anchor="middle" class="dg-b">已确认前缀 P</text>
+        <text x="100" y="99" text-anchor="middle" class="dg-xs">tokens + KV 已提交</text>
+        <text x="195" y="40" class="dg-xs dg-amber">① 草稿 q：以自回归草稿为例（小模型 / 小头，K 步顺序猜；每步便宜）</text>
+        <rect x="195" y="54" width="66" height="50" rx="7" class="dg-box draft"/>
+        <text x="228" y="83" text-anchor="middle" class="dg-m">d1</text>
+        <rect x="281" y="54" width="66" height="50" rx="7" class="dg-box draft"/>
+        <text x="314" y="83" text-anchor="middle" class="dg-m">d2</text>
+        <rect x="367" y="54" width="66" height="50" rx="7" class="dg-box draft"/>
+        <text x="400" y="83" text-anchor="middle" class="dg-m">d3</text>
+        <rect x="453" y="54" width="66" height="50" rx="7" class="dg-box draft"/>
+        <text x="486" y="83" text-anchor="middle" class="dg-m">d4</text>
+        <path d="M175,83 L191,83" class="dg-arrow" marker-end="url(#ar71)"/>
+        <path d="M261,80 L278,80" class="dg-arrow" marker-end="url(#ar71)"/>
+        <path d="M347,80 L364,80" class="dg-arrow" marker-end="url(#ar71)"/>
+        <path d="M433,80 L450,80" class="dg-arrow" marker-end="url(#ar71)"/>
+        <path d="M520,80 L570,80" class="dg-arrow" marker-end="url(#ar71)"/>
+
+        <rect x="575" y="46" width="520" height="74" rx="9" class="dg-box target"/>
+        <text x="835" y="70" text-anchor="middle" class="dg-b">② 目标 p：一次前向验证（权重只读一遍）</text>
+        <text x="835" y="92" text-anchor="middle" class="dg-s">输入“前缀末 token + d1…d4”，并行算出各位置的目标分布 p1…p5</text>
+        <text x="835" y="110" text-anchor="middle" class="dg-s">不是 4 次大模型 decode；但也不是“验证免费”</text>
+
+        <text x="25" y="158" class="dg-xs">③ 逐位置验收（只接受前缀，拒绝后面的位置）</text>
+        <rect x="195" y="170" width="100" height="46" rx="8" class="dg-box ok"/>
+        <text x="245" y="198" text-anchor="middle" class="dg-t">d1 ✓ 接受</text>
+        <rect x="313" y="170" width="100" height="46" rx="8" class="dg-box ok"/>
+        <text x="363" y="198" text-anchor="middle" class="dg-t">d2 ✓ 接受</text>
+        <rect x="431" y="170" width="100" height="46" rx="8" class="dg-box bad"/>
+        <text x="481" y="198" text-anchor="middle" class="dg-t">d3 ✗ 拒绝</text>
+        <rect x="549" y="170" width="100" height="46" rx="8" class="dg-box dim"/>
+        <text x="599" y="198" text-anchor="middle" class="dg-s">d4 忽略</text>
+        <path d="M481,216 L481,236 L795,236 L795,224" class="dg-arrow" marker-end="url(#ar71)"/>
+        <rect x="685" y="164" width="220" height="58" rx="8" class="dg-box target"/>
+        <text x="795" y="188" text-anchor="middle" class="dg-t">修正 token c</text>
+        <text x="795" y="208" text-anchor="middle" class="dg-xs">用目标 p 在 d3 位置采样或取 argmax</text>
+
+        <rect x="25" y="258" width="620" height="64" rx="9" class="dg-box ok"/>
+        <text x="45" y="284" class="dg-t">④ 提交：P + d1 + d2 + c</text>
+        <text x="45" y="305" class="dg-s">本轮新增 3 个 token；被接受的草稿与目标修正都来自目标分布，输出分布不变</text>
+        <rect x="665" y="258" width="280" height="64" rx="9" class="dg-box bad"/>
+        <text x="685" y="284" class="dg-s">回滚：d3、d4 的验证 KV 丢弃</text>
+        <text x="685" y="304" class="dg-s">目标验证前缀里多算的 suffix 不提交</text>
+        <rect x="965" y="258" width="135" height="64" rx="9" class="dg-box dim"/>
+        <text x="1032" y="284" text-anchor="middle" class="dg-xs">若 4 个全接受</text>
+        <text x="1032" y="303" text-anchor="middle" class="dg-xs dg-green">可再拿 1 个 bonus token</text>
+      </svg>
+    </div>
+    <div class="dg-legend">
+      <span><i class="ld"></i>草稿 q（待验证）</span>
+      <span><i class="lb"></i>目标模型 p（验证 / 修正）</span>
+      <span><i class="lo"></i>接受并提交</span>
+      <span><i class="lr"></i>拒绝 / 回滚</span>
+      <span><i class="lm"></i>忽略 / 已确认前缀</span>
+    </div>
+    <div class="figcap"><b>图 7-1 · 一轮投机解码。</b>例中 d1、d2 通过验证，d3 是第一处不一致：目标模型在该位置给出的 c 成为本轮最终 token，d4 以及所有被拒位置的验证结果全部作废，对应的 KV 也要回滚。一般地，K 个草稿的一轮验证<b>至少提交 1 个</b>目标 token（全部拒绝时），<b>最多提交 K+1 个</b>（全部接受后再取一个 bonus token）。</div>
+  </div>
+  <div class="tutnote">
+    <b>验收为什么不是“相信草稿”：</b>greedy 时，目标模型逐位置只接受与自身 argmax 相同的草稿，遇到第一个不一致的位置就用目标 token 覆盖；随机采样时，标准做法是拒绝采样：草稿 token 以 <span class="mono">min(1, p(x)/q(x))</span> 的概率接受（<span class="mono">p</span> 是目标分布，<span class="mono">q</span> 是草稿分布），拒绝时再从残差分布采样。这样每个提交 token 的边缘分布仍等于目标模型，投机解码是<b>无损</b>的（代价是草稿和验证的计算）。vLLM 的具体拒绝策略、草稿采样和块验证方法随版本/配置变化。
+  </div>
+
+  <div class="subhd">② 为什么一次目标前向能验证多个草稿位置 <span class="tag">CAUSAL VERIFY</span></div>
+  <p class="tutlead">因为输入 token 序列已知，而因果注意力让位置 i 只依赖它左侧的输入。把“前缀末 token + 所有草稿”拼成一次输入，目标网络就能并行算出每个位置的条件分布：<b>p1 检查 d1，p2 检查 d2，……</b>；后面的位置看不到更后面的候选，因此互不等待。</p>
+  <div class="fig" id="fig-7-2">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 340" role="img" aria-labelledby="fig72-title fig72-desc">
+        <title id="fig72-title">因果掩码下并行验证草稿位置</title>
+        <desc id="fig72-desc">目标模型把前缀末 token 与 d1 到 d4 共 5 个位置作为输入，在因果掩码下同时计算 p1 到 p5；第 3 行只依赖前三个输入，所以第 3 个草稿被拒时后续输出作废。</desc>
+        <text x="140" y="66" class="dg-xs">行：目标分布输出（评估哪个草稿）　列：输入 token</text>
+        <text x="164" y="84" text-anchor="middle" class="dg-mono-s dg-s">P末</text>
+        <text x="212" y="84" text-anchor="middle" class="dg-mono-s dg-s">d1</text>
+        <text x="260" y="84" text-anchor="middle" class="dg-mono-s dg-s">d2</text>
+        <text x="308" y="84" text-anchor="middle" class="dg-mono-s dg-s">d3</text>
+        <text x="356" y="84" text-anchor="middle" class="dg-mono-s dg-s">d4</text>
+        <text x="126" y="114" text-anchor="end" class="dg-s">p1 → d1</text>
+        <text x="126" y="154" text-anchor="end" class="dg-s">p2 → d2</text>
+        <text x="126" y="194" text-anchor="end" class="dg-s">p3 → d3</text>
+        <text x="126" y="234" text-anchor="end" class="dg-s">p4 → d4</text>
+        <text x="126" y="274" text-anchor="end" class="dg-s">p5 → bonus</text>
+        <g>
+          <rect x="140" y="90" width="48" height="40" class="dg-cell-on"/><rect x="188" y="90" width="48" height="40" class="dg-cell-off"/><rect x="236" y="90" width="48" height="40" class="dg-cell-off"/><rect x="284" y="90" width="48" height="40" class="dg-cell-off"/><rect x="332" y="90" width="48" height="40" class="dg-cell-off"/>
+          <rect x="140" y="130" width="48" height="40" class="dg-cell-on"/><rect x="188" y="130" width="48" height="40" class="dg-cell-on"/><rect x="236" y="130" width="48" height="40" class="dg-cell-off"/><rect x="284" y="130" width="48" height="40" class="dg-cell-off"/><rect x="332" y="130" width="48" height="40" class="dg-cell-off"/>
+          <rect x="140" y="170" width="48" height="40" class="dg-cell-on"/><rect x="188" y="170" width="48" height="40" class="dg-cell-on"/><rect x="236" y="170" width="48" height="40" class="dg-cell-on"/><rect x="284" y="170" width="48" height="40" class="dg-cell-off"/><rect x="332" y="170" width="48" height="40" class="dg-cell-off"/>
+          <rect x="140" y="210" width="48" height="40" class="dg-cell-on"/><rect x="188" y="210" width="48" height="40" class="dg-cell-on"/><rect x="236" y="210" width="48" height="40" class="dg-cell-on"/><rect x="284" y="210" width="48" height="40" class="dg-cell-on"/><rect x="332" y="210" width="48" height="40" class="dg-cell-off"/>
+          <rect x="140" y="250" width="48" height="40" class="dg-cell-on"/><rect x="188" y="250" width="48" height="40" class="dg-cell-on"/><rect x="236" y="250" width="48" height="40" class="dg-cell-on"/><rect x="284" y="250" width="48" height="40" class="dg-cell-on"/><rect x="332" y="250" width="48" height="40" class="dg-cell-on"/>
+        </g>
+        <rect x="430" y="70" width="650" height="65" rx="9" class="dg-box target"/>
+        <text x="450" y="96" class="dg-t">验证输入：一次喂入 [P末, d1, d2, d3, d4]</text>
+        <text x="450" y="119" class="dg-s">每个位置的目标分布只依赖其左侧输入（因果掩码）</text>
+        <rect x="430" y="148" width="650" height="65" rx="9" class="dg-box target"/>
+        <text x="450" y="174" class="dg-t">一次 forward 同时算出 p1…p5</text>
+        <text x="450" y="197" class="dg-s">p1…p4 分别验收 d1…d4；p5 是全接受时的 bonus token 分布</text>
+        <rect x="430" y="226" width="650" height="84" rx="9" class="dg-box dim"/>
+        <text x="450" y="252" class="dg-xs dg-blue">为什么能并行：p3 只看 P末、d1、d2 + 自身，不看 d3 之后的 d4</text>
+        <text x="450" y="274" class="dg-xs">若 d3 被拒：p3 用来取修正 c；p4、p5 虽然算出来了，但对应的草稿后缀全部作废</text>
+        <text x="450" y="296" class="dg-xs">所以验证一次 ≈ 一个 K+1 token 的 prefill-like forward，而非 K 次逐个 decode</text>
+      </svg>
+    </div>
+    <div class="dg-legend">
+      <span><i class="lo"></i>当前行可见的输入（可参与注意力）</span>
+      <span><i class="lm"></i>被因果掩码禁止的未来输入</span>
+    </div>
+    <div class="figcap"><b>图 7-2 · 验证并行的前提是因果掩码。</b>每一行是一个目标分布位置；矩阵里的绿格是它能看到的输入。因为所有草稿 token 已经在手里，目标模型可以一次算完 5 个输出位置。对自回归草稿（小模型 / MTP 头）来说，草稿 q 仍需顺序生成 K 步；n-gram 查表或并行草稿头不遵循这个节奏。两者真正的区别是：草稿通常更便宜，而目标验证把多个候选位置放进了同一次前向。</div>
+  </div>
+
+  <div class="subhd">③ MTP 在哪：它是草稿来源之一，不是投机解码本身 <span class="tag">MTP ≠ SPECULATIVE DECODING</span></div>
+  <p class="tutlead">“投机解码”是验证协议；“草稿从哪里来”是另一个维度。MTP 属于“草稿来源”，而且是模型自带能力的一种——不需要另载独立小模型，但 MTP 头输出的仍是近似分布，仍要被目标模型验收。</p>
+  <div class="fig" id="fig-7-3">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 400" role="img" aria-labelledby="fig73-title fig73-desc">
+        <title id="fig73-title">投机解码的草稿来源与 MTP 的位置</title>
+        <desc id="fig73-desc">投机解码这个验证协议可以使用 n-gram、独立草稿模型、EAGLE 等草稿头或模型自带的 MTP 模块作为草稿来源；MTP 是模型结构或训练目标，不是验证协议本身。</desc>
+        <rect x="310" y="24" width="500" height="64" rx="9" class="dg-box target"/>
+        <text x="560" y="50" text-anchor="middle" class="dg-b">投机解码：草稿 → 目标验证 的推理协议</text>
+        <text x="560" y="72" text-anchor="middle" class="dg-s">规定“先猜后验”；不规定草稿来自哪里</text>
+        <path d="M560,88 L560,112 L150,112 L150,140" class="dg-line"/>
+        <path d="M560,112 L425,112 L425,140" class="dg-line"/>
+        <path d="M560,112 L700,112 L700,140" class="dg-line"/>
+        <path d="M560,112 L975,112 L975,140" class="dg-line"/>
+        <rect x="30" y="144" width="240" height="112" rx="9" class="dg-box"/>
+        <text x="150" y="169" text-anchor="middle" class="dg-t">n-gram / suffix / lookup</text>
+        <text x="150" y="197" text-anchor="middle" class="dg-s">不需要额外权重</text>
+        <text x="150" y="219" text-anchor="middle" class="dg-s">从 prompt 里的重复片段猜</text>
+        <text x="150" y="241" text-anchor="middle" class="dg-xs">成本最低，内容相关</text>
+
+        <rect x="305" y="144" width="240" height="112" rx="9" class="dg-box purple"/>
+        <text x="425" y="169" text-anchor="middle" class="dg-t">独立草稿模型</text>
+        <text x="425" y="197" text-anchor="middle" class="dg-s">draft_model：另一个小模型</text>
+        <text x="425" y="219" text-anchor="middle" class="dg-s">自己也有权重与 KV 开销</text>
+        <text x="425" y="241" text-anchor="middle" class="dg-xs">要控制“草稿模型别太大”</text>
+
+        <rect x="580" y="144" width="240" height="112" rx="9" class="dg-box cyan"/>
+        <text x="700" y="169" text-anchor="middle" class="dg-t">额外训练的草稿头</text>
+        <text x="700" y="197" text-anchor="middle" class="dg-s">EAGLE / EAGLE-3 等</text>
+        <text x="700" y="219" text-anchor="middle" class="dg-s">目标隐藏状态 → 预测未来 token</text>
+        <text x="700" y="241" text-anchor="middle" class="dg-xs">按方法与版本匹配额外权重</text>
+
+        <rect x="855" y="144" width="240" height="112" rx="9" class="dg-box draft"/>
+        <text x="975" y="169" text-anchor="middle" class="dg-b">MTP：模型自带的预测头</text>
+        <text x="975" y="197" text-anchor="middle" class="dg-s">Multi-Token Prediction</text>
+        <text x="975" y="219" text-anchor="middle" class="dg-s">随目标模型训练、发布的模块/头</text>
+        <text x="975" y="241" text-anchor="middle" class="dg-xs dg-amber">可当 drafter；仍需目标验证</text>
+
+        <rect x="30" y="282" width="650" height="96" rx="9" class="dg-box dim"/>
+        <text x="50" y="308" class="dg-b">所以：MTP ≠ 投机解码</text>
+        <text x="50" y="333" class="dg-s">MTP 是模型“能预测未来多个 token”的结构/训练能力；投机解码是推理时“生成草稿并验证”的协议。</text>
+        <text x="50" y="356" class="dg-s">MTP 头能给投机解码提供草稿；投机解码也可以用 n-gram、小模型或 EAGLE，不需要 MTP。</text>
+
+        <rect x="700" y="282" width="390" height="96" rx="9" class="dg-box ok"/>
+        <text x="720" y="305" class="dg-b">本仓库的两个例子</text>
+        <text x="720" y="328" class="dg-s">本页默认部署 SmolLM2-135M：没有 MTP 结构</text>
+        <text x="720" y="347" class="dg-xs">→ vLLM 0.35 的 mtp 方法不适用</text>
+        <text x="720" y="366" class="dg-xs dg-green">Qwen4-35B-A3B：自带 MTP 头；Strata 复现中启用</text>
+      </svg>
+    </div>
+    <div class="figcap"><b>图 7-3 · 草稿来源全景与 MTP 的位置。</b>MTP 通常作为目标模型的一部分训练和发布（不同模型的 MTP 头结构、层数、训练方式不同；例如 DeepSeek-V3 用串行 MTP 模块并保持因果链，Qwen4 的模型也带 MTP 头）。它不是“另一种独立的投机解码算法”。vLLM 0.35 的 <span class="mono">--spec-method</span> 有 <span class="mono">mtp</span> 入口，但前提是目标模型本身带 MTP 能力；本页当前部署的 SmolLM2-135M 不具备。</div>
+  </div>
+  <table class="q">
+    <thead><tr><th>问题</th><th>投机解码</th><th>MTP</th></tr></thead>
+    <tbody>
+      <tr><td>它是什么</td><td>推理协议：草稿先猜、目标再验证</td><td>结构/训练目标：模型预测未来多个 token 的模块</td></tr>
+      <tr><td>是否规定验证方式</td><td>是；贪婪验收或拒绝采样由实现决定</td><td>否；是否用于投机解码、怎么验证由推理配置决定</td></tr>
+      <tr><td>权重从哪来</td><td>看方法：n-gram 无权重，EAGLE/小模型有额外权重</td><td>一般在带 MTP 能力的模型 checkpoint 内</td></tr>
+      <tr><td>本仓库例子</td><td>SmolLM2-135M 可试 n-gram；Qwen4 在 Strata 复现中使用 MTP 草稿</td><td>Qwen4-35B-A3B 有 MTP 头；SmolLM2-135M 没有</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhd">④ 为什么草稿便宜、验证不便宜：代价为什么不对称 <span class="tag">COST MODEL</span></div>
+  <p class="tutlead">“目标模型一次前向”不是免费：它要把 K+1 个位置都算一遍，验证的算力通常高于单 token decode。它之所以划算，是因为 decode 小 batch 通常受<b>显存带宽</b>限制——一次读取目标权重 W 可以同时服务多个候选位置，把权重读取摊薄。下面先以<b>自回归草稿</b>（小模型或 MTP 头 K 步顺序生成）为例算代价；n-gram 查表和可并行出多个候选的草稿头没有这 K 步顺序开销，但仍要付目标验证和接受率的账。</p>
+  <div class="fig" id="fig-7-4">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 400" role="img" aria-labelledby="fig74-title fig74-desc">
+        <title id="fig74-title">常规 decode 与投机 decode 的代价对比</title>
+        <desc id="fig74-desc">常规 decode 生成 4 个 token 需要 4 次目标模型前向、读取 4 次权重；投机 decode 需要 4 步顺序草稿和 1 次目标模型验证前向，权重读取一次但验证计算覆盖多个位置。</desc>
+        <defs>
+          <marker id="ar74" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+          </marker>
+        </defs>
+        <text x="25" y="52" class="dg-b">常规 decode（K=4 个 token）</text>
+        <text x="25" y="72" class="dg-s">顺序生成，每步一次目标 decode</text>
+        <rect x="200" y="92" width="165" height="56" rx="8" class="dg-box target"/>
+        <text x="282" y="115" text-anchor="middle" class="dg-t">目标 decode 1</text>
+        <text x="282" y="134" text-anchor="middle" class="dg-xs">读 W + KV</text>
+        <rect x="390" y="92" width="165" height="56" rx="8" class="dg-box target"/>
+        <text x="472" y="115" text-anchor="middle" class="dg-t">目标 decode 2</text>
+        <text x="472" y="134" text-anchor="middle" class="dg-xs">读 W + KV</text>
+        <rect x="580" y="92" width="165" height="56" rx="8" class="dg-box target"/>
+        <text x="662" y="115" text-anchor="middle" class="dg-t">目标 decode 3</text>
+        <text x="662" y="134" text-anchor="middle" class="dg-xs">读 W + KV</text>
+        <rect x="770" y="92" width="165" height="56" rx="8" class="dg-box target"/>
+        <text x="852" y="115" text-anchor="middle" class="dg-t">目标 decode 4</text>
+        <text x="852" y="134" text-anchor="middle" class="dg-xs">读 W + KV</text>
+        <text x="955" y="115" class="dg-xs dg-blue">4 次目标权重读取</text>
+        <text x="955" y="134" class="dg-xs dg-blue">4 次 decode 延迟</text>
+
+        <text x="25" y="224" class="dg-b">投机 decode（K=4）</text>
+        <text x="25" y="244" class="dg-s">先顺序猜 4 个，再一次验证</text>
+        <text x="200" y="266" class="dg-xs dg-amber">草稿 q：顺序小步</text>
+        <rect x="200" y="276" width="72" height="46" rx="7" class="dg-box draft"/>
+        <text x="236" y="304" text-anchor="middle" class="dg-m">q1</text>
+        <rect x="284" y="276" width="72" height="46" rx="7" class="dg-box draft"/>
+        <text x="320" y="304" text-anchor="middle" class="dg-m">q2</text>
+        <rect x="368" y="276" width="72" height="46" rx="7" class="dg-box draft"/>
+        <text x="404" y="304" text-anchor="middle" class="dg-m">q3</text>
+        <rect x="452" y="276" width="72" height="46" rx="7" class="dg-box draft"/>
+        <text x="488" y="304" text-anchor="middle" class="dg-m">q4</text>
+        <path d="M524,299 L562,299" class="dg-arrow" marker-end="url(#ar74)"/>
+        <text x="544" y="288" text-anchor="middle" class="dg-xs dg-amber">草稿</text>
+        <rect x="574" y="268" width="380" height="64" rx="8" class="dg-box target"/>
+        <text x="764" y="294" text-anchor="middle" class="dg-b">目标 p 验证一次：5 个位置</text>
+        <text x="764" y="315" text-anchor="middle" class="dg-xs">W 只读一次；验证计算随位置数上升</text>
+        <text x="975" y="294" class="dg-xs dg-blue">省下的是目标 decode 步</text>
+        <text x="975" y="314" class="dg-xs dg-blue">不是 O(1) 的验证成本</text>
+
+        <rect x="25" y="350" width="1070" height="38" rx="8" class="dg-box dim"/>
+        <text x="45" y="374" class="dg-xs">单轮净收益 ≈ 本轮提交的 m 个 token × 单 token decode 耗时 −（K 步草稿耗时 + 一次目标验证耗时）；1 ≤ m ≤ K+1。</text>
+      </svg>
+    </div>
+    <div class="figcap"><b>图 7-4 · 两边的成本并不对称。</b>常规 decode 的每一步都要重新读目标权重；投机验证把多个草稿位置放进<b>同一次</b>目标前向，权重读取次数降下来。但验证的算力仍随 K 增长，草稿也有 K 步小开销；大 batch 时目标模型可能已转为算力受限，验证不再是“顺带”，加上低接受率就会反向拖慢。</div>
+  </div>
+  <div class="tutnote">
+    <b>粗略的收益式：</b>设每轮最终提交 <span class="mono">m</span> 个 token（<span class="mono">1 ≤ m ≤ K+1</span>）；目标模型单 token decode 用时 <span class="mono">c_t</span>，K 步草稿总用时 <span class="mono">c_d(K)</span>，一次验证用时 <span class="mono">c_v(K)</span>。则单轮相对常规 decode 的净收益约为 <span class="mono">m·c_t − c_d(K) − c_v(K)</span>。接受率高且 <span class="mono">c_v(K)</span> 被权重读取摊薄时为正；接受率低、草稿过重或 batch 大时可能为负。这也是为什么 K、草稿来源、采样策略和 batch 规模要一起调，而不是“打开投机解码就一定更快”。
+  </div>
+  <p class="tutlead">本页默认部署的 SmolLM2-135M 很小，单 token decode 本身已是 launch/带宽受限，首轮启动和草稿开销很容易吃掉收益；仓库里带 MTP 的 Qwen4 例子见 <a href="/study/strata">Strata 实测</a>（其中 Strata 引擎用 <span class="mono">--spec 2</span> 开启 MTP；注意那是 Strata 的参数，不是本页 vLLM 0.35 的 flag）。</p>
   <div class="two">
     <div class="box fit"><h4>适用场景</h4><ul>
       <li>decode 受限、batch 较小、输出可预测（代码补全、模板文本、RAG 复制粘贴）—— 接受率高时收益最大。</li>
@@ -794,6 +1112,10 @@ vllm serve /models/SmolLM2-135M-Instruct \
   <div class="status opt"><b>本部署状态：可启用（仅建议试 FP8 W8A8，且预期收益有限）。</b>
     <span class="why">当前 <span class="mono">quantization=None</span>。本部署的瓶颈是 KV 显存和 launch 开销，不是权重显存；FP8 W8A8 更可能改善的是大批量 prefill 的 TTFT/吞吐。W4A16 需要自备量化 checkpoint（无官方权重，自量化成本高）；W4A8 取决于 MoE，不适用；MXFP4/NVFP4 在 Ada 无原生支持。</span>
     <div class="how">改法（需重启）：<span class="mono">--quantization fp8_per_tensor</span>；用 /study 压测 + <span class="mono">quality_cmp.py</span>-style 对比确认无退化。不建议为此改启动脚本长期启用。</div>
+  </div>
+  <div class="note blue" style="margin-top:10px">
+    <b>量化专题子页：</b>FP8 覆盖范围、逐层漂移、W4A16/FP8 对比实验与复现方法见
+    <a href="/study/quant" data-subpage-link="quant">打开「FP8 量化覆盖与逐层漂移」→</a>
   </div>
 </section>
 
@@ -914,6 +1236,114 @@ vllm serve /models/SmolLM2-135M-Instruct \
     <span class="badge on">已启用</span>
   </div>
   <div class="def"><b>一句话定义：</b>把多个细碎算子（RMSNorm+残差、RoPE、SiLU·Mul、QKV/GEMM 投影、GEMM+量化等）合并成更少的 kernel，减少 launch 次数和中间张量读写。</div>
+  <div class="subhd">先看清：融合省的是哪两笔开销 <span class="tag">WHY FUSION HELPS</span></div>
+  <p class="tutlead">decode 小 batch 时，每生成 1 个 token 都要把模型权重从显存读一遍；如果前后还有很多很小的逐元素/归约 kernel，GPU 会花时间在<b>启动 kernel</b>和<b>把中间张量写回 HBM 再读出来</b>，而不是在算 GEMM。算子融合同时削这两块开销。</p>
+  <div class="fig" id="fig-11-1">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 350" role="img" aria-labelledby="fig11a-title fig11a-desc">
+        <title id="fig11a-title">未融合与融合后的 kernel 链路对比</title>
+        <desc id="fig11a-desc">左侧三个独立 kernel 串行执行，中间结果写回 HBM；右侧融合后 kernel 数量减少，中间值尽量留在片上。</desc>
+        <defs>
+          <marker id="ar111" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8a93a3"/>
+          </marker>
+        </defs>
+        <rect x="20" y="16" width="530" height="316" rx="12" fill="#101319" stroke="#262b35"/>
+        <text x="40" y="46" class="dg-b">未融合：多次 kernel 启动 + 中间 HBM 往返</text>
+        <text x="40" y="64" class="dg-s">每一步都读入/写出中间张量</text>
+        <rect x="40" y="88" width="130" height="58" rx="8" class="dg-box"/>
+        <text x="105" y="113" text-anchor="middle" class="dg-t">Kernel A</text>
+        <text x="105" y="133" text-anchor="middle" class="dg-s">例如 RMSNorm</text>
+        <rect x="226" y="88" width="130" height="58" rx="8" class="dg-box"/>
+        <text x="291" y="113" text-anchor="middle" class="dg-t">Kernel B</text>
+        <text x="291" y="133" text-anchor="middle" class="dg-s">例如逐元素</text>
+        <rect x="412" y="88" width="115" height="58" rx="8" class="dg-box"/>
+        <text x="469" y="113" text-anchor="middle" class="dg-t">Kernel C</text>
+        <text x="469" y="133" text-anchor="middle" class="dg-s">激活 / 量化</text>
+        <path d="M170,117 L220,117" class="dg-arrow" marker-end="url(#ar111)"/>
+        <path d="M356,117 L406,117" class="dg-arrow" marker-end="url(#ar111)"/>
+        <text x="195" y="80" text-anchor="middle" class="dg-xs dg-amber">HBM 写→读</text>
+        <text x="381" y="80" text-anchor="middle" class="dg-xs dg-amber">HBM 写→读</text>
+        <text x="40" y="188" class="dg-s">GPU 时间线（示意）</text>
+        <rect x="40" y="202" width="130" height="22" rx="5" fill="#3a2b12" stroke="#f0b429"/>
+        <rect x="222" y="202" width="130" height="22" rx="5" fill="#3a2b12" stroke="#f0b429"/>
+        <rect x="404" y="202" width="123" height="22" rx="5" fill="#3a2b12" stroke="#f0b429"/>
+        <text x="105" y="217" text-anchor="middle" class="dg-xs dg-amber">A</text>
+        <text x="287" y="217" text-anchor="middle" class="dg-xs dg-amber">B</text>
+        <text x="465" y="217" text-anchor="middle" class="dg-xs dg-amber">C</text>
+        <text x="196" y="217" text-anchor="middle" class="dg-xs">空泡</text>
+        <text x="378" y="217" text-anchor="middle" class="dg-xs">空泡</text>
+        <text x="40" y="262" class="dg-s">执行：Kernel A → 写 HBM → Kernel B → 写 HBM → Kernel C</text>
+        <text x="40" y="284" class="dg-s">小 kernel 越多，launch 间隙和中间流量越显眼。</text>
+
+        <rect x="570" y="16" width="530" height="316" rx="12" fill="#101319" stroke="#262b35"/>
+        <text x="590" y="46" class="dg-b">融合后：更少 kernel、更少 HBM 往返</text>
+        <text x="590" y="64" class="dg-s">中间值尽量留在寄存器/片上存储；省掉的不仅是算力</text>
+        <rect x="590" y="88" width="220" height="58" rx="8" class="dg-box ok"/>
+        <text x="700" y="113" text-anchor="middle" class="dg-t">Fused A+B</text>
+        <text x="700" y="133" text-anchor="middle" class="dg-s">同一 kernel 内衔接</text>
+        <path d="M810,117 L842,117" class="dg-arrow" marker-end="url(#ar111)"/>
+        <text x="826" y="80" text-anchor="middle" class="dg-xs dg-green">片上</text>
+        <rect x="856" y="88" width="224" height="58" rx="8" class="dg-box ok"/>
+        <text x="968" y="113" text-anchor="middle" class="dg-t">Fused C</text>
+        <text x="968" y="133" text-anchor="middle" class="dg-s">epilogue / 激活融合</text>
+        <text x="590" y="188" class="dg-s">GPU 时间线（示意）</text>
+        <rect x="590" y="202" width="290" height="22" rx="5" fill="#143020" stroke="#2ecc71"/>
+        <rect x="900" y="202" width="186" height="22" rx="5" fill="#143020" stroke="#2ecc71"/>
+        <text x="735" y="217" text-anchor="middle" class="dg-xs dg-green">融合 kernel</text>
+        <text x="993" y="217" text-anchor="middle" class="dg-xs dg-green">融合 kernel</text>
+        <text x="590" y="262" class="dg-s">kernel 数：3 → 2；A→B 的中间结果尽量不落 HBM。</text>
+        <text x="590" y="284" class="dg-s">能否融合取决于图结构、shape、寄存器/共享内存与后端。</text>
+      </svg>
+    </div>
+    <div class="dg-legend">
+      <span><i class="ld"></i>未融合：更多 launch 空泡与 HBM 往返</span>
+      <span><i class="lo"></i>融合后：kernel 更少，片上衔接</span>
+    </div>
+    <div class="figcap"><b>图 11-1 · 一次 decode 中，融合省下的是“启动 + 中间拷贝”。</b>示意，不代表本机实测耗时。A/B/C 是通用小算子（如 RMSNorm、RoPE、逐元素激活、量化/反量化），并非一条固定依赖链；具体哪些算子会被合并由 vLLM 后端与 torch.compile/Inductor 决定。</div>
+  </div>
+  <div class="subhd">融合发生在三个层级 <span class="tag">WEIGHT / GRAPH / KERNEL</span></div>
+  <p class="tutlead">“算子融合”不是单个开关，而是从权重加载、图优化到内核实现的三层能力。三层可以叠加，收益来源各不相同。</p>
+  <div class="fig" id="fig-11-2">
+    <div class="figscroll">
+      <svg viewBox="0 0 1120 330" role="img" aria-labelledby="fig112-title fig112-desc">
+        <title id="fig112-title">算子融合的三个层级</title>
+        <desc id="fig112-desc">权重打包融合、图与算子融合、内核/epilogue 融合分别解决的问题及本机状态。</desc>
+        <text x="25" y="30" class="dg-b">融合的三个层级（可叠加；从权重打包到内核实现）</text>
+        <rect x="25" y="48" width="340" height="176" rx="10" class="dg-box cyan"/>
+        <text x="45" y="80" class="dg-b">① 权重打包融合</text>
+        <text x="45" y="108" class="dg-m">q/k/v → qkv_proj</text>
+        <text x="45" y="130" class="dg-m">gate/up → gate_up_proj</text>
+        <text x="45" y="162" class="dg-s">少几次 GEMM 调用；FLOPs 基本不变</text>
+        <text x="45" y="186" class="dg-s">权重在加载期拼接，不改数学结果</text>
+        <text x="45" y="210" class="dg-xs dg-cyan">本机日志：qkv / gate_up 已确认</text>
+
+        <rect x="390" y="48" width="340" height="176" rx="10" class="dg-box purple"/>
+        <text x="410" y="80" class="dg-b">② 图 / 算子融合</text>
+        <text x="410" y="108" class="dg-s">RMSNorm + 残差（CustomOp）</text>
+        <text x="410" y="130" class="dg-s">逐元素 / RoPE / 激活交给 Inductor 合并</text>
+        <text x="410" y="162" class="dg-s">少 kernel launch 与中间 HBM 往返</text>
+        <text x="410" y="186" class="dg-s">跨算子融合受图结构与编译策略限制</text>
+        <text x="410" y="210" class="dg-xs dg-purple">本机：RMSNorm(CustomOp) 已生效</text>
+
+        <rect x="755" y="48" width="340" height="176" rx="10" class="dg-box target"/>
+        <text x="775" y="80" class="dg-b">③ 内核 / epilogue 融合</text>
+        <text x="775" y="108" class="dg-s">GEMM + 反量化 / 量化 epilogue</text>
+        <text x="775" y="130" class="dg-s">attention 后端专用融合 kernel</text>
+        <text x="775" y="162" class="dg-s">量化、MoE、特定硬件收益更直接</text>
+        <text x="775" y="186" class="dg-s">受后端可用性、shape 与硬件限制</text>
+        <text x="775" y="210" class="dg-xs dg-blue">本机：MoE / FP4 不适用</text>
+
+        <rect x="25" y="244" width="1070" height="66" rx="10" class="dg-box dim"/>
+        <text x="45" y="270" class="dg-s">判断顺序：先看是否 launch / 带宽受限（小 batch、小模型、decode）→ 再看融合是否已自动发生 → 最后才考虑手动强制 CustomOp。</text>
+        <text x="45" y="292" class="dg-s">CUDA Graph 压缩 host/launch 间隙；算子融合减少 kernel 数与 HBM 往返。两者叠加，但不能互相替代。</text>
+      </svg>
+    </div>
+    <div class="figcap"><b>图 11-2 · 权重融合 / 图融合 / 内核融合。</b>左栏是本机日志确认的权重加载期融合；中栏的 Inductor/CustomOp 与右栏的内核融合按模型结构和后端决定。日志中的“Fused”行只说明权重打包，不一定代表运行时只剩一个 kernel。</div>
+  </div>
+  <div class="tutnote">
+    <b>和 CUDA Graph 的区别：</b>Graph 把一串已有 kernel 捕获成一个可重放的图，主要减少<b>host 侧启动/调度空泡</b>；算子融合改变的是<b>图里的节点数和中间显存流量</b>。所以默认的 <code>compilation_config</code>、Inductor 融合和 CUDA Graph 可以叠加，但融合后的数值归约顺序可能不同，A/B 时要固定配置。强制 <code>-cc.custom-ops '["all"]'</code> 不一定更快：融合可能增加寄存器/共享内存压力、降低占用率，也会让调优和排障更困难。
+  </div>
   <div class="two">
     <div class="box fit"><h4>适用场景</h4><ul>
       <li>所有 transformer；小模型、小 batch 时 launch/访存开销占比高，融合收益更明显。</li>
@@ -1009,10 +1439,21 @@ vllm serve /models/SmolLM2-135M-Instruct \
 <section class="sec" id="s13">
   <div class="sechd">
     <span class="num">13</span>
-    <h3>Prefill / Decode 分离部署 <span class="en">P/D DISAGGREGATION</span></h3>
+    <h3>P/D 分离（KV 分离） <span class="en">PREFILL / DECODE DISAGGREGATION</span></h3>
     <span class="badge na">不适用（单卡）</span>
   </div>
-  <div class="def"><b>一句话定义：</b>把 prefill（算力密集、产生首 token）和 decode（带宽密集、逐 token 生成）拆到不同 vLLM 实例/GPU 上，通过 KV connector 把 prefill 产出的 KV cache 传给 decode 实例，让两类负载各自用最合适的并行度和资源配比。</div>
+  <div class="def"><b>一句话定义：</b>把 prefill（算力密集，产出整段 prompt 的 KV cache）和 decode（带宽密集，逐 token 生成输出）拆到不同 vLLM 实例/GPU 上，通过 KV connector 把 prompt KV 交给 decode 实例，让两类负载各自用最合适的并行度和资源配比。</div>
+  <div class="flow" aria-label="P/D 分离的五段框架">
+    <div class="step"><div class="n">01</div><div class="t">请求 &amp; 路由</div><div class="d">接入层的代理/调度器选择 P、D 实例；必要时预留 D 的 KV 块与队列位置。</div></div>
+    <div class="step"><div class="n">02</div><div class="t">Prefill 池</div><div class="d">整段 prompt 并行前向，算力密集；产出 prompt 的 paged KV blocks，dtype/布局由模型与后端决定。</div></div>
+    <div class="step"><div class="n">03</div><div class="t">KV 交接</div><div class="d">Connector 把 KV 数据 + 元数据（请求 ID、block、位置、TP 信息）从 P 池送到 D 池；可 push 或 pull。</div></div>
+    <div class="step"><div class="n">04</div><div class="t">Decode 池</div><div class="d">D 池装载 KV，然后自回归逐 token；每步只处理 1 个新 token，受显存带宽与 KV 容量约束。</div></div>
+    <div class="step"><div class="n">05</div><div class="t">流式返回 &amp; 回收</div><div class="d">token 边生成边经代理返回；结束/异常时释放两池 KV。vLLM 代理示例由 D 生成含首 token 的全部输出。</div></div>
+  </div>
+  <div class="note blue" style="margin-top:2px">
+    <b>KV 分离 / P-D 分离专题子页：</b>完整的两池拓扑、请求时序、KV 块交接、pool 配比、失败恢复与图例见
+    <a href="/study/pd" data-subpage-link="pd">打开「KV 分离 / P-D 分离」→</a>
+  </div>
   <div class="two">
     <div class="box fit"><h4>适用场景</h4><ul>
       <li>长上下文、高并发的大型模型服务；prefill 与 decode 的资源需求差异大（如 prefill 池少、decode 池多）。</li>
@@ -1606,6 +2047,8 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
     <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#c8d0dd;line-height:1.9">
       <li><a href="https://freedom.tech/posts/2026-12-08-vllm-0-35-0/" target="_blank">vLLM 0.35.0 release notes（2026-12-08）</a>：KV 卸载/异步预触页、EAGLE3/MTP 相关更新、Ada 上 opt-in FP8 KV 的模型支持等。</li>
       <li><a href="https://docs.vllm.ai/en/stable/features/speculative_decoding/eagle/" target="_blank">vLLM EAGLE Draft Models 文档</a>：EAGLE-3 草稿可以放在 target checkpoint 的 <span class="mono">eagle3/</span> 子目录，<span class="mono">method</span> + <span class="mono">subfolder</span> 用法与本章示例一致。</li>
+      <li><a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/" target="_blank" rel="noopener">vLLM Speculative Decoding 文档</a> 与 <a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/mtp/" target="_blank" rel="noopener">MTP 子页</a>：07 节的草稿→验证流程、MTP 是“带原生多 token 预测能力模型的投机解码方式”的文档口径（开发者版文档，更新较快）。</li>
+      <li><a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report §2.2</a>：串行 MTP 模块和训练目标的公开例子；用于解释“MTP 是模型结构/训练目标，不是验证协议”。</li>
       <li><a href="https://docs.vllm.ai/en/stable/configuration/engine_args/" target="_blank">vLLM Engine Arguments 文档</a>：<span class="mono">--kv-offloading-backend</span> 等参数的公开说明，与本地 help 对照。</li>
       <li>FlashAttention 3 仅 Hopper（sm90）的结论由本地 <span class="mono">_is_fa3_supported()</span> 直接确认（「only supported on devices with compute capability 9.x」），不依赖外部传言。</li>
     </ul>

@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/study · Strata 引擎实测</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+           backdrop-filter:blur(10px);border-bottom:1px solid #262b35;
+           overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
+                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
+             border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.15s}
+  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
+  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
+  nav.tabs .sp{flex:1;min-width:8px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px;overflow-x:hidden}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+         border-bottom:1px solid var(--line);padding-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.2px}
+  h1 .sub{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
+  .spacer{flex:1}
+  .meta{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .lead{background:linear-gradient(180deg,var(--panel),rgba(23,26,33,.45));
+        border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px}
+  .lead p{margin:0 0 8px}
+  .lead p:last-child{margin-bottom:0}
+  .dim{color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
+
+  h2{font-size:15px;margin:40px 0 12px;display:flex;align-items:center;gap:9px;
+     font-weight:600;flex-wrap:wrap;scroll-margin-top:70px}
+  h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px;flex:none}
+  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+  @media(max-width:760px){h2 .hint{margin-left:0;flex-basis:100%}}
+  h3{font-size:13px;font-weight:600;margin:24px 0 10px;color:#d8dde6}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.2px}
+  .kpi .val{font-size:22px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace;line-height:1.5}
+  .kpi.good .val{color:var(--green)} .kpi.blue .val{color:var(--cyan)}
+  .kpi.warn .val{color:var(--amber)} .kpi.bad .val{color:var(--red)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+  .ct{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ct .tag{margin-left:auto}
+  .verdict{border-color:#2c3a52;background:linear-gradient(180deg,rgba(76,141,255,.10),rgba(23,26,33,1) 58%)}
+  .verdict .tag{color:var(--accent);border-color:rgba(76,141,255,.45);margin-bottom:9px}
+  .verdict .big{font-size:15.5px;font-weight:600;line-height:1.6;margin:0 0 10px}
+  .verdict .big em{color:var(--amber);font-style:normal}
+  .verdict ul{margin:8px 0 0;padding-left:18px;color:#cfd5df;font-size:12.5px}
+  .verdict li{margin:5px 0}
+  .verdict li b{color:var(--text)}
+  .verdict code,.mono{font-family:ui-monospace,Consolas,monospace}
+
+  .tag{display:inline-block;font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+       border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .pill{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 8px;
+        border:1px solid var(--line);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+  .pill.ok{color:var(--green);border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.06)}
+  .pill.warn{color:var(--amber);border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.06)}
+  .pill.bad{color:var(--red);border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.06)}
+  .pill.blue{color:var(--accent);border-color:rgba(76,141,255,.4);background:rgba(76,141,255,.06)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.txt,th.txt{white-space:normal;min-width:160px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  td.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;white-space:nowrap}
+  .tablecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+             padding:6px 4px;margin-top:12px;overflow-x:auto}
+  .tablecard table{min-width:850px}
+  .claims table{min-width:900px}
+  .claims td{white-space:normal}
+  .claims td:first-child{white-space:nowrap;min-width:155px}
+  .claims td:nth-child(2),.claims td:nth-child(3){min-width:205px}
+  .claims td:nth-child(4){min-width:72px;white-space:nowrap}
+  summary{cursor:pointer;color:var(--accent);font-size:12.5px;outline:none}
+  summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  details.card > summary{margin-bottom:0}
+  details.card[open] > summary{margin-bottom:10px;color:var(--text)}
+
+  code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#cfd5df;
+       background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .small{font-size:11.5px;color:var(--muted);line-height:1.7}
+  .src{font-size:10.5px;color:#6f7786;margin-top:7px;line-height:1.7;
+       font-family:ui-monospace,Consolas,monospace}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .blue{color:var(--accent)}
+  a{color:var(--accent)}
+
+  .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
+        border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
+  .note b{color:var(--amber)}
+  .note.blue{border-color:var(--accent);background:rgba(76,141,255,.06)}
+  .note.blue b{color:var(--accent)}
+  .note.green{border-color:var(--green);background:rgba(46,204,113,.06)}
+  .note.green b{color:var(--green)}
+
+  .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+             padding:14px 16px 12px;margin-top:12px}
+  .chartbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .chartbar b{font-size:12.5px;font-weight:600}
+  .seg{display:inline-flex;gap:3px;background:#12151b;border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);
+              font:12px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+              padding:4px 10px;border-radius:6px;cursor:pointer}
+  .seg button:hover{color:var(--text)}
+  .seg button.active{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px var(--line) inset}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  canvas.chart{width:100%;height:300px;display:block;margin-top:8px}
+  canvas.chart.bar{height:270px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px;align-items:center}
+  .legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .chart-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:6px}
+
+  .barlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .bar-row{display:grid;grid-template-columns:112px 1fr 88px;gap:10px;align-items:center;font-size:12px}
+  .bar-row .name{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .v{text-align:right;font:11.5px/1.6 ui-monospace,Consolas,monospace;color:var(--text);white-space:nowrap}
+  .bar-track{height:11px;background:#12151b;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#2f6fd0,#4c8dff)}
+  .barlist.compact .bar-row{grid-template-columns:96px 1fr 120px}
+  .bargroup + .bargroup{margin-top:14px}
+  .bargroup .group-title{font-size:11px;color:#5d6675;font-family:ui-monospace,Consolas,monospace;margin-bottom:2px}
+
+  .mech-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .mech-head b{font-size:13px}
+  .mech-head .tag{margin-left:auto}
+  .layerstack{display:flex;flex-direction:column;height:190px;border:1px solid var(--line);
+              border-radius:10px;overflow:hidden;margin:8px 0 10px}
+  .layerstack .l{display:flex;align-items:center;justify-content:space-between;gap:8px;
+                 padding:0 12px;font-size:11.5px;min-height:0}
+  .layerstack .l small{opacity:.82;font-size:10.5px;text-align:right}
+  .layerstack .l.cpu{flex:10;background:linear-gradient(135deg,rgba(240,180,41,.34),rgba(240,180,41,.13));color:#ffd98a}
+  .layerstack .l.gpu{flex:30;background:linear-gradient(135deg,rgba(76,141,255,.32),rgba(76,141,255,.12));color:#bcd4ff}
+  .expert-grid{display:grid;grid-template-columns:repeat(32,1fr);grid-auto-rows:3px;gap:1px;
+               padding:6px;background:#12151b;border:1px solid var(--line);border-radius:10px;margin:8px 0 8px}
+  .expert-grid span{border-radius:1px;background:#232a36}
+  .expert-grid span.hot{background:linear-gradient(180deg,#5c98ff,#2f6fd0)}
+  .expert-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);align-items:center}
+  .expert-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(max-width:900px){.mini-stats{grid-template-columns:repeat(2,1fr)}}
+  .mini-stats > div{background:#12151b;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .mini-stats span{display:block;font-size:10.5px;color:var(--muted)}
+  .mini-stats b{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+  .mini-stats small{font-size:10.5px;color:var(--muted);font-weight:400}
+
+  .progress{margin:10px 0 4px}
+  .progress .plabel{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+                    font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-bottom:4px}
+  .progress .bar-fill{background:linear-gradient(90deg,#1f9d55,#2ecc71)}
+  .kpi-code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+<style>
+  /* grouped navigation: second-level tabs under the primary bar */
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line, #262b35);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted, #8b93a3);text-decoration:none;font-size:12px;
+                padding:4px 10px;border-radius:6px;border:1px solid transparent;
+                white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text, #e6e9ef);background:var(--panel, #171a21)}
+  nav.subtabs a.active{color:var(--text, #e6e9ef);background:var(--panel, #171a21);
+                       border-color:var(--line, #262b35)}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <span class="brand">vllm console</span>
+  <a href="/study">概览</a>
+  <a href="/study/model">模型</a>
+  <a href="/study/arch">架构</a>
+  <a href="/study/tuning">调优</a>
+  <a href="/study/eval" class="active">评测</a>
+  <a href="/study/deploy" data-live-only>部署管理</a>
+  <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="评测子页">
+  <a href="/study/eval">评测控制台</a>
+  <a href="/study/strata" class="active">Strata 实测</a>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <h1>Strata 引擎实测 <span class="sub">Qwen4-35B-A3B · 为什么快约 2 倍</span></h1>
+  <span class="spacer"></span>
+  <span class="meta">2026-12-16 · RTX 4070 Ti SUPER 16 GB · i7-14700KF · 64 GB DDR5</span>
+</header>
+
+<div class="lead">
+  <p>这份页面记录 2026-12-16 在本机对“Qwen4-35B-A3B · Strata”基准的复现。两套引擎使用同一份
+    Abiray 无审核 IQ3_M、同一块 16 GB GPU 和同一台机器；Strata 按 v0.2.28 的
+    <code>trunk / pack / MTP</code> 流程，llama.cpp 用 build b13360 与文章的调优参数。
+    测速为单请求、thinking/effort off、temperature 0.7、top_p 0.9，常规 case 最多 256 token，
+    完整 1M 用例为 64 token；所有数字是单次实测，不是统计均值。</p>
+  <p class="small">本页将“实测数字”“引擎日志能直接证明的事实”“从设计推导出的解释”分开标注。
+    完整报告和原始 JSON 位于工作区 <code>bench/qwen4-strata/</code>；本页数据是固定快照，不连接实时推理服务。</p>
+  <div class="toc">
+    <a href="#speed">速度对照</a>
+    <a href="#why">为什么快</a>
+    <a href="#memory">1M 与 KV</a>
+    <a href="#claims">文章数字核对</a>
+    <a href="#env">环境与口径</a>
+  </div>
+</div>
+
+<div class="verdict card" style="margin-top:14px">
+  <span class="tag">结论先行</span>
+  <p class="big">同一台机器、同一个 IQ3_M 模型，Strata 的 decode 约 <em>2.0–2.3×</em> 于
+    llama.cpp，而且 <em>1M 窗口可以真正填满</em>。它快的主要原因是把 GPU 当成
+    “热点专家缓存”，而不是按整层固定切给 CPU。</p>
+  <ul>
+    <li><b>最快的同机证据：</b>64K 窗口、10.5K prompt 时，Strata 171.5 tok/s，
+      llama.cpp 75.5 tok/s（2.27×）；prefill 则是 4,407.9 vs 1,351.3 tok/s（3.26×）。
+      Strata 在这组对照中开启 MTP，llama.cpp 按文章调优配置关闭 MTP，所以 decode 倍率是
+      “引擎调度 + MTP”的合计；prefill 与 MTP 无关。</li>
+    <li><b>1M 不只停在参数上：</b>174.7K prompt 下 Strata 146.0 tok/s、MTP 接受率 78.5%；
+      另做的完整 1,039,094-token prompt 也跑完（prefill 458.7 s、decode 84.6 tok/s、MTP 82.8%）。</li>
+    <li><b>和文章不同的地方：</b>文章 1M 的 69.8 tok/s / MTP 0/0、
+      <code>kv-resident 65536</code> 的 5.8 tok/s（约 1/26）、llama.cpp 128K 的 45.2 断崖，
+      在本机都没有复现；本机 <code>kv-resident 65536</code> 只让 decode 下降 8.3%。</li>
+  </ul>
+</div>
+
+<div id="data-error" class="note" hidden>
+  无法加载 <code>data/strata.json</code>：图表和逐 case 表格需要这个文件；上面的文字结论不受影响。
+</div>
+
+<div class="kpis">
+  <div class="kpi good">
+    <div class="lbl">同机 decode 峰值倍率</div>
+    <div class="val">2.27<small>×</small></div>
+    <div class="sub">Strata 171.5 / llama.cpp 75.5<br>64K · 10.5K prompt</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">1M 窗口 decode</div>
+    <div class="val">146.0<small>tok/s</small></div>
+    <div class="sub">174.7K prompt<br>MTP 接受率 78.5%</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">完整 1M prompt decode</div>
+    <div class="val">84.6<small>tok/s</small></div>
+    <div class="sub">1,039,094 tokens<br>生成上限 64 token</div>
+  </div>
+  <div class="kpi warn">
+    <div class="lbl">完整 1M prompt prefill</div>
+    <div class="val">458.7<small>s</small></div>
+    <div class="sub">2,265.4 tok/s<br>约 7.6 分钟</div>
+  </div>
+  <div class="kpi blue">
+    <div class="lbl">65536 时的 VRAM K/V</div>
+    <div class="val">0.64<small>GiB</small></div>
+    <div class="sub">完整 K/V 仍在 10.31 GiB<br>pinned RAM</div>
+  </div>
+</div>
+
+<!-- ================= 1. 速度对照 ================= -->
+<h2 id="speed">同机同模型：decode 约 2×，prefill 约 3×
+  <span class="en">SPEED</span>
+  <span class="hint">同 GPU · 同 IQ3_M · 不同引擎配置</span></h2>
+
+<div class="note blue">
+  <b>先看口径：</b>Strata 使用 <code>--spec 2</code> 并挂载 MTP 运行时；llama.cpp 按文章中
+  <code>--n-cpu-moe 10</code> 的最优配置运行，但没有 speculative/MTP 参数。两者都使用同一份
+  IQ3_M、同一块 RTX 4070 Ti SUPER；llama.cpp 用 q8_0 KV，Strata 用 int8 KV。
+  因此这里的 2.0–2.3× 是<b>端到端服务配置</b>的对照，包含 MTP 的贡献；而 prefill 3×
+  不能用 MTP 解释。下文的“为什么”会明确区分这两类证据。
+</div>
+
+<div class="chartcard">
+  <div class="chartbar">
+    <div><b>Decode 速度 vs prompt 长度</b>
+      <span class="small">tok/s · 单请求 · 点击切换最大上下文窗口</span></div>
+    <div class="seg" id="decode-tabs" role="group" aria-label="选择最大上下文窗口">
+      <button type="button" data-window="64K" class="active" aria-pressed="true">64K</button>
+      <button type="button" data-window="128K" aria-pressed="false">128K</button>
+      <button type="button" data-window="1M" aria-pressed="false">1M</button>
+    </div>
+  </div>
+  <canvas id="decode-chart" class="chart" role="img"
+    aria-label="Strata 与 llama.cpp 的 decode 速度随 prompt 长度变化；随窗口切换更新。"></canvas>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>Strata</span>
+    <span id="legend-llama"><i style="background:var(--amber)"></i>llama.cpp</span>
+    <span class="small">数值标注在点上；x 轴按档位排列，不是线性长度</span>
+  </div>
+  <div class="chart-note" id="decode-note"></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">同机 decode 倍率 <span class="tag">Strata / llama.cpp</span></div>
+    <div class="bargroup">
+      <div class="group-title">64K 窗口</div>
+      <div id="ratio-bars-64k" class="barlist"></div>
+    </div>
+    <div class="bargroup">
+      <div class="group-title">128K 窗口</div>
+      <div id="ratio-bars-128k" class="barlist"></div>
+    </div>
+    <div class="chart-note">每一行用同一对 case 的 Strata / llama.cpp decode 相除。两引擎的
+      prompt token 数约有 10–15 的模板/分词差；峰值 2.27×（64K · 10.5K），
+      最低 1.85×（128K · 短 prompt）。</div>
+  </div>
+
+  <div class="chartcard">
+    <div class="chartbar">
+      <div><b>Prefill 速度</b>
+        <span class="small">tok/s · 四个 64K 档位 · 同一对 prompt</span></div>
+    </div>
+    <canvas id="prefill-chart" class="chart bar" role="img"
+      aria-label="Strata 与 llama.cpp 在 1.6K、10.5K、14.5K、63K prompt 上的 prefill 速度对比。"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>Strata</span>
+      <span><i style="background:var(--amber)"></i>llama.cpp</span>
+      <span class="small">MTP 不参与 prefill</span>
+    </div>
+    <div class="chart-note">Strata 为 3,024.9–4,743.2 tok/s，llama.cpp 为 1,036.1–1,422.3 tok/s，
+      对应 2.92–3.34×。这是同机、同模型、同硬件的 prefill 差异，不能被 MTP 解释。</div>
+  </div>
+</div>
+
+<!-- ================= 2. 为什么快 ================= -->
+<h2 id="why">为什么 Strata 能快“这么多”？
+  <span class="en">WHY</span>
+  <span class="hint">先看工作量，再看缓存粒度</span></h2>
+
+<p class="dim" style="margin-top:0">两套引擎都用同一块 16 GB GPU 跑同一份 35B 模型；Strata 没有换更小模型，
+也没有减少层数。它改变的是<b>权重在 GPU / CPU / RAM 之间放在哪里、每一步实际读到什么</b>，
+再加上一组针对 Qwen4 的执行优化。下面把能从本机日志和实测直接证明的部分，与从设计推导出的解释分开。</p>
+
+<div class="grid3">
+  <div class="card">
+    <div class="ct">稀疏路由 ≠ 少存权重</div>
+    <p class="small">Qwen4-35B-A3B 是 40 层、每层 256 个路由专家的 MoE，每个 token 每层只路由到
+      8 个专家；35B 总参数中每 token 只激活约 3B。稀疏减少的是<b>计算量</b>，不是容量需求：
+      同一批专家要服务所有 prompt，而本机 IQ3_M 的专家池约 <b>13.06 GiB</b>。一张 16 GB GPU
+      放不下全部，必须决定谁进显存。</p>
+  </div>
+  <div class="card">
+    <div class="ct">只有 10 层 QSA 有 KV</div>
+    <p class="small">40 层由 30 层 Gated DeltaNet + 10 层 QSA 组成，只有 QSA 的 K/V 随上下文增长。
+      这就是 1M 能进入讨论的结构前提，也意味着 KV 的主要增长可以放在<b>主机 pinned RAM</b>，
+      而不必把 10 GiB 级 KV 全塞进显存，把专家缓存挤掉。</p>
+  </div>
+  <div class="card">
+    <div class="ct">Decode 的昂贵动作是读取</div>
+    <p class="small">每生成一个 token，要读取该 token 路由到的专家权重。权重放在显存，由 GPU
+      走约 <b>672 GB/s</b> 的显存带宽；放在 CPU/RAM，则由主机侧读取与调度。把这部分实际会用的
+      专家尽量留在显存，就能让 GPU 做“热”的那部分工作，而不是让 CPU 成为每步的固定瓶颈。</p>
+  </div>
+</div>
+
+<h3>核心差别：按层固定切分 vs 按专家动态缓存</h3>
+
+<div class="grid2">
+  <div class="card">
+    <div class="mech-head"><b>llama.cpp</b><code>--n-cpu-moe 10</code><span class="tag">按层</span></div>
+    <div class="layerstack" role="img" aria-label="示意：llama.cpp 的前 10 层专家固定在 CPU，后 30 层在 GPU。">
+      <div class="l cpu"><span><b>层 0–9</b> · 固定 CPU</span><small>10 / 40 层 = 25% 的层</small></div>
+      <div class="l gpu"><span><b>层 10–39</b> · GPU</span><small>30 / 40 层 = 75% 的层</small></div>
+    </div>
+    <p class="small" style="margin:0">切分单位是“整层”：一层里的 256 个专家要么都在 GPU，要么都在 CPU。
+      每个 token 在层 0–9 路由到的专家，无论多热，都固定走 CPU 侧。这样 GPU/CPU 分工不会随
+      实际路由频次改变，是一种<b>静态、粗粒度</b>的 offload。</p>
+    <div class="src">本机同模型基线：64K decode 73.5–75.5 tok/s，128K 71.2–74.4 tok/s；
+      prefill 约 1.0–1.4K tok/s。它也是文章 72.8 tok/s 附近的配置。</div>
+  </div>
+
+  <div class="card">
+    <div class="mech-head"><b>Strata</b><code>--expert-cache auto</code><span class="tag">按专家</span></div>
+    <div id="expert-grid" class="expert-grid" role="img"
+      aria-label="示意：Strata 按单个专家缓存，热点专家可以跨 40 层被保留在显存。"></div>
+    <div class="expert-legend">
+      <span><i style="background:var(--accent)"></i>在 VRAM 专家缓存</span>
+      <span><i style="background:#232a36"></i>不在缓存</span>
+      <span class="dim">示意 · 非真实分布</span>
+    </div>
+    <p class="small" style="margin:10px 0 0">缓存单位是“单个专家”：可以从每一层各挑热点进显存。
+      64K 时 <b>7,182 / 10,240</b> 个专家槽在显存（70.1%），1M 时仍有 <b>6,080</b> 槽；
+      被路由到的专家若在缓存中，就由 GPU 直接计算。</p>
+    <div class="src">引擎日志：64K 专家缓存 7,182 槽 / 9.16 GiB；1M 6,080 槽 / 7.75 GiB；
+      1M 时完整 K/V 仍在 pinned RAM，VRAM 的主要空间留给专家缓存。</div>
+  </div>
+</div>
+
+<div class="note blue">
+  <b>关键数字：覆盖率不等于命中率。</b>
+  llama.cpp 的 GPU 侧是 30/40 层整层；虽然相当于约 75% 的“专家层”在 GPU，
+  但每 token 在剩余 10 层上的路由工作固定落到 CPU。Strata 在 64K 只缓存了
+  <b>7,182 / 10,240 个专家槽（70.1%）</b>，而 5 个 64K case 的实际路由命中率是
+  <b>93.7–99.0%</b>；1M 时 6,080 个槽（59.4%）面对 174.7K prompt 仍有 <b>96.8%</b>。
+  原因是缓存按“会不会被路由到”选择热点专家，不是按层数或均匀抽样。
+  未命中的专家由 CPU 池或主机侧载入；引擎日志把其中 0.3–1.5% 的路由记为跨 PCIe / 其他 GPU。
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">MTP：减少目标模型的 decode 步数 <span class="tag">decode 加速器</span></div>
+    <p class="small">Qwen4 自带 MTP 草稿头。每个 decode 步先由草稿头猜未来 token，再让目标模型在一次前向中
+      验证多个候选；被接受的草稿直接成为输出，从而减少目标模型的串行前向次数。Strata 通过
+      <code>--spec 2</code> 启用 MTP；本页的 llama.cpp 配置没有启用。</p>
+    <div id="mtp-bars" class="barlist compact"></div>
+    <div class="chart-note">条长表示接受率（accepted / proposed draft tokens）。全部 18 个
+      Strata case 的接受率为 70.4–84.9%；1M 的 174.7K prompt 为 78.5%，完整 1M 为 82.8%。
+      这与文章“1M 时 MTP 接受 0/0”的观察不同。</div>
+    <div class="src">文章短上下文 MTP 接受 72–78% 与本机接近；长上下文接受率受 prompt、
+      采样和配置影响很大，不能直接逐项对照。</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">Prefill：Qwen4 特化 kernel + CPU 池协同 <span class="tag">prefill</span></div>
+    <p class="small">Prefill 不经过 MTP 的草稿验证，但本机 Strata 仍比 llama.cpp 快 2.92–3.34×。
+      引擎启动日志给出了两条针对性设计：一是 <b>13 个 CPU expert-pool worker</b> 与主机线程协作，
+      prompt 分块较小时启用 CPU share，把部分专家计算交给空闲 CPU；二是 Qwen4 的
+      <b>40 层中有 35 层走 fused prompt kernels</b>，其余 5 层走 int8 kernels。
+      这些让主机 CPU 和 GPU 在 prefill 上协同工作，而不是像静态整层切分那样固定哪 10 层必须由 CPU 算。</p>
+    <div class="note" style="margin-top:10px">
+      <b>归因说明：</b>这是“引擎日志 + 同机对比”的解释。本页没有逐项关闭 CPU share、
+      fused kernels 做消融，也没有把 20 核 CPU 换成 8 核 CPU 复测，所以不能把 3× 精确分解成
+      各个优化的百分比。但 llama.cpp 与本机 Strata 的 prefill 差距本身是实测的。
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>归因边界（decode）：</b>本页同样没有跑“Strata 关闭 MTP”的消融实验，因此 2.0–2.3× 的
+  decode 差距是“动态专家缓存 / KV 流式 + 专用 kernel + MTP”的总和，无法声称其中每一部分的精确比例。
+  同机的 prefill 3× 不涉及 MTP，是纯引擎优势存在的独立证据；但 prefill 的百分比不能直接套到 decode。
+</div>
+
+<!-- ================= 3. 1M 与 KV ================= -->
+<h2 id="memory">1M 与 KV：为什么窗口拉到 1M 仍能跑
+  <span class="en">LONG CONTEXT</span>
+  <span class="hint">增长的是主机内存，不是专家缓存</span></h2>
+
+<p class="dim" style="margin-top:0">Qwen4 只有 10 层 QSA 维护随长度增长的 K/V。Strata 的账本不是“把 1M KV
+  全部塞进 VRAM”，而是“完整 K/V 放在 pinned RAM，每层只在显存保留一个常驻窗口”。
+  这样窗口从 64K 拉到 1M 时，VRAM 中新增的是长上下文 buffer，而不是 KV 的全部增长；专家缓存只受到
+  可控的挤压。</p>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">完整 K/V 在 pinned RAM <span class="tag">GiB</span></div>
+    <div id="kv-bars" class="barlist compact"></div>
+    <div class="chart-note">64K → 1M 增长约 16×（0.64 → 10.31 GiB）。这些 K/V 在主机内存，
+      不是显存。每层仍只把 32,768 个 cell 放在 VRAM；<code>kv-resident 65536</code> 变体才翻倍到 65,536。</div>
+    <div class="src">来源：各 profile 启动日志中的 “the K/V in X GiB of pinned RAM”。</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">VRAM 中的专家缓存槽 <span class="tag">/ 10,240 总槽</span></div>
+    <div id="expert-bars" class="barlist compact"></div>
+    <div class="chart-note">窗口从 64K 拉到 1M，专家槽从 7,182 降到 6,080，约少 15%；
+      同期 K/V 在主机内存里涨了约 16×。这就是“1M 不会因为 KV 把专家全挤出去”的原因。</div>
+    <div class="src">来源：启动日志 “expert cache N slots, X GiB of VRAM”；总槽 40 层 × 256 专家 = 10,240。</div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct"><code>kv-resident 65536</code>：只是一次小代价的 VRAM 交换
+      <span class="tag">1M 窗口</span></div>
+    <p class="small" style="margin-top:0">同样 1M 窗口、174.7K prompt：每 QSA 层常驻 VRAM 的 KV 从
+      32,768 提到 65,536 cells，只多出约 0.32 GiB VRAM。专家缓存因此少了 296 个槽，
+      decode 从 146.0 降到 133.9（−8.3%）。</p>
+    <div class="mini-stats">
+      <div><span>decode</span><b>146.0 → 133.9</b><small>tok/s</small></div>
+      <div><span>专家槽</span><b>6,080 → 5,784</b><small>slots</small></div>
+      <div><span>VRAM 中 KV cells</span><b>32,768 → 65,536</b><small>每 QSA 层</small></div>
+      <div><span>完整 K/V</span><b>10.31</b><small>GiB pinned RAM</small></div>
+    </div>
+    <div class="note blue" style="margin-top:12px">
+      <b>与文章的 15.1 GB 说法不一致：</b>65,536 个 cells 的 K/V 在 VRAM 中约 0.64 GiB，
+      不是 15.1 GiB；启动后引擎仍报告约 1.5 GiB VRAM 空余。本机没有出现 decode 5.8、
+      prefill 121 或 GPU 利用率 4% 的崩塌。将 KV 归因为“吃满 16 GB”在这份日志里没有依据。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">完整填满 1M：能跑，但 prefill 要付 7.6 分钟
+      <span class="tag">额外压力测试</span></div>
+    <div class="progress">
+      <div class="plabel"><span>窗口使用：1,039,094 / 1,048,576 tokens（99.1%）</span>
+        <span>单次 · 生成上限 64 token</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:99.1%"></div></div>
+    </div>
+    <div class="mini-stats">
+      <div><span>prefill</span><b>458.7 s</b><small>2,265.4 tok/s</small></div>
+      <div><span>decode</span><b>84.6</b><small>tok/s</small></div>
+      <div><span>MTP</span><b>82.8%</b><small>24 / 29</small></div>
+      <div><span>K/V VRAM 命中</span><b>82.52%</b><small>264 MiB 从 RAM 读</small></div>
+    </div>
+    <p class="small" style="margin-bottom:0">完整 1M 用例没有崩溃，MTP 仍工作，专家缓存命中 86.9%。
+      但 prefill 不是“46 秒能搞定”的负载：文章里若是 1M token 的 prefill，按表内 1,977 tok/s 也应是约 8.4 分钟；
+      我们的大 prompt 实测为 458.7 秒（2,265.4 tok/s）。文章另称的 46 秒，更接近其 174.7K prompt 的 prefill；
+      本机 174.7K prompt 实测为 43.4 秒（4,024.8 tok/s）。</p>
+  </div>
+</div>
+
+<div class="note">
+  <b>和文章那台 32 GB 机器的差别：</b>1M 时仅完整 K/V 就需要 10.31 GiB pinned RAM；启动时专家池约有
+  13.06 GiB 要放进 RAM，再加 PLE/trunk 的页缓存与系统开销。本机 64 GB 给这些留出了余量。
+  文章那台 32 GB 机器更容易在长上下文时依赖换页或退化的内存路径——这很可能是文章 1M 只有 69.8 tok/s、
+  MTP 失效、以及 llama.cpp 128K“断崖”的原因。但本次没有把本机限制到 32 GB 重跑，所以这是有依据的推断，
+  不是已经隔离验证的因果结论。
+</div>
+
+<!-- ================= 4. 文章核对 ================= -->
+<h2 id="claims">对照文章：哪些成立，哪些不要照搬
+  <span class="en">REALITY CHECK</span>
+  <span class="hint">数字随硬件、量化和 prompt 变化；Strata 开 MTP、llama.cpp 关 MTP</span></h2>
+
+<p class="dim" style="margin-top:0">文章的方向性结论——Strata 明显快于 llama.cpp、MoE 的专家放置/KV 分级有收益、
+  1M 窗口可用——在本机成立。下面核对具体数字；这对把文章当调优参考更重要。</p>
+
+<div class="claims card" style="padding:6px 4px">
+  <table>
+    <thead>
+      <tr><th style="width:160px">主题</th><th>文章的数字 / 说法</th><th>本机实测</th><th>判断</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>64K llama.cpp</td>
+        <td class="txt">72.8 tok/s</td>
+        <td class="txt">75.1–75.5 tok/s（63K prompt 时 73.5）</td>
+        <td><span class="pill ok">复现</span></td>
+      </tr>
+      <tr>
+        <td>177 / 2.4×</td>
+        <td class="txt">更早一组 177 / 72.8 ≈ 2.4×；同一篇又提到无审核 IQ3_M 约 150，即 IQ3_XXS → IQ3_M 慢约 15%</td>
+        <td class="txt">同机、同一份 IQ3_M：Strata 147.9–171.5，llama.cpp 73.5–75.5，倍率 1.97–2.27×；峰值 2.27×。本机 GPU 带宽只有 5080 的约 70%。</td>
+        <td><span class="pill warn">量级一致</span></td>
+      </tr>
+      <tr>
+        <td>128K llama.cpp</td>
+        <td class="txt">45.2 tok/s，“断崖”</td>
+        <td class="txt">128K 窗口：21.7K prompt 74.3、28.9K prompt 74.4、120K 实际 prompt 71.2 tok/s。没有断崖。</td>
+        <td><span class="pill bad">未复现</span></td>
+      </tr>
+      <tr>
+        <td>1M 的 174.7K prompt</td>
+        <td class="txt">69.8 tok/s；MTP 接受 0/0</td>
+        <td class="txt">146.0 tok/s；MTP 95/121 = 78.5%；专家缓存命中 96.8%。</td>
+        <td><span class="pill bad">未复现</span></td>
+      </tr>
+      <tr>
+        <td>1M + <code>kv-resident 65536</code></td>
+        <td class="txt">decode 掉到 5.8（约 1/26）、prefill 121 tok/s；称 KV 占 15.1 / 16 GB，GPU 利用率 4%</td>
+        <td class="txt">decode 133.9（−8.3%）、prefill 3,968.2；专家槽 6,080 → 5,784；65536 cells 的 VRAM K/V 约 0.64 GiB，启动后仍有约 1.5 GiB VRAM 空余。</td>
+        <td><span class="pill bad">未复现</span></td>
+      </tr>
+      <tr>
+        <td>1M prefill 46 秒</td>
+        <td class="txt">“1M 上下文 prefill 也才 46 秒”；表格写 174.7K prompt 为 1,977 tok/s</td>
+        <td class="txt">174.7K prompt：prefill 43.4 s（4,024.8 tok/s）；完整 1,039,094-token prompt：prefill 458.7 s（2,265.4 tok/s）。</td>
+        <td><span class="pill warn">口径拆开</span></td>
+      </tr>
+      <tr>
+        <td>pack 大小</td>
+        <td class="txt">40.02 GB</td>
+        <td class="txt">trunk 14.587 + experts/dense 13.811 + PLE 10.729 + MTP 0.861 = 39.988 GiB = 42.937 GB。</td>
+        <td><span class="pill ok">复现</span></td>
+      </tr>
+      <tr>
+        <td>64K KV 理论值</td>
+        <td class="txt">正文用“40 层 × 64K × 2 KB ≈ 6.5 GB”估算，并据此推理论上限 119 tok/s</td>
+        <td class="txt">只有 10 层 QSA 存 KV；引擎日志：64K 完整 K/V 0.64 GiB，1M 10.31 GiB。文章自己表格的 KV 数值是对的。</td>
+        <td><span class="pill bad">需修正</span></td>
+      </tr>
+      <tr>
+        <td>MTP 接受率</td>
+        <td class="txt">短上下文 72–78%；长上下文 / 1M 行里有低至 2%、0% 的值</td>
+        <td class="txt">全部 18 个 Strata case 为 70.4–84.9%；1M 的 174.7K prompt 78.5%，完整 1M 82.8%。</td>
+        <td><span class="pill warn">部分一致</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="note blue">
+  <b>为什么方向可信？</b>文章与本机都使用 Qwen4 + Strata + IQ3 级模型，且我们的 llama.cpp 几乎命中文章的
+  72.8 tok/s 基线，所以“Strata 比 llama.cpp 快约 2× + 1M 窗口可用”的方向是可靠的。本机 GPU 的显存带宽比文章
+  5080 低约 30%，但同机对照仍得到 2.27 倍（64K · 10.5K prompt，不依赖文章机器）。
+</div>
+
+<!-- ================= 5. 环境与口径 ================= -->
+<h2 id="env">实验环境、口径与仍然未知的部分
+  <span class="en">SETUP &amp; LIMITS</span>
+  <span class="hint">2026-12-16 · 单次运行</span></h2>
+
+<div class="tablecard">
+  <table>
+    <thead>
+      <tr><th>项目</th><th>文章</th><th>本机复现</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="txt">CPU</td><td class="txt">AMD Ryzen 7 5700X，8C/16T</td><td class="txt">Intel Core i7-14700KF，20C/28T</td></tr>
+      <tr><td class="txt">内存</td><td class="txt">32 GB DDR4-2666</td><td class="txt">64 GB DDR5，4×16 GB，报告频率 4200 MT/s</td></tr>
+      <tr><td class="txt">GPU</td><td class="txt">RTX 5080 16 GB，约 960 GB/s</td><td class="txt">RTX 4070 Ti SUPER 16 GB，约 672 GB/s</td></tr>
+      <tr><td class="txt">互联 / 系统</td><td class="txt">PCIe 3.0 x16；Windows 10；NVIDIA 32.0.16.1062</td><td class="txt">PCIe 4.0 x16；Windows 11 10.0.26200；NVIDIA 621.47 / CUDA UMD 13.5</td></tr>
+      <tr><td class="txt">Strata</td><td class="txt">v0.2.28，CUDA 13；未写明引擎子版本</td><td class="txt">v0.2.28，Terminal/Control 0.1.76，engine <code>strata-q4-lite</code> 0.1.76（CUDA 13 构建）</td></tr>
+      <tr><td class="txt">llama.cpp</td><td class="txt">基线 72.8 tok/s 的最优配置</td><td class="txt">build b13360（1.1.1-dev，commit <code>ef7927ca1</code>），CUDA 13.5；<code>-ngl 99 --n-cpu-moe 10 -fa on -ctk q8_0 -ctv q8_0 --reasoning off -np 1</code></td></tr>
+      <tr><td class="txt">模型</td><td class="txt">Qwen4-35B-A3B Uncensored IQ3_M</td><td class="txt">同一 Abiray Qwen4-35B-A3B-Uncensored-abliterated-i1-GGUF IQ3_M，SHA-256 见报告</td></tr>
+      <tr><td class="txt">采样</td><td class="txt">未逐项说明</td><td class="txt">temperature 0.7，top_p 0.9，常规最多 256 token，完整 1M 64 token，thinking 关</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">可能影响对照的因素</div>
+    <ul style="margin:0;padding-left:18px;color:#cfd5df;font-size:12.5px">
+      <li>GPU 带宽不同：本机短上下文 Strata decode 比文章的峰值低，但同机对照的倍率不受影响。</li>
+      <li>Strata 开 MTP、llama.cpp 关 MTP：decode 倍率包含 MTP；prefill 倍率不含。</li>
+      <li>prompt 是合成英文技术填充文本，不是文章原 prompt；MTP 接受率对内容敏感。</li>
+      <li>每个 case 只跑一次；没有均值、方差或不同运行间的波动统计。</li>
+      <li>Windows 桌面占用 + 引擎自动把 VRAM reserve 从请求的 512 MiB 提升到 1,280 MiB，
+        本机专家缓存槽数比“干净机器”略保守。</li>
+      <li>只测文本，没有加载 <code>--vision</code> 视觉模块。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="ct">还没有做的实验</div>
+    <ul style="margin:0;padding-left:18px;color:#cfd5df;font-size:12.5px">
+      <li><b>Strata 关 MTP</b> 的同 prompt 消融——所以无法精确拆分 decode 中 MTP 与专家缓存各自的贡献。</li>
+      <li>把本机内存限制到 <b>32 GB</b> 后重跑 1M / <code>kv-resident</code>——因此 32 GB 的解释仍是推断。</li>
+      <li>未在 16 GB GPU 上重新扫 <code>ncmoe</code> / KV 来调 llama.cpp，也未尝试 512K 上下文。</li>
+      <li>未用 IQ3_XXS 官方基线复刻文章的 177 那一组；本页是同一份 IQ3_M 的同机 A/B。</li>
+      <li>测 192K profile、视觉输入、输出质量或长期稳定性；本页只关心速度。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note green">
+  <b>口径更正：</b>关于文章 40.02 GB 的 pack，一个容易产生的疑问是它是否重复计入了 PLE。
+  逐文件核对的结果不是这样：14.587 + 13.811 + 10.729 + 0.861 = 39.988 GiB
+  （42.937 GB）。文章表中的“40.02”实际单位是 <b>GiB</b>；trunk 确实仍含一份专家权重，
+  <code>--experts-bin</code> 又生成了额外副本；它们都是构成里的真实组成部分，PLE 没有重复计入。
+</div>
+
+<details class="card" style="margin-top:12px">
+  <summary>展开 18 个 Strata case 的完整结果（prompt / prefill / decode / MTP / 缓存）</summary>
+  <div id="strata-table" class="tablecard" style="margin-top:4px"></div>
+</details>
+
+<details class="card" style="margin-top:10px">
+  <summary>展开 9 个 llama.cpp case 的完整结果</summary>
+  <div id="llama-table" class="tablecard" style="margin-top:4px"></div>
+</details>
+
+<div class="note" style="margin-top:18px">
+  <b>数据与复查：</b>本页数值由 <code>docs/data/strata.json</code> 驱动；完整报告在
+  <code>bench/qwen4-strata/REPRO_REPORT.md</code>，原始结果在
+  <code>bench/qwen4-strata/results/</code> 与 <code>bench/qwen4-strata/logs/</code>。
+  Strata 通过直接运行 v0.2.28 包内的 <code>serve/server.py</code> 加载同一引擎；llama.cpp 使用上面的参数。
+  该页是复现记录，不是对实时推理服务的健康监控。
+</div>
+
+<div style="margin-top:12px">
+  <span class="small"><a href="data/strata.json">下载本页数据 JSON</a> ·
+    <a href="/study/kvcache">复习 KV Cache</a> ·
+    <a href="/study/arch">复习算子与 GPU 执行</a> ·
+    <a href="/study/model">Qwen4 结构</a></span>
+</div>
+
+<footer>
+  <span>数据：2026-12-16 单次实测 · 固定快照</span>
+  <span>来源：bench/qwen4-strata/REPRO_REPORT.md</span>
+  <span>参考文章：<a href="https://www.zhihu.com/question/2112127802585637610/answer/2112680579116298319" target="_blank" rel="noopener">知乎回答</a></span>
+  <span>静态知识页，不读取实时推理后端</span>
+  <span><a href="/study">← 返回概览</a></span>
+</footer>
+
+</div>
+
+<script src="assets/runtime.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { data: null, window: '64K' };
+  var COLOR = {
+    strata: '#4c8dff',
+    llama: '#f0b429',
+    green: '#2ecc71',
+    muted: '#8b93a3',
+    grid: '#20252e'
+  };
+  var TARGET_LABEL = {
+    short: '短', '1604': '1.6K', '10500': '10.5K', '14500': '14.5K',
+    '63000': '63K', '21700': '21.7K', '28900': '28.9K', '120000': '120K',
+    '43800': '43.8K', '87600': '87.6K', '174700': '174.7K'
+  };
+  var TARGETS = {
+    '64K': ['short', '1604', '10500', '14500', '63000'],
+    '128K': ['short', '21700', '28900', '120000'],
+    '1M': ['short', '174700']
+  };
+
+  function num(v, d) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+    return Number(v).toFixed(d === undefined ? 1 : d);
+  }
+  function int(v) { return Number(v).toLocaleString('en-US'); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function find(arr, profile, target) {
+    return (arr || []).find(function (c) { return c.profile === profile && c.target === target; });
+  }
+  function label(t) { return TARGET_LABEL[t] || t; }
+
+  function setupCanvas(cv) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600;
+    var h = cv.clientHeight || 300;
+    cv.width = Math.max(1, Math.round(w * dpr));
+    cv.height = Math.max(1, Math.round(h * dpr));
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawLineChart(cv, labels, series, opts) {
+    var c = setupCanvas(cv);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    if (!w || !h) return;
+    var padL = 52, padR = 18, padT = 28, padB = 36;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+    var yMax = opts.yMax || 200;
+    var ticks = opts.ticks || 4;
+
+    ctx.font = '10px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i <= ticks; i++) {
+      var v = yMax * i / ticks;
+      var gy = padT + plotH * (1 - i / ticks);
+      ctx.strokeStyle = COLOR.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy + 0.5);
+      ctx.lineTo(w - padR, gy + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = COLOR.muted;
+      ctx.fillText(num(v, 0), padL - 8, gy);
+    }
+
+    var n = labels.length;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = COLOR.muted;
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    for (var j = 0; j < n; j++) {
+      var lx = padL + plotW * (j + 0.5) / n;
+      ctx.fillText(labels[j], lx, h - padB + 10);
+    }
+
+    if (opts.unit) {
+      ctx.fillStyle = COLOR.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '10px ui-monospace, Consolas, monospace';
+      ctx.fillText(opts.unit, padL, 8);
+    }
+
+    series.forEach(function (s) {
+      var pts = s.values.map(function (v, idx) {
+        return {
+          x: padL + plotW * (idx + 0.5) / n,
+          y: padT + plotH * (1 - (Number(v) || 0) / yMax),
+          v: v,
+          idx: idx
+        };
+      });
+
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2.1;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      var started = false;
+      pts.forEach(function (p) {
+        if (p.v === null || p.v === undefined) { started = false; return; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; } else { ctx.lineTo(p.x, p.y); }
+      });
+      ctx.stroke();
+
+      pts.forEach(function (p) {
+        if (p.v === null || p.v === undefined) return;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.3, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.font = '10px ui-monospace, Consolas, monospace';
+        ctx.fillStyle = s.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = s.labelBelow ? 'top' : 'bottom';
+        ctx.fillText(num(p.v, 1), p.x, p.y + (s.labelBelow ? 9 : -9));
+      });
+    });
+  }
+
+  function drawGroupedBars(cv, labels, series, opts) {
+    var c = setupCanvas(cv);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    if (!w || !h) return;
+    var padL = 56, padR = 16, padT = 24, padB = 34;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+    var yMax = opts.yMax || 5000;
+    var ticks = opts.ticks || 5;
+
+    ctx.font = '10px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i <= ticks; i++) {
+      var v = yMax * i / ticks;
+      var gy = padT + plotH * (1 - i / ticks);
+      ctx.strokeStyle = COLOR.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy + 0.5);
+      ctx.lineTo(w - padR, gy + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = COLOR.muted;
+      ctx.fillText(int(v), padL - 8, gy);
+    }
+
+    if (opts.unit) {
+      ctx.fillStyle = COLOR.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '10px ui-monospace, Consolas, monospace';
+      ctx.fillText(opts.unit, padL, 8);
+    }
+
+    var n = labels.length, ns = series.length;
+    var groupW = plotW / n;
+    var barW = Math.min(44, (groupW * 0.56) / ns);
+    var gap = Math.min(7, Math.max(3, barW * 0.13));
+    var totalW = ns * barW + (ns - 1) * gap;
+    var y0 = padT + plotH;
+
+    series.forEach(function (s, si) {
+      s.values.forEach(function (v, gi) {
+        if (v === null || v === undefined) return;
+        var x = padL + groupW * gi + (groupW - totalW) / 2 + si * (barW + gap);
+        var bh = plotH * Math.min(Number(v) / yMax, 1);
+        ctx.fillStyle = s.color;
+        ctx.fillRect(x, y0 - bh, barW, bh);
+        ctx.fillStyle = s.color;
+        ctx.font = '9.5px ui-monospace, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(int(v), x + barW / 2, y0 - bh - 3);
+      });
+    });
+
+    ctx.fillStyle = COLOR.muted;
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    labels.forEach(function (lab, i) {
+      ctx.fillText(lab, padL + groupW * (i + 0.5), h - padB + 10);
+    });
+  }
+
+  function renderBars(el, rows) {
+    if (!el) return;
+    el.innerHTML = rows.map(function (r) {
+      var pct = Math.max(0, Math.min(100, Number(r.pct) || 0));
+      var style = 'width:' + pct.toFixed(1) + '%' + (r.color ? ';background:' + r.color : '');
+      return '<div class="bar-row">' +
+        '<span class="name" title="' + esc(r.title || r.name) + '">' + esc(r.name) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="' + style + '"></div></div>' +
+        '<span class="v">' + esc(r.value) + '</span></div>';
+    }).join('');
+  }
+
+  function drawDecode(win) {
+    var cv = $('decode-chart');
+    if (!cv || !S.data) return;
+    var D = S.data;
+    var targets = TARGETS[win] || [];
+    var labels = targets.map(label);
+    var strata = targets.map(function (t) {
+      var c = find(D.strata_cases, win, t);
+      return c ? c.decode : null;
+    });
+    var llama = targets.map(function (t) {
+      var c = find(D.llama_cases, win, t);
+      return c ? c.decode : null;
+    });
+    if (win === '1M') {
+      labels = labels.concat(['1.039M*']);
+      strata = strata.concat([D.full_1m.decode]);
+      llama = llama.concat([null]);
+    }
+    var hasLlama = llama.some(function (v) { return v !== null && v !== undefined; });
+    var series = [{ name: 'Strata', color: COLOR.strata, values: strata, labelBelow: false }];
+    if (hasLlama) series.push({ name: 'llama.cpp', color: COLOR.llama, values: llama, labelBelow: true });
+    drawLineChart(cv, labels, series, { yMax: 200, ticks: 4, unit: 'tok/s' });
+
+    var note = $('decode-note');
+    if (note) {
+      if (win === '64K') {
+        note.textContent = 'x 轴按档位排列，不是线性长度。同一对 case 的实际 prompt token 数相差约 10–15 个（例如 1.6K 档：Strata 1,602 / llama.cpp 1,589）；完整 prompt 见下方展开表。Strata 的 5 个 64K case MTP 接受率为 71.9–84.9%。';
+      } else if (win === '128K') {
+        note.textContent = 'llama.cpp 的 120K 实际 prompt 仍有 71.2 tok/s，没有文章的 128K 断崖。Strata 在 120K 实际 prompt 为 155.9 tok/s（MTP 83.9%）。';
+      } else {
+        note.textContent = '1.039M* 是完整 1M 的单独压力测试（生成上限 64 token）；llama.cpp 未测 1M。Strata 在 174.7K prompt 为 146.0 tok/s、MTP 78.5%；完整 1M decode 84.6 tok/s。';
+      }
+    }
+    var legend = $('legend-llama');
+    if (legend) legend.style.display = hasLlama ? '' : 'none';
+    cv.setAttribute('aria-label', '最大上下文 ' + win + ' 窗口的 decode 速度折线图；' +
+      labels.map(function (lab, i) {
+        var v = strata[i] === null || strata[i] === undefined ? '无数据' : num(strata[i], 1) + ' tok/s';
+        return lab + ' Strata ' + v;
+      }).join('；') + '。');
+  }
+
+  function drawPrefill() {
+    var cv = $('prefill-chart');
+    if (!cv || !S.data) return;
+    var D = S.data;
+    var targets = ['1604', '10500', '14500', '63000'];
+    var labels = targets.map(label);
+    var strata = targets.map(function (t) {
+      var c = find(D.strata_cases, '64K', t);
+      return c ? c.prefill : null;
+    });
+    var llama = targets.map(function (t) {
+      var c = find(D.llama_cases, '64K', t);
+      return c ? c.prefill : null;
+    });
+    drawGroupedBars(cv, labels, [
+      { color: COLOR.strata, values: strata },
+      { color: COLOR.llama, values: llama }
+    ], { yMax: 5000, ticks: 5, unit: 'tok/s' });
+  }
+
+  function ratioRows(win) {
+    var rows = [];
+    (TARGETS[win] || []).forEach(function (t) {
+      var s = find(S.data.strata_cases, win, t);
+      var l = find(S.data.llama_cases, win, t);
+      if (!s || !l) return;
+      var r = s.decode / l.decode;
+      rows.push({
+        name: label(t),
+        pct: r / 2.5 * 100,
+        value: r.toFixed(2) + '×',
+        title: label(t) + ' prompt: Strata ' + num(s.decode, 1) + ' vs llama.cpp ' + num(l.decode, 1) + ' tok/s'
+      });
+    });
+    return rows;
+  }
+
+  function mtpRows() {
+    var picks = [['64K', 'short'], ['64K', '10500'], ['128K', '120000'], ['1M', '174700']];
+    var rows = [];
+    picks.forEach(function (p) {
+      var c = find(S.data.strata_cases, p[0], p[1]);
+      if (!c || c.mtp_pct === null || c.mtp_pct === undefined) return;
+      rows.push({
+        name: p[0] + ' · ' + label(p[1]),
+        pct: c.mtp_pct,
+        value: num(c.mtp_pct, 1) + '%',
+        color: 'linear-gradient(90deg,#1f9d55,#2ecc71)',
+        title: 'MTP accepted ' + c.draft_accepted + ' / ' + c.draft_total + ' draft tokens'
+      });
+    });
+    rows.push({
+      name: '完整 1M',
+      pct: S.data.full_1m.mtp_pct,
+      value: num(S.data.full_1m.mtp_pct, 1) + '%',
+      color: 'linear-gradient(90deg,#1f9d55,#2ecc71)',
+      title: 'MTP accepted ' + S.data.full_1m.draft_accepted + ' / ' + S.data.full_1m.draft_total + ' draft tokens'
+    });
+    return rows;
+  }
+
+  function memoryRows(kind) {
+    var mem = (S.data.memory || []).filter(function (m) { return !m.kvres; });
+    var maxKv = Math.max.apply(null, mem.map(function (m) { return m.kv_pinned_gib; }));
+    return mem.map(function (m) {
+      if (kind === 'kv') {
+        return {
+          name: m.profile,
+          pct: maxKv ? m.kv_pinned_gib / maxKv * 100 : 0,
+          value: num(m.kv_pinned_gib, 2) + ' GiB',
+          color: 'linear-gradient(90deg,#b57b16,#f0b429)',
+          title: '完整 K/V ' + num(m.kv_pinned_gib, 2) + ' GiB pinned RAM；每 QSA 层 ' + int(m.cells_in_vram) + ' cells 常驻 VRAM'
+        };
+      }
+      return {
+        name: m.profile,
+        pct: m.expert_slots / 10240 * 100,
+        value: int(m.expert_slots) + ' / 10,240',
+        title: '启动后 VRAM 中专家缓存 ' + int(m.expert_slots) + ' 槽；启动后 VRAM 余量 ' + int(m.vram_free_mib) + ' MiB'
+      };
+    });
+  }
+
+  function renderTables() {
+    var D = S.data;
+    var strata = $('strata-table');
+    if (strata) {
+      var sh = '<table><thead><tr><th>窗口</th><th>case</th><th class="num">prompt</th><th class="num">生成</th>' +
+        '<th class="num">prefill tok/s</th><th class="num">decode tok/s</th><th class="num">MTP</th>' +
+        '<th class="num">专家缓存</th><th class="num">K/V 命中</th></tr></thead><tbody>';
+      D.strata_cases.forEach(function (c) {
+        var mtp = (c.draft_total === null || c.draft_total === undefined) ? '—' :
+          (c.draft_accepted + '/' + c.draft_total + ' (' + num(c.mtp_pct, 1) + '%)');
+        sh += '<tr><td>' + esc(c.profile) + '</td><td class="mono">' + esc(c.case) + '</td>' +
+          '<td class="num">' + int(c.prompt) + '</td><td class="num">' + int(c.generated) + '</td>' +
+          '<td class="num">' + num(c.prefill, 1) + '</td><td class="num">' + num(c.decode, 1) + '</td>' +
+          '<td class="num">' + esc(mtp) + '</td><td class="num">' + num(c.expert_hit_pct, 1) + '%</td>' +
+          '<td class="num">' + num(c.kv_hit_pct, 2) + '%</td></tr>';
+      });
+      sh += '</tbody></table>';
+      strata.innerHTML = sh;
+    }
+    var llama = $('llama-table');
+    if (llama) {
+      var lh = '<table><thead><tr><th>窗口</th><th>case</th><th class="num">prompt</th><th class="num">生成</th>' +
+        '<th class="num">prefill tok/s</th><th class="num">decode tok/s</th></tr></thead><tbody>';
+      D.llama_cases.forEach(function (c) {
+        lh += '<tr><td>' + esc(c.profile) + '</td><td class="mono">' + esc(c.case) + '</td>' +
+          '<td class="num">' + int(c.prompt) + '</td><td class="num">' + int(c.generated) + '</td>' +
+          '<td class="num">' + num(c.prefill, 1) + '</td><td class="num">' + num(c.decode, 1) + '</td></tr>';
+      });
+      lh += '</tbody></table>';
+      llama.innerHTML = lh;
+    }
+  }
+
+  function makeExpertGrid() {
+    var el = $('expert-grid');
+    if (!el) return;
+    var seed = 20261216;
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    var html = '';
+    for (var row = 0; row < 40; row++) {
+      for (var col = 0; col < 32; col++) {
+        var hot = rnd() < 0.70;
+        html += '<span class="' + (hot ? 'hot' : 'cold') + '"></span>';
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  function initTabs() {
+    var tabs = $('decode-tabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-window]') : null;
+      if (!btn) return;
+      var win = btn.getAttribute('data-window');
+      if (!win) return;
+      S.window = win;
+      Array.prototype.forEach.call(tabs.querySelectorAll('button[data-window]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      drawDecode(win);
+    });
+  }
+
+  function render(data) {
+    S.data = data;
+    makeExpertGrid();
+    drawDecode(S.window);
+    drawPrefill();
+    renderBars($('ratio-bars-64k'), ratioRows('64K'));
+    renderBars($('ratio-bars-128k'), ratioRows('128K'));
+    renderBars($('mtp-bars'), mtpRows());
+    renderBars($('kv-bars'), memoryRows('kv'));
+    renderBars($('expert-bars'), memoryRows('expert'));
+    renderTables();
+    initTabs();
+    var error = $('data-error');
+    if (error) error.hidden = true;
+    document.body.setAttribute('data-strata-ready', '1');
+  }
+
+  function load() {
+    if (typeof fetch !== 'function') {
+      var box = $('data-error');
+      if (box) box.hidden = false;
+      return;
+    }
+    fetch('data/strata.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(render)
+      .catch(function (err) {
+        if (window.console && console.warn) console.warn('strata data load failed:', err);
+        var box = $('data-error');
+        if (box) box.hidden = false;
+      });
+  }
+
+  window.addEventListener('resize', function () {
+    if (!S.data) return;
+    window.clearTimeout(window.__strataResizeTimer);
+    window.__strataResizeTimer = window.setTimeout(function () {
+      if (!S.data) return;
+      drawDecode(S.window);
+      drawPrefill();
+    }, 140);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

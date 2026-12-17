@@ -152,21 +152,45 @@
   a{color:var(--accent)}
   .small{font-size:11.5px;color:var(--muted)}
 </style>
+<style>
+  /* grouped navigation: second-level tabs under the primary bar */
+  nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
+              background:#12151b;border-bottom:1px solid var(--line, #262b35);
+              overflow-x:auto;scrollbar-width:none}
+  nav.subtabs::-webkit-scrollbar{display:none}
+  nav.subtabs a{color:var(--muted, #8b93a3);text-decoration:none;font-size:12px;
+                padding:4px 10px;border-radius:6px;border:1px solid transparent;
+                white-space:nowrap;transition:.15s}
+  nav.subtabs a:hover{color:var(--text, #e6e9ef);background:var(--panel, #171a21)}
+  nav.subtabs a.active{color:var(--text, #e6e9ef);background:var(--panel, #171a21);
+                       border-color:var(--line, #262b35)}
+</style>
+<style>
+  nav.tabs{overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
+  nav.tabs > .sp{flex:1 0 8px}
+  nav.tabs > .llm-env-badge{flex:0 0 auto}
+</style>
 </head>
 <body>
 
 <nav class="tabs">
   <span class="brand">vllm console</span>
   <a href="/study">概览</a>
-  <a href="/study/model">多模型</a>
-  <a href="/study/models">谱系</a>
+  <a href="/study/model">模型</a>
   <a href="/study/arch">架构</a>
-  <a href="/study/tuning">调优</a>
-  <a href="/study/kvcache" class="active">KV Cache</a>
-  <a href="/study/quant">量化</a>
+  <a href="/study/tuning" class="active">调优</a>
   <a href="/study/eval">评测</a>
   <a href="/study/deploy" data-live-only>部署管理</a>
   <span class="sp"></span>
+</nav>
+
+<nav class="subtabs" aria-label="调优子页">
+  <a href="/study/tuning">调优手册</a>
+  <a href="/study/kvcache" class="active">KV Cache</a>
+  <a href="/study/quant">量化</a>
+  <a href="/study/pd">KV 分离 / P-D</a>
 </nav>
 
 <div class="wrap">

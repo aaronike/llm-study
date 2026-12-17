@@ -12,7 +12,7 @@ What this script does
 1. snapshots the live JSON APIs used by the pages into docs/data/
      metrics, model, models, v1-models, health, overview, runs, benchmarks, tasks
 2. keeps the page-extracted source data files as they are (they are committed
-   source, not snapshots): docs/data/kvcache.json, quant.json, arch.json
+   source, not snapshots): docs/data/kvcache.json, quant.json, arch.json, strata.json
 3. writes docs/index.html as a copy of docs/study.html
 4. does NOT rewrite page links or generate a site/ directory — the pages are
    already flat files, and runtime.js handles the nav in static mode.
@@ -51,7 +51,7 @@ SNAPSHOTS = [
 
 # Source data extracted from the pages themselves; export must never clobber
 # them.  They live next to the snapshots so every page can fetch('data/x.json').
-EXTRACTED = ["kvcache.json", "quant.json", "arch.json"]
+EXTRACTED = ["kvcache.json", "quant.json", "arch.json", "strata.json"]
 
 TIMEOUT = 30
 
