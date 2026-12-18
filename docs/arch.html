@@ -272,7 +272,7 @@
   <b>当前是决策模型（Nemotron-3.5-Decision-8B）：</b>它不做逐 token 的自回归 decode，而是「一次双向 read + readout 打分」。
   本页的 prefill/decode 分阶段、ITL 预算与 roofline 推导不适用于这类模型；请改看
   <a href="/study/systemone">SystemOne 原理</a> 与 <a href="/study/eval#decision-compare">决策模型对照</a>。
-  下方数字按参数与 KV 公式给出，仅作量级参考。
+  下方的动态定量分析（ITL / 吞吐 / roofline）已按 N/A 隐藏；构造参数与 KV 公式仍见 <a href="/study/model">模型页</a>。
 </div>
 
 <!-- ============================================================ -->
@@ -505,6 +505,10 @@
 <h2 id="t4">本模型动态定量分析 <span class="en">DYNAMIC ANALYSIS</span>
   <span class="hint">全部由 <code>/study/api/model</code> 返回的 breakdown 在浏览器内实时计算</span>
 </h2>
+<div class="note" id="dec-na1" style="display:none">
+  <b>N/A · 决策模型：</b>不做逐 token 自回归 decode，ITL / 每步权重读取 / 吞吐上限 / 算术强度 / 量化带宽下限这些量在本页不适用（下方已隐藏）。
+  构造参数与 per-token KV 公式仍可用于容量估算，见 <a href="/study/model">模型页</a>；决策模型原理见 <a href="/study/systemone">SystemOne 原理</a>。
+</div>
 
 <div class="kpis" id="kpis"></div>
 
@@ -555,6 +559,10 @@
 <h2 id="t5">Roofline：prefill 与 decode 不在同一象限 <span class="en">ROOFLINE POSITIONING</span>
   <span class="hint">双对数坐标 · 斜线 = 带宽墙，横线 = bf16 Tensor Core 屋顶</span>
 </h2>
+<div class="note" id="dec-na2" style="display:none">
+  <b>N/A · 决策模型：</b>Roofline 的 prefill / decode 定位基于自回归两阶段假设，不适用于一次 read + readout 的决策模型（下方已隐藏）。
+  Attention 的数学（QKᵀ/softmax/PV、FlashAttention）见本页「注意力块」小节。
+</div>
 
 <div class="roofwrap">
   <div class="hd">
@@ -752,7 +760,7 @@
     box.style.cssText = 'margin:18px 0;padding:14px 16px;border:1px solid rgba(240,180,41,.45);'
       + 'background:rgba(240,180,41,.08);border-radius:10px;color:#f0b429;'
       + 'font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
-    box.textContent = '◐ 无数据：data/arch.json 加载失败（' + ((err && err.message) || err)
+    box.textContent = '◐ 无数据/不适用：data/arch.json 未用于本页（' + ((err && err.message) || err)
       + '）。本机实测对照与 ITL 预算条将显示 —；静态部署请先运行 deploy/export_static.py。';
     wrap.insertBefore(box, wrap.children[1] || wrap.firstChild);
     console.warn('[arch] data/arch.json unavailable:', err);
@@ -798,9 +806,14 @@
         if (hit && hit.launch) QUANT = hit.launch.quantization;
       }
 
-      if (res[3] && res[3].status === 'fulfilled' && res[3].value && res[3].value.measured) {
+      /* data/arch.json 的本机实测来自 SmolLM2-135M 基线；换了模型就不混用。 */
+      var archBaseline = /SmolLM2-135M/i.test(String(MODEL.dir || MODEL.name || ''));
+      if (archBaseline && res[3] && res[3].status === 'fulfilled' && res[3].value && res[3].value.measured) {
         MEASURED = res[3].value.measured;
         ARCH_DATA_OK = true;
+      } else if (res[3] && res[3].status === 'fulfilled' && res[3].value && res[3].value.measured) {
+        MEASURED = { tps: null, itlMin: null, itlMax: null };
+        archDataMissing('本机实测属于 SmolLM2-135M 基线，与当前模型 ' + (MODEL.name || MODEL.dir) + ' 不匹配，不混用');
       } else {
         MEASURED = { tps: null, itlMin: null, itlMax: null };
         archDataMissing(res[3] && res[3].reason);
@@ -1346,6 +1359,20 @@
     g.fillText('compute-bound →', X1 - 8, Y1 - 6);
   }
 
+  /* 决策模型：把 h2 起点到下一个 h2 之间的兄弟节点隐藏，只保留 N/A 说明 */
+  function hideBetween(startId, endId, naId) {
+    var h = $(startId);
+    if (!h) return;
+    var end = $(endId);
+    var na = $(naId);
+    if (na) na.style.display = 'block';
+    var n = h.nextElementSibling;
+    while (n && n !== end) {
+      if (n !== na) n.style.display = 'none';
+      n = n.nextElementSibling;
+    }
+  }
+
   /* ---------------- 主渲染 ---------------- */
   function render(d, live) {
     var b = d.breakdown;
@@ -1366,6 +1393,13 @@
     renderNumbers(M);
     renderPhases(M);
     drawRoofline(M);
+    var isDec = /decision/i.test(String(d.architectures || '')) || /ministral/i.test(String(d.model_type || ''));
+    if (isDec) {
+      var vd = $('verdict');
+      if (vd) vd.textContent = 'ℹ 决策模型：双向 read + readout 打分，无逐 token decode；本页动态定量分析与 roofline 已按 N/A 隐藏。';
+      hideBetween('t4', 't5', 'dec-na1');
+      hideBetween('t5', 't6', 'dec-na2');
+    }
   }
 
   window.addEventListener('resize', function () {

@@ -165,6 +165,40 @@ def check_pages(docs, rep, published=False):
                 rep.ok("publish-excluded", f"{rel} 已从发布产物剔除")
 
 
+def check_page_meta(docs, rep, required):
+    """2026-12-18 起的页面规范：每页有 description / 统一 title 后缀 / 共享 base.css。"""
+    css = os.path.join(docs, "assets", "base.css")
+    if os.path.isfile(css) and os.path.getsize(css) > 50:
+        rep.ok("base-css", "assets/base.css 存在")
+    else:
+        rep.fail("base-css", "assets/base.css 缺失或过小（共享基础样式）")
+    no_desc, no_title, no_css = [], [], []
+    for name in required:
+        path = os.path.join(docs, name)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        if not re.search(r'<meta\s+name=["\']description["\']\s+content=["\'][^"\']+["\']', text):
+            no_desc.append(name)
+        if not re.search(r"<title>[^<]*vLLM 控制台</title>", text):
+            no_title.append(name)
+        if 'href="assets/base.css"' not in text:
+            no_css.append(name)
+    if no_desc:
+        rep.fail("meta-desc", "缺 <meta name=description>：" + "、".join(no_desc))
+    else:
+        rep.ok("meta-desc", f"{len(required)} 页均有 description")
+    if no_title:
+        rep.fail("title-template", "标题未统一为「… · vLLM 控制台」：" + "、".join(no_title))
+    else:
+        rep.ok("title-template", f"{len(required)} 页标题模板一致")
+    if no_css:
+        rep.fail("base-link", "未引用 assets/base.css：" + "、".join(no_css))
+    else:
+        rep.ok("base-link", f"{len(required)} 页均引用共享 base.css")
+
+
 def check_data(docs, rep, published=False):
     ddir = os.path.join(docs, "data")
     if not os.path.isdir(ddir):
@@ -311,6 +345,8 @@ def main(argv=None):
 
     rep = Report()
     check_pages(args.docs, rep, published=args.published)
+    check_page_meta(args.docs, rep,
+                    [p for p in PAGES if not (args.published and p == "deploy.html")])
     check_data(args.docs, rep, published=args.published)
     api_map, page_map = check_runtime_map(args.docs, rep)
     check_page_paths(args.docs, rep, api_map, page_map)

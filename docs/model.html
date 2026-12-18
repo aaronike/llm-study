@@ -953,22 +953,83 @@ function drawMicroGemma4(m) {
   }
 }
 
+/* ---------------- micro: decision model (bidirectional read + readout) ---------------- */
+function drawMicroDecision(m) {
+  const svg = $('micro');
+  svg.innerHTML = '';
+  Object.keys(NODES).forEach((k) => delete NODES[k]);
+  const a = m.attention || {};
+  const f = m.ffn || {};
+  const hidden = m.hidden_size || 0;
+  const inter = m.intermediate_size || 0;
+  const eps = m.norm_eps === null || m.norm_eps === undefined ? '—' : m.norm_eps;
+  const W = 520, cx = 236, bw = 236, bh = 42, x = cx - bw / 2;
+  const nodes = [
+    { id: 'ids', y: 8, h: 46, label: '输入：state / 问题 / 选项（一次拼接）', sub: `(B, L, ${hidden}) · 双向 read`, dashed: true,
+      tip: { title: '输入张量', rows: ['state + question + options 拼成一个序列', `(B, L, ${hidden})`] } },
+    { id: 'norm', y: 76, h: bh, label: m.norm_type || 'RMSNorm', sub: `${hidden} · ε ${eps}`, right: `${hidden}`,
+      tip: { title: 'Pre-Norm', rows: [`${m.norm_type || 'RMSNorm'}(${hidden})`, `ε ${eps}`] } },
+    { id: 'attn', y: 142, h: 86, label: `双向注意力（${m.num_hidden_layers || '?'} 层）`,
+      sub: `GQA ${a.heads || '?'} Q / ${a.kv_heads || '?'} KV · head_dim ${a.head_dim || '?'}`,
+      tip: { title: '双向自注意力', rows: ['每个位置看整段序列（无 causal mask）',
+        `${a.heads || '?'} 个 Q 头 / ${a.kv_heads || '?'} 个 KV 头`, '推理一次前向完成，不做逐 token 自回归'] } },
+    { id: 'add', y: 250, h: 32, add: true, label: '⊕ 残差', tip: { title: '残差连接', rows: ['x + Attention(Norm(x))'] } },
+    { id: 'norm2', y: 294, h: bh, label: m.norm_type || 'RMSNorm', sub: `${hidden} · ε ${eps}`, right: `${hidden}` },
+    { id: 'gate', y: 358, h: 48, label: 'gate / up 投影', sub: `${hidden} → ${inter} ×2`, right: fmtCount(2 * hidden * inter) },
+    { id: 'act', y: 424, h: 36, label: 'SiLU ⊙ 逐元素乘', sub: 'silu(gate) * up', op: true },
+    { id: 'down', y: 478, h: bh, label: 'down 投影', sub: `${inter} → ${hidden}`, right: fmtCount(inter * hidden) },
+    { id: 'add2', y: 536, h: 30, add: true, label: '⊕ 残差' },
+    { id: 'readout', y: 588, h: 58, label: 'Readout 头', sub: '取 readout 位置 → 候选打分 / 概率',
+      tip: { title: 'Readout', rows: ['一次 read 结束后在 readout 位置输出', '对候选选项打分 / 归一化', '没有自回归 token 循环'] } },
+  ];
+  svg.setAttribute('viewBox', `0 0 ${W} 660`);
+
+  nodes.forEach((n) => {
+    const g = drawNode(svg, x, n.y, bw, n.h, {
+      ...n,
+      fill: n.add ? '#14251a' : n.op ? '#1a1f2b' : '#1c2029',
+      stroke: n.add ? '#2b5a3a' : '#262b35',
+      color: n.add ? '#7ee2a8' : '#e6e9ef',
+    });
+  });
+  for (let i = 0; i < nodes.length - 1; i++) {
+    arrow(svg, cx, nodes[i].y + nodes[i].h + 1, nodes[i + 1].y - 1, '#2f3541');
+  }
+
+  /* 右侧注释：与自回归模型的关键差别 */
+  const notes = [
+    ['一次 read 完成', '#f0b429'],
+    ['每层双向看全序列', '#8b93a3'],
+    ['没有逐 token decode', '#8b93a3'],
+    ['没有增量 KV 池', '#8b93a3'],
+    ['readout 位置打分', '#8b93a3'],
+  ];
+  notes.forEach((t, i) => {
+    svgEl('text', { x: 366, y: 120 + i * 20, fill: t[1], 'font-size': 10.5 }, svg).textContent = t[0];
+  });
+  svgEl('line', { x1: 360, y1: 100, x2: 360, y2: 230, stroke: '#2f3541', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+}
+
 function drawMicro(m) {
   const a = m.attention || {};
   const counts = m.layer_type_counts || {};
   let mode = 'standard';
-  if (m.family === 'Gemma4' || counts.sliding_attention) mode = 'gemma4';
+  if (isDecisionModel(m)) mode = 'decision';
+  else if (m.family === 'Gemma4' || counts.sliding_attention) mode = 'gemma4';
   else if ((counts.linear_attention || 0) > 0) mode = 'hybrid';
   if (mode === 'hybrid') {
     const hp = hybridPattern(m);
     $('m-blocktitle').textContent = `混合层组：每 ${hp.groupSize} 层 = ${hp.perGroupLinear}×linear + 1×full，共 ${hp.full} 组`;
   } else if (mode === 'gemma4') {
     $('m-blocktitle').textContent = `共 ${m.num_hidden_layers} 层：${counts.sliding_attention || 0}×滑窗 + ${counts.full_attention || 0}×全注意力 · 简化示意`;
+  } else if (mode === 'decision') {
+    $('m-blocktitle').textContent = `决策模型：${m.num_hidden_layers} 层双向注意力 + readout（一次 read，无逐 token decode）`;
   } else {
     $('m-blocktitle').textContent = `Transformer Block（共 ${m.num_hidden_layers} 层，逐层同构）`;
   }
   if (mode === 'hybrid') drawMicroHybrid(m);
   else if (mode === 'gemma4') drawMicroGemma4(m);
+  else if (mode === 'decision') drawMicroDecision(m);
   else drawMicroStandard(m);
 }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="模型谱系：14 个模型家族的结构对比、prefill/decode 的本质差异、roofline 与 16 GB 显存预算。">
+<meta name="description" content="模型谱系：历史 14 个家族 + 当前 4 个注册表模型的结构对比、prefill/decode 差异、roofline 与 16 GB 显存预算。">
 <meta name="color-scheme" content="dark">
 <title>模型谱系 · 模型 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
@@ -425,13 +425,13 @@
 
   <!-- ================= 3. 横向对比 ================= -->
   <h2 id="matrix">横向对比 <span class="en">MODEL MATRIX</span>
-    <span class="hint">14 个模型家族 · 同一副骨架，不同的换件方案</span>
+    <span class="hint">18 个模型（14 个历史家族 + 当前注册表 4 个）· 标准 / 混合 / 决策模型分列，不统称「同一副骨架」</span>
   </h2>
 
   <div class="toolbar">
     <button class="fbtn on" data-f="all">全部</button>
     <button class="fbtn" data-f="small">≤ 4B</button>
-    <button class="fbtn" data-f="mid">7–30B</button>
+    <button class="fbtn" data-f="mid">5–30B</button>
     <button class="fbtn" data-f="large">≥ 100B</button>
     <button class="fbtn" data-f="moe">只看 MoE</button>
     <span class="cnt" id="matrix-count"></span>
@@ -778,8 +778,11 @@
   /* ---------------- model matrix ---------------- */
   const MODEL_ROWS = [
     {
-      name: 'SmolLM2-135M-Instruct', by: 'HuggingFace · 2024 · 本页基准', local: true,
+      name: 'SmolLM2-135M-Instruct', by: 'HuggingFace · 2024 · 历史实验基准',
       group: 'small', moe: false,
+      params: '134.5M', layers: 30, hidden: 576, attn: 'GQA 9/3', ffn: 'SwiGLU 1536',
+      pos: 'RoPE θ=1e5', ctx: '8,192',
+      diff: '历史实验基准（2024）：30 层、GQA 9/3、tied embedding；本机实测（arch.json、调优页）都锚定它',
     },
     {
       name: 'SmolLM2-1.7B-Instruct', by: 'HuggingFace · 2024', group: 'small', moe: false,
@@ -857,7 +860,31 @@
       name: 'DeepSeek-V3 / R1', by: 'DeepSeek · 2024–25', group: 'large', moe: true,
       params: '671B（激活 37B）', layers: 61, hidden: 7168, attn: 'MLA 128 头（KV 512+64）',
       ffn: 'MoE 256E top-8 + 1 共享', pos: '解耦 RoPE（64 维）', ctx: '128K',
-      diff: '注意力换 MLA（KV 压成潜向量）+ 256 专家 MoE + MTP；仍是同一骨架的两阶段',
+      diff: '注意力换 MLA（KV 压成潜向量）+ 256 专家 MoE + MTP；仍是 decoder-only 的两阶段结构（Attention / FFN 换件）',
+    },
+    {
+      name: 'Qwen3.5-9B', by: 'Qwen · 本机注册表 2026-12-18', group: 'mid', moe: false,
+      params: '9.65B', layers: 32, hidden: 4096, attn: '混合 24×GDN + 8×full · GQA 16/4 · hd 256', ffn: 'SwiGLU 12288',
+      pos: 'RoPE θ=1e7', ctx: '2,048（部署）',
+      diff: '混合线性注意力（Gated DeltaNet）+ 8 层全注意力，KV 只来自 full 层；多模态视觉塔；在线 FP8 10.71 GiB 才装进 16 GB 卡',
+    },
+    {
+      name: 'Qwen3.5-0.8B', by: 'Qwen · 本机注册表 2026-12-18', group: 'small', moe: false,
+      params: '0.87B', layers: 24, hidden: 1024, attn: '混合 18×GDN + 6×full · GQA 8/2 · hd 256', ffn: 'SwiGLU 3584',
+      pos: 'RoPE θ=1e7', ctx: '4,096（部署）',
+      diff: '同家族缩小版：18×linear + 6×full、tied embedding、多模态；bf16 权重 1.67 GB，本机曾与 Nemotron 双实例共用 16 GB',
+    },
+    {
+      name: 'Nemotron-3.5-Bolt-E2B', by: 'NVIDIA · 本机注册表 2026-12-18', group: 'mid', moe: false,
+      params: '5.12B', layers: 35, hidden: 1536, attn: 'MQA 8/1 · 28×滑窗 + 7×full · hd 256', ffn: 'GeGLU 6144',
+      pos: 'RoPE θ=1e6', ctx: '4,096（部署）',
+      diff: 'Gemma4 系：滑窗 512 + full、MQA（8 Q 共享 1 组 KV）、GeGLU、多模态；MQA 让 KV 只有 GQA 的 1/8',
+    },
+    {
+      name: 'Nemotron-3.5-Decision-8B', by: 'NVIDIA · 本机注册表 2026-12-18', group: 'mid', moe: false,
+      params: '8.49B', layers: 34, hidden: 4096, attn: 'GQA 32/8 · hd 128（双向注意 + readout）', ffn: 'SwiGLU 14336',
+      pos: 'RoPE θ=5e6', ctx: '12,288（部署）',
+      diff: 'Ministral3 骨干的决策模型：一次双向 read + readout 打分，不做逐 token decode，也不维护增量 KV 池；接口 /v1/systemone',
     },
   ];
 
@@ -911,12 +938,13 @@
 
   /* ---------------- vram ladder ---------------- */
   const LADDER = [
-    { size: '135M', note: 'SmolLM2-135M · 历史实验基准', local: true, int4: null, judge: 'ok', text: '✅ 极宽松：KV 可以开很大' },
+    { size: '135M', note: 'SmolLM2-135M · 历史实验基准', bf16: 0.27, int4: null, judge: 'ok', text: '✅ 极宽松：KV 可以开很大' },
     { size: '0.6B', note: 'Qwen3-0.6B / SmolLM2-360M', bf16: 1.2, int4: 0.4, judge: 'ok', text: '✅ 无压力' },
     { size: '1.7B', note: 'SmolLM2-1.7B · Qwen2.5-1.5B', bf16: 3.4, int4: 1.0, judge: 'ok', text: '✅ 舒适：KV 余量充足' },
     { size: '3B', note: 'SmolLM3-3B · Qwen2.5-3B', bf16: 6.2, int4: 1.9, judge: 'ok', text: '✅ 舒适，仍留 8 GB 给 KV' },
     { size: '4B', note: 'Qwen3-4B · Gemma 3 4B', bf16: 8.4, int4: 2.5, judge: 'ok', text: '✅ 甜点：不量化，16K+ 上下文' },
-    { size: '7–8B', note: 'Qwen2.5-7B · Qwen3-8B', bf16: 15.2, int4: 4.5, judge: 'warn', text: '⚠️ bf16 擦边/OOM；int4 ✅' },
+    { size: '7–8B', note: 'Qwen2.5-7B · Qwen3-8B · Decision-8B（在线 FP8）', bf16: 15.2, int4: 4.5, judge: 'warn', text: '⚠️ bf16 擦边/OOM；int4 ✅' },
+    { size: '9B', note: 'Qwen3.5-9B · 本机注册表', bf16: 19.3, int4: null, judge: 'bad', text: '❌ bf16 装不下；在线 FP8 10.71 GiB + KV 1.2 GB（ctx 2048）' },
     { size: '14B', note: 'Phi-4 14B', bf16: 29.4, int4: 8.5, judge: 'bad', text: '❌ bf16 不可能；int4 ⚠️ 可行但 KV 紧' },
     { size: '21B MoE', note: 'GPT-OSS-20B · MXFP4', bf16: 11.2, int4: null, judge: 'warn', text: '⚠️ 可跑，上下文要压到 8K 左右', mxfp4: true },
     { size: '30B MoE', note: 'Qwen3-30B-A3B', bf16: 61, int4: 17, judge: 'bad', text: '❌ 超出 14 GB 预算' },

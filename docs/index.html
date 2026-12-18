@@ -588,8 +588,9 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
 
 <div class="card">
   <div class="ct">一句话原理</div>
-  <p class="quote">draft 模型或 MTP 头先猜 k 个 token，target 模型一次前向并行验证；猜对的前缀直接接受，猜错就回退。
-    收益 ≈ 每个验证步被接受的 token 数，核心变量是接受率。</p>
+  <p class="quote">draft 模型或 MTP 头先猜 k 个 token，target 模型一次前向并行验证这些位置：接受与 target 分布一致的最长前缀，
+    并在第一个不一致的位置由 target 重新采样一个 token，所以每步至少前进 1 个 token；被拒绝的草稿 token 连同其 KV 一起丢弃。
+    收益不等于接受率本身：要看「每次验证前进的 token 数」减去草稿与验证的额外开销，k 越大通常接受率越低。</p>
   <div class="note">
     <b>它不是「用显存换算力」。</b>投机解码消耗的是额外的权重/缓存和验证算力，
     换来更少的串行步数；只有显存有余、算力空闲时才划算。
