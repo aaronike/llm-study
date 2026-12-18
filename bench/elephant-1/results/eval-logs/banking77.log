@@ -1,0 +1,86 @@
+[2026-12-18 09:37:22] START banking77
+[banking77] 50/3080 elapsed=6.9s rate=7.27/s
+[banking77] 100/3080 elapsed=11.9s rate=8.38/s
+[banking77] 150/3080 elapsed=16.9s rate=8.85/s
+[banking77] 200/3080 elapsed=22.0s rate=9.09/s
+[banking77] 250/3080 elapsed=27.1s rate=9.24/s
+[banking77] 300/3080 elapsed=32.0s rate=9.38/s
+[banking77] 350/3080 elapsed=37.0s rate=9.45/s
+[banking77] 400/3080 elapsed=42.0s rate=9.51/s
+[banking77] 450/3080 elapsed=48.8s rate=9.23/s
+[banking77] 500/3080 elapsed=53.8s rate=9.29/s
+[banking77] 550/3080 elapsed=58.9s rate=9.34/s
+[banking77] 600/3080 elapsed=63.9s rate=9.39/s
+[banking77] 650/3080 elapsed=68.9s rate=9.44/s
+[banking77] 700/3080 elapsed=74.0s rate=9.46/s
+[banking77] 750/3080 elapsed=79.0s rate=9.50/s
+[banking77] 800/3080 elapsed=84.1s rate=9.52/s
+[banking77] 850/3080 elapsed=90.8s rate=9.37/s
+[banking77] 900/3080 elapsed=95.7s rate=9.40/s
+[banking77] 950/3080 elapsed=100.7s rate=9.44/s
+[banking77] 1000/3080 elapsed=105.7s rate=9.46/s
+[banking77] 1050/3080 elapsed=110.7s rate=9.49/s
+[banking77] 1100/3080 elapsed=115.7s rate=9.51/s
+[banking77] 1150/3080 elapsed=120.7s rate=9.53/s
+[banking77] 1200/3080 elapsed=125.6s rate=9.55/s
+[banking77] 1250/3080 elapsed=132.3s rate=9.45/s
+[banking77] 1300/3080 elapsed=137.2s rate=9.47/s
+[banking77] 1350/3080 elapsed=142.3s rate=9.49/s
+[banking77] 1400/3080 elapsed=147.3s rate=9.51/s
+[banking77] 1450/3080 elapsed=152.4s rate=9.52/s
+[banking77] 1500/3080 elapsed=157.4s rate=9.53/s
+[banking77] 1550/3080 elapsed=162.4s rate=9.54/s
+[banking77] 1600/3080 elapsed=167.5s rate=9.55/s
+[banking77] 1650/3080 elapsed=174.2s rate=9.47/s
+[banking77] 1700/3080 elapsed=179.3s rate=9.48/s
+[banking77] 1750/3080 elapsed=184.4s rate=9.49/s
+[banking77] 1800/3080 elapsed=189.6s rate=9.50/s
+[banking77] 1850/3080 elapsed=194.8s rate=9.50/s
+[banking77] 1900/3080 elapsed=199.8s rate=9.51/s
+[banking77] 1950/3080 elapsed=205.0s rate=9.51/s
+[banking77] 2000/3080 elapsed=210.1s rate=9.52/s
+[banking77] 2050/3080 elapsed=216.9s rate=9.45/s
+[banking77] 2100/3080 elapsed=222.0s rate=9.46/s
+[banking77] 2150/3080 elapsed=227.2s rate=9.46/s
+[banking77] 2200/3080 elapsed=232.4s rate=9.47/s
+[banking77] 2250/3080 elapsed=237.5s rate=9.47/s
+[banking77] 2300/3080 elapsed=242.6s rate=9.48/s
+[banking77] 2350/3080 elapsed=247.8s rate=9.48/s
+[banking77] 2400/3080 elapsed=253.0s rate=9.49/s
+[banking77] 2450/3080 elapsed=258.5s rate=9.48/s
+[banking77] 2500/3080 elapsed=265.2s rate=9.43/s
+[banking77] 2550/3080 elapsed=270.3s rate=9.43/s
+[banking77] 2600/3080 elapsed=275.5s rate=9.44/s
+[banking77] 2650/3080 elapsed=280.8s rate=9.44/s
+[banking77] 2700/3080 elapsed=286.0s rate=9.44/s
+[banking77] 2750/3080 elapsed=291.2s rate=9.44/s
+[banking77] 2800/3080 elapsed=296.5s rate=9.44/s
+[banking77] 2850/3080 elapsed=301.9s rate=9.44/s
+[banking77] 2900/3080 elapsed=308.6s rate=9.40/s
+[banking77] 2950/3080 elapsed=313.7s rate=9.40/s
+[banking77] 3000/3080 elapsed=318.8s rate=9.41/s
+[banking77] 3050/3080 elapsed=323.9s rate=9.42/s
+[banking77] 3080/3080 elapsed=326.3s rate=9.44/s
+{
+  "benchmark": "banking77",
+  "source": "https://huggingface.co/datasets/PolyAI/banking77",
+  "n": 3080,
+  "answered": 3080,
+  "errors": 0,
+  "label_count": 77,
+  "accuracy": 0.9321428571428572,
+  "accuracy_answered": 0.9321428571428572,
+  "macro_f1_all": 0.9318786733248543,
+  "macro_f1_answered": 0.9318786733248543,
+  "concurrency": 16,
+  "elapsed_s": 326.3332996368408,
+  "latencies_ms": {
+    "median": 1692.5989284936804,
+    "p95": 1758.9175531305955
+  },
+  "layout": "throughput",
+  "criteria": "minimal",
+  "protocol": "Local adaptation: classify the message with all dataset labels as choice options; metric=macro-F1 over all labels.",
+  "server": "Base Labs / Baseten Elephant-1 9B; Tusk 0.3.2; INT8 W8A8 with Hadamard rotation; --cpu-embed; --no-vision (text-only); max_branch_tokens=16384; continuous batching, concurrency=16; genuine probability output, no generated tokens; local RTX 4070 Ti SUPER 16GB"
+}
+[2026-12-18 09:42:49] END banking77 rc=0

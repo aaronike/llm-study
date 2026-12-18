@@ -1,0 +1,1 @@
+{"incident_type": {"type": "choice", "choice": "brute_force", "probabilities": {"malware": 0.003412, "exfiltration": 0.001253, "brute_force": 0.991948, "phishing": 0.003386}, "confidence": 0.989265}}

@@ -1,0 +1,1 @@
+{"violation_type": {"type": "choice", "choice": "spam", "probabilities": {"misinformation": 0.018157, "no_violation": 0.00529, "spam": 0.97273, "harassment": 0.003823}, "confidence": 0.96364}}

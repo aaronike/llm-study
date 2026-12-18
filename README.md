@@ -89,7 +89,7 @@ bash scripts/stop-model.sh nemotron-3.5-bolt-e2b
 | <http://localhost:8000/study/quant> | **调优 · 量化**：FP8 量化覆盖与逐层漂移 |
 | <http://localhost:8000/study/pd> | **调优 · KV 分离 / P-D**：P/D 分离拓扑、请求时序、KV 交接、池化与故障模型（带图例） |
 | <http://localhost:8000/study/strata> | **评测 · Strata 实测**：Qwen4 同机对比 llama.cpp、1M / kv-resident 复现与“为什么快”的机制拆解 |
-| <http://localhost:8000/study/eval> | **评测 · 评测控制台**：总览矩阵、测试集说明、逐模型细节；顶部含 Nemotron-3.5-Decision-8B vs 开源聊天模型（Qwen / DeepSeek thinking off·on）的 5 个 decision 测试集对照 |
+| <http://localhost:8000/study/eval> | **评测 · 评测控制台**：总览矩阵、测试集说明、逐模型细节；顶部含 Elephant-1 9B（Base Labs / Baseten，Tusk INT8）、Nemotron-3.5-Decision-8B 与开源聊天模型（Qwen / DeepSeek thinking off·on）的 5 个 decision 测试集对照 |
 | <http://localhost:8080> | 对话页（经网关转发到 vLLM） |
 | <http://localhost:8000/v1> | OpenAI 兼容 API（`/v1/models`、`/v1/chat/completions`、`/v1/completions`、`/metrics`） |
 | <http://localhost:8010/api/health> | 评测后端 API（`/api/tasks`、`/api/overview`、`/api/runs` …，也可经 `:8000/api/*` 访问） |
@@ -136,7 +136,7 @@ curl -s http://localhost:8000/v1/systemone -H 'Content-Type: application/json' -
 
 启动后网关 `/v1/models`、`/study/api/models` 和部署管理页会自动包含 `nemotron-3.5-decision-8b`（注册表热加载，无需重启网关）。决策模型的测评脚本、原始结果和对比见 [`bench/nemotron-decision/REPORT.md`](bench/nemotron-decision/REPORT.md)。
 
-决策模型接口与普通 LLM 的核心区别、为什么快（一次 read 直接给选项打分，不生成答案文本）见 [模型 · 决策接口原理](http://localhost:8000/study/systemone)。评测页顶部另设决策模型对照区，汇总本机 **Nemotron-3.5-Decision-8B** 与 Strata+Qwen、OpenCode Go DeepSeek（thinking off / thinking on）的 5 个 decision 测试集结果及 JEV / 官方公开参考；Qwen 基线的适配方法、全量数字、耗时与限制见 [`bench/qwen4-strata/EVAL_REPORT.md`](bench/qwen4-strata/EVAL_REPORT.md)，DeepSeek/OpenCode Go 与 token 预算见 [`bench/opencode-go/EVAL_REPORT.md`](bench/opencode-go/EVAL_REPORT.md)，thinking on 全文对照见 [`bench/opencode-go/THINKING_EVAL_REPORT.md`](bench/opencode-go/THINKING_EVAL_REPORT.md)。
+决策模型接口与普通 LLM 的核心区别、为什么快（一次 read 直接给选项打分，不生成答案文本）见 [模型 · 决策接口原理](http://localhost:8000/study/systemone)。评测页顶部另设决策模型对照区，汇总本机 **Nemotron-3.5-Decision-8B**、**Elephant-1 9B**（Base Labs / Baseten，Tusk 0.3.2 INT8）与 Strata+Qwen、OpenCode Go DeepSeek（thinking off / thinking on）的 5 个 decision 测试集结果及 JEV / 官方公开参考；Elephant-1 的候选筛选、16GB 部署与五集结果见 [`bench/elephant-1/EVAL_REPORT.md`](bench/elephant-1/EVAL_REPORT.md)，Qwen 基线的适配方法、全量数字、耗时与限制见 [`bench/qwen4-strata/EVAL_REPORT.md`](bench/qwen4-strata/EVAL_REPORT.md)，DeepSeek/OpenCode Go 与 token 预算见 [`bench/opencode-go/EVAL_REPORT.md`](bench/opencode-go/EVAL_REPORT.md)，thinking on 全文对照见 [`bench/opencode-go/THINKING_EVAL_REPORT.md`](bench/opencode-go/THINKING_EVAL_REPORT.md)。
 
 全量 5 集实测 token（API usage，含各自重试；pilot / 中止重跑不计）：**Qwen4 基线 30,686,453**，**DeepSeek V4.1 Flash thinking off 28,157,152**，**thinking on 32,734,730**（32,018 次 API 调用；其中 205 个问题因上游过滤/截断回退）；三者都低于 3 亿 token。thinking-on 的 EvalSafe 含 provider `content_filter` 回退，详见 [thinking-on 报告](bench/opencode-go/THINKING_EVAL_REPORT.md)。
 
@@ -329,6 +329,7 @@ WDDM 是抢占式调度，桌面程序（游戏、浏览器 GPU 加速）会抢�
   关键决策与 12 个踩坑、评测矩阵、未完成项、下一步建议。
 - **[notes/EVAL_RESULTS.md](notes/EVAL_RESULTS.md)**：评测方法（3 种 runner）、官方分来源、样本量、3 模型 × 13 测试集结果表。
 - **[bench/nemotron-decision/REPORT.md](bench/nemotron-decision/REPORT.md)**：Nemotron-3.5-Decision-8B 本机部署、Decision 测评（JevBench / When2Call / EvalSafe O*NET / BANKING77 / CLINC150）与 JEV/官方的对比、复现实验命令。
+- **[bench/elephant-1/EVAL_REPORT.md](bench/elephant-1/EVAL_REPORT.md)**：Elephant-1 9B（Base Labs / Baseten）经 Tusk 0.3.2 INT8 在本机 16GB 部署并完成同一组五集；候选筛选、显存与许可、和 Jev 1.14 的公开对照及限制。
 - **[bench/qwen4-strata/EVAL_REPORT.md](bench/qwen4-strata/EVAL_REPORT.md)**：同一组 5 个 decision 测试集上的 Strata+Qwen 对照基线；`/v1/systemone` 适配器、one-hot 口径、全量结果、耗时与限制。
 - **[bench/opencode-go/EVAL_REPORT.md](bench/opencode-go/EVAL_REPORT.md)**：同一组 5 个 decision 测试集上的 OpenCode Go DeepSeek V4.1 Flash 对照；OpenCode Go 接口、适配器、token 消耗/预算、全量结果与限制。
 - **[bench/opencode-go/THINKING_EVAL_REPORT.md](bench/opencode-go/THINKING_EVAL_REPORT.md)**：DeepSeek V4.1 Flash **thinking on** 五集全量；token 32.7M、与 thinking-off/其它基线对照、上游 content_filter 回退与敏感性分析。

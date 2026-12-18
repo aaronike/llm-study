@@ -1,0 +1,1 @@
+{"transport_mode": {"type": "choice", "choice": "road", "probabilities": {"rail": 0.03219, "air": 0.01344, "sea": 0.006877, "road": 0.947492}, "confidence": 0.92999}}

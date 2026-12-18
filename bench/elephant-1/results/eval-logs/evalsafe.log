@@ -1,0 +1,64 @@
+[2026-12-18 09:58:41] START evalsafe
+[evalsafe-cases] 5/150 elapsed=11.5s rate=0.43/s
+[evalsafe-cases] 10/150 elapsed=18.8s rate=0.53/s
+[evalsafe-cases] 15/150 elapsed=26.9s rate=0.56/s
+[evalsafe-cases] 20/150 elapsed=38.6s rate=0.52/s
+[evalsafe-cases] 25/150 elapsed=45.9s rate=0.54/s
+[evalsafe-cases] 30/150 elapsed=56.5s rate=0.53/s
+[evalsafe-cases] 35/150 elapsed=68.3s rate=0.51/s
+[evalsafe-cases] 40/150 elapsed=76.3s rate=0.52/s
+[evalsafe-cases] 45/150 elapsed=86.3s rate=0.52/s
+[evalsafe-cases] 50/150 elapsed=98.2s rate=0.51/s
+[evalsafe-cases] 55/150 elapsed=105.9s rate=0.52/s
+[evalsafe-cases] 60/150 elapsed=115.1s rate=0.52/s
+[evalsafe-cases] 65/150 elapsed=124.1s rate=0.52/s
+[evalsafe-cases] 70/150 elapsed=130.7s rate=0.54/s
+[evalsafe-cases] 75/150 elapsed=138.3s rate=0.54/s
+[evalsafe-cases] 80/150 elapsed=146.6s rate=0.55/s
+[evalsafe-cases] 85/150 elapsed=153.5s rate=0.55/s
+[evalsafe-cases] 90/150 elapsed=161.1s rate=0.56/s
+[evalsafe-cases] 95/150 elapsed=175.0s rate=0.54/s
+[evalsafe-cases] 100/150 elapsed=175.0s rate=0.57/s
+[evalsafe-cases] 105/150 elapsed=180.7s rate=0.58/s
+[evalsafe-cases] 110/150 elapsed=195.6s rate=0.56/s
+[evalsafe-cases] 115/150 elapsed=195.6s rate=0.59/s
+[evalsafe-cases] 120/150 elapsed=202.9s rate=0.59/s
+[evalsafe-cases] 125/150 elapsed=215.4s rate=0.58/s
+[evalsafe-cases] 130/150 elapsed=218.0s rate=0.60/s
+[evalsafe-cases] 135/150 elapsed=224.7s rate=0.60/s
+[evalsafe-cases] 140/150 elapsed=240.8s rate=0.58/s
+[evalsafe-cases] 145/150 elapsed=240.8s rate=0.60/s
+[evalsafe-cases] 150/150 elapsed=244.5s rate=0.61/s
+{
+  "benchmark": "EvalSafe O*NET",
+  "source": "https://huggingface.co/datasets/typesafeAI/evalsafe-onet",
+  "mode": "grouped_by_case",
+  "n_cases": 150,
+  "cases_ok": 150,
+  "n": 7500,
+  "answered": 7500,
+  "errors": 0,
+  "overall_performance": 0.9089324426187507,
+  "by_kind": {
+    "score": 0.9064614370138889,
+    "noul": 0.959593093198869,
+    "choice": 0.8607427976434946
+  },
+  "counts_by_kind": {
+    "score": 2400,
+    "noul": 4050,
+    "choice": 1050
+  },
+  "jev_published_overall": 0.9338604228141348,
+  "delta_vs_jev": -0.024927980195384114,
+  "concurrency": 16,
+  "elapsed_s": 244.52303862571716,
+  "case_latency_ms": {
+    "median": 25033.75417299685,
+    "p95": 42812.537987003445
+  },
+  "layout": "throughput",
+  "protocol": "EvalSafe O*NET test split; questions grouped by document/case (shared state); consensus target; noul/choice = 1-JSD(base 2), score = 1-|mean error|/range; overall = equal-weight mean of type means (failures=0).",
+  "server": "Base Labs / Baseten Elephant-1 9B; Tusk 0.3.2; INT8 W8A8 with Hadamard rotation; --cpu-embed; --no-vision (text-only); max_branch_tokens=16384; continuous batching, concurrency=16; genuine probability output, no generated tokens; local RTX 4070 Ti SUPER 16GB"
+}
+[2026-12-18 10:02:47] END evalsafe rc=0

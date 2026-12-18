@@ -27,6 +27,7 @@ MOCK = {
     "meta": "mock for UI test",
     "systems": {
         "systemone": {"name": "Nemotron-3.5-Decision-8B", "role": "原生概率", "detail": "vLLM"},
+        "elephant": {"name": "Elephant-1 9B", "role": "原生概率", "detail": "Tusk 0.3.2 · INT8"},
         "qwen": {"name": "Qwen4-35B-A3B on Strata", "role": "chat 适配 · one-hot", "detail": "Strata"},
         "deepseek": {"name": "DeepSeek V4.1 Flash 1214 on OpenCode Go", "role": "chat 适配 · one-hot", "detail": "OpenCode Go"},
         "deepseek_thinking": {"name": "DeepSeek V4.1 Flash 1214 on OpenCode Go (thinking on)", "role": "chat 适配 · one-hot", "detail": "OpenCode Go · thinking enabled"},
@@ -38,6 +39,7 @@ MOCK = {
             "scale": "3,652 题",
             "metric": "accuracy",
             "systemone": {"display": "90.83%"},
+            "elephant": {"display": "88.00%"},
             "qwen": {"display": "45.67%"},
             "deepseek": {"display": "67.50%"},
             "deepseek_thinking": {"display": "68.00%"},
@@ -50,6 +52,7 @@ MOCK = {
             "scale": "7,500 题",
             "metric": "overall_performance",
             "systemone": {"display": "0.8706", "sub": "argmax 准确率 75.61%"},
+            "elephant": {"display": "0.9000", "sub": "argmax 准确率 85.00%"},
             "qwen": {"display": "0.5000", "sub": "argmax 准确率 80.00%", "tag": "one-hot"},
             "deepseek": {"display": "0.8400", "sub": "argmax 准确率 78.00%", "tag": "one-hot"},
             "deepseek_thinking": {"display": "0.8500", "sub": "argmax 准确率 80.00%", "tag": "one-hot"},
@@ -116,15 +119,16 @@ def main() -> int:
         errs = cdp.console_errors()
         results.append(("eval mode static", state["mode"] == "static", state["mode"]))
         results.append(("eval decision section", state["section"], ""))
-        results.append(("eval 4 system cards", state["systems"] == 4, str(state["systems"])))
-        results.append(("eval 4 card names", state["sysNames"] == [
+        results.append(("eval 5 system cards", state["systems"] == 5, str(state["systems"])))
+        results.append(("eval 5 card names", state["sysNames"] == [
             MOCK["systems"]["systemone"]["name"],
+            MOCK["systems"]["elephant"]["name"],
             MOCK["systems"]["qwen"]["name"],
             MOCK["systems"]["deepseek"]["name"],
             MOCK["systems"]["deepseek_thinking"]["name"],
         ], str(state["sysNames"])))
-        results.append(("eval 7 table headers", state["headers"] == [
-            "测评集", "Nemotron-3.5-Decision-8B 本机", "Strata+Qwen 本机", "DeepSeek 本机 · thinking off",
+        results.append(("eval 8 table headers", state["headers"] == [
+            "测评集", "Nemotron-3.5-Decision-8B 本机", "Elephant-1 9B 本机", "Strata+Qwen 本机", "DeepSeek 本机 · thinking off",
             "DeepSeek 本机 · thinking on", "JEV 公开", "官方参考",
         ], str(state["headers"])))
         results.append(("eval no SystemOne model label", "SystemOne" not in state["visibleText"], ""))

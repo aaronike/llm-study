@@ -1,0 +1,35 @@
+{
+  "benchmark": "When2Call (mcq test)",
+  "source": "https://huggingface.co/datasets/nvidia/When2Call",
+  "n": 3652,
+  "answered": 3652,
+  "errors": 0,
+  "correct": 3315,
+  "accuracy": 0.9077217962760131,
+  "accuracy_answered": 0.9077217962760131,
+  "by_source": {
+    "BFCL v2 Live Multiple": {
+      "n": 2901,
+      "correct": 2696,
+      "answered": 2901,
+      "accuracy": 0.9293347121682178,
+      "accuracy_answered": 0.9293347121682178
+    },
+    "BFCL v2 Live Simple": {
+      "n": 751,
+      "correct": 619,
+      "answered": 751,
+      "accuracy": 0.8242343541944075,
+      "accuracy_answered": 0.8242343541944075
+    }
+  },
+  "concurrency": 16,
+  "elapsed_s": 609.2802975177765,
+  "latencies_ms": {
+    "median": 2430.9808569814777,
+    "p95": 5572.090297297107
+  },
+  "layout": "throughput",
+  "protocol": "Local adaptation: state={user_request, available_tools}; 4-way choice over the dataset's answers; target=correct_answer.",
+  "server": "Base Labs / Baseten Elephant-1 9B; Tusk 0.3.2; INT8 W8A8 with Hadamard rotation; --cpu-embed; --no-vision (text-only); max_branch_tokens=16384; continuous batching, concurrency=16; genuine probability output, no generated tokens; local RTX 4070 Ti SUPER 16GB"
+}

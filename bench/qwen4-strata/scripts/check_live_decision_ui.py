@@ -69,7 +69,7 @@ def main() -> int:
         errs = cdp.console_errors()
         exp_systems = [
             EXPECTED["systems"][key]["name"]
-            for key in ("systemone", "qwen", "deepseek", "deepseek_thinking")
+            for key in ("systemone", "elephant", "qwen", "deepseek", "deepseek_thinking")
         ]
         exp_rows = EXPECTED["rows"]
         exp_tags = []
@@ -82,7 +82,7 @@ def main() -> int:
         for row in exp_rows:
             values = []
             for key in (
-                "systemone", "qwen", "deepseek", "deepseek_thinking", "jev", "official"
+                "systemone", "elephant", "qwen", "deepseek", "deepseek_thinking", "jev", "official"
             ):
                 cell = row.get(key) or {}
                 values += [cell.get("display"), cell.get("sub"), cell.get("tag")]
@@ -96,7 +96,7 @@ def main() -> int:
         )
         exp_notes = len(EXPECTED["notes"])
         exp_headers = [
-            "测评集", "Nemotron-3.5-Decision-8B 本机", "Strata+Qwen 本机",
+            "测评集", "Nemotron-3.5-Decision-8B 本机", "Elephant-1 9B 本机", "Strata+Qwen 本机",
             "DeepSeek 本机 · thinking off", "DeepSeek 本机 · thinking on",
             "JEV 公开", "官方参考",
         ]

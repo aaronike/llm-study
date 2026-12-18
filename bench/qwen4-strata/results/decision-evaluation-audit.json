@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17 22:53",
+  "generated_at": "2026-12-18 10:05",
   "local": {
     "nemotron": {
       "when2call": {
@@ -70,6 +70,80 @@
               "n": 238,
               "correct": 110,
               "accuracy": 0.46218487394957986
+            }
+          }
+        }
+      }
+    },
+    "elephant": {
+      "when2call": {
+        "accuracy": 0.9077217962760131,
+        "n": 3652
+      },
+      "banking77": {
+        "accuracy": 0.9321428571428572,
+        "macro_f1_all": 0.9318786733248543,
+        "n": 3080
+      },
+      "clinc150": {
+        "accuracy": 0.9214545454545454,
+        "macro_f1_all": 0.94654847052221,
+        "n": 5500
+      },
+      "evalsafe": {
+        "overall_performance": 0.9089324426187507,
+        "by_kind": {
+          "score": 0.9064614370138889,
+          "noul": 0.959593093198869,
+          "choice": 0.8607427976434946
+        },
+        "n": 7500,
+        "selection_accuracy": {
+          "n": 7500,
+          "correct": 6067,
+          "accuracy": 0.8089333333333333,
+          "by_kind": {
+            "choice": {
+              "n": 1050,
+              "correct": 752,
+              "accuracy": 0.7161904761904762
+            },
+            "noul": {
+              "n": 4050,
+              "correct": 3646,
+              "accuracy": 0.9002469135802469
+            },
+            "score": {
+              "n": 2400,
+              "correct": 1669,
+              "accuracy": 0.6954166666666667
+            }
+          }
+        }
+      },
+      "jevbench": {
+        "coherence_overall": 0.8274509803921568,
+        "base_accuracy": {
+          "n": 1938,
+          "correct": 1775,
+          "accuracy": 0.9158926728586171,
+          "unknown_gold": 302,
+          "missing_from_bases": 0,
+          "by_type": {
+            "choice": {
+              "n": 548,
+              "correct": 513,
+              "accuracy": 0.9361313868613139
+            },
+            "noul": {
+              "n": 1152,
+              "correct": 1144,
+              "accuracy": 0.9930555555555556
+            },
+            "score": {
+              "n": 238,
+              "correct": 118,
+              "accuracy": 0.4957983193277311
             }
           }
         }

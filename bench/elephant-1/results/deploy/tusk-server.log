@@ -1,0 +1,7 @@
+[2m2026-12-18T01:26:06.621202Z[0m [32m INFO[0m W8A8 GEMM: tuned table /root/.cache/tusk/gemm-nvidia-geforce-rtx-4070-ti-super-sm89-driver13050.json
+[2m2026-12-18T01:26:06.924645Z[0m [32m INFO[0m loading weights from /models/elephant-1 | arch=sm_89 | quant=int8_w8a8 | cpu_embed=true | vision=false
+[2m2026-12-18T01:26:11.791206Z[0m [32m INFO[0m weights loaded: 6.460 GiB resident GPU VRAM (200 logical decoder linears quantized)
+[2m2026-12-18T01:26:12.622637Z[0m [32m INFO[0m ElephantEngine ready in 6.70s | sm_89 | quant=int8_w8a8 | fp8_outer_vec=false | attn=block_bidirectional | vram=14.39 GiB (weights=6.46, scratch=1.79, prefix_pool=5.64, util=0.90) | max_branch_tokens=16384 | prefill_batch_cap=1024
+[2m2026-12-18T01:26:12.841725Z[0m [32m INFO[0m fork_mode=batched (batched vs sequential max |Δlogit| = 0.000e0)
+[2m2026-12-18T01:26:12.842177Z[0m [32m INFO[0m GPU continuous batcher started (max_batch_requests=32, max_batch_suffix_tokens=8192)
+[2m2026-12-18T01:26:12.843977Z[0m [32m INFO[0m tusk listening on http://0.0.0.0:8006 (/v1/systemone, /v1/models, /health)

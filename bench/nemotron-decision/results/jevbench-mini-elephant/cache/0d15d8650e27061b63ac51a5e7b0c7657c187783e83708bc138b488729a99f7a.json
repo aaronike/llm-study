@@ -1,0 +1,1 @@
+{"law": {"type": "choice", "choice": "New York", "probabilities": {"New York": 0.992452, "California": 0.005239, "England": 0.001338, "Singapore": 0.000971}, "confidence": 0.989936}}

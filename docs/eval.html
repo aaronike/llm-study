@@ -370,17 +370,18 @@
   nav.tabs > .llm-env-badge{flex:0 0 auto}
 </style>
 <style>
-  /* ---------- 决策模型对照（Nemotron-3.5-Decision-8B vs 开源聊天模型：Qwen / DeepSeek thinking off·on） ---------- */
+  /* ---------- 决策模型对照（Elephant-1 9B / Nemotron-3.5-Decision-8B vs 开源聊天模型：Qwen / DeepSeek thinking off·on） ---------- */
   .dec-section{margin:18px 0 4px;scroll-margin-top:66px}
   .dec-section h2{margin-top:24px;flex-wrap:wrap}
   .dec-section .hint a{text-decoration:none}
-  .dec-systems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 11px}
+  .dec-systems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 11px}
   @media(max-width:1180px){.dec-systems{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:700px){.dec-systems{grid-template-columns:1fr}}
   .dec-sys{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px 11px;
            border-left:3px solid var(--line);min-width:0}
   .dec-sys.s1{border-left-color:var(--purple);background:linear-gradient(100deg,rgba(167,139,250,.07),var(--panel) 56%)}
   .dec-sys.q{border-left-color:var(--accent);background:linear-gradient(100deg,rgba(76,141,255,.06),var(--panel) 56%)}
+  .dec-sys.e{border-left-color:#34d399;background:linear-gradient(100deg,rgba(52,211,153,.06),var(--panel) 56%)}
   .dec-sys.d{border-left-color:var(--cyan);background:linear-gradient(100deg,rgba(34,211,238,.065),var(--panel) 56%)}
   .dec-sys.dt{border-left-color:var(--amber);background:linear-gradient(100deg,rgba(240,180,41,.065),var(--panel) 56%)}
   .dec-kindrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
@@ -388,6 +389,7 @@
             color:var(--muted)}
   .dec-sys.s1 .dec-kind{color:#c4b5fd}
   .dec-sys.q .dec-kind{color:#93c5fd}
+  .dec-sys.e .dec-kind{color:#6ee7b7}
   .dec-sys.d .dec-kind{color:#67e8f9}
   .dec-sys.dt .dec-kind{color:#fcd34d}
   .dec-role{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;
@@ -401,9 +403,10 @@
   table.dectable thead th{color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.5px;
                           text-transform:uppercase;background:rgba(255,255,255,.012);white-space:nowrap}
   table.dectable thead th:nth-child(2){color:#c4b5fd}
-  table.dectable thead th:nth-child(3){color:#93c5fd}
-  table.dectable thead th:nth-child(4){color:#67e8f9}
-  table.dectable thead th:nth-child(5){color:#fcd34d}
+  table.dectable thead th:nth-child(3){color:#6ee7b7}
+  table.dectable thead th:nth-child(4){color:#93c5fd}
+  table.dectable thead th:nth-child(5){color:#67e8f9}
+  table.dectable thead th:nth-child(6){color:#fcd34d}
   table.dectable tbody tr:last-child th,table.dectable tbody tr:last-child td{border-bottom:0}
   table.dectable tbody tr:hover{background:rgba(76,141,255,.035)}
   table.dectable th.dec-rowhead{width:22%;min-width:200px;font-weight:500}
@@ -416,6 +419,7 @@
            font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .dec-s1 .dec-val{color:#d6ccff}
   .dec-q .dec-val{color:#bfd8ff}
+  .dec-e .dec-val{color:#a7f3d0}
   .dec-d .dec-val{color:#a5f3fc}
   .dec-dt .dec-val{color:#fde68a}
   .dec-ref .dec-val{font-size:12.5px;font-weight:500;color:#d3dbe8}
@@ -474,8 +478,8 @@
     </p>
 
     <section id="decision-compare" class="dec-section" aria-labelledby="decTitle">
-      <h2 id="decTitle">决策模型对照 <span class="en">NEMOTRON-3.5-DECISION-8B vs OPEN-SOURCE CHAT MODELS</span>
-        <span class="hint"><span class="mini">5 个 decision 测试集 · Qwen / DeepSeek（thinking off / on）· 独立于下方 lm-eval 矩阵</span><a class="link" href="/study/systemone">为什么 Nemotron-3.5-Decision-8B 更快 →</a></span>
+      <h2 id="decTitle">决策模型对照 <span class="en">ELEPHANT-1 9B / NEMOTRON-3.5-DECISION-8B vs OPEN-SOURCE CHAT MODELS</span>
+        <span class="hint"><span class="mini">5 个 decision 测试集 · Elephant-1 9B（INT8）· Qwen / DeepSeek（thinking off / on）· 独立于下方 lm-eval 矩阵</span><a class="link" href="/study/systemone">为什么 Nemotron-3.5-Decision-8B 更快 →</a></span>
       </h2>
       <div id="decBody" class="dec-body">
         <div class="dec-empty">读取 data/decision-evals.json …</div>
@@ -2188,7 +2192,7 @@ function bindEvents(){
 <script>
 /* ==========================================================================
    决策模型对照（独立数据快照：data/decision-evals.json）
-   与上面的 lm-eval 总览矩阵分开；这里的 5 个测试集、四套本机结果、JEV 参考值
+   与上面的 lm-eval 总览矩阵分开；这里的 5 个测试集、五套本机结果、JEV 参考值
    全部由生成脚本写入 docs/data/decision-evals.json。
    ========================================================================== */
 (function(){
@@ -2209,6 +2213,7 @@ function bindEvents(){
   }
   function decRender(data){
     const s1 = (data && data.systems && data.systems.systemone) || {};
+    const e  = (data && data.systems && data.systems.elephant) || {};
     const q  = (data && data.systems && data.systems.qwen) || {};
     const d  = (data && data.systems && data.systems.deepseek) || {};
     const dt = (data && data.systems && data.systems.deepseek_thinking) || {};
@@ -2220,6 +2225,7 @@ function bindEvents(){
           '<span class="dec-rowmeta">' + esc(r.scale || "") +
           (r.metric ? " · " + esc(r.metric) : "") + '</span></th>' +
         '<td class="dec-cell dec-s1">' + decCell(r.systemone) + '</td>' +
+        '<td class="dec-cell dec-e">' + decCell(r.elephant) + '</td>' +
         '<td class="dec-cell dec-q">' + decCell(r.qwen) + '</td>' +
         '<td class="dec-cell dec-d">' + decCell(r.deepseek) + '</td>' +
         '<td class="dec-cell dec-dt">' + decCell(r.deepseek_thinking) + '</td>' +
@@ -2233,6 +2239,10 @@ function bindEvents(){
           '<span class="dec-role">' + esc(s1.role || "原生概率") + '</span></div>' +
           '<div class="dec-name">' + esc(s1.name || "Nemotron-3.5-Decision-8B") + '</div>' +
           '<div class="dec-detail">' + esc(s1.detail || "") + '</div></div>' +
+        '<div class="dec-sys e"><div class="dec-kindrow"><span class="dec-kind">Base Labs / Baseten</span>' +
+          '<span class="dec-role">' + esc(e.role || "原生概率") + '</span></div>' +
+          '<div class="dec-name">' + esc(e.name || "Elephant-1 9B") + '</div>' +
+          '<div class="dec-detail">' + esc(e.detail || "") + '</div></div>' +
         '<div class="dec-sys q"><div class="dec-kindrow"><span class="dec-kind">Strata + Qwen</span>' +
           '<span class="dec-role">' + esc(q.role || "聊天 LLM") + '</span></div>' +
           '<div class="dec-name">' + esc(q.name || "Qwen4 on Strata") + '</div>' +
@@ -2248,10 +2258,11 @@ function bindEvents(){
       '</div>' +
       '<div class="dec-tablewrap"><table class="dectable">' +
         '<thead><tr><th scope="col">测评集</th><th scope="col">Nemotron-3.5-Decision-8B 本机</th>' +
+        '<th scope="col">Elephant-1 9B 本机</th>' +
         '<th scope="col">Strata+Qwen 本机</th><th scope="col">DeepSeek 本机 · thinking off</th>' +
         '<th scope="col">DeepSeek 本机 · thinking on</th>' +
         '<th scope="col">JEV 公开</th><th scope="col">官方参考</th></tr></thead>' +
-        '<tbody>' + (rowsHtml || '<tr><td colspan="7" class="dec-dash">暂无结果</td></tr>') + '</tbody>' +
+        '<tbody>' + (rowsHtml || '<tr><td colspan="8" class="dec-dash">暂无结果</td></tr>') + '</tbody>' +
       '</table></div>' +
       (notes.length ? '<ul class="dec-notes">' + notes.map(function(n){ return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
       '<div class="dec-foot">' +

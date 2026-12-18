@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the decision-model comparison snapshot shown on /study/eval.
 
-Reads the completed local Nemotron-3.5-Decision-8B,
+Reads the completed local Nemotron-3.5-Decision-8B, Elephant-1 9B (Tusk INT8),
 Strata+Qwen4 (Qwen4-35B-A3B) and OpenCode Go DeepSeek V4.1 Flash
 (thinking off and thinking on) evaluation artifacts, computes supplementary hard-label accuracy for the
 probability-oriented suites, and writes the static snapshot consumed by
@@ -203,11 +203,31 @@ def main():
         NEMO / "results/jevbench-mini-deepseek-thinking/summary.json"
     )
 
+    elephant_when = load_json(
+        NEMO / "results/when2call/elephant-1-9b/summary.json"
+    )
+    elephant_bank = load_json(
+        NEMO / "results/banking77/elephant-1-9b-min/summary.json"
+    )
+    elephant_clinc = load_json(
+        NEMO / "results/clinc150/elephant-1-9b-min/summary.json"
+    )
+    elephant_safe = load_json(
+        NEMO / "results/evalsafe/elephant-1-9b-grouped/summary.json"
+    )
+    elephant_jev = load_json(
+        NEMO / "results/jevbench-mini-elephant/summary.json"
+    )
+
     expected_n = {
         "nemotron when2call": (nemo_when, 3652),
         "nemotron banking77": (nemo_bank, 3080),
         "nemotron clinc150": (nemo_clinc, 5500),
         "nemotron evalsafe": (nemo_safe, 7500),
+        "elephant when2call": (elephant_when, 3652),
+        "elephant banking77": (elephant_bank, 3080),
+        "elephant clinc150": (elephant_clinc, 5500),
+        "elephant evalsafe": (elephant_safe, 7500),
         "qwen when2call": (qwen_when, 3652),
         "qwen banking77": (qwen_bank, 3080),
         "qwen clinc150": (qwen_clinc, 5500),
@@ -228,6 +248,15 @@ def main():
             raise SystemExit(f"{label}: {summary.get('errors')} errors; refusing to publish comparison")
     if qwen_safe.get("n_cases") != 150:
         raise SystemExit(f"qwen evalsafe: expected 150 cases, got {qwen_safe.get('n_cases')}")
+    if elephant_safe.get("n_cases") != 150:
+        raise SystemExit(
+            "elephant evalsafe: expected 150 cases, got "
+            f"{elephant_safe.get('n_cases')}"
+        )
+    if elephant_jev.get("overall") is None:
+        raise SystemExit(
+            "elephant jevbench: overall is null; refusing to publish comparison"
+        )
     if qwen_jev.get("overall") is None:
         raise SystemExit("qwen jevbench: overall is null; refusing to publish comparison")
     if deepseek_safe.get("n_cases") != 150:
@@ -254,6 +283,9 @@ def main():
     qwen_safe_acc = evalsafe_selection_accuracy(
         NEMO / "results/evalsafe/qwen-strata-grouped/predictions.jsonl.gz"
     )
+    elephant_safe_acc = evalsafe_selection_accuracy(
+        NEMO / "results/evalsafe/elephant-1-9b-grouped/predictions.jsonl.gz"
+    )
     deepseek_safe_acc = evalsafe_selection_accuracy(
         NEMO / "results/evalsafe/deepseek-v4.1-flash-grouped/predictions.jsonl.gz"
     )
@@ -264,6 +296,9 @@ def main():
     nemo_jev_acc = jevbench_base_accuracy(NEMO / "results/jevbench-mini/result.json", questions_path)
     qwen_jev_acc = jevbench_base_accuracy(
         NEMO / "results/jevbench-mini-qwen/result.json", questions_path
+    )
+    elephant_jev_acc = jevbench_base_accuracy(
+        NEMO / "results/jevbench-mini-elephant/result.json", questions_path
     )
     deepseek_jev_acc = jevbench_base_accuracy(
         NEMO / "results/jevbench-mini-deepseek/result.json", questions_path
@@ -279,6 +314,7 @@ def main():
             "scale": "3,652 题 · 4 个动作选项",
             "metric": "accuracy",
             "systemone": cell(pct(nemo_when["accuracy"])),
+            "elephant": cell(pct(elephant_when["accuracy"])),
             "qwen": cell(pct(qwen_when["accuracy"])),
             "deepseek": cell(pct(deepseek_when["accuracy"])),
             "deepseek_thinking": cell(pct(deepseek_thinking_when["accuracy"])),
@@ -291,6 +327,10 @@ def main():
             "scale": "3,080 题 · 77 类",
             "metric": "macro-F1",
             "systemone": cell(pct(nemo_bank["macro_f1_all"]), f"accuracy {pct(nemo_bank['accuracy'])}"),
+            "elephant": cell(
+                pct(elephant_bank["macro_f1_all"]),
+                f"accuracy {pct(elephant_bank['accuracy'])}",
+            ),
             "qwen": cell(pct(qwen_bank["macro_f1_all"]), f"accuracy {pct(qwen_bank['accuracy'])}"),
             "deepseek": cell(
                 pct(deepseek_bank["macro_f1_all"]),
@@ -309,6 +349,10 @@ def main():
             "scale": "5,500 题 · 151 类（含 OOS）",
             "metric": "macro-F1",
             "systemone": cell(pct(nemo_clinc["macro_f1_all"]), f"accuracy {pct(nemo_clinc['accuracy'])}"),
+            "elephant": cell(
+                pct(elephant_clinc["macro_f1_all"]),
+                f"accuracy {pct(elephant_clinc['accuracy'])}",
+            ),
             "qwen": cell(pct(qwen_clinc["macro_f1_all"]), f"accuracy {pct(qwen_clinc['accuracy'])}"),
             "deepseek": cell(
                 pct(deepseek_clinc["macro_f1_all"]),
@@ -329,6 +373,10 @@ def main():
             "systemone": cell(
                 dec4(nemo_safe["overall_performance"]),
                 f"argmax 准确率 {pct(nemo_safe_acc['accuracy'])}",
+            ),
+            "elephant": cell(
+                dec4(elephant_safe["overall_performance"]),
+                f"argmax 准确率 {pct(elephant_safe_acc['accuracy'])}",
             ),
             "qwen": cell(
                 dec4(qwen_safe["overall_performance"]),
@@ -357,6 +405,10 @@ def main():
                 dec4(nemo_jev["overall"]),
                 f"base accuracy {pct(nemo_jev_acc['accuracy'])}",
             ),
+            "elephant": cell(
+                dec4(elephant_jev["overall"]),
+                f"base accuracy {pct(elephant_jev_acc['accuracy'])}",
+            ),
             "qwen": cell(
                 dec4(qwen_jev["overall"]),
                 f"base accuracy {pct(qwen_jev_acc['accuracy'])}",
@@ -381,6 +433,15 @@ def main():
         "Nemotron-3.5-Decision-8B（BF16 权重、在线 FP8，12K 上下文，vLLM 0.36 nightly）。"
         "沿用本轮对照前已完成的同题面结果，不重跑；When2Call / BANKING77 / CLINC150 / EvalSafe 用吞吐布局，"
         "JevBench 用默认精度布局；BANKING77 / CLINC150 为最小标签列表（无类别描述）。",
+        "Elephant-1 9B（Base Labs / Baseten，Qwen3.5-9B 全量微调；MIT 修改 + Apache-2.0 基座；官方卡 9.4B、16K）。"
+        "官方卡：Jev Decision Index 0.4 为 62.65 vs Jev 1.14 62.2，五个公开领域均高于 Jev 1.14，15B 以下最佳、并列第 8/208；"
+        "另报 AA 决策指数复刻 65.2。官方 BF16 权重文件为 17.95GB，无法装进 16GB 卡，本轮改用 MIT 许可的独立推理引擎 "
+        "Tusk 0.3.2 的 INT8 W8A8（Hadamard 旋转、--cpu-embed、--no-vision；模型常驻 6.46GiB、预分配 14.39GiB），"
+        "在同样五个测试集与题面上并发 16 实测。Tusk 使用自身提示排版并忽略 read_kwargs；本机 INT8/Tusk 结果不是官方 BF16，"
+        "也不是官方 Decision Index 提交。",
+        "JEV 公开列仍为既有采集值（When2Call / BANKING77 / CLINC150：Jev 1.14；EvalSafe：Jev 1.13.0），未在本机运行；"
+        "JevBench 公开榜无 TypeSafe Jev 条目。Elephant-1 官方卡的 62.65 vs 62.2 属于 Jev Decision Index 0.4 综合口径，"
+        "与本页五个单集（不同任务、提示适配与分数尺度）不是同一计算；本表用它做同题面工程对照，不宣称复现 Jev Decision Index 或榜单。",
         "Strata+Qwen：Qwen4-35B-A3B（本地 IQ3_M 社区 uncensored 权重）在 Strata 0.2.28 上运行；"
         "thinking off、temperature 0、单引擎槽、64K 上下文。聊天模型仅回答单个选项，适配层把同一个 state / 问题 / 选项拼成选择题后返回 one-hot 概率。"
         "这是一个无 few-shot、thinking off 的本机低成本聊天基线，不应视为 Qwen 家族的质量上限。",
@@ -420,6 +481,11 @@ def main():
                 "name": "Nemotron-3.5-Decision-8B",
                 "role": "原生概率",
                 "detail": "vLLM 0.36 nightly · BF16→在线 FP8 · 12K 上下文 · /v1/systemone",
+            },
+            "elephant": {
+                "name": "Elephant-1 9B",
+                "role": "原生概率",
+                "detail": "Tusk 0.3.2 · INT8 W8A8 · 16K 上下文 · 本地 16GB",
             },
             "qwen": {
                 "name": "Qwen4-35B-A3B on Strata",
@@ -469,6 +535,32 @@ def main():
                 "jevbench": {
                     "coherence_overall": nemo_jev["overall"],
                     "base_accuracy": nemo_jev_acc,
+                },
+            },
+            "elephant": {
+                "when2call": {
+                    "accuracy": elephant_when["accuracy"],
+                    "n": elephant_when["n"],
+                },
+                "banking77": {
+                    "accuracy": elephant_bank["accuracy"],
+                    "macro_f1_all": elephant_bank["macro_f1_all"],
+                    "n": elephant_bank["n"],
+                },
+                "clinc150": {
+                    "accuracy": elephant_clinc["accuracy"],
+                    "macro_f1_all": elephant_clinc["macro_f1_all"],
+                    "n": elephant_clinc["n"],
+                },
+                "evalsafe": {
+                    "overall_performance": elephant_safe["overall_performance"],
+                    "by_kind": elephant_safe["by_kind"],
+                    "n": elephant_safe["n"],
+                    "selection_accuracy": elephant_safe_acc,
+                },
+                "jevbench": {
+                    "coherence_overall": elephant_jev["overall"],
+                    "base_accuracy": elephant_jev_acc,
                 },
             },
             "qwen": {

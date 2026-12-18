@@ -1,11 +1,16 @@
 {
-  "generated_at": "2026-12-17 22:53",
+  "generated_at": "2026-12-18 10:05",
   "meta": "JEV / 官方分数为公开参考值，未在本机复现。",
   "systems": {
     "systemone": {
       "name": "Nemotron-3.5-Decision-8B",
       "role": "原生概率",
       "detail": "vLLM 0.36 nightly · BF16→在线 FP8 · 12K 上下文 · /v1/systemone"
+    },
+    "elephant": {
+      "name": "Elephant-1 9B",
+      "role": "原生概率",
+      "detail": "Tusk 0.3.2 · INT8 W8A8 · 16K 上下文 · 本地 16GB"
     },
     "qwen": {
       "name": "Qwen4-35B-A3B on Strata",
@@ -31,6 +36,10 @@
       "metric": "accuracy",
       "systemone": {
         "display": "90.83%",
+        "sub": ""
+      },
+      "elephant": {
+        "display": "90.77%",
         "sub": ""
       },
       "qwen": {
@@ -63,6 +72,10 @@
         "display": "89.23%",
         "sub": "accuracy 89.29%"
       },
+      "elephant": {
+        "display": "93.19%",
+        "sub": "accuracy 93.21%"
+      },
       "qwen": {
         "display": "72.45%",
         "sub": "accuracy 73.28%"
@@ -93,6 +106,10 @@
         "display": "95.73%",
         "sub": "accuracy 95.09%"
       },
+      "elephant": {
+        "display": "94.65%",
+        "sub": "accuracy 92.15%"
+      },
       "qwen": {
         "display": "79.34%",
         "sub": "accuracy 79.11%"
@@ -122,6 +139,10 @@
       "systemone": {
         "display": "0.8706",
         "sub": "argmax 准确率 75.61%"
+      },
+      "elephant": {
+        "display": "0.9089",
+        "sub": "argmax 准确率 80.89%"
       },
       "qwen": {
         "display": "0.8058",
@@ -156,6 +177,10 @@
         "display": "0.8579",
         "sub": "base accuracy 91.80%"
       },
+      "elephant": {
+        "display": "0.8275",
+        "sub": "base accuracy 91.59%"
+      },
       "qwen": {
         "display": "0.8480",
         "sub": "base accuracy 86.74%",
@@ -183,6 +208,8 @@
   ],
   "notes": [
     "Nemotron-3.5-Decision-8B（BF16 权重、在线 FP8，12K 上下文，vLLM 0.36 nightly）。沿用本轮对照前已完成的同题面结果，不重跑；When2Call / BANKING77 / CLINC150 / EvalSafe 用吞吐布局，JevBench 用默认精度布局；BANKING77 / CLINC150 为最小标签列表（无类别描述）。",
+    "Elephant-1 9B（Base Labs / Baseten，Qwen3.5-9B 全量微调；MIT 修改 + Apache-2.0 基座；官方卡 9.4B、16K）。官方卡：Jev Decision Index 0.4 为 62.65 vs Jev 1.14 62.2，五个公开领域均高于 Jev 1.14，15B 以下最佳、并列第 8/208；另报 AA 决策指数复刻 65.2。官方 BF16 权重文件为 17.95GB，无法装进 16GB 卡，本轮改用 MIT 许可的独立推理引擎 Tusk 0.3.2 的 INT8 W8A8（Hadamard 旋转、--cpu-embed、--no-vision；模型常驻 6.46GiB、预分配 14.39GiB），在同样五个测试集与题面上并发 16 实测。Tusk 使用自身提示排版并忽略 read_kwargs；本机 INT8/Tusk 结果不是官方 BF16，也不是官方 Decision Index 提交。",
+    "JEV 公开列仍为既有采集值（When2Call / BANKING77 / CLINC150：Jev 1.14；EvalSafe：Jev 1.13.0），未在本机运行；JevBench 公开榜无 TypeSafe Jev 条目。Elephant-1 官方卡的 62.65 vs 62.2 属于 Jev Decision Index 0.4 综合口径，与本页五个单集（不同任务、提示适配与分数尺度）不是同一计算；本表用它做同题面工程对照，不宣称复现 Jev Decision Index 或榜单。",
     "Strata+Qwen：Qwen4-35B-A3B（本地 IQ3_M 社区 uncensored 权重）在 Strata 0.2.28 上运行；thinking off、temperature 0、单引擎槽、64K 上下文。聊天模型仅回答单个选项，适配层把同一个 state / 问题 / 选项拼成选择题后返回 one-hot 概率。这是一个无 few-shot、thinking off 的本机低成本聊天基线，不应视为 Qwen 家族的质量上限。",
     "OpenCode Go + DeepSeek：DeepSeek V4.1 Flash 1214（deepseek-v4.1-flash，开源权重模型）通过 OpenCode Go 的 OpenAI 兼容 Chat Completions 接口运行；thinking disabled、temperature 0、同一题面/选项、并发 16。模型只输出一个选项编号，适配层同样回填 one-hot；这是无 few-shot、thinking off 的聊天基线。",
     "OpenCode Go + DeepSeek（thinking on）：同一 DeepSeek V4.1 Flash 1214、同一题面与适配层；thinking.type=enabled、reasoning effort 使用 API 默认（high）、temperature 0、max_tokens 4096、并发 16。这是无 few-shot 的 thinking 单次运行，不是 best-of-N 或原生概率校准。",
