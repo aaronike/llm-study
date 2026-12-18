@@ -82,9 +82,13 @@
  },
  "breakdown_reason": null,
  "_snapshot": {
-  "at": "2026-12-18T21:23:52+08:00",
+  "at": "2026-12-18T22:22:42+08:00",
   "source": "/study/api/model",
   "generated_by": "deploy/export_static.py",
-  "model": "nemotron-3.5-decision-8b"
+  "model": "nemotron-3.5-decision-8b",
+  "vllm": {
+   "default": "0.36.0rc1.dev146+g5807f6957",
+   "main_env": "0.35.0"
+  }
  }
 }

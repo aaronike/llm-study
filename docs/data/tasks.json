@@ -543,9 +543,13 @@
   "available": true
  },
  "_snapshot": {
-  "at": "2026-12-18T21:23:52+08:00",
+  "at": "2026-12-18T22:22:42+08:00",
   "source": "/api/tasks",
   "generated_by": "deploy/export_static.py",
-  "model": "Qwen3.5-9B"
+  "model": "Qwen3.5-9B",
+  "vllm": {
+   "default": "0.36.0rc1.dev146+g5807f6957",
+   "main_env": "0.35.0"
+  }
  }
 }

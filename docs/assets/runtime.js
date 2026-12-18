@@ -461,10 +461,16 @@
         var s = d && d._snapshot;
         if (!s || !s.at) return;
         var at = String(s.at).replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '');
+        var vv = '';
+        try {
+          var v = s.vllm || {};
+          if (v.default) vv += ' · 默认实例 vLLM ' + v.default;
+          if (v.main_env) vv += ' · 主环境 vLLM ' + v.main_env;
+        } catch (e) { /* ignore */ }
         var badge = document.getElementById('llm-env-badge');
         if (badge) {
           badge.textContent = '◐ 静态快照 · ' + at;
-          badge.title = '静态快照模式：数据来自 docs/data/*.json；快照时间 ' + s.at +
+          badge.title = '静态快照模式：数据来自 docs/data/*.json；快照时间 ' + s.at + vv +
             ' · 来源 ' + (s.source || 'docs/data') + '；写操作不可用';
         }
         var foots = document.querySelectorAll('footer');

@@ -4,16 +4,16 @@
   {
    "id": "nemotron-3.5-decision-8b",
    "object": "model",
-   "created": 1797600230,
+   "created": 1797603762,
    "owned_by": "vllm",
    "root": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
    "parent": null,
    "max_model_len": 12288,
    "permission": [
     {
-     "id": "modelperm-90adec2b3560a590",
+     "id": "modelperm-b058484ab50acfa9",
      "object": "model_permission",
-     "created": 1797600230,
+     "created": 1797603762,
      "allow_create_engine": false,
      "allow_sampling": true,
      "allow_logprobs": true,
@@ -28,8 +28,12 @@
   }
  ],
  "_snapshot": {
-  "at": "2026-12-18T21:23:52+08:00",
+  "at": "2026-12-18T22:22:42+08:00",
   "source": "/v1/models",
-  "generated_by": "deploy/export_static.py"
+  "generated_by": "deploy/export_static.py",
+  "vllm": {
+   "default": "0.36.0rc1.dev146+g5807f6957",
+   "main_env": "0.35.0"
+  }
  }
 }

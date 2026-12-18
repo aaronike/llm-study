@@ -1,5 +1,5 @@
 {
- "generated_at": 1797600232.694,
+ "generated_at": 1797603762.701,
  "models": [
   {
    "name": "nemotron-3.5-bolt-e2b",
@@ -544,8 +544,12 @@
   }
  ],
  "_snapshot": {
-  "at": "2026-12-18T21:23:52+08:00",
+  "at": "2026-12-18T22:22:42+08:00",
   "source": "/api/overview",
-  "generated_by": "deploy/export_static.py"
+  "generated_by": "deploy/export_static.py",
+  "vllm": {
+   "default": "0.36.0rc1.dev146+g5807f6957",
+   "main_env": "0.35.0"
+  }
  }
 }

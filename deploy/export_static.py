@@ -31,6 +31,7 @@ import datetime
 import http.client
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -70,7 +71,7 @@ def fetch(port, path):
         conn.close()
 
 
-def write_snapshot(name, body, public_path=""):
+def write_snapshot(name, body, public_path="", extra=None):
     """Write a JSON snapshot; dict payloads get a `_snapshot` metadata block
     (ISO timestamp, source API path, associated model when detectable)."""
     try:
@@ -88,6 +89,8 @@ def write_snapshot(name, body, public_path=""):
             if isinstance(val, str) and val:
                 meta["model"] = val
                 break
+        if extra:
+            meta.update(extra)
         data["_snapshot"] = meta
         body = (json.dumps(data, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     target = DATA / name
@@ -100,6 +103,25 @@ def write_snapshot(name, body, public_path=""):
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
 
+    # vLLM 版本指纹：网关默认路由的 /version（当前 Decision-8B 走 0.36 nightly）
+    # 以及主环境 /opt/venv 的 vllm --version（0.35.x）。失败不影响快照导出。
+    vllm = {}
+    try:
+        status, vbody = fetch(8000, "/version")
+        if status == 200:
+            vllm["default"] = json.loads(vbody).get("version")
+    except Exception:
+        pass
+    try:
+        out = subprocess.check_output(["/opt/venv/bin/vllm", "--version"],
+                                      stderr=subprocess.DEVNULL, timeout=30,
+                                      text=True).strip().splitlines()
+        if out:
+            vllm["main_env"] = out[-1].strip()
+    except Exception:
+        pass
+    extra = {"vllm": vllm} if vllm else None
+
     ok, skipped = 0, []
     total_bytes = 0
     for public_path, port, upstream_path, name in SNAPSHOTS:
@@ -108,9 +130,9 @@ def main():
             if status != 200:
                 raise RuntimeError("HTTP %s" % status)
             json.loads(body)  # reject HTML/error pages
-            target = write_snapshot(name, body, public_path)
+            target = write_snapshot(name, body, public_path, extra)
             ok += 1
-            total_bytes += len(body)
+            total_bytes += target.stat().st_size
             print("snapshot %-24s -> data/%-18s %7.1f KB" % (public_path, name, len(body) / 1024))
         except Exception as exc:  # noqa: BLE001 - keep going, report at the end
             skipped.append((public_path, str(exc)))
