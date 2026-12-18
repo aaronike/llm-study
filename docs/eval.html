@@ -3,16 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="评测控制台：决策模型对照（SystemOne / Elephant-1 / Qwen / DeepSeek）与 lm-eval 测试集矩阵、历史 run。">
 <link rel="icon" href="data:,">
-<title>评测 · vLLM 控制台</title>
+<title>评测控制台 · 评测 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-    --orange:#ff9f43;
-  }
-  *{box-sizing:border-box}
+  :root{--orange:#ff9f43}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
   a{color:var(--accent);text-decoration:none}
@@ -617,6 +613,23 @@
         </table>
       </div>
       <div class="matrix-foot">点击任意一行查看该 run 的官方分对比与原始日志。</div>
+    </section>
+
+    <!-- 评测方法 -->
+    <section id="method">
+      <h2>评测方法 <span class="en">METHODOLOGY</span>
+        <span class="hint">读数之前先看口径：runner / 协议 / 样本量 / 官方分来源</span>
+      </h2>
+      <div class="card">
+        <ul style="margin:6px 0 0;padding-left:20px;line-height:1.8">
+          <li><b>两套并列体系。</b>上方「决策模型对照」是 5 个 decision 测试集（When2Call、BANKING77、CLINC150、EvalSafe、JevBench），比较原生决策模型（SystemOne）与 chat 适配的 Qwen/DeepSeek、公开 JEV 参考；下方「分数对比矩阵」是 lm-eval 的 13 个常规测试集 × 当前已评测模型（含历史 78 个 run）。两套的数据来源和题面口径不同，不要交叉相减。</li>
+          <li><b>三种 runner。</b><code>native</code>：直接调 <code>/v1/chat/completions</code> + 自研答案抽取，0-shot，可用于选择题与生成题；<code>lm_eval_chat</code>：lm-eval 的 <code>local-chat-completions</code> + chat 模板（vLLM 应用），适用于 MMLU-Redux、IFEval、MMLU-ProX、Minerva 等，<b>不支持 loglikelihood</b>；<code>lm_eval_completions</code>：<code>local-completions</code> + <code>apply_chat_template=false</code> + 显式 tokenizer，用于 HellaSwag / ARC / Winogrande / TruthfulQA / INCLUDE 等 loglikelihood 任务。</li>
+          <li><b>默认口径：</b><code>temperature=0</code>（贪心）、<code>thinking=false</code>、<code>batch_size=4</code>、<code>max_gen_toks</code> 按任务 256/512。官方 model card 多为 thinking + 采样（T=1.0, top_p=0.95, top_k=20, presence_penalty=1.5）且 shot 数不同 —— 本地分与官方分不可直接等同。</li>
+          <li><b>官方分只挂在有 card 的模型/任务上。</b>Qwen3.5-9B 用 <code>data/official_scores.json</code>（26 项），0.8B 用 <code>data/official_scores_extra.json</code>（C-Eval / MMLU-Pro），Decision-8B 的 card 未发布这些任务 → 一律显示「—」，不做差值。</li>
+          <li><b>样本量：</b>历史 run 的「限题」列就是 <code>limit</code>（常见 50/100）。小样本下 1 道题就能改变 1–2 个百分点，±详差异不要当结论；要比较请用同一 limit、同一 thinking/采样口径重跑。</li>
+          <li><b>可复现：</b>每次 run 的参数与结果落盘在 <code>data/eval_runs/</code>（run JSON + 逐题样本 + 原始 results）；历史 run 不重写，重跑即新增；同一时间只允许 1 个 run（并发提交返回 409）。完整方法论见 <code>notes/EVAL_RESULTS.md</code>。</li>
+        </ul>
+      </div>
     </section>
 
     <div class="foot">eval_server.py · :8010 · 页面 /study/eval · 数据优先来自 <code>/api/overview</code>，不可用时降级为 <code>/api/runs</code> 本地聚合</div>

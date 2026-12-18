@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study/arch · 部署架构（算子级）</title>
+<meta name="description" content="部署架构（算子级）：端到端拓扑、算子→kernel→SASS、roofline 与逐层动态分析。">
+<title>部署架构（算子级） · 架构 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -242,6 +238,10 @@
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
   nav.tabs > .sp{flex:1 0 8px}
   nav.tabs > .llm-env-badge{flex:0 0 auto}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -268,9 +268,25 @@
 
 <div class="verdict" id="verdict">✔ 已确认：注意力走 FlashAttention 2 · linear 走 vLLM 自定义 bf16 kernel · CUDA Graph 开启（enforce-eager=False）</div>
 <div class="chips" id="chips"></div>
+<div class="note" id="decision-note" style="display:none">
+  <b>当前是决策模型（Nemotron-3.5-Decision-8B）：</b>它不做逐 token 的自回归 decode，而是「一次双向 read + readout 打分」。
+  本页的 prefill/decode 分阶段、ITL 预算与 roofline 推导不适用于这类模型；请改看
+  <a href="/study/systemone">SystemOne 原理</a> 与 <a href="/study/eval#decision-compare">决策模型对照</a>。
+  下方数字按参数与 KV 公式给出，仅作量级参考。
+</div>
 
 <!-- ============================================================ -->
-<h2>端到端拓扑 <span class="en">END-TO-END TOPOLOGY</span>
+<div class="toc">
+  <a href="#t1">01 端到端拓扑</a>
+  <a href="#t2">02 一次前向的算子序列</a>
+  <a href="#t3">03 算子 → kernel → GPU 指令 → 执行单</a>
+  <a href="#t4">04 本模型动态定量分析</a>
+  <a href="#t5">05 Roofline：prefill 与 decode </a>
+  <a href="#t-attn">06 注意力块</a>
+  <a href="#t6">07 继续深入</a>
+</div>
+
+<h2 id="t1">端到端拓扑 <span class="en">END-TO-END TOPOLOGY</span>
   <span class="hint">浏览器 → 网关 → vLLM → WSL 直通 → dxgkrnl → GPU</span>
 </h2>
 
@@ -300,7 +316,7 @@
 
   <rect class="bx" x="536" y="20" width="544" height="54" rx="9" fill="#131c26" stroke="#26506e"/>
   <text class="t" x="808" y="42" text-anchor="middle">脚本 / curl / OpenAI SDK</text>
-  <text class="s" x="808" y="60" text-anchor="middle">http://localhost:8000（或直连 :8001）</text>
+  <text class="s" x="808" y="60" text-anchor="middle">http://localhost:8000（或直连 :8001–:8004）</text>
 
   <!-- B: services -->
   <rect class="bx" x="148" y="116" width="300" height="62" rx="9" fill="#171a21" stroke="#2b3240"/>
@@ -313,7 +329,7 @@
 
   <!-- C: vLLM -->
   <rect x="136" y="216" width="956" height="112" rx="12" fill="#151a24" stroke="#3a3350"/>
-  <text class="s" x="152" y="237">:8001 vLLM 0.35.0 · V1 引擎（--enforce-eager=False）</text>
+  <text class="s" x="152" y="237">:8001–:8004 vLLM（0.35.0；Decision-8B 走 0.36 nightly）· V1 引擎</text>
 
   <rect class="bx" x="148" y="246" width="246" height="68" rx="8" fill="#1b2130" stroke="#38445c"/>
   <text class="t" x="271" y="269" text-anchor="middle">API Server</text>
@@ -377,7 +393,7 @@
 </div>
 
 <!-- ============================================================ -->
-<h2>一次前向的算子序列 <span class="en">OPERATOR SEQUENCE</span>
+<h2 id="t2">一次前向的算子序列 <span class="en">OPERATOR SEQUENCE</span>
   <span class="hint">编号与下一节「算子 → kernel」表一致</span>
 </h2>
 
@@ -390,7 +406,7 @@
       </div>
     </div>
     <div class="cg">
-      <div class="cap"><b>× 30 层</b>注意力子层</div>
+      <div class="cap"><b>× <span id="op-layers1">30</span> 层</b>注意力子层</div>
       <div class="chain">
         <span class="op"><span class="n">02</span>RMSNorm <span class="u c">reduce</span></span><span class="arrow">→</span>
         <span class="op attn"><span class="n">03</span>QKV GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
@@ -401,7 +417,7 @@
       </div>
     </div>
     <div class="cg">
-      <div class="cap"><b>× 30 层</b>SwiGLU FFN 子层</div>
+      <div class="cap"><b>× <span id="op-layers2">30</span> 层</b>SwiGLU FFN 子层</div>
       <div class="chain">
         <span class="op"><span class="n">08</span>RMSNorm <span class="u c">reduce</span></span><span class="arrow">→</span>
         <span class="op ffn"><span class="n">09</span>gate/up GEMM <span class="u t">HMMA</span></span><span class="arrow">→</span>
@@ -421,10 +437,10 @@
   </div>
 
   <div class="facts">
-    <span>FlashAttention 2 · 30 层</span>
+    <span>FlashAttention 2 · <span id="op-layers3">30</span> 层</span>
     <span>qkv_proj 已融合（1 个 GEMM）</span>
     <span>gate_up_proj 已融合</span>
-    <span>122 个 unquantized bf16 linear</span>
+    <span>embedding / 视觉塔 / lm_head 保持 bf16</span>
     <span>decode：FULL CUDA Graph</span>
     <span>prefill：PIECEWISE CUDA Graph</span>
   </div>
@@ -447,7 +463,7 @@
 </div>
 
 <!-- ============================================================ -->
-<h2>算子 → kernel → GPU 指令 → 执行单元 → 瓶颈 <span class="en">KERNEL × INSTRUCTION × UNIT</span>
+<h2 id="t3">算子 → kernel → GPU 指令 → 执行单元 → 瓶颈 <span class="en">KERNEL × INSTRUCTION × UNIT</span>
   <span class="hint">指令名为 SASS 层代表指令（PTX 等价：mma.sync.aligned.m16n8k16.f32.bf16.bf16.f32）</span>
 </h2>
 
@@ -486,7 +502,7 @@
 </div>
 
 <!-- ============================================================ -->
-<h2>本模型动态定量分析 <span class="en">DYNAMIC ANALYSIS</span>
+<h2 id="t4">本模型动态定量分析 <span class="en">DYNAMIC ANALYSIS</span>
   <span class="hint">全部由 <code>/study/api/model</code> 返回的 breakdown 在浏览器内实时计算</span>
 </h2>
 
@@ -536,7 +552,7 @@
 <div class="gaps" id="gaps"></div>
 
 <!-- ============================================================ -->
-<h2>Roofline：prefill 与 decode 不在同一象限 <span class="en">ROOFLINE POSITIONING</span>
+<h2 id="t5">Roofline：prefill 与 decode 不在同一象限 <span class="en">ROOFLINE POSITIONING</span>
   <span class="hint">双对数坐标 · 斜线 = 带宽墙，横线 = bf16 Tensor Core 屋顶</span>
 </h2>
 
@@ -595,7 +611,42 @@
 </div>
 
 <!-- ============================================================ -->
-<h2>继续深入 <span class="en">EXPLORE</span></h2>
+<h2 id="t-attn">拆开一次注意力：QKᵀ、softmax、PV 与 FlashAttention <span class="en">ATTENTION BLOCK</span>
+  <span class="hint">公式与算子表对应：每个头一次 S = softmax(QKᵀ/√d + mask) · V</span>
+</h2>
+
+<div class="card">
+  <div class="formulas">
+    <div><b>1) 投影：</b><code>Q = X·W_Q</code>，<code>K = X·W_K</code>，<code>V = X·W_V</code>（GEMM，复用同一个 X）</div>
+    <div><b>2) 打分与缩放：</b><code>S = Q·Kᵀ / √d_head</code>（GEMM；除以 √d 防止 softmax 饱和）</div>
+    <div><b>3) 掩码：</b>decoder 加 <b>causal mask</b>（位置 i 只看 ≤ i），否则训练/推理会看到未来 token</div>
+    <div><b>4) 归一化：</b><code>P = softmax(S)</code>，逐行做；再与 <code>V</code> 相乘：<code>O = P·V</code>（GEMM）</div>
+    <div><b>5) 输出投影：</b><code>O·W_O</code>；多头的 O 拼接后再投影</div>
+  </div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <div class="subhd">为什么叫 FlashAttention：不落盘的大矩阵</div>
+    <p class="dim">朴素实现要写出 N×N 的 S / P 矩阵（长上下文时 N² 个元素，显存与带宽都吃紧）。FlashAttention 把 Q、K、V 分块搬到片上 SRAM，
+      用 <b>online softmax</b> 逐块更新分子/分母/最大值（running max、rescale），从不把完整 S 写回显存；所以它算的还是同一个注意力，只是省了 IO。
+      这也是「长上下文先问 KV / 再问 attention 的 L² 项」的工程背景。</p>
+  </div>
+  <div class="card">
+    <div class="subhd">多头变体只看 KV 侧</div>
+    <ul>
+      <li><b>MHA</b>：每个 Q 头都有自己的 K/V 头。</li>
+      <li><b>GQA</b>：多个 Q 头共享一组 K/V（本机 9B 16 Q / 4 KV，Decision-8B 32 Q / 8 KV）。</li>
+      <li><b>MQA</b>：所有 Q 头共享 1 组 K/V（Nemotron-Bolt-E2B 为 8 Q / 1 KV，KV 最小）。</li>
+      <li><b>线性注意力 / 混合架构</b>（如 Qwen3.5 的 Gated DeltaNet、Gemma4 的滑窗层）：不再用「每 token 存 K、V」这套账，
+        所以必须按层类型分别计算 KV，不能套同一公式。</li>
+    </ul>
+  </div>
+</div>
+<div class="src">参考：docs/model.html 的结构图与参数分解、docs/study.html §3、vLLM 的 attention backend 文档；CUDA 实现细节见本页「算子 → kernel」表。</div>
+
+<!-- ============================================================ -->
+<h2 id="t6">继续深入 <span class="en">EXPLORE</span></h2>
 <div class="links">
   <a class="lc" href="/study"><div class="t">实时概览 <i>/study</i></div>
     <div class="d">TTFT / ITL / 吞吐 / KV 占用，每 2 秒刷新</div><div class="u">→ 本页所有「实测」的出处</div></a>
@@ -670,6 +721,7 @@
   var RUNTIME = null;   // /study/api/metrics 解析结果
   var M = null;         // 计算结果
   var MODEL = DEF;
+  var QUANT = null;     // /study/api/models 中当前模型的 launch.quantization
 
   /* ---------------- 抓数据 ---------------- */
   function parseRuntime(j) {
@@ -724,6 +776,10 @@
       fetch('data/arch.json', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('status ' + r.status);
         return r.json();
+      }),
+      fetch('/study/api/models', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
       })
     ];
 
@@ -737,6 +793,10 @@
         DEPLOY_CTX = res[2].value.data[0].max_model_len;
       }
       if (MODEL.max_position) NATIVE_CTX = MODEL.max_position;
+      if (res[4] && res[4].status === 'fulfilled' && res[4].value && res[4].value.models) {
+        var hit = res[4].value.models.filter(function (x) { return x && x.name === MODEL.name; })[0];
+        if (hit && hit.launch) QUANT = hit.launch.quantization;
+      }
 
       if (res[3] && res[3].status === 'fulfilled' && res[3].value && res[3].value.measured) {
         MEASURED = res[3].value.measured;
@@ -748,8 +808,8 @@
 
       $('dot').className = 'dot ' + (live ? 'on' : '');
       $('src').textContent = live
-        ? '数据源 /study/api/model · 已连接 · ' + MODEL.dtype
-        : '降级：内置默认值（/study/api/model 不可用）';
+        ? '数据源 /study/api/model · 已连接 · ' + MODEL.dtype + (QUANT ? ' · ' + QUANT : '')
+        : '占位示例：内置 SmolLM2-135M 常量（/study/api/model 不可用或无 breakdown）';
       render(MODEL, live);
     });
   }
@@ -757,7 +817,8 @@
   /* ---------------- 计算 ---------------- */
   function compute(b) {
     var N = b.total;
-    var wBytes = N * 2;                                   // 每 token 权重读取（bf16）
+    var bpe = /fp8/i.test(String(QUANT || '')) ? 1 : 2;   // 在线 FP8 按 1 B/参数估算
+    var wBytes = N * bpe;                                 // 每 token 权重读取
     var kvTok = 2 * b.layers * b.kv_heads * b.head_dim * 2; // 每 token KV cache 字节
     var lat = wBytes / HW.bw;                             // 理论下限 ITL（s）
     var tpsTheo = 1 / lat;
@@ -772,15 +833,15 @@
       return { L: L, ai: L, flops: flopsTok * L, tCom: flopsTok * L / HW.tc, tMem: wBytes / HW.bw };
     };
     var effBw = hasMeasured() ? wBytes * MEASURED.tps : null; // 实测等效带宽 B/s（无实测数据时为空）
-    var kvTokens = (RUNTIME && RUNTIME.kvTokens) ? RUNTIME.kvTokens : HW.kvBlocksDefault * HW.kvBlockSizeDefault;
-    var blocks = (RUNTIME && RUNTIME.blocks) ? RUNTIME.blocks : HW.kvBlocksDefault;
-    var blockSize = (RUNTIME && RUNTIME.blockSize) ? RUNTIME.blockSize : HW.kvBlockSizeDefault;
+    var kvTokens = (RUNTIME && RUNTIME.kvTokens) ? RUNTIME.kvTokens : null;
+    var blocks = (RUNTIME && RUNTIME.blocks) ? RUNTIME.blocks : null;
+    var blockSize = (RUNTIME && RUNTIME.blockSize) ? RUNTIME.blockSize : null;
     return {
-      b: b, N: N, wBytes: wBytes, kvTok: kvTok, lat: lat, tpsTheo: tpsTheo,
+      b: b, N: N, bpe: bpe, wBytes: wBytes, kvTok: kvTok, lat: lat, tpsTheo: tpsTheo,
       flopsTok: flopsTok, ai: ai, kvCtx: kvCtx, latCtx: latCtx, aiCtx: aiCtx,
       knee: knee, kneeFp32: kneeFp32, prefill: pf,
       effBw: effBw, kvTokens: kvTokens, blocks: blocks, blockSize: blockSize,
-      kvCapacity: kvTokens * kvTok,
+      kvCapacity: kvTokens === null ? null : kvTokens * kvTok,
       prefixHit: RUNTIME ? RUNTIME.prefixHit : null
     };
   }
@@ -977,7 +1038,7 @@
     var tpsPct = measured ? MEASURED.tps / m.tpsTheo * 100 : null;
 
     $('kpis').innerHTML = [
-      ['k1', '权重读取 / token', fmt(m.wBytes / 1e6, 2), 'MB', 'total × 2 B（bf16）'],
+      ['k1', '权重读取 / token', fmt(m.wBytes / 1e6, 2), 'MB', 'total × ' + m.bpe + ' B' + (QUANT ? '（' + QUANT + '）' : '（bf16）')],
       ['k2', 'KV cache / token', fmt(m.kvTok / 1024, 1), 'KiB', '2 × ' + b.layers + ' × ' + b.kv_heads + ' × ' + b.head_dim + ' × 2 B'],
       ['k3', '理论下限 ITL', fmt(m.lat * 1000, 3), 'ms', fmt(m.wBytes / 1e6, 2) + ' MB ÷ 672.3 GB/s'],
       ['k4', '理论峰值吞吐', int(m.tpsTheo), 'tok/s', '672.3 GB/s ÷ 权重字节'],
@@ -1078,8 +1139,9 @@
     var kvRows = [
       ['每 token', int(m.kvTok) + ' B', kib(m.kvTok) + ' · K+V 各半'],
       ['单请求 ' + int(DEPLOY_CTX) + ' ctx', fmt(m.kvCtx / 1e6, 2) + ' MB', '占满上下文时的 KV'],
-      ['本机 KV 容量', int(m.kvTokens) + ' tokens', int(m.blocks) + ' 块 × ' + int(m.blockSize)],
-      ['→ 折算显存', gib(m.kvCapacity), '× ' + int(m.kvTok) + ' B/token']
+      ['本机 KV 容量', m.kvTokens != null ? int(m.kvTokens) + ' tokens' : '—',
+        m.blocks != null ? int(m.blocks) + ' 块 × ' + int(m.blockSize) : '当前实例未暴露 cache_info'],
+      ['→ 折算显存', m.kvCapacity != null ? gib(m.kvCapacity) : '—', '× ' + int(m.kvTok) + ' B/token']
     ];
     $('kvbox').innerHTML = kvRows.map(function (r) {
       return '<div class="kvcell"><div class="l">' + r[0] + '</div>' +
@@ -1087,7 +1149,7 @@
     }).join('');
     $('kv-source').textContent = kvCapacityFromMetrics
       ? '容量取自 /study/api/metrics'
-      : '按 block 数默认值推算';
+      : '当前实例未暴露 KV 容量（显示 —）';
     $('kvnote').innerHTML = 'decode 时 KV 也要计入字节：' + mb(m.wBytes) + ' 权重 + ' + mb(m.kvCtx) +
       ' KV → 算术强度从 ' + fmt(m.ai, 2) + ' 降到 <b>' + fmt(m.aiCtx, 2) + ' FLOP/B</b>，理论下限从 ' +
       fmt(m.lat * 1000, 3) + ' ms 抬到 ' + fmt(m.latCtx * 1000, 3) + ' ms。' +
@@ -1114,7 +1176,7 @@
     /* 差距来源 */
     var gaps = [
       ['i', 'kernel 启动 / 图节点',
-        '一条 decode 步 ≈ 30 层 × ~10 个 op ≈ <b>300 次 kernel</b>。FULL CUDA Graph 回放已把 CPU 侧 launch 摊平，' +
+        '一条 decode 步 ≈ ' + b.layers + ' 层 × ~10 个 op ≈ <b>' + (b.layers * 10) + ' 次 kernel</b>。FULL CUDA Graph 回放已把 CPU 侧 launch 摊平，' +
         '但 GPU 侧节点之间的间隙（~1–2 µs 量级）仍会累计出数百 µs。'],
       ['ii', '采样与 logits 尾巴',
         int(b.vocab) + ' 维 logits 的 softmax / top-p 是纯串行收尾；且 FlashInfer sampler 在本机不可用' +
@@ -1290,6 +1352,14 @@
     if (!b || !b.total) { b = DEF.breakdown; d = DEF; }
     MODEL = d;
     M = compute(b);
+    ['op-layers1', 'op-layers2', 'op-layers3'].forEach(function (id) {
+      var el = $(id); if (el) el.textContent = String(b.layers);
+    });
+    var dn = $('decision-note');
+    if (dn) {
+      var isDec = /decision/i.test(String(d.architectures || '')) || /ministral/i.test(String(d.model_type || ''));
+      dn.style.display = isDec ? 'block' : 'none';
+    }
     renderHead(d, live);
     renderOpSeq(M);
     renderKernels(M);

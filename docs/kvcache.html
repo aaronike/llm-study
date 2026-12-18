@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study · KV Cache 诊断</title>
+<meta name="description" content="KV Cache 诊断：容量公式、块池计算、前缀缓存命中率与 SmolLM2-135M 历史实验（2026-12-10）。">
+<title>KV Cache 诊断 · 调优 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -171,6 +167,10 @@
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
   nav.tabs > .sp{flex:1 0 8px}
   nav.tabs > .llm-env-badge{flex:0 0 auto}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -201,6 +201,14 @@
   <span class="upd">实验：2026-12-10 02:00 · vLLM 0.35.0 · 实验实例 :8003 已销毁</span>
 </header>
 
+<div class="card" style="margin-top:18px">
+  <b>本页是历史实验（SmolLM2-135M，2026-12-10）：</b>实验实例 :8003（<code>--max-model-len 8192 --gpu-memory-utilization 0.10</code>）已销毁。
+  当前注册表为 4 个模型（9B FP8 / 0.8B bf16 / Nemotron-Bolt bf16 / Nemotron-Decision-8B FP8，后者 2026-12-18 运行）；
+  Qwen3.5 是混合架构（GDN），<code>block_size</code> 实测为 576（见 <code>docs/data/metrics.json</code> 的 cache_info），不是本页的 64。
+  当前 KV 池数据：9B 4,568 tokens · 0.8B 20,239 · Bolt 53,143（见 <a href="/study">概览 §3</a>）。
+  <b>公式与诊断方法仍然适用；凡是写「现网 :8001」的数字都是 2026-12-10 的实验快照。</b>
+</div>
+
 <!-- ================= 结论 ================= -->
 <div class="card verdict" style="margin-top:18px">
   <span class="tag">ROOT CAUSE</span>
@@ -210,7 +218,7 @@
     <li><b>指标定义：</b><code>vllm:kv_cache_usage_perc</code> = 已分配 KV block / 块池可用 block。
       <b>不是</b>"缓存命中了多少"，也和 prefix 命中率无关。</li>
     <li><b>模型太小：</b>SmolLM2-135M 每 token 只占 <b>22.5 KiB</b> KV；默认压测 8 请求 ×256 token ≈ 2048 token ≈ <b>45 MiB</b>，
-      只占 :8001 的 <b>3.87 GiB（180,224 token）</b>块池的 <b>1.1%</b> 上限，实测通常 <b>0.5%–1.0%</b>，四舍五入就是 0.0%。</li>
+      只占 :8001 的 <b>3.87 GiB（180,224 token）</b>块池的 <b>1.1%</b> 上限，短请求期间瞬时值约 <b>0.5%–1.0%</b>，但 2 s 采样很少踩中，所以绝大多数采样点是 0.0%。</li>
     <li><b>时间太短：</b>默认 8 并发短请求 0.47 s 全部结束；/study 主采样器 2 s 一次、压测 watcher 200 ms 一次，
       大多数采样都落在请求结束之后（此时瞬时值立刻回到 0.0%）。</li>
     <li><b>场景可复现：</b>在 :8003 上把块池缩小到 0.64 GiB 后，基线峰值 <b>5.3%</b>；4 条 6500-token 长 prompt 并发把
@@ -247,7 +255,18 @@
 </div>
 
 <!-- ================= 1. 现象拆解 ================= -->
-<h2>1. 现象拆解 <span class="en">TWO SYMPTOMS</span>
+<div class="toc">
+  <a href="#t1">01 1. 现象拆解</a>
+  <a href="#t2">02 2. 原理：这个数字到底怎么来的</a>
+  <a href="#t3">03 3. 为什么 Benchmark 跑完就是 0</a>
+  <a href="#t4">04 4. 实测：长上下文并发把 KV 打上去</a>
+  <a href="#t5">05 5. 实测：前缀缓存命中率什么时候是 0</a>
+  <a href="#t6">06 6. 怎么设计场景才能看到 KV Cache</a>
+  <a href="#t7">07 7. 对 /study 压测面板的改造建议</a>
+  <a href="#t8">08 8. 复现与数据</a>
+</div>
+
+<h2 id="t1">1. 现象拆解 <span class="en">TWO SYMPTOMS</span>
   <span class="hint">先把"两个 0"分开：它们不是同一件事</span>
 </h2>
 <div class="card" style="padding:6px 4px">
@@ -277,7 +296,7 @@
 </div>
 
 <!-- ================= 2. 原理 ================= -->
-<h2>2. 原理：这个数字到底怎么来的 <span class="en">DEFINITION &amp; MATH</span>
+<h2 id="t2">2. 原理：这个数字到底怎么来的 <span class="en">DEFINITION &amp; MATH</span>
   <span class="hint">公式 + 启动日志 + 实测校验</span>
 </h2>
 
@@ -296,7 +315,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
       块大小 64 → 需 <code>ceil(4511/64)=71</code> 块；实测峰值
       <b id="e-cal-peak">15.171%</b> = <code>71 / 468</code>，
       与手算 <b id="e-cal-exp">15.171%</b> 完全一致。
-      分母 468 = <code>num_gpu_blocks 469 − 1</code>（启用 prefix caching 时保留 1 个 null block 不计入）。
+      分母 468 = <code>num_gpu_blocks 469 − 1</code>（vLLM V1 的 BlockPool 无论是否开启 prefix caching 都会先保留 1 个 null block，usage 的分母是 <code>num_gpu_blocks − 1</code>）。
     </div>
   </div>
 
@@ -343,7 +362,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
   注：vLLM 启动日志里 "Available KV cache memory: 4.39 GiB / 1.17 GiB" 是名义可分配量，实际块池要再扣 CUDA Graph 等预留。</div>
 
 <!-- ================= 3. 为什么 benchmark 是 0 ================= -->
-<h2>3. 为什么 Benchmark 跑完就是 0 <span class="en">WHY ZERO</span>
+<h2 id="t3">3. 为什么 Benchmark 跑完就是 0 <span class="en">WHY ZERO</span>
   <span class="hint">容量、时长、采样三件事同时发生</span>
 </h2>
 
@@ -405,7 +424,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
 </div>
 
 <!-- ================= 4. 长上下文实验 ================= -->
-<h2>4. 实测：长上下文并发把 KV 打上去 <span class="en">LONG CONTEXT</span>
+<h2 id="t4">4. 实测：长上下文并发把 KV 打上去 <span class="en">LONG CONTEXT</span>
   <span class="hint">:8003 · ~6500-token prompt · 每条前缀唯一（避免 prefix cache 共享）</span>
 </h2>
 
@@ -449,7 +468,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
 </div>
 
 <!-- ================= 5. 前缀缓存实验 ================= -->
-<h2>5. 实测：前缀缓存命中率什么时候是 0 <span class="en">PREFIX CACHE</span>
+<h2 id="t5">5. 实测：前缀缓存命中率什么时候是 0 <span class="en">PREFIX CACHE</span>
   <span class="hint">:8003 · 3000-token prompt · 计数器前后差值</span>
 </h2>
 
@@ -475,7 +494,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
     <div class="note" style="margin-top:12px">
       <b>为什么 /study 有时显示 0：</b>KPI 用的是<b>进程级累计值</b>。vLLM 刚重启/网关刚重启后，
       第一条请求命中 = 0；如果压测 prompt 每次略有不同（或只发一条请求），累计命中率就一直是 0。
-      现网 :8001 已经累计到 <b>76.8%</b>（反复跑同样的压测 prompt），所以现在看到的不是 0。
+      实验时的 :8001 已累计到 <b>76.8%</b>（反复跑同样的压测 prompt），所以当时看到的不是 0。
       <br><span class="dim">注：本组实验的单请求 KV 占用 = <code>ceil(2997/64)=47 block / 468 ≈ 10%</code>，
       但重点在 counter 差值，不做逐点时间序列采样（KV 时间序列见 §3/§4）。</span>
     </div>
@@ -483,7 +502,7 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
 </div>
 
 <!-- ================= 6. 如何设计场景 ================= -->
-<h2>6. 怎么设计场景才能看到 KV Cache <span class="en">HOW TO REPRODUCE</span>
+<h2 id="t6">6. 怎么设计场景才能看到 KV Cache <span class="en">HOW TO REPRODUCE</span>
   <span class="hint">一条公式：占用率 ≈ 并发 × 上下文 token ÷ 块池 token</span>
 </h2>
 
@@ -539,7 +558,9 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
 </div>
 
 <!-- ================= 7. 面板改造建议 ================= -->
-<h2>7. 对 /study 压测面板的改造建议 <span class="en">PANEL DESIGN</span>
+<details>
+<summary style="cursor:pointer;padding:8px 0;color:var(--muted);font-size:12.5px">展开 §7：对 /study 压测面板的改造建议（项目计划，非 KV 知识）</summary>
+<h2 id="t7">7. 对 /study 压测面板的改造建议 <span class="en">PANEL DESIGN</span>
   <span class="hint">只做设计，不改 gateway.py</span>
 </h2>
 <div class="card">
@@ -571,8 +592,9 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
   </ol>
 </div>
 
+</details>
 <!-- ================= 8. 复现 ================= -->
-<h2>8. 复现与数据 <span class="en">REPRODUCE</span>
+<h2 id="t8">8. 复现与数据 <span class="en">REPRODUCE</span>
   <span class="hint">实验实例 :8003 已停止，端口与显存已释放</span>
 </h2>
 <div class="grid2">
@@ -584,8 +606,8 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
   --max-model-len 8192 --gpu-memory-utilization 0.10
 
 <span class="cm"># 2) 跑四组实验（calibration / baseline / long / prefix）</span>
-/opt/venv/bin/python3 wsl-setup/kvcache_probe.py --port 8003 \
-  --out wsl-setup/kvcache_data.json
+/opt/venv/bin/python3 scripts/tools/kvcache_probe.py --port 8003 \
+  --out data/kvcache_data.json
 
 <span class="cm"># 3) 停实例，确认端口释放、显存回落</span>
 kill $(cat /tmp/vllm8003.pid)
@@ -601,7 +623,7 @@ kill $(cat /tmp/vllm8003.pid)
         <tr><td>采样方式</td><td class="mono">100 ms 高频抓取 <code>/metrics</code></td></tr>
         <tr><td>实验规模</td><td class="mono">4 组场景 · 共 <span id="e-total-req">42</span> 个请求（1 校准 + 8 基线 + 28 长上下文 + 5 前缀）</td></tr>
         <tr><td>实例清理</td><td class="mono"><span class="ok">✓</span> 端口 8003 释放 · 显存 8921 → 7160 MiB（释放 1.75 GiB）· :8001 仍 200 OK</td></tr>
-        <tr><td>原始数据</td><td class="mono">wsl-setup/kvcache_data.json（时间序列 + counter 增量）</td></tr>
+        <tr><td>原始数据</td><td class="mono">data/kvcache_data.json（时间序列 + counter 增量）；页面静态快照 docs/data/kvcache.json</td></tr>
       </tbody>
     </table>
   </div>

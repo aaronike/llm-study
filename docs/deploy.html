@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="部署管理（仅本机）：模型选择、启停、实时指标与压测。">
 <title>部署管理 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -191,8 +187,9 @@
   <div id="dstatus" class="bench-status" style="margin-top:12px">正在读取注册表…</div>
   <div id="dlog" class="dlog" style="display:none"></div>
   <div class="note" style="margin-top:14px">
-    <b>16GB 显存只能二选一：</b>Qwen3.5-9B 独占，<b>或</b>Qwen3.5-0.8B + Nemotron 双小模型。
-    切换前先停掉另一组；启动一个 9B 约 2.5 分钟、两个小模型各约 2.3 分钟，期间卡片状态会自动刷新。
+    <b>16GB 显存一次只能跑一组：</b>Qwen3.5-9B（FP8）独占，<b>或</b>Qwen3.5-0.8B + Nemotron-Bolt-E2B 双小模型，
+    <b>或</b>Nemotron-3.5-Decision-8B（FP8，vLLM 0.36 nightly，:8004，走 /v1/systemone 的决策模型）。
+    切换前先停掉不相容的实例；启动一个 9B 约 2.5 分钟、两个小模型各约 2.3 分钟，期间卡片状态会自动刷新。
   </div>
 </div>
 
@@ -359,10 +356,10 @@
       <span class="tag">:8000</span> gateway.py — 网关
       <span class="sp"></span><span class="mono">/study · /study/model · /v1/* 反向代理 · 指标采样</span>
     </div>
-    <div class="link">127.0.0.1:8001 / :8002 / :8003（按 model 字段路由）</div>
+    <div class="link">127.0.0.1:8001–:8004（按 model 字段路由；:8004 走独立 vLLM 0.36 nightly）</div>
     <div class="layer" style="border-color:var(--accent)">
-      <span class="tag">多模型</span> vLLM 0.35.0 · 注册表驱动
-      <span class="sp"></span><span class="mono">Qwen3.5-0.8B(:8002) · Nemotron-E2B(:8003) · Qwen3.5-9B(:8001 可切换)</span>
+      <span class="tag">多模型</span> vLLM 0.35.0（Decision-8B 用 0.36 nightly）· 注册表驱动
+      <span class="sp"></span><span class="mono">Qwen3.5-0.8B(:8002) · Nemotron-Bolt-E2B(:8003) · Qwen3.5-9B(:8001) · Decision-8B(:8004)</span>
     </div>
     <div class="link">/dev/dxg · CUDA 13</div>
     <div class="layer">
@@ -377,7 +374,7 @@
 </div>
 
 <footer>
-  <span>gateway :8000 → vLLM :8001/:8002/:8003（按模型名路由）</span>
+  <span>gateway :8000 → vLLM :8001–:8004（按模型名路由）</span>
   <span>指标来自 <code>/metrics</code>（Prometheus 格式）</span>
   <span><a href="http://localhost:8080/">→ 对话页</a></span>
   <span><a href="http://localhost:8000/docs">→ vLLM API 文档</a></span>
@@ -592,7 +589,7 @@ async function deployAction(name, action) {
   const m = state.models.find(x => x.name === name) || {};
   const label = m.label || name;
   const msg = action === 'start'
-    ? `部署 ${label}？\n\n启动通常需要 2–3 分钟，会占用显存。\n16GB 卡上 9B 与「0.8B + Nemotron」互斥，请先停掉不相容的实例。`
+    ? `部署 ${label}？\n\n启动通常需要 2–3 分钟，会占用显存。\n16GB 卡上 9B、0.8B+Nemotron、Decision-8B 三组互斥，请先停掉不相容的实例。`
     : `停止 ${label}？\n\n停止后该模型立即不可用，对应指标也会失效。`;
   if (!window.confirm(msg)) return;
   setDeployStatus(`提交 ${action} ${label} …`);

@@ -4,15 +4,11 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="模型谱系：14 个模型家族的结构对比、prefill/decode 的本质差异、roofline 与 16 GB 显存预算。">
 <meta name="color-scheme" content="dark">
-<title>/study/models · 模型谱系</title>
+<title>模型谱系 · 模型 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -270,6 +266,10 @@
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
   nav.tabs > .sp{flex:1 0 8px}
   nav.tabs > .llm-env-badge{flex:0 0 auto}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -306,7 +306,17 @@
   </header>
 
   <!-- ================= 1. 结论 ================= -->
-  <h2 id="verdict">结论 <span class="en">VERDICT</span>
+  <div class="toc">
+  <a href="#verdict">01 结论</a>
+  <a href="#skeleton">02 统一骨架</a>
+  <a href="#matrix">03 横向对比</a>
+  <a href="#phases">04 prefill / decode 的本质差异</a>
+  <a href="#t1">05 用当前模型算一遍</a>
+  <a href="#budget">06 16 GB 显存能跑多大</a>
+  <a href="#next">07 继续阅读</a>
+</div>
+
+<h2 id="verdict">结论 <span class="en">VERDICT</span>
     <span class="hint">先回答那一句话</span>
   </h2>
 
@@ -347,7 +357,7 @@
     </div>
     <p class="footline">
       所以“更大的模型”不是另一种东西，而是同一张图：放大（更多层、更宽的向量），或者把某个方块换成更贵的版本（MLA、MoE、滑动窗口）。
-      只要还是自回归解码，prefill + decode 两阶段就成立。本机 135M 的逐层结构见
+      只要还是自回归解码，prefill + decode 两阶段就成立。当前部署模型的逐层结构见
       <a href="/study/model">/study/model 模型结构页</a>。
     </p>
   </section>
@@ -393,7 +403,7 @@
 
   <div class="card" style="margin-top:12px;padding:6px 14px 2px">
     <table class="var">
-      <thead><tr><th>维度</th><th>本机 SmolLM2-135M</th><th>2024–2026 的其他选择</th><th>骨架变了吗</th></tr></thead>
+      <thead><tr><th>维度</th><th>历史基准 SmolLM2-135M</th><th>2024–2026 的其他选择</th><th>骨架变了吗</th></tr></thead>
       <tbody>
         <tr><td>输入 / 输出</td><td class="mono">49152 词表 · tied LM Head</td><td>词表 32K–262K；tied 或 untied</td><td>否</td></tr>
         <tr><td>注意力</td><td class="mono">GQA 9 Q / 3 KV · head_dim 64</td><td>MQA（1 个 KV 头）、GQA、滑动窗口、MLA（KV 压成潜向量）、线性注意力混合</td><td>否 · 仍是「隐状态 → 投影 Q/K/V → 加权求和」</td></tr>
@@ -472,7 +482,7 @@
       <p class="one">GEMV / 小 GEMM，算力用不满，显存带宽吃满。</p>
       <ul>
         <li>主算子：M = 1 的 GEMV（并发时是 M = B 的小 GEMM）</li>
-        <li>每 token 读 2·N 字节权重，只做 2·N 次 MAC → 算术强度 ≈ 1（单流）/ ≈ B（批 B）FLOP/字节</li>
+        <li>每 token 读 2·N 字节权重（bf16），只做约 N 次 MAC（= 2N FLOPs）→ 算术强度 ≈ 1（单流）/ ≈ B（批 B）FLOP/字节</li>
         <li>带宽受限；kernel 启动开销占比高，小模型尤其明显</li>
         <li>产出：下一个 token + 追加一条 KV</li>
         <li>用户指标：ITL / 生成 tok/s；优化：continuous batching、量化、投机解码</li>
@@ -481,7 +491,7 @@
     </div>
   </div>
 
-  <h2>用本机 135M 算一遍 <span class="en">ROOFLINE MATH</span>
+  <h2 id="t1">用当前模型算一遍 <span class="en">ROOFLINE MATH</span>
     <span class="hint">参数来自 /study/api/model · 带宽按 672 GB/s</span>
   </h2>
 
@@ -489,10 +499,10 @@
     <div class="calc" id="calc"></div>
     <div class="measured" id="measured">正在读取 /study/api/metrics …</div>
     <div class="note green" style="margin-top:12px">
-      <b>结论：</b>prefill 吃算力、decode 吃带宽。本机 135M 的 decode 理论下限只有
-      <span class="mono" id="n-bound-mini">0.400</span> ms/token，但每 token 要过 30 层、每层多个 kernel，
-      实测 ITL 会高出一个数量级以上——小模型是 launch-bound，不是 bandwidth-bound。换成 7B：权重字节约 × 53，
-      decode 下限从 0.4 ms 涨到 22.6 ms/token（≈44 tok/s 单流），带宽项才真正变成主导。
+      <b>结论：</b>prefill 吃算力、decode 吃带宽。当前模型（<span class="mono" id="n-model-name">—</span>）的 decode 带宽下限是
+      <span class="mono" id="n-bound-mini">—</span> ms/token；每 token 要过 <span id="n-layers">—</span> 层、每层多个 kernel，
+      实测 ITL 通常会高于该下限——小模型更多是 launch-bound，不是纯 bandwidth-bound。换到 7B 级参数量：权重字节约 ×<span id="n-7b-ratio">—</span>，
+      带宽下限约 <span id="n-7b-ms">—</span> ms/token（≈<span id="n-7b-tps">—</span> tok/s 单流），带宽项才真正变成主导。
       这也解释了为什么量化对 decode 几乎线性收益、对 prefill 收益有限。
     </div>
   </div>
@@ -586,7 +596,7 @@
   <div class="links">
     <a class="lcard big" href="/study/model">
       <div class="lt">模型结构 →</div>
-      <div class="ld">本机 SmolLM2-135M 的逐层结构图、参数分布、真实 embedding 查表与数据流演示</div>
+      <div class="ld">当前部署模型的逐层结构图、参数分布、真实 embedding 查表与数据流演示</div>
       <div class="lu">/study/model</div>
     </a>
     <a class="lcard" href="/study">
@@ -622,7 +632,7 @@
 
   const $ = (id) => document.getElementById(id);
   const GPU_BW = 672e9;      // RTX 4070 Ti SUPER: 672 GB/s 显存带宽
-  const GPU_TFLOPS = 85;     // BF16 张量算力峰值约 85 TFLOPS（稀疏前，规格值）
+  const GPU_TFLOPS = 176.5;  // RTX 4070 Ti SUPER BF16 张量算力峰值（dense；与 arch.html 硬件表一致）
   const BUDGET_GB = 14;      // 16 GB 卡扣掉 WDDM 与 vLLM 预留后的安全预算
 
   const FALLBACK = {
@@ -639,7 +649,7 @@
     },
   };
 
-  const STATE = { filter: 'all', weightBytes: 0, kvBytes: 0, ctx: 8192, total: 0 };
+  const STATE = { filter: 'all', weightBytes: 0, kvBytes: 0, ctx: 8192, total: 0, modelName: null };
   let LOCAL = null;
   let LIVE = false;
 
@@ -661,12 +671,13 @@
     if (!el) return;
     el.className = 'src ' + kind;
     el.textContent = kind === 'live' ? '● 实时 · /study/api/model'
-                    : kind === 'off' ? '○ 静态占位 · 接口未响应'
+                    : kind === 'off' ? '○ 接口不可用 · 显示占位示例'
+                    : kind === 'nodata' ? '○ 接口正常，但当前模型没有参数分解数据'
                     : '读取 /study/api/model…';
   }
 
   /* ---------------- local model ---------------- */
-  function applyModel(cfg, live) {
+  function applyModel(cfg, live, quant) {
     LIVE = !!live;
     const b = cfg.breakdown || FALLBACK.breakdown;
     const total = +b.total || FALLBACK.breakdown.total;
@@ -680,10 +691,13 @@
     const ctx = +cfg.max_position || 8192;
     const dtype = cfg.dtype || 'bfloat16';
     const bytesPerParam = (dtype === 'bfloat16' || dtype === 'float16') ? 2 : 4;
+    /* 在线量化后的每 token 读取字节：FP8 ≈ 1 B/参数；未量化按 dtype */
+    const q = String(quant || '').toLowerCase();
+    const effBytes = /fp8/.test(q) ? 1 : (/int4|w4|nf4/.test(q) ? 0.5 : bytesPerParam);
     const name = String(cfg.dir || '').split('/').filter(Boolean).pop() || 'SmolLM2-135M-Instruct';
-    const attnType = heads === kvh ? 'MHA' : 'GQA';
+    const attnType = heads === kvh ? 'MHA' : (kvh === 1 ? 'MQA' : 'GQA');
 
-    const weightBytes = total * bytesPerParam;
+    const weightBytes = total * effBytes;
     const boundMs = weightBytes / GPU_BW * 1000;
     const maxTps = GPU_BW / weightBytes;
     const kvBytes = 2 * layers * kvh * hd * 2;
@@ -696,6 +710,7 @@
     const kvSeqs = Math.floor(kvTokens / ctx);
 
     STATE.total = total;
+    STATE.modelName = cfg.name || name;
     STATE.weightBytes = weightBytes;
     STATE.kvBytes = kvBytes;
     STATE.ctx = ctx;
@@ -733,14 +748,14 @@
     const mb = (weightBytes / 1e6).toFixed(1);
     const mib = (weightBytes / 2 ** 20).toFixed(1);
     const cells = [
-      ['每 token 读取权重', `${mb} MB`, `2 × ${fmtM(total)} 参数 × ${bytesPerParam} B（= ${mib} MiB）`, ''],
+      ['每 token 读取权重', `${mb} MB`, `${fmtM(total)} 参数 × ${effBytes} B${quant ? ' · 在线 ' + quant : ''}（= ${mib} MiB）`, ''],
       ['带宽下限延迟', `${boundMs.toFixed(3)} ms`, '权重字节 ÷ 672 GB/s · 单流 batch=1 的理论下限', 'hi'],
       ['单流吞吐上限', `${num(Math.round(maxTps))} tok/s`, '672 GB/s ÷ 权重字节 · 带宽打满时的理论上限', ''],
       ['KV cache / token', `${num(kvBytes)} B`, `2 × ${layers} 层 × ${kvh} KV 头 × ${hd} × 2 B = ${(kvBytes / 1024).toFixed(1)} KiB`, 'hi2'],
       ['满上下文 KV', `${(kvFull / 2 ** 20).toFixed(1)} MiB`, `${num(kvBytes)} B × ${num(ctx)} ctx`, ''],
       ['4 GiB KV 池容量', `≈ ${(kvTokens / 10000).toFixed(1)} 万 token`, `4 GiB ÷ ${num(kvBytes)} B ≈ ${kvSeqs} 条 ${num(ctx)} 序列`, ''],
       ['prefill FLOPs', `${prefillGflop.toFixed(0)} GFLOP`, `L = 2048：2 × N × 2048（prefill 每 token 2N）`, ''],
-      ['prefill 算力下限', `≥ ${prefillMs.toFixed(1)} ms`, `按 85 TFLOPS BF16 峰值；实际达成率通常 50–70%`, 'hi'],
+      ['prefill 算力下限', `≥ ${prefillMs.toFixed(1)} ms`, `按 ${GPU_TFLOPS} TFLOPS BF16（dense）峰值；实际达成率通常 50–70%`, 'hi'],
     ];
     $('calc').innerHTML = cells.map(([l, v, f, cls]) => `
       <div class="cell ${cls}">
@@ -750,6 +765,12 @@
       </div>`).join('');
 
     setText('n-bound-mini', boundMs.toFixed(3));
+    setText('n-model-name', String(cfg.name || name));
+    setText('n-layers', String(layers));
+    const bytes7B = 7e9 * effBytes;
+    setText('n-7b-ratio', String(Math.round(bytes7B / weightBytes)));
+    setText('n-7b-ms', (bytes7B / GPU_BW * 1000).toFixed(1));
+    setText('n-7b-tps', String(Math.round(GPU_BW / bytes7B)));
     renderTable();
     renderLadder();
   }
@@ -890,7 +911,7 @@
 
   /* ---------------- vram ladder ---------------- */
   const LADDER = [
-    { size: '135M', note: 'SmolLM2-135M · 当前部署', local: true, int4: null, judge: 'ok', text: '✅ 极宽松：KV 可以开很大' },
+    { size: '135M', note: 'SmolLM2-135M · 历史实验基准', local: true, int4: null, judge: 'ok', text: '✅ 极宽松：KV 可以开很大' },
     { size: '0.6B', note: 'Qwen3-0.6B / SmolLM2-360M', bf16: 1.2, int4: 0.4, judge: 'ok', text: '✅ 无压力' },
     { size: '1.7B', note: 'SmolLM2-1.7B · Qwen2.5-1.5B', bf16: 3.4, int4: 1.0, judge: 'ok', text: '✅ 舒适：KV 余量充足' },
     { size: '3B', note: 'SmolLM3-3B · Qwen2.5-3B', bf16: 6.2, int4: 1.9, judge: 'ok', text: '✅ 舒适，仍留 8 GB 给 KV' },
@@ -934,8 +955,15 @@
       const res = await fetch('/study/api/metrics', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const s = await res.json();
+      if (s && s.model && STATE.modelName && s.model !== STATE.modelName) {
+        el.innerHTML = `<b>实测不可用</b>：/study/api/metrics 当前返回的是 ${esc(s.model)}，与页面模型 ${esc(STATE.modelName)} 不同，不能混用。`;
+        return;
+      }
       const itl = s && s.vllm && s.vllm.itl;
-      if (!itl || !itl.avg) throw new Error('no itl samples');
+      if (!itl || !itl.avg) {
+        el.innerHTML = `<b>实测不可用</b>：${esc((s && s.model) || '当前模型')} 没有 ITL 样本（决策模型不做逐 token decode，或服务刚启动尚无请求）。上面全部是规格估算值。`;
+        return;
+      }
       const avg = itl.avg * 1000;
       const p50 = itl.p50 != null ? (itl.p50 * 1000).toFixed(2) + ' ms' : '—';
       const eff = STATE.weightBytes / itl.avg / 1e9;
@@ -970,14 +998,27 @@
   applyModel(FALLBACK, false);
 
   (async () => {
+    let d = null;
     try {
       const res = await fetch('/study/api/model', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const d = await res.json();
-      if (!d || !d.breakdown) throw new Error('no breakdown');
-      applyModel(d, true);
-    } catch (e) {
+      d = await res.json();
+    } catch (e) { /* 接口不可用：保留占位示例 */ }
+    if (!d) {
       setBadge('off');
+    } else if (!d.breakdown) {
+      setBadge('nodata');
+    } else {
+      let quant = null;
+      try {
+        const mres = await fetch('/study/api/models', { cache: 'no-store' });
+        if (mres.ok) {
+          const j = await mres.json();
+          const hit = (j.models || []).find((m) => m && m.name === d.name);
+          if (hit && hit.launch) quant = hit.launch.quantization;
+        }
+      } catch (e2) { /* 量化信息缺失不影响主体 */ }
+      applyModel(d, true, quant);
     }
     loadMetrics();
     setTimeout(jumpToHash, 150);

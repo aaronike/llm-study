@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>概览 · LLM 推理基础</title>
+<meta name="description" content="LLM 推理基础：prefill/decode 两阶段、TTFT/ITL 指标、KV Cache、批处理、显存账本、量化与投机解码，数字锚定本机实测。">
+<title>概览 · LLM 推理基础 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -181,7 +177,8 @@
   <a href="#s6">06 量化</a>
   <a href="#s7">07 投机解码</a>
   <a href="#s8">08 上下文</a>
-  <a href="#s9">09 总结</a>
+  <a href="#s9">09 采样策略</a>
+  <a href="#s10">10 总结</a>
 </div>
 
 <div class="kpis">
@@ -257,6 +254,11 @@
 <span class="cm"># 注意单位：10.71 GiB 是 11.50 GB（十进制）。若误把 10.71 当 GB 用，会算出 15.9 ms / 63 tok/s，那是错的。
 # 这还没把 KV 读取算进去；序列越长，KV 占比越高，实际上限只会更低。</span></div>
 <div class="src">数据与单位校订：notes/SESSION_HANDOFF.md §3.5（2026-12-10 21:50 修正了「GiB 当 GB」的口径错误）。</div>
+<div class="note">
+  <b>94% 的口径是乐观值。</b>这里用「全部驻卡权重字节」估算上限，其中包含不参与 decode 的 embedding / 视觉塔，
+  也没有计入 KV 读取；严格算每步实际读取的权重字节，利用率会更低。所以 94% 只用于说明「decode 已经贴着带宽墙」，
+  不要当精确利用率。
+</div>
 
 <div class="note">
   <b>TTFT 不等于 prefill。</b>TTFT = 排队时间 + prefill 时间 + 首 token 采样/传输。长 prompt 让 prefill 变长，
@@ -365,27 +367,29 @@
   <table>
     <thead><tr>
       <th>实例</th><th>KV 池配置</th><th class="num">池容量</th>
-      <th class="num">满载上下文并发</th><th>现状</th>
+      <th class="num">满载上下文并发</th><th>现状（2026-12-18 端口探测）</th>
     </tr></thead>
     <tbody>
       <tr><td>Qwen3.5-9B</td><td><code>--kv-cache-memory=1200000000</code></td><td class="num">4,568 tokens</td><td class="num">2.23× @2048</td><td><span class="tag off">离线</span></td></tr>
-      <tr><td>Qwen3.5-0.8B</td><td><code>--kv-cache-memory=600000000</code></td><td class="num">20,239 tokens</td><td class="num">4.94× @4096</td><td><span class="tag on">运行</span></td></tr>
-      <tr><td>Nemotron-E2B</td><td><code>--kv-cache-memory=1000000000</code></td><td class="num">53,143 tokens</td><td class="num">12.97× @4096</td><td><span class="tag on">运行</span></td></tr>
+      <tr><td>Qwen3.5-0.8B</td><td><code>--kv-cache-memory=600000000</code></td><td class="num">20,239 tokens</td><td class="num">4.94× @4096</td><td><span class="tag off">离线</span></td></tr>
+      <tr><td>Nemotron-E2B</td><td><code>--kv-cache-memory=1000000000</code></td><td class="num">53,143 tokens</td><td class="num">12.97× @4096</td><td><span class="tag off">离线</span></td></tr>
+      <tr><td>Nemotron-Decision-8B</td><td>FP8 在线，ctx 12288（vLLM 0.36 nightly，独立 venv）</td><td class="num">—（未实测）</td><td class="num">—</td><td><span class="tag on">运行</span></td></tr>
     </tbody>
   </table>
 </div>
-<div class="src">数据：server/model_registry.json（ctx / kv_cache_memory）；notes/deploy_2models.md §2.2（池容量与并发）；notes/SESSION_HANDOFF.md §2.1、§3.5。</div>
+<div class="src">数据：server/model_registry.json（ctx / kv_cache_memory）；notes/deploy_2models.md §2.2（池容量与并发）；notes/SESSION_HANDOFF.md §2.1、§3.5。运行状态为本页快照（2026-12-18，端口探测），不是实时值。</div>
 
 <div class="note">
-  <b>并发上限取小值。</b>三个实例都设了 <code>max-num-seqs=4</code>：9B 的 2.23× 先撞 KV 墙，
+  <b>并发上限取小值。</b>9B / 0.8B / Nemotron 三个实例都设了 <code>max-num-seqs=4</code>：9B 的 2.23× 先撞 KV 墙，
   0.8B 的 4.94× 和 Nemotron 的 12.97× 先撞 seq 墙。9B 的 4,568 tokens 是「只捕获 batch=1」之后扩出来的；
-  全量图时只剩 1,871 tokens（见上一节的 B 配置）。
+  全量图时只剩 1,871 tokens（见上一节的 B 配置）。第 4 个实例 Decision-8B 是决策模型（`/v1/systemone`，不按 token 自回归生成），
+  显存同样独占，详见 SystemOne 原理页。
 </div>
 
 <div class="grid2">
   <div class="card">
     <div class="ct">PagedAttention <span class="tag">分页管理</span></div>
-    <p class="dim">把 KV 切成固定大小的 block（本机部署 <code>block_size=64</code>），
+    <p class="dim">把 KV 切成固定大小的 block（块大小由 vLLM 按模型决定：SmolLM2-135M 历史实验为 64，当前 Qwen3.5 实例为 <code>576</code>，含 <code>mamba_block_size</code>），
       每个序列维护一张 block table；逻辑上连续，物理上可以不连续。</p>
     <ul>
       <li>按需分配，减少「预留最大长度」造成的碎片浪费。</li>
@@ -502,7 +506,7 @@
 <div class="src">数据：notes/deploy_2models.md §2.3（15,886–15,956 MiB、余 420–470 MiB、增量 +2,747 / +11,614）；notes/SESSION_HANDOFF.md §2.1（双实例 15.9/16.4 GiB）。</div>
 
 <div class="note">
-  <b>16 GB 的量纲感受：</b>bf16 的 9B checkpoint 是 18 GB，比整张卡还大；在线 FP8 压到 10.71 GiB 后，
+  <b>16 GB 的量纲感受：</b>bf16 的 9B checkpoint 是 18 GiB（≈19.3 GB），比整张卡还大；在线 FP8 压到 10.71 GiB 后，
   只剩约 5.3 GiB 给 KV、激活、图和桌面。固定 1.2 GB KV 之后，ctx 只能到 2048——不是不想开大，
   是加法做不平。双小模型则是另一种极端：15.9 GiB 占满 97%，余量连一次大的 prefill 激活都要小心。
 </div>
@@ -529,13 +533,13 @@
       <th>decode 侧影响</th><th>本机状态</th>
     </tr></thead>
     <tbody>
-      <tr><td>BF16</td><td class="num">2 B</td><td class="num">18 GB</td><td class="txt">基线；单是权重就超过 16 GB 卡容量</td><td><span class="tag off">装不下</span></td></tr>
+      <tr><td>BF16</td><td class="num">2 B</td><td class="num">18 GiB</td><td class="txt">基线；单是权重就超过 16 GB 卡容量</td><td><span class="tag off">装不下</span></td></tr>
       <tr><td>FP8 W8A8</td><td class="num">1 B</td><td class="num">10.71 GiB</td><td class="txt">17.1 ms/token 上限 ≈ 58.5 tok/s；实测 55 tok/s（94%）</td><td><span class="tag on">已用</span></td></tr>
       <tr><td>INT4</td><td class="num">0.5 B</td><td class="num">≈5.4 GiB</td><td class="txt">理论 ≈120 tok/s（仓库估算，未实测）</td><td><span class="tag off">无官方权重</span></td></tr>
     </tbody>
   </table>
 </div>
-<div class="src">数据：notes/SESSION_HANDOFF.md §3.3（18 GB bf16、10.71 GiB FP8、262 个 linear 层）、§3.5（17.1 ms / 58.5 tok/s / 94%，单位已校正）、§3.6（4-bit 理论约 120 tok/s、无官方 AWQ/GPTQ）；「≈5.4 GiB」按 FP8 权重减半估算。</div>
+<div class="src">数据：notes/SESSION_HANDOFF.md §3.3（18 GiB bf16、10.71 GiB FP8、262 个 linear 层）、§3.5（17.1 ms / 58.5 tok/s / 94%，单位已校正）、§3.6（4-bit 理论约 120 tok/s、无官方 AWQ/GPTQ）；「≈5.4 GiB」按 FP8 权重减半估算。</div>
 
 <div class="grid2">
   <div class="card">
@@ -655,7 +659,56 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="s9">9 · 一句话总结与选型口诀 <span class="en">TL;DR</span>
+<h2 id="s9">9 · 采样与解码策略 <span class="en">SAMPLING &amp; DECODING</span>
+  <span class="hint">模型只输出每个位置的词表分布，「下一个 token 怎么选」是调用方的事</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">每一步：logits → 概率 → 下一个 token</div>
+    <div class="formula">p_i = softmax(z_i / T)
+候选过滤：top-k（保留前 k）→ top-p（累计概率 ≥ p 的最小集合）
+惩罚：presence / frequency / repetition_penalty
+停止条件：max_tokens · stop 序列 · EOS</div>
+    <ul>
+      <li><b>greedy</b>：温度为 0（vLLM 里 <code>temperature=0</code> 即贪心），本仓库评测默认用它 —— 可复现，但不等同于「最可能选对」。</li>
+      <li><b>temperature</b>：T 越小分布越尖；T=1 保持模型原始分布；T 越大越随机。</li>
+      <li><b>top-k / top-p</b>：先截掉概率尾部再采样；top-p 是按累计概率动态取候选集，通常比 top-k 更常用。</li>
+      <li><b>惩罚项</b>：压低已出现 token 的概率以缓解复读；会改变分布，做评测时不要和官方口径混用。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="ct">本机怎么用</div>
+    <ul>
+      <li>vLLM 的 <code>/v1/chat/completions</code> 直接接收 <code>temperature</code> / <code>top_p</code> / <code>top_k</code> / <code>presence_penalty</code> / <code>max_tokens</code> / <code>seed</code> / <code>stop</code> 等参数。</li>
+      <li>本仓库评测默认 <code>temperature=0</code>（贪心）、<code>thinking=false</code>；官方分通常是 thinking + 采样（T=1.0, top_p=0.95, top_k=20, presence_penalty=1.5）—— 本地分偏低的已知口径差，不是 harness bug（见评测页）。</li>
+      <li>本页的「单流 55 tok/s」是确定性解码下的每步成本；采样参数本身不改变每步的 decode 时间，但输出变长或复读会拉长整体耗时。</li>
+      <li><code>thinking</code> 开关走 <code>chat_template_kwargs.enable_thinking</code>，与采样参数相互独立。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th>参数</th><th>作用</th><th>常见默认</th><th>什么时候改</th></tr></thead>
+    <tbody>
+      <tr><td><code>temperature</code></td><td>logits 除以 T，控制随机性</td><td>评测 <code>0</code>；对话常见 0.7–1.0</td><td>要多样性调高，要可复现用 0</td></tr>
+      <tr><td><code>top_p</code></td><td>nucleus 采样，只保留累计概率达 p 的候选</td><td>0.95</td><td>常与 temperature 配合；单独用也有效</td></tr>
+      <tr><td><code>top_k</code></td><td>只保留概率最高的 k 个候选</td><td>关闭（-1）或 20–50</td><td>限制长尾；可与 top_p 叠加</td></tr>
+      <tr><td><code>presence_penalty</code> / <code>frequency_penalty</code></td><td>对已出现 token 施加一次性 / 按次数惩罚</td><td>0</td><td>复读时小幅加（0.1–0.5）；评测保持 0</td></tr>
+      <tr><td><code>max_tokens</code> / <code>stop</code> / <code>seed</code></td><td>输出上限、停止串、随机种子</td><td>按任务设置</td><td>做可比实验时固定种子与上限</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="note">
+  <b>为什么评测里 thinking / 采样要对齐。</b>同一模型同一题，thinking=on 会先生成一段推理再给答案，<code>max_tokens</code> 不够时答案根本没写出来；
+  采样参数不同也会让分数随机波动（小样本尤甚）。本机与官方分的差值主要来自口径（thinking / shot / 样本量 / 采样），
+  详见 <a href="/study/eval">评测页</a> 与 <code>notes/EVAL_RESULTS.md</code>。
+</div>
+<div class="src">参考：server/eval_server.py 默认参数（temperature=0, thinking=false）、notes/EVAL_RESULTS.md §4 口径差异、docs/eval.html 运行参数说明。</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10 · 一句话总结与选型口诀 <span class="en">TL;DR</span>
   <span class="hint">先显存，后带宽；先 KV，后并发</span>
 </h2>
 
@@ -724,7 +777,7 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
   </a>
   <a class="entry" href="/study/eval">
     <b>评测</b>
-    <span>3 模型 × 13 测试集，口径、差值与本机结果。</span>
+    <span>3 模型 × 13 测试集 + 决策模型对照，口径、差值与评测方法。</span>
     <i>→</i>
   </a>
 </div>

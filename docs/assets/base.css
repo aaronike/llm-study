@@ -1,0 +1,9 @@
+/* docs/assets/base.css — 跨页共享的最小基础样式（2026-12-18 抽取）。
+   各页仍然保留自己的 <style>（line-height / nav 差异 / 组件样式有意保留），
+   这里只放完全一致的设计 token 与 box-sizing 重置。 */
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
+  --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
+  --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
+}
+*{box-sizing:border-box}

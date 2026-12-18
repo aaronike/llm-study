@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study/quant · FP8 量化覆盖与逐层漂移 · vLLM 控制台</title>
+<meta name="description" content="FP8 量化：覆盖范围、混合精度路径、逐层漂移实测与 Qwen3.5-9B 生产配置。">
+<title>FP8 量化覆盖与逐层漂移 · 调优 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -188,6 +184,10 @@
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
   nav.tabs > .sp{flex:1 0 8px}
   nav.tabs > .llm-env-badge{flex:0 0 auto}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -221,6 +221,13 @@
     <span class="chip good">120 / 122 linear 已量化</span>
   </div>
 </header>
+
+<div class="note">
+  <b>版本说明（2026-12-18）：</b>本页的覆盖 / 漂移实测来自 <b>SmolLM2-135M（2026-12-10）</b> 的方法学实验（120/122 linear、30 层）。
+  今天部署的 FP8 是 <b>Qwen3.5-9B</b>（:8001，262 个 linear 层，W8A8，权重 10.71 GiB，当前离线），
+  <b>:8002 是 Qwen3.5-0.8B bf16</b>；另有 <b>Nemotron-3.5-Decision-8B</b>（:8004，在线 FP8，vLLM 0.36 nightly）当前运行。
+  方法、公式与结论方向可参考；具体数字请当 135M 的结果，不是 9B 的实测。9B 的 A/B/C 实测见 <a href="/study">概览 §2</a>。
+</div>
 
 <!-- ================= KPI ================= -->
 <div class="kpis" style="margin-top:16px">
@@ -257,7 +264,45 @@
 </div>
 
 <!-- ================= 结论 ================= -->
-<h2>结论 <span class="en">VERDICT</span>
+<div class="toc">
+  <a href="#basics">00 精度基础</a>
+  <a href="#t1">01 结论</a>
+  <a href="#coverage">02 A · 量化覆盖了哪些模块</a>
+  <a href="#mixed">03 B · 混合精度可行路径</a>
+  <a href="#drift">04 C · 逐层漂移实测</a>
+  <a href="#e2e">05 D · 端到端影响</a>
+  <a href="#deploy">06 E · 在本部署落地混合精度</a>
+  <a href="#method">07 方法与复现</a>
+  <a href="#t2">08 证据与出处</a>
+</div>
+
+<h2 id="basics">0 · 精度基础：FP8、缩放因子与粒度 <span class="en">PRECISION BASICS</span>
+  <span class="hint">先弄清 E4M3 / E5M2、scale 与 per-tensor，再看本页的覆盖与漂移</span>
+</h2>
+
+<div class="grid2">
+  <div class="card">
+    <div class="hd"><b>两种 FP8 格式</b><span class="r">位域与最大有限值</span></div>
+    <div class="src">
+      <b>E4M3</b>：1 符号 + 4 指数 + 3 尾数，最大有限值 <b>448</b> —— vLLM 的 FP8 权重/激活默认用它；<br>
+      <b>E5M2</b>：1 符号 + 5 指数 + 2 尾数，最大有限值 <b>57344</b>，动态范围更大但尾数更少、精度更差。<br>
+      量化是仿射映射：<code>q = round(clamp(x / s, -448, 448))</code>，<b>scale s</b> 把实数范围压进 FP8 可表示区间。
+      s 的选法（per-tensor / per-channel / per-block，静态校准 / 动态按 batch）决定误差与元数据开销；
+      <code>fp8_per_tensor</code> 即「整张权重/激活共享一个 scale」的最粗方案。
+    </div>
+  </div>
+  <div class="card">
+    <div class="hd"><b>本机能见到的两种「FP8」别混</b><span class="r">机制不同</span></div>
+    <div class="src">
+      ① <b>FP8 权重</b>（<code>--quantization fp8_per_tensor</code>）：不改 checkpoint，加载时把 linear 权重转成 FP8；
+      Qwen3.5-9B 用它将 bf16 的 18 GiB 压到 <b>10.71 GiB</b>，是 16 GB 卡能跑 9B 的前提。<br>
+      ② <b>FP8 KV cache</b>（<code>--kv-cache-dtype fp8</code>）：缓存张量用 FP8 存；本机 Ada + 混合架构下未采用（理由见 <a href="/study/tuning">调优手册</a>）。<br>
+      ③ 量化覆盖（下面 A 节）与精度损失（C/D 节）是两件事：覆盖率高不代表无损，反之亦然。
+    </div>
+  </div>
+</div>
+
+<h2 id="t1">结论 <span class="en">VERDICT</span>
   <span class="hint">CPU 实测 + vLLM 0.35 源码/启动日志 · 无 GPU 占用</span>
 </h2>
 
@@ -388,7 +433,7 @@
     </tr></thead>
     <tbody>
       <tr>
-        <td><b>现状：全层在线 FP8</b><br><span class="tiny">当前 :8002 的形态</span></td>
+        <td><b>现状：全层在线 FP8</b><br><span class="tiny">2026-12-10 实验时 :8002 的形态（今天 :8002 = 0.8B bf16；FP8 是 9B :8001）</span></td>
         <td class="mono">--quantization fp8_per_tensor</td>
         <td><span class="no">否</span></td>
         <td class="dim">整模型 120 个 linear；速度/显存最好，本模型质量有可见漂移</td>
@@ -432,7 +477,7 @@
       </tr>
       <tr>
         <td><b>W4A16（INT4 RTN 估算）</b></td>
-        <td class="mono">llm-compressor W4A16 group-64<br>或 --quantization nvfp4_weight_only</td>
+        <td class="mono">llm-compressor W4A16 group-64<br><span class="tiny">NVFP4 是 4-bit FP（--quantization nvfp4_weight_only），不等同于 INT4/RTN，本机未实测</span></td>
         <td><span class="tagged a">是</span> ~110 MB</td>
         <td class="dim">权重 4-bit、激活 16-bit；必须 GPTQ/AWQ/act-order + 校准后再评，显存最省但风险最高</td>
         <td><span class="tagged p" style="color:var(--red)">KL 0.370 · top-1 68.2%</span><br><span class="tiny">naive RTN，不可接受</span></td>
@@ -815,7 +860,7 @@ model.save_pretrained(out, save_compressed=True)</pre>
     <div class="n">0</div>
     <div class="b">
       <div class="t">先固化基线</div>
-      <div class="d">:8001 是 bf16 参照（<code>smollm2-135m</code>），:8002 是 FP8 实验位。
+      <div class="d">（2026-12-10 实验）：:8001 是 bf16 参照（<code>smollm2-135m</code>），:8002 是 FP8 实验位；今天 :8001 = Qwen3.5-9B 在线 FP8（离线），:8002 = Qwen3.5-0.8B bf16。
         用固定 prompt 集（建议 20–50 条）记录 <b>greedy 文本 / top-1 token / logprobs</b>，作为回归金标。</div>
     </div>
   </div>
@@ -825,9 +870,9 @@ model.save_pretrained(out, save_compressed=True)</pre>
       <div class="t">在 CPU 上产出“保留 bf16”的候选层</div>
       <div class="d">
         <pre class="cmd"><span class="k">wsl</span> -d Ubuntu-24.04 -u root -- <span class="k">bash</span> -lc \
-  <span class="s">"cd /mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup \
-   &amp;&amp; /opt/venv/bin/python quant_drift.py"</span></pre>
-        输出 <code>quant_data.json</code> 里的 <code>sensitivity.loo_benefit_rank</code> 即实测收益排序；
+  <span class="s">"cd /mnt/c/Users/admin/Documents/llm-study \
+   &amp;&amp; /opt/venv/bin/python scripts/tools/quant_drift.py"</span></pre>
+        输出 <code>scripts/tools/quant_data.json</code> 里的 <code>sensitivity.loo_benefit_rank</code> 即实测收益排序；
         不重跑的话，当前模型的最优 5 层是 <b>L29, L8, L12, L9, L19</b>（top3 为 L29/L8/L12）。
       </div>
     </div>
@@ -958,11 +1003,11 @@ model.save_pretrained(out, save_compressed=True)</pre>
   <div class="hd"><b>复现命令</b><span class="m">全程 CPU，不启动 vLLM，不占 GPU</span></div>
   <pre class="cmd"><span class="c"># 1) 运行漂移分析（约 31s，CPU）</span>
 <span class="k">wsl</span> -d Ubuntu-24.04 -u root -- <span class="k">bash</span> -lc \
-  <span class="s">"cd /mnt/c/Users/admin/Documents/deepseek-harness/default-workspace/wsl-setup \
-   &amp;&amp; /opt/venv/bin/python quant_drift.py"</span>
+  <span class="s">"cd /mnt/c/Users/admin/Documents/llm-study \
+   &amp;&amp; /opt/venv/bin/python scripts/tools/quant_drift.py"</span>
 
 <span class="c"># 2) 产物</span>
-quant_data.json   <span class="c"># 全部原始指标：120 模块权重量化误差、逐层漂移、LOO、greedy</span>
+scripts/tools/quant_data.json   <span class="c"># 全部原始指标：120 模块权重量化误差、逐层漂移、LOO、greedy（脚本默认写在自己旁边，可传 argv[1] 指定路径）</span>
 quant.html        <span class="c"># 本页（数据已内联，无外部依赖）</span></pre>
   <div class="kv" style="margin-top:10px">
     <span class="k">运行环境</span><span class="v mono">WSL2 Ubuntu-24.04 · /opt/venv · torch 2.14.0+cu130(CPU) · transformers 5.25.1 · vLLM 0.35.0</span>
@@ -974,7 +1019,7 @@ quant.html        <span class="c"># 本页（数据已内联，无外部依赖�
 </div>
 
 <!-- ================= 证据 ================= -->
-<h2>证据与出处 <span class="en">EVIDENCE</span></h2>
+<h2 id="t2">证据与出处 <span class="en">EVIDENCE</span></h2>
 <div class="card">
   <div class="src">
     <b>实测日志</b>：<span class="mono">/root/vllm-fp8.log</span>（vLLM 0.35.0，12-10 01:37，:8002）

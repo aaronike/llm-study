@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study/pd · KV 分离 / P-D 分离</title>
+<meta name="description" content="KV 分离 / P-D 分离：两池架构、KV 交接协议、容量调度、失败模式与单卡本机结论。">
+<title>KV 分离 / P-D 分离 · 调优 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
   body{margin:0;background:var(--bg);color:var(--text);
@@ -185,6 +181,7 @@
 <div class="lead">
   <p><b>P/D 分离</b>（Prefill / Decode Disaggregation，也常写 PD 分离）把一次生成请求的两段计算——<b>Prefill</b>（整段 prompt 的并行计算，算力密集）和 <b>Decode</b>（逐 token 自回归，显存带宽与 KV 容量密集）——放到独立的 worker 池。Prefill 池算出 prompt 的 KV cache，经 KV connector 交给 Decode 池继续生成。本仓库把这套“按请求阶段拆分并把 prompt KV 交接给另一个池”的机制简称为 <b>KV 分离</b>；拆的是<b>请求阶段与 KV 的归属</b>，不是把某一层的张量或模型权重切开。</p>
   <p><b>先划清边界：</b>① KV offload（把 KV 放到 CPU/远端存储）是容量层的事，不等于 P/D 分离；② TP/PP/EP 拆的是权重/层/专家，不等于按 prefill/decode 分池；③ 投机解码、MTP 是解码加速，可以和 P/D 分离叠加，但不是它的组成部分；④ P/D 分离不是免费加速——它把计算争用换成了 KV 交接、池化匹配和更多故障模式。</p>
+  <p><b>最容易混淆的一条：</b>chunked prefill 与 continuous batching 是<b>同一个引擎、同一个 KV 池</b>里的调度（prefill 与 decode 仍同池混跑）；P/D 分离是<b>跨实例 / 多池 + 显式 KV 交接</b>。P 池内部照样可以用 chunked prefill，两者不是替代关系。</p>
   <div class="toc">
     <a href="#overview">1 框架总览</a>
     <a href="#lifecycle">2 请求时序</a>
@@ -536,7 +533,7 @@
 <p>一个实用判据：先测出同类负载下 prefill 与 decode 的资源画像是否真的不同，再检查 KV 交接量 × 有效带宽是否落在可接受延迟内。如果 P 和 D 在同机已经没有争用，或者网络交接比省下的排队还慢，拆分会增加复杂度而不增加吞吐。</p>
 
 <h2 id="local">7. 回到本机：当前结论 <span class="en">LOCAL STATUS</span></h2>
-<div class="def"><b>本部署结论：</b>当前是一张 <b>RTX 4070 Ti SUPER 16 GB</b> 的单卡 WSL2 环境，面向的是小模型调优；P/D 分离需要两个独立实例/池，并且没有可用的高速互联来支撑 KV 交接。按<a href="/study/tuning#s13">调优手册 §13</a> 与《KV 分离 / P-D 分离》当前状态，<b>本机不启用、也不提供能直接粘贴的启用命令</b>。这里的内容是生产多卡/多机框架的完整说明，不是本机已经跑通的实测。</div>
+<div class="def"><b>本部署结论：</b>当前是一张 <b>RTX 4070 Ti SUPER 16 GB</b> 的单卡 WSL2 环境，一个模型组已把显存占满（9B FP8 权重 10.71 GiB，或 Decision-8B 在线 FP8，或 0.8B + Nemotron 双实例）；P/D 分离需要两个独立实例/池，并且没有可用的高速互联来支撑 KV 交接。按<a href="/study/tuning#s13">调优手册 §13</a> 与《KV 分离 / P-D 分离》当前状态，<b>本机不启用、也不提供能直接粘贴的启用命令</b>。这里的内容是生产多卡/多机框架的完整说明，不是本机已经跑通的实测。</div>
 <ul>
   <li>当前单卡上，调优重点仍是 chunked prefill、prefix caching、批处理与显存/KV 预算；P/D 分离不是现阶段合适的手段。</li>
   <li>未来若有多卡/多机，可用 vLLM 的 <span class="mono">--kv-transfer-config</span> + connector + 外部代理搭建最小实验，再按本页的 TTFT/ITL/KV 交接指标验收；没有高速网络时，先用合设或 KV offload 更实际。</li>

@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study/model · 多模型结构</title>
+<meta name="description" content="当前部署模型的结构图、tokenizer 真实示例、超参与参数分解；支持 Qwen3.5 / Gemma4 / 决策模型。">
+<title>多模型结构 · 模型 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -233,6 +229,10 @@
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
   nav.tabs > .sp{flex:1 0 8px}
   nav.tabs > .llm-env-badge{flex:0 0 auto}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -267,7 +267,16 @@
   <div class="verdict" id="m-verdict">…</div>
   <div class="chips" id="m-chips"></div>
 
-  <h2>结构图 <span class="en">DIAGRAM</span>
+  <div class="toc">
+  <a href="#t1">01 结构图</a>
+  <a href="#flow">02 数据流：从文字到 token</a>
+  <a href="#t2">03 关键超参</a>
+  <a href="#m-total-hint">04 参数分解</a>
+  <a href="#t3">05 与原始 Transformer 的差异</a>
+  <a href="#t4">06 结构要点</a>
+</div>
+
+<h2 id="t1">结构图 <span class="en">DIAGRAM</span>
     <span class="hint">悬停任意方块查看形状与参数量 · 数据来自 /study/api/models</span>
   </h2>
 
@@ -312,7 +321,7 @@
     <div class="stage" id="st6"><div class="idx">6</div><div class="lbl">采样</div><div class="body" id="b6">—</div></div>
   </div>
 
-  <h2>关键超参 <span class="en">HYPERPARAMETERS</span></h2>
+  <h2 id="t2">关键超参 <span class="en">HYPERPARAMETERS</span></h2>
   <div class="hparams" id="hparams"></div>
 
   <h2>参数分解 <span class="en">PARAMETERS</span>
@@ -320,7 +329,7 @@
   </h2>
   <div class="card" id="params-card" style="padding:14px 18px"></div>
 
-  <h2>与原始 Transformer 的差异 <span class="en">DIFFERENCES</span></h2>
+  <h2 id="t3">与原始 Transformer 的差异 <span class="en">DIFFERENCES</span></h2>
   <div class="card" style="padding:6px 4px">
     <table class="diff">
       <thead><tr><th>维度</th><th>原始 Transformer（2017）</th><th id="diff-model">本模型</th></tr></thead>
@@ -328,7 +337,7 @@
     </table>
   </div>
 
-  <h2>结构要点 <span class="en">NOTES</span></h2>
+  <h2 id="t4">结构要点 <span class="en">NOTES</span></h2>
   <div class="card"><ul class="notes" id="notes"></ul></div>
 
   <footer>
@@ -485,9 +494,12 @@ function familyLabel(m) {
   };
   return map[m.family] || ((m.architectures && m.architectures[0]) || m.model_type || '未知架构');
 }
+function isDecisionModel(m) {
+  return /decision/i.test(String((m.architectures || []).join(','))) || /ministral/i.test(String(m.model_type || ''));
+}
 function verdictText(m) {
   const bits = [familyLabel(m)];
-  bits.push('decoder-only 因果语言模型');
+  bits.push(isDecisionModel(m) ? '决策模型（双向注意力，无自回归 decode）' : 'decoder-only 因果语言模型');
   bits.push(m.attention && m.attention.hybrid
     ? `混合注意力 ${m.attention.linear_layers}×linear + ${m.attention.full_layers}×full`
     : attentionLabel(m, false));
@@ -1089,7 +1101,9 @@ function renderDiff(m) {
     ? `RoPE 旋转位置编码，θ=${num(m.rope_theta)}${m.rope_type && m.rope_type !== 'default' ? '（' + m.rope_type + '）' : ''}${m.partial_rotary_factor ? '，partial_rotary=' + m.partial_rotary_factor : ''}${m.mrope ? '，M-RoPE 多模态' : ''}${m.rope_theta_sliding ? '，滑窗层 θ=' + num(m.rope_theta_sliding) : ''}`
     : (m.max_position_embeddings ? `绝对/学习位置编码（max ${num(m.max_position_embeddings)}）` : '—');
   const rows = [
-    ['整体形态', 'Encoder–Decoder，6 + 6 层', `Decoder-only 因果语言模型，${m.num_hidden_layers} 层`],
+    ['整体形态', 'Encoder–Decoder，6 + 6 层', isDecisionModel(m)
+      ? `双向注意力的决策模型，${m.num_hidden_layers} 层（一次 readout 给候选打分，无逐 token decode）`
+      : `Decoder-only 因果语言模型，${m.num_hidden_layers} 层`],
     ['层排布', '每层结构相同', layerArrangement],
     ['归一化', 'Post-LN，LayerNorm', `Pre-Norm，${m.norm_type || '—'}（ε ${m.norm_eps ?? '—'}）`],
     ['位置编码', '正弦绝对位置编码', position],
@@ -1115,6 +1129,11 @@ function renderNotes(m) {
   const a = m.attention || {};
   const f = m.ffn || {};
   const notes = [];
+  if (isDecisionModel(m)) {
+    notes.push(`<b>决策模型（${esc(m.label || m.name)}）</b>：不等同于聊天模型 —— 它用双向注意力做一次 read，在 readout 位置为选项打分，
+      不逐 token 自回归生成，也不走 KV 增量解码。原理见 <a href="/study/systemone">SystemOne 原理</a>，
+      与聊天模型的同题对照见 <a href="/study/eval#decision-compare">决策模型对照</a>。`);
+  }
   if (a.hybrid) {
     notes.push(`<b>混合注意力（${a.linear_layers}×linear + ${a.full_layers}×full）</b>：config 的 <code>layer_types</code> 给出逐层类型，` +
       `每 ${a.full_layers ? Math.round((a.linear_layers + a.full_layers) / a.full_layers) : '?'} 层出现 1 层全注意力。线性注意力层用门控状态替代 KV cache，` +

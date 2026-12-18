@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/study/tuning · 调优手册 · vLLM 控制台</title>
+<meta name="description" content="vLLM 调优手册：20 项优化手段、本机基线与可用性矩阵、vLLM 0.35 新旋钮与来源核实。">
+<title>调优手册 · 调优 · vLLM 控制台</title>
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1c2029; --line:#262b35;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#4c8dff; --green:#2ecc71;
-    --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
-  }
-  *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
@@ -281,9 +277,18 @@
 
 <div class="chips">
   <span class="hi">vLLM 0.35.0</span><span>V1 引擎</span><span>torch 2.14.0+cu130</span>
-  <span>SmolLM2-135M-Instruct</span><span>134.5M · 30 层 · GQA 9/3 · bf16</span>
+  <span>历史基线：SmolLM2-135M-Instruct</span><span>134.5M · 30 层 · GQA 9/3 · bf16（2026-12-09）</span>
   <span class="hi">RTX 4070 Ti SUPER 16 GB</span><span>Ada sm_89 · 单卡 · 无 NVLink</span>
   <span>WSL2 Ubuntu 24.04</span><span>ctx 部署值 2048</span>
+</div>
+
+<div class="note">
+  <b>本页基线说明（2026-12-18 更新）：</b>下文「本部署 / 本页默认」指的是 2026-12-09 的 <b>SmolLM2-135M</b> 实验实例
+  （:8001，<code>--gpu-memory-utilization 0.30</code>，KV 180,224 token），是<b>历史快照</b>，不是当前部署。
+  当前注册表有 4 个模型：Qwen3.5-9B（:8001，FP8，ctx 2048，离线）、Qwen3.5-0.8B（:8002，bf16，ctx 4096，离线）、
+  Nemotron-Bolt-E2B（:8003，bf16，ctx 4096，离线）、Nemotron-Decision-8B（:8004，FP8，ctx 12288，vLLM 0.36 nightly，当前运行）。
+  9B 的实配是 <code>--gpu-memory-utilization 0.90</code> + 在线 <code>fp8_per_tensor</code> + <code>--kv-cache-memory=1200000000</code>
+  + 仅捕获 batch=1 的 CUDA Graph（详见 <a href="/study">概览 §2</a>、<code>server/model_registry.json</code>）。
 </div>
 
 <div class="lead">
@@ -370,6 +375,18 @@
     <tr><td class="mono">20</td><td class="nw">服务层优化（网关 / 连接复用 / SSE / 超时）</td><td><span class="ty sys">系统</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">部分已启用</span></td><td>网关 HTTP/1.1 + 流式直通已在；上游无连接池、无 SSE 心跳，属于低风险可改项。</td></tr>
   </tbody>
 </table>
+</div>
+
+<div class="note">
+  <b>20 项之外，本机 16 GB 上真正决定能否跑起来的关键项：</b>
+  <ul style="margin:6px 0 0;padding-left:20px">
+    <li><code>--kv-cache-memory</code>（/ <code>--kv-cache-memory-bytes</code>）固定 KV 池 —— 9B 能启动的前提，且会<b>绕过</b> <code>gpu-memory-utilization</code>；</li>
+    <li>CUDA Graph 只捕获 batch=1（<code>-cc '{"cudagraph_mode":"PIECEWISE","mode":"NONE","cudagraph_capture_sizes":[1]}'</code>）：单流 22.8 → 55 tok/s、TTFT 1608 → 185 ms 的主因；</li>
+    <li><code>--enforce-eager</code> 作为基线（关图）；</li>
+    <li>按模型的 <code>--max-num-batched-tokens</code> / <code>--max-num-seqs</code>（Decision-8B 为 12288 / 独立 vLLM 0.36 nightly 环境）；</li>
+    <li><code>--trust-remote-code</code>（Qwen3.5 / Nemotron-Bolt 需要；Decision-8B 不需要）；</li>
+    <li>在线 FP8 与 bf16 的显存取舍（9B 权重 18 GiB bf16 → 10.71 GiB FP8）。</li>
+  </ul>
 </div>
 
 <div class="note blue">
@@ -599,7 +616,7 @@ vllm serve /models/SmolLM2-135M-Instruct \
     <div class="box cost"><h4>代价与注意事项</h4><ul>
       <li>哈希计算在 CPU：<span class="mono">sha256</span> 对长 prompt 有可见开销，换 <span class="mono">xxhash</span> 可降低（需重启并实测 CPU 是否成为瓶颈）。</li>
       <li>缓存驱逐：命中率与「缓存保留策略」相关；KV 紧张时先驱逐最久未用块。</li>
-      <li>指标：<span class="mono">prefix_cache_hit_rate</span>（/metrics 与 /study 页面都能看到），不要用日志里的百分比猜。</li>
+      <li>指标：vLLM 的 /metrics 只暴露两个 counter（<span class="mono">vllm:prefix_cache_queries_total</span> / <span class="mono">vllm:prefix_cache_hits_total</span>），命中率由网关用两次采样的增量计算（页面上的 <span class="mono">prefix_hit_rate</span>）；不要用日志里的百分比猜。</li>
       <li>隐私：跨请求共享的是 KV 状态而非返回文本，但共享前缀意味着同前缀请求会互相影响缓存布局，隔离要求高的多租户场景需评估。</li>
     </ul></div>
   </div>
@@ -928,7 +945,7 @@ vllm serve /models/SmolLM2-135M-Instruct \
 
         <rect x="700" y="282" width="390" height="96" rx="9" class="dg-box ok"/>
         <text x="720" y="305" class="dg-b">本仓库的两个例子</text>
-        <text x="720" y="328" class="dg-s">本页默认部署 SmolLM2-135M：没有 MTP 结构</text>
+        <text x="720" y="328" class="dg-s">本页基线 SmolLM2-135M（历史）：没有 MTP 结构</text>
         <text x="720" y="347" class="dg-xs">→ vLLM 0.35 的 mtp 方法不适用</text>
         <text x="720" y="366" class="dg-xs dg-green">Qwen4-35B-A3B：自带 MTP 头；Strata 复现中启用</text>
       </svg>
@@ -1002,7 +1019,7 @@ vllm serve /models/SmolLM2-135M-Instruct \
   <div class="tutnote">
     <b>粗略的收益式：</b>设每轮最终提交 <span class="mono">m</span> 个 token（<span class="mono">1 ≤ m ≤ K+1</span>）；目标模型单 token decode 用时 <span class="mono">c_t</span>，K 步草稿总用时 <span class="mono">c_d(K)</span>，一次验证用时 <span class="mono">c_v(K)</span>。则单轮相对常规 decode 的净收益约为 <span class="mono">m·c_t − c_d(K) − c_v(K)</span>。接受率高且 <span class="mono">c_v(K)</span> 被权重读取摊薄时为正；接受率低、草稿过重或 batch 大时可能为负。这也是为什么 K、草稿来源、采样策略和 batch 规模要一起调，而不是“打开投机解码就一定更快”。
   </div>
-  <p class="tutlead">本页默认部署的 SmolLM2-135M 很小，单 token decode 本身已是 launch/带宽受限，首轮启动和草稿开销很容易吃掉收益；仓库里带 MTP 的 Qwen4 例子见 <a href="/study/strata">Strata 实测</a>（其中 Strata 引擎用 <span class="mono">--spec 2</span> 开启 MTP；注意那是 Strata 的参数，不是本页 vLLM 0.35 的 flag）。</p>
+  <p class="tutlead">本页基线的 SmolLM2-135M（历史）很小，单 token decode 本身已是 launch/带宽受限，首轮启动和草稿开销很容易吃掉收益；仓库里带 MTP 的 Qwen4 例子见 <a href="/study/strata">Strata 实测</a>（其中 Strata 引擎用 <span class="mono">--spec 2</span> 开启 MTP；注意那是 Strata 的参数，不是本页 vLLM 0.35 的 flag）。</p>
   <div class="two">
     <div class="box fit"><h4>适用场景</h4><ul>
       <li>decode 受限、batch 较小、输出可预测（代码补全、模板文本、RAG 复制粘贴）—— 接受率高时收益最大。</li>
@@ -1603,6 +1620,12 @@ vllm serve /models/SmolLM2-135M-Instruct \
     <span class="why">最值钱的改动是 <span class="mono">--gpu-memory-utilization 0.30 → 0.50~0.60</span>：现在只用了 4.8 / 16 GiB，KV 3.87 GiB，而 Windows 侧还有 ~10 GiB 空闲可用（启动时空闲 14.66 GiB）。其次是按业务决定 <span class="mono">max-model-len</span>。</span>
     <div class="how">改法：编辑 <span class="mono">04-serve.sh</span> 的启动参数 → 重启 vLLM → 用 /study 页面压测对比（建议固定 concurrency=4/8、prompt=128/512，并记录 KV 峰值）。</div>
   </div>
+  <div class="note">
+    <b>注意：</b>不要把本节的 <code>--gpu-memory-utilization 0.30 → 0.50~0.60</code> 照搬到 Qwen3.5-9B ——
+    9B 的 bf16 权重 18 GiB 装不进 16 GB 卡，线上是在线 FP8（10.71 GiB）+ <code>--gpu-memory-utilization 0.90</code>
+    + <code>--kv-cache-memory=1200000000</code> + 仅捕获 batch=1 的 CUDA Graph；照搬 0.50–0.60 会直接 OOM。
+    9B 的 A/B/C 实测见 <a href="/study">概览 §2</a>。
+  </div>
 </section>
 
 <!-- ================= 16 ================= -->
@@ -1888,6 +1911,8 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
 </div>
 
 <!-- ================= 附录 B：路线图 ================= -->
+<details>
+<summary style="cursor:pointer;padding:8px 0;color:var(--muted);font-size:12.5px">展开附录 B：调优 + 评测一体路线图（项目计划，非调优知识）</summary>
 <h2 class="big" id="roadmap">附录 B｜调优 + 评测一体：路线图设计 <span class="en">ROADMAP · 只设计不实现</span>
   <span class="hint">把 /study 的压测扩展成「配置矩阵自动评测 + 回归对比 + 报告生成」</span>
 </h2>
@@ -2026,6 +2051,7 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
     不要一上来做分布式/调度器；本机单实例，诚实、可复现比自动化花哨更重要。
   </div>
 </section>
+</details>
 
 <!-- ================= 附录 C：来源 ================= -->
 <h2 class="big" id="sources">附录 C｜核实来源与待核实项 <span class="en">VERIFICATION</span>
@@ -2084,7 +2110,7 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
         <tr><td>SmolLM2-135M 的官方 AWQ/GPTQ 权重是否存在</td><td>未联网核实；tied embeddings 的量化处理也需按工具链核对</td></tr>
         <tr><td>n-gram 投机解码在本模型的实际接受率/收益</td><td>需要实测；135M 目标模型 decode 太快，收益可能为负</td></tr>
         <tr><td><span class="mono">--disable-log-stats</span> 是否影响 <span class="mono">/metrics</span></td><td>帮助文本只说明关闭统计日志，指标是否仍更新需实测</td></tr>
-        <tr><td>log 建议里的 <span class="mono">--kv-cache-memory=4107754087</span> 与 help 中 <span class="mono">--kv-cache-memory-bytes</span> 的关系</td><td>疑似旧别名展示；以 <span class="mono">--help=all</span> 中的 <span class="mono">--kv-cache-memory-bytes</span> 为准</td></tr>
+        <tr><td>log 建议里的 <span class="mono">--kv-cache-memory=4107754087</span> 与 help 中 <span class="mono">--kv-cache-memory-bytes</span> 的关系</td><td>argparse 允许无歧义的前缀缩写（两者等价）；以 <span class="mono">--help=all</span> 中的 <span class="mono">--kv-cache-memory-bytes</span> 为准</td></tr>
         <tr><td>多卡在 WSL2/DXG 下的 P2P 支持</td><td>需硬件与驱动实测；本任务只单卡</td></tr>
         <tr><td>性能预期中的百分比区间</td><td>来自公开经验范围，本机负载/版本不同会偏移；本页一律标「取决于负载」</td></tr>
       </tbody>
