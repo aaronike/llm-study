@@ -7,3 +7,48 @@
   --amber:#f0b429; --red:#ff6b6b; --purple:#a78bfa; --cyan:#22d3ee;
 }
 *{box-sizing:border-box}
+
+/* ---- shared page chrome (2026-12-18, second pass) ---- */
+body{margin:0;background:var(--bg);color:var(--text);
+     font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px;overflow-x:hidden}
+
+nav.tabs{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:4px;
+         padding:0 22px;height:52px;background:rgba(15,17,21,.92);
+         backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+         overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
+                font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
+           border-radius:8px;border:1px solid transparent;transition:.15s;
+           white-space:nowrap;flex:0 0 auto}
+nav.tabs a:hover{color:var(--text);background:var(--panel)}
+nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+nav.tabs .sp{flex:1;min-width:8px}
+.spacer{flex:1}
+
+.mono{font-family:ui-monospace,Consolas,monospace}
+h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
+h2 .hint{color:var(--muted);font-size:11.5px;font-weight:400;margin-left:auto}
+.note b{color:var(--amber)}
+
+table{border-collapse:collapse;font-size:12.5px;width:100%}
+tr:last-child td{border-bottom:0}
+.tablecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+           margin-top:12px;overflow-x:auto;padding:6px 4px}
+
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi .val small{color:var(--muted);font-size:12px;font-weight:400;margin-left:3px}
+.kpi.good .val{color:var(--green)}
+.kpi.warn .val{color:var(--amber)}
+
+/* 只有章节顶部胶囊目录是 div.toc；tuning 的侧栏是 aside.toc，不受影响 */
+div.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+div.toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+       padding:3px 9px;border-radius:999px;transition:.15s;white-space:nowrap}
+div.toc a:hover{color:var(--text);border-color:var(--accent)}
+
+footer{border-top:1px solid var(--line);color:var(--muted);display:flex;flex-wrap:wrap;
+       font-size:12px;gap:16px;margin-top:44px;padding-top:16px}

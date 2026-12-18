@@ -9,27 +9,12 @@
 <title>SystemOne 决策模型 · 模型 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-  a{color:var(--accent)}
+
   code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
        background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
-  .mono{font-family:ui-monospace,Consolas,monospace}
-  .wrap{max-width:1120px;margin:0 auto;padding:32px 22px 80px}
 
   /* ---------- staged navigation ---------- */
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
-           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid #262b35;
-           overflow-x:auto;scrollbar-width:none}
-  nav.tabs::-webkit-scrollbar{display:none}
-  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
-                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
-  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
-             border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.15s}
-  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
-  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
-  nav.tabs .sp{flex:1;min-width:8px}
+
   nav.subtabs{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 22px;
               background:#12151b;border-bottom:1px solid var(--line);
               overflow-x:auto;scrollbar-width:none}
@@ -44,8 +29,7 @@
   h2{font-size:15px;margin:38px 0 13px;display:flex;align-items:center;gap:9px;
      font-weight:600;scroll-margin-top:96px}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
   header.top{padding-bottom:18px;border-bottom:1px solid var(--line)}
   .hrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
   .hrow h1{font-size:25px;margin:0}
@@ -145,7 +129,7 @@
   /* ---------- notes ---------- */
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.055);border-radius:0 9px 9px 0;
         padding:12px 16px;font-size:12.5px;color:#d8dde6;margin-top:14px;line-height:1.75}
-  .note b{color:var(--amber)}
+  
   .note.blue{border-color:var(--accent);background:rgba(76,141,255,.06)}
   .note.blue b{color:#9ecbff}
   .note.purple{border-color:var(--purple);background:rgba(167,139,250,.06)}
@@ -179,8 +163,7 @@
   .lcard.big .lt{font-size:15px}
   .source-list{margin:8px 0 0;padding-left:18px}
   .source-list li{font-size:11.5px;color:var(--muted);line-height:1.75;margin:3px 0}
-  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  
 </style>
 <style>
   nav.tabs > a, nav.tabs > .brand{flex:0 0 auto;white-space:nowrap}
@@ -452,6 +435,37 @@
     <b>“快”的边界：</b>这里的优势是<b>有界决策</b>的结构性优势。SystemOne 不生成自由文本，也不提供外部可见的长链推理草稿；
     如果任务需要开放式写作、复杂多步推演或代码生成，较大的生成 LLM 仍然更合适。实际系统常让 SystemOne 先做路由/筛选，
     再让大模型处理真正需要生成的步骤。概率也不是“正确率保证”：它反映模型内部的答案分布，遇到分布外问题时仍可能过度自信。
+  </div>
+
+  <!-- ================= 2b. 本机实测示例 ================= -->
+  <div class="card" id="example" style="margin-top:14px">
+    <div class="src" style="line-height:1.85">
+      <b>本机实测示例（2026-12-18）：同一题面，三个问题一次 readout。</b>
+      请求：state = <code>user_request: "帮我查一下上个月的账单，并解释异常扣费"</code>；questions 为
+      <code>action</code>（choice：tool_call / direct / request_for_info）、<code>needs_review</code>（noul）、
+      <code>risk</code>（score：Low / Medium / High）。经网关 <code>:8000/v1/systemone → :8004</code> 发送（Decision-8B，在线 FP8，ctx 12288）。
+    </div>
+    <div class="src" style="line-height:1.85;margin-top:8px">
+      <b>真实返回（节选）：</b><code>action.choice = "request_for_info"</code>（0.665；tool_call 0.334、direct 0.001）·
+      <code>needs_review.noul = 0.245</code>（不升级 0.755）· <code>risk.score = 0.530</code>（Low 0.538 / Medium 0.394 / High 0.068）·
+      <code>usage = {input_tokens: 492, output_tokens: 3}</code> —— 3 个问题各 1 个 readout，不是生成了 3 个文本 token。
+    </div>
+    <div class="src" style="line-height:1.85;margin-top:8px">
+      <b>耗时：</b>预热后 3 次 <b>72.5 / 99.8 / 99.6 ms</b>（墙钟，含 HTTP；首次冷启动 286 ms）。
+      一次请求只做一次覆盖 492 token 的 read + 3 个 readout，没有逐 token decode 循环。
+    </div>
+    <div class="layoutgrid" style="margin-top:10px">
+      <div class="layout"><b>和 chat 生成比（量级）</b>
+        <p>同一题面要聊天模型返回结构化答案：除 prompt prefill 外，还要生成 N 个 token 再解析。
+        本机 9B FP8 单流 ITL ≈ 18 ms（55 tok/s，2026-12-10 实测，当前离线）；N = 100 → ≈1.8 s、N = 300 → ≈5.5 s
+        （仅 decode，不含 TTFT 与解析重试）。决策模型把「答案写多长」从时间式里去掉；随题面变化的只有一次 read 的输入长度。</p>
+      </div>
+      <div class="layout"><b>怎么复现</b>
+        <p><code>POST http://127.0.0.1:8000/v1/systemone</code>，带 <code>model / state / questions</code>（choice、noul、score）；
+        评测页的决策对照用同一接口，并可用 <code>read_kwargs</code> 切换读取布局。
+        延迟随 state / 候选长度增长；本次 492 input tokens，超过本机 <code>max_model_len=12288</code> 会 400。</p>
+      </div>
+    </div>
   </div>
 
   <!-- ================= 3. 请求形态 ================= -->

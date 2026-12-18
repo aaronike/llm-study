@@ -9,22 +9,13 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
   :root{--orange:#ff9f43}
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
   code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
 
-  nav.tabs{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:4px;padding:0 22px;height:52px;
-    background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;font-family:ui-monospace,Consolas,monospace}
-  nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent;transition:.15s}
-  nav.tabs a:hover{color:var(--text);background:var(--panel)}
-  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
-  nav.tabs .sp{flex:1}
-
   .wrap{max-width:1280px;margin:0 auto;padding:24px 22px 90px}
-  .spacer{flex:1}
+  
   .hidden{display:none!important}
   .mini{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
   .muted{color:var(--muted)}
@@ -65,8 +56,6 @@
 
   h2{font-size:15px;margin:30px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600;flex-wrap:wrap}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
   /* ---------- 汇总卡片 ---------- */
   .sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 6px}
@@ -558,7 +547,7 @@
               </div>
             </div>
             <button class="btn primary block" id="runBtn" disabled>▶ 开始评测</button>
-            <div class="runhint"><b>thinking=off</b> 时与官方 thinking 模式分不可直接等同（页面会标注）。结果写入 <code>wsl-setup/eval_runs/</code>。</div>
+            <div class="runhint"><b>thinking=off</b> 时与官方 thinking 模式分不可直接等同（页面会标注）。结果写入 <code>data/eval_runs/</code>。</div>
             <div class="msg" id="runMsg"></div>
           </div>
         </aside>
@@ -1483,7 +1472,7 @@ function emptyGuideHtml(mode){
       <div class="eg-icon">⚠</div>
       <h3>评测后端离线</h3>
       <p>无法连接 <code>:8010</code> 评测后端（页面会持续重试，恢复后刷新即可）。<br>
-      如需手动启动：<code>nohup /opt/venv/bin/python eval_server.py &gt; eval_server.log 2&gt;&amp;1 &amp;</code></p>
+      如需手动启动：<code>nohup /opt/venv/bin/python -u server/eval_server.py &gt; data/logs/eval.log 2&gt;&amp;1 &amp;</code></p>
       <button class="btn primary" data-action="refresh">重试连接</button>
     </div>`;
   }

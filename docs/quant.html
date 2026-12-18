@@ -8,17 +8,6 @@
 <title>FP8 量化覆盖与逐层漂移 · 调优 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;padding:0 22px;height:52px;background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
-  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;font-family:ui-monospace,Consolas,monospace}
-  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent}
-  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
-  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
-  nav.tabs .sp{flex:1}
-
-  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
 
   header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
          border-bottom:1px solid var(--line);padding-bottom:16px}
@@ -33,21 +22,20 @@
 
   h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
   h3{font-size:13px;margin:20px 0 8px;color:var(--text);font-weight:600}
   h3 .en{color:var(--muted);font-size:10.5px;font-weight:400;letter-spacing:.8px;margin-left:6px}
 
   .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
   @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  
   .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px;display:flex;gap:5px;align-items:center}
   .kpi .val{font-size:21px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  
   .kpi .sub{font-size:11px;color:var(--muted);margin-top:3px;font-family:ui-monospace,Consolas,monospace}
-  .kpi.warn .val{color:var(--amber)} .kpi.bad .val{color:var(--red)}
-  .kpi.good .val{color:var(--green)} .kpi.acc .val{color:var(--accent)}
+   .kpi.bad .val{color:var(--red)}
+   .kpi.acc .val{color:var(--accent)}
 
   .verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
   @media(max-width:980px){.verdicts{grid-template-columns:1fr}}
@@ -73,13 +61,13 @@
   .card .hd .r{margin-left:auto;font-size:11px;color:var(--muted)}
 
   .tw{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  
   th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
   th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;background:var(--panel2)}
-  tr:last-child td{border-bottom:0}
+  
   tbody tr:hover td{background:rgba(76,141,255,.045)}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
-  td.mono,.mono{font-family:ui-monospace,Consolas,monospace}
+  td.mono{font-family:ui-monospace,Consolas,monospace}
   td.dim{color:var(--muted)}
   table.btable td:nth-child(2),table.btable td:nth-child(4){white-space:normal;min-width:185px}
   tr.hl td{background:rgba(240,180,41,.07)}
@@ -94,7 +82,7 @@
 
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
         border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;color:#d8dde6;margin-top:10px}
-  .note b{color:var(--amber)}
+  
   .note.ok{border-left-color:var(--green);background:rgba(46,204,113,.06)}
   .note.ok b{color:var(--green)}
   .note.info{border-left-color:var(--accent);background:rgba(76,141,255,.06)}
@@ -152,10 +140,8 @@
   .gbox .gs{font-size:10.5px;color:var(--muted);margin-top:5px;font-family:ui-monospace,Consolas,monospace}
   .gbox.bad .gt .diff{color:var(--red);background:rgba(255,107,107,.1)}
 
-  footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:11.5px;display:flex;gap:18px;flex-wrap:wrap;line-height:1.8}
   footer a{color:var(--accent);text-decoration:none}
-  a{color:var(--accent)}
+  
   .src{font-size:11.5px;color:var(--muted);line-height:1.85}
   .src b{color:#c4cbd7;font-weight:500}
   .src .mono{font-size:11px;color:#b9c2d2}
@@ -269,8 +255,8 @@
   <a href="#t1">01 结论</a>
   <a href="#coverage">02 A · 量化覆盖了哪些模块</a>
   <a href="#mixed">03 B · 混合精度可行路径</a>
-  <a href="#drift">04 C · 逐层漂移实测</a>
-  <a href="#e2e">05 D · 端到端影响</a>
+  <a href="#drift">04 C · 逐层漂移实测（折叠）</a>
+  <a href="#e2e">05 D · 端到端影响（折叠）</a>
   <a href="#deploy">06 E · 在本部署落地混合精度</a>
   <a href="#method">07 方法与复现</a>
   <a href="#t2">08 证据与出处</a>
@@ -300,6 +286,19 @@
       ③ 量化覆盖（下面 A 节）与精度损失（C/D 节）是两件事：覆盖率高不代表无损，反之亦然。
     </div>
   </div>
+</div>
+
+<div class="card" id="bitw" style="margin-top:12px">
+  <div class="hd"><b>位宽切换：9B 权重 · 显存 · 带宽下限</b><span class="r">点按钮切换；理论值不含 KV / 激活 / kernel 开销</span></div>
+  <div class="src" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="bwbtn" data-bit="16" type="button">BF16 16-bit</button>
+    <button class="bwbtn" data-bit="8" type="button">FP8 8-bit</button>
+    <button class="bwbtn" data-bit="4" type="button">INT4 4-bit</button>
+  </div>
+  <div class="src" id="bwout" style="margin-top:8px">…</div>
+  <div class="src" style="margin-top:6px">口径：9.65B 参数（本机 Qwen3.5-9B，含视觉塔）· 字节/参数 2 / 1 / 0.5 B · 显存 = 权重 + 1.2 GB KV；
+    带宽下限 = 权重字节 ÷ 672.3 GB/s（忽略 KV 读取）；真实 FP8 部署为 10.71 GiB（embedding / 视觉塔保持 bf16），此表按等比例估算。
+    概念与当前部署见 <a href="/study#s5">概览 §5</a>；下面的 C/D 是本页的 135M 方法学实验。</div>
 </div>
 
 <h2 id="t1">结论 <span class="en">VERDICT</span>
@@ -634,6 +633,8 @@ model.save_pretrained(out, save_compressed=True)</pre>
 </div>
 
 <!-- ================= C. 逐层漂移 ================= -->
+<details class="deep">
+<summary style="cursor:pointer;padding:6px 0;color:var(--muted);font-size:12.5px">展开 C · 逐层漂移实测（135M 方法学实验；图表较大，点目录会自动展开）</summary>
 <h2 id="drift">C · 逐层漂移实测 <span class="en">PER-LAYER DRIFT</span>
   <span class="hint">258 token 固定文本 · float32 CPU · 真 E4M3 舍入</span>
 </h2>
@@ -762,6 +763,9 @@ model.save_pretrained(out, save_compressed=True)</pre>
 </div>
 
 <!-- ================= D. 端到端 ================= -->
+</details>
+<details class="deep">
+<summary style="cursor:pointer;padding:6px 0;color:var(--muted);font-size:12.5px">展开 D · 端到端影响（135M 方法学实验）</summary>
 <h2 id="e2e">D · 端到端影响 <span class="en">END TO END</span>
   <span class="hint">固定 258 token · greedy 生成 20 token</span>
 </h2>
@@ -851,9 +855,16 @@ model.save_pretrained(out, save_compressed=True)</pre>
 </div>
 
 <!-- ================= E. 落地 ================= -->
+</details>
 <h2 id="deploy">E · 在本部署落地混合精度 <span class="en">RUNBOOK</span>
-  <span class="hint">只改启动参数即可 · 不动 8001/8000/8080</span>
+  <span class="hint">2026-12-10 · 135M 实验记录；当前 9B / Decision 参数见 server/model_registry.json</span>
 </h2>
+<div class="note" style="border-color:rgba(240,180,41,.45)">
+  <b>历史实验，不要照抄到当前 9B：</b>本节是 135M 实验（port 8002、fp8_per_tensor + 0.15 等）的落地记录，用于说明「只改启动参数」是否可行。
+  当前部署参数以 <code>server/model_registry.json</code> 为准：9B 为 <code>--gpu-memory-utilization 0.90 --kv-cache-memory 1200000000 --max-model-len 2048 --quantization fp8_per_tensor</code>；
+  Decision-8B 用独立 <code>/opt/venv-nemotron</code> 与 <code>--max-num-batched-tokens 12288</code>。启动/重启用
+  <code>bash scripts/start-model.sh &lt;name&gt;</code>；照抄本节会在 9B 上 OOM 或端口冲突。
+</div>
 
 <div class="card">
   <div class="step">
@@ -1262,6 +1273,52 @@ quant.html        <span class="c"># 本页（数据已内联，无外部依赖�
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", load);
   } else { load(); }
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  /* 位宽切换小工具：9.65B 参数（Qwen3.5-9B 实测），1.2 GB KV，672.3 GB/s 带宽 */
+  function initBits() {
+    var out = document.getElementById('bwout');
+    var btns = document.querySelectorAll('.bwbtn');
+    if (!out || !btns.length) return;
+    var P = 9.653e9, KV = 1.2e9, BW = 672.3e9;
+    function fmt(x) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+    function render(bit) {
+      var w = P * bit / 8, tot = w + KV, ms = w / BW * 1000, tps = BW / w;
+      out.innerHTML = '<b>' + bit + '-bit</b>：权重 ' + fmt(w / 1e9) + ' GB（' + fmt(w / 2 ** 30) + ' GiB）'
+        + ' · 加 1.2 GB KV 后 ≈ ' + fmt(tot / 1e9) + ' GB'
+        + ' · 单流带宽下限 <b>' + fmt(ms) + ' ms/token</b>（≈ ' + fmt(tps) + ' tok/s 理论上限；实际远低于此）';
+      Array.prototype.forEach.call(btns, function (b) {
+        var on = (+b.getAttribute('data-bit') === bit);
+        b.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+        b.style.color = on ? 'var(--text)' : 'var(--muted)';
+      });
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+      b.style.cssText += ';background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--muted)';
+      b.addEventListener('click', function () { render(+this.getAttribute('data-bit')); });
+    });
+    render(8);
+  }
+  /* 点目录/锚点进入折叠节时自动展开 */
+  function openForHash() {
+    var id = '';
+    try { id = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { id = (location.hash || '').slice(1); }
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var p = el;
+    while (p) {
+      if (p.tagName === 'DETAILS') p.open = true;
+      p = p.parentElement;
+    }
+  }
+  function boot() { initBits(); openForHash(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('hashchange', openForHash);
 })();
 </script>
 </body>

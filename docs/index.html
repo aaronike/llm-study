@@ -8,28 +8,12 @@
 <title>概览 · LLM 推理基础 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
-           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
-           overflow-x:auto;scrollbar-width:none}
-  nav.tabs::-webkit-scrollbar{display:none}
-  nav.tabs .brand{font-size:13px;color:var(--muted);margin-right:16px;
-                  font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
-  nav.tabs a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 13px;
-             border-radius:8px;border:1px solid transparent;transition:.15s;white-space:nowrap}
-  nav.tabs a:hover{color:var(--text);background:var(--panel)}
-  nav.tabs a.active{color:var(--text);background:var(--panel);border-color:var(--line)}
-  nav.tabs .sp{flex:1;min-width:8px}
-  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px;overflow-x:hidden}
 
   header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
          border-bottom:1px solid var(--line);padding-bottom:16px}
   h1{font-size:22px;margin:0;letter-spacing:.2px}
   h1 .sub{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
-  .spacer{flex:1}
+  
   .meta{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
 
   .lead{background:linear-gradient(180deg,var(--panel),rgba(23,26,33,.45));
@@ -37,47 +21,38 @@
   .lead p{margin:0 0 8px}
   .lead p:last-child{margin-bottom:0}
   .dim{color:var(--muted)}
-  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .toc a{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
-         background:var(--panel);padding:2px 9px;border-radius:999px;transition:.15s}
-  .toc a:hover{color:var(--text);border-color:var(--accent)}
 
   h2{font-size:15px;margin:40px 0 12px;display:flex;align-items:center;gap:9px;
      font-weight:600;flex-wrap:wrap;scroll-margin-top:66px}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px;flex:none}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+
   @media(max-width:760px){h2 .hint{margin-left:0;flex-basis:100%}}
 
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
   @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:520px){.kpis{grid-template-columns:1fr}}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  
   .kpi .lbl{font-size:11px;color:var(--muted);letter-spacing:.3px}
   .kpi .val{font-size:22px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
-  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  
   .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
-  .kpi.good .val{color:var(--green)}
-  .kpi.warn .val{color:var(--amber)}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
   @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
-  .tablecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;
-             padding:6px 4px;margin-top:12px;overflow-x:auto}
+  
   .ct{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .ct .tag{margin-left:auto}
 
-  table{width:100%;border-collapse:collapse;font-size:12.5px}
   th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
   td{white-space:nowrap}
   td.txt{white-space:normal;min-width:180px}
-  tr:last-child td{border-bottom:0}
+  
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;
                 font-family:ui-monospace,Consolas,monospace}
-  code,.mono{font-family:ui-monospace,Consolas,monospace}
+  code{font-family:ui-monospace,Consolas,monospace}
   code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
        padding:1px 5px;font-size:11.5px;color:#c9d4e6}
 
@@ -95,7 +70,7 @@
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
         border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;
         margin-top:12px}
-  .note b{color:var(--amber)}
+  
   .note.green{border-left-color:var(--green);background:rgba(46,204,113,.06)}
   .note.green b{color:var(--green)}
   .note.blue{border-left-color:var(--accent);background:rgba(76,141,255,.06)}
@@ -136,8 +111,7 @@
        font-family:ui-monospace,Consolas,monospace}
   .quote{font-size:13px;line-height:1.9;margin:0;padding-left:14px;
          border-left:2px solid var(--accent);color:#d8dde6}
-  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  
 </style>
 </head>
 <body>
@@ -165,7 +139,7 @@
   <p>这一页讲推理侧的概念，不讲模型结构。目标是把「为什么慢、为什么装不下、为什么并发上不去」串成一条线：
     prefill / decode 的瓶颈不同，TTFT / ITL 的取舍不同，KV Cache 决定并发上限，量化与投机解码各有前提。</p>
   <p class="dim">全页静态，无实时数据；<span data-live-only>指标、压测与模型启停已迁到 <a href="/study/deploy">部署管理</a>。</span>
-    具体数字来自本仓库的实测记录与注册表，表下标注出处；查不到的数只做定性描述。</p>
+    具体数字来自本仓库的实测记录与注册表，表下标注出处；查不到的数只做定性描述。更深的参数、实验与 runbook 在 <a href="/study/tuning">调优</a> / <a href="/study/kvcache">KV Cache</a> / <a href="/study/quant">量化</a> 页；本页只保留概念与当前 4 模型的快照口径，不重复长推导。</p>
 </div>
 
 <div class="toc">
@@ -173,8 +147,8 @@
   <a href="#s2">02 指标</a>
   <a href="#s3">03 KV Cache</a>
   <a href="#s4">04 批处理</a>
-  <a href="#s5">05 显存账本</a>
-  <a href="#s6">06 量化</a>
+  <a href="#s5">05 量化</a>
+  <a href="#s6">06 显存账本</a>
   <a href="#s7">07 投机解码</a>
   <a href="#s8">08 上下文</a>
   <a href="#s9">09 采样策略</a>
@@ -456,73 +430,7 @@
 </div>
 
 <!-- ============================================================ -->
-<h2 id="s5">5 · 显存账本：16 GB 卡能装什么 <span class="en">VRAM LEDGER</span>
-  <span class="hint">权重 + KV + 激活 + CUDA Graph + 框架开销</span>
-</h2>
-
-<div class="grid3">
-  <div class="card">
-    <div class="ct">权重</div>
-    <p class="dim">静态、最大的一块。bf16 每参数 2 字节，FP8 约 1 字节，INT4 约 0.5 字节。
-      加载后基本不释放，决定「装不装得下」。</p>
-  </div>
-  <div class="card">
-    <div class="ct">KV Cache</div>
-    <p class="dim">动态、随 token 增长。由并发 × 上下文决定，是「能跑几条」的直接约束。
-      可以用 <code>--kv-cache-memory</code> 固定，换取确定性。</p>
-  </div>
-  <div class="card">
-    <div class="ct">激活 / CUDA Graph / 框架</div>
-    <p class="dim">prefill 的激活峰值、图捕获的输入输出 buffer、cuBLAS / attention workspace、
-      CUDA context 都算在这里；WDDM 下桌面程序也占一份。</p>
-  </div>
-</div>
-
-<div class="tablecard">
-  <table>
-    <thead><tr><th style="width:34%">9B 单实例账本</th><th class="num" style="width:19%">占用</th><th>说明</th></tr></thead>
-    <tbody>
-      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">停掉模型后仍在，属于卡上固定开销</td></tr>
-      <tr><td>9B FP8 权重</td><td class="num">10,967 MiB</td><td class="txt">10.71 GiB；262 个 linear 层 W8A8，其余（embedding / 视觉塔）保持 bf16</td></tr>
-      <tr><td>KV Cache</td><td class="num">1,144 MiB</td><td class="txt">1.2 GB 显式固定；ctx 2048，池 4,568 tokens</td></tr>
-      <tr><td>激活 + 图 + 框架</td><td class="num">≈562 MiB</td><td class="txt">反推：14,234 − 以上三项；图只捕获 batch=1</td></tr>
-      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>14,234 / 16,376 MiB</b></td><td class="txt">余 ≈2,142 MiB，ctx 再大就顶到 KV</td></tr>
-    </tbody>
-  </table>
-</div>
-<div class="src">数据：notes/deploy_2models.md §2.1（停 9B 前 14,234 MiB、基线 1,561 MiB）、§2.2（权重 10.71 GiB、KV 1.2 GB）；「≈562 MiB」为按总量反推，不是单独实测。</div>
-
-<div class="tablecard">
-  <table>
-    <thead><tr><th style="width:34%">双小模型账本（增量法）</th><th class="num" style="width:19%">增量</th><th>说明</th></tr></thead>
-    <tbody>
-      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">与上面同一基线</td></tr>
-      <tr><td>+ Qwen3.5-0.8B</td><td class="num">+2,747 MiB</td><td class="txt">权重 1.63 GiB + KV 0.56 GiB + 图 / 激活</td></tr>
-      <tr><td>+ Nemotron-E2B</td><td class="num">+11,614 MiB</td><td class="txt">权重 9.75 GiB + 多模态 encoder + 较大的图捕获</td></tr>
-      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>15,886–15,956 / 16,376 MiB</b></td><td class="txt">约 97%，余量 420–470 MiB</td></tr>
-    </tbody>
-  </table>
-</div>
-<div class="src">数据：notes/deploy_2models.md §2.3（15,886–15,956 MiB、余 420–470 MiB、增量 +2,747 / +11,614）；notes/SESSION_HANDOFF.md §2.1（双实例 15.9/16.4 GiB）。</div>
-
-<div class="note">
-  <b>16 GB 的量纲感受：</b>bf16 的 9B checkpoint 是 18 GiB（≈19.3 GB），比整张卡还大；在线 FP8 压到 10.71 GiB 后，
-  只剩约 5.3 GiB 给 KV、激活、图和桌面。固定 1.2 GB KV 之后，ctx 只能到 2048——不是不想开大，
-  是加法做不平。双小模型则是另一种极端：15.9 GiB 占满 97%，余量连一次大的 prefill 激活都要小心。
-</div>
-<div class="note blue">
-  <b><code>--kv-cache-memory</code> 会绕过 <code>gpu-memory-utilization</code>。</b>
-  两个小实例同时给这两个参数时，0.18 + 0.62 = 0.80 的「预算和」并不构成约束；
-  真正吃显存的是权重、多模态 encoder 和 CUDA Graph。vLLM 日志会明确写
-  <code>skipped memory profiling ... does not respect the gpu_memory_utilization config</code>。
-</div>
-<div class="note">
-  <b>二选一是加法问题，不是策略问题。</b>9B 单实例占 14,234 MiB（约 13.9 GiB），双小模型增量 14,361 MiB（约 14.0 GiB）；
-  16,376 MiB 的卡不可能同时放下。恢复 9B 之前必须先停掉 0.8B 和 Nemotron。
-</div>
-
-<!-- ============================================================ -->
-<h2 id="s6">6 · 量化：用字节换速度 <span class="en">QUANTIZATION</span>
+<h2 id="s5">5 · 量化：用字节换速度 <span class="en">QUANTIZATION</span>
   <span class="hint">BF16 → FP8(W8A8) → INT4，decode 收益最大</span>
 </h2>
 
@@ -539,7 +447,7 @@
     </tbody>
   </table>
 </div>
-<div class="src">数据：notes/SESSION_HANDOFF.md §3.3（18 GiB bf16、10.71 GiB FP8、262 个 linear 层）、§3.5（17.1 ms / 58.5 tok/s / 94%，单位已校正）、§3.6（4-bit 理论约 120 tok/s、无官方 AWQ/GPTQ）；「≈5.4 GiB」按 FP8 权重减半估算。</div>
+<div class="src">数据：notes/SESSION_HANDOFF.md §3.3（18 GiB bf16、10.71 GiB FP8、262 个 linear 层）、§3.5（17.1 ms / 58.5 tok/s / 94%，单位已校正）、§3.6（4-bit 理论约 120 tok/s、无官方 AWQ/GPTQ）；「≈5.4 GiB」按 FP8 权重减半估算。 深挖：<a href="/study/quant">量化页</a>（FP8 覆盖、逐层漂移、混合精度）。</div>
 
 <div class="grid2">
   <div class="card">
@@ -579,6 +487,72 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
 <div class="note">
   <b>4-bit 是理论路线，不是现成选项。</b>仓库里的 ~120 tok/s 是估算；Qwen3.5-9B 没有官方 AWQ/GPTQ，
   社区只有 GGUF/MLX，vLLM 的混合架构不支持。没有权重，再好的理论也落不了地。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6 · 显存账本：16 GB 卡能装什么 <span class="en">VRAM LEDGER</span>
+  <span class="hint">权重 + KV + 激活 + CUDA Graph + 框架开销</span>
+</h2>
+
+<div class="grid3">
+  <div class="card">
+    <div class="ct">权重</div>
+    <p class="dim">静态、最大的一块。bf16 每参数 2 字节，FP8 约 1 字节，INT4 约 0.5 字节。
+      加载后基本不释放，决定「装不装得下」；字节账见上一节 <a href="#s5">§5 量化</a>。</p>
+  </div>
+  <div class="card">
+    <div class="ct">KV Cache</div>
+    <p class="dim">动态、随 token 增长。由并发 × 上下文决定，是「能跑几条」的直接约束。
+      可以用 <code>--kv-cache-memory</code> 固定，换取确定性。</p>
+  </div>
+  <div class="card">
+    <div class="ct">激活 / CUDA Graph / 框架</div>
+    <p class="dim">prefill 的激活峰值、图捕获的输入输出 buffer、cuBLAS / attention workspace、
+      CUDA context 都算在这里；WDDM 下桌面程序也占一份。</p>
+  </div>
+</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:34%">9B 单实例账本</th><th class="num" style="width:19%">占用</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">停掉模型后仍在，属于卡上固定开销</td></tr>
+      <tr><td>9B FP8 权重</td><td class="num">10,967 MiB</td><td class="txt">10.71 GiB；262 个 linear 层 W8A8，其余（embedding / 视觉塔）保持 bf16</td></tr>
+      <tr><td>KV Cache</td><td class="num">1,144 MiB</td><td class="txt">1.2 GB 显式固定；ctx 2048，池 4,568 tokens</td></tr>
+      <tr><td>激活 + 图 + 框架</td><td class="num">≈562 MiB</td><td class="txt">反推：14,234 − 以上三项；图只捕获 batch=1</td></tr>
+      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>14,234 / 16,376 MiB</b></td><td class="txt">余 ≈2,142 MiB，ctx 再大就顶到 KV</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/deploy_2models.md §2.1（停 9B 前 14,234 MiB、基线 1,561 MiB）、§2.2（权重 10.71 GiB、KV 1.2 GB）；「≈562 MiB」为按总量反推，不是单独实测。 深挖：<a href="/study/kvcache">KV Cache 页</a>（容量公式与实验）。</div>
+
+<div class="tablecard">
+  <table>
+    <thead><tr><th style="width:34%">双小模型账本（增量法）</th><th class="num" style="width:19%">增量</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>桌面 / Xwayland 基线</td><td class="num">1,561 MiB</td><td class="txt">与上面同一基线</td></tr>
+      <tr><td>+ Qwen3.5-0.8B</td><td class="num">+2,747 MiB</td><td class="txt">权重 1.63 GiB + KV 0.56 GiB + 图 / 激活</td></tr>
+      <tr><td>+ Nemotron-E2B</td><td class="num">+11,614 MiB</td><td class="txt">权重 9.75 GiB + 多模态 encoder + 较大的图捕获</td></tr>
+      <tr><td><b>合计 / 卡上</b></td><td class="num"><b>15,886–15,956 / 16,376 MiB</b></td><td class="txt">约 97%，余量 420–470 MiB</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="src">数据：notes/deploy_2models.md §2.3（15,886–15,956 MiB、余 420–470 MiB、增量 +2,747 / +11,614）；notes/SESSION_HANDOFF.md §2.1（双实例 15.9/16.4 GiB）。</div>
+
+<div class="note">
+  <b>16 GB 的量纲感受：</b>bf16 的 9B checkpoint 是 18 GiB（≈19.3 GB），比整张卡还大；在线 FP8 压到 10.71 GiB 后，
+  只剩约 5.3 GiB 给 KV、激活、图和桌面。固定 1.2 GB KV 之后，ctx 只能到 2048——不是不想开大，
+  是加法做不平。双小模型则是另一种极端：15.9 GiB 占满 97%，余量连一次大的 prefill 激活都要小心。
+</div>
+<div class="note blue">
+  <b><code>--kv-cache-memory</code> 会绕过 <code>gpu-memory-utilization</code>。</b>
+  两个小实例同时给这两个参数时，0.18 + 0.62 = 0.80 的「预算和」并不构成约束；
+  真正吃显存的是权重、多模态 encoder 和 CUDA Graph。vLLM 日志会明确写
+  <code>skipped memory profiling ... does not respect the gpu_memory_utilization config</code>。
+</div>
+<div class="note">
+  <b>二选一是加法问题，不是策略问题。</b>9B 单实例占 14,234 MiB（约 13.9 GiB），双小模型增量 14,361 MiB（约 14.0 GiB）；
+  16,376 MiB 的卡不可能同时放下。恢复 9B 之前必须先停掉 0.8B 和 Nemotron。
 </div>
 
 <!-- ============================================================ -->
@@ -645,6 +619,23 @@ INT4：约再减半 → 理论上限 ≈120 tok/s（本机未落地）</div>
         <tr><td class="num">131,072</td><td class="num">16 GiB</td><td class="num">0</td></tr>
       </tbody>
     </table>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ct">KV 线性增长：长度就是乘数</div>
+    <div class="formula">序列 KV = 每 token KV × 上下文长度
+2,048  → 256 MiB
+32,768 → 4 GiB
+131,072 → 16 GiB（按 128 KiB/token 示例）</div>
+    <div class="src">每 token 的算式与逐档表见 <a href="#s3">§3 KV Cache</a>；这里只保留「长度视角」。</div>
+  </div>
+  <div class="card">
+    <div class="ct">并发被 KV 池除掉了</div>
+    <div class="formula">并发上限 = KV 池 token ÷ 每请求上下文 token
+4 GiB 池 @ 2,048 → 16 路；@ 32,768 → 1 路</div>
+    <p class="dim">完整对照表在 <a href="#s3">§3</a>，不再重复；要点是 ctx 翻倍、并发减半——除非同时加显存。</p>
   </div>
 </div>
 

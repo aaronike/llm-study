@@ -9,32 +9,15 @@
 <title>模型谱系 · 模型 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
   /* ---------- nav ---------- */
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
-           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
-  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
-                  font-family:ui-monospace,Consolas,monospace}
-  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
-             border-radius:8px;border:1px solid transparent}
-  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
-  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
-  nav.tabs .sp{flex:1}
 
-  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
-  a{color:var(--accent)}
   code{font-family:ui-monospace,Consolas,monospace;font-size:12px;
        background:#12151b;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
-  .mono{font-family:ui-monospace,Consolas,monospace}
 
   h2{font-size:15px;margin:38px 0 12px;display:flex;align-items:center;gap:9px;
      font-weight:600;scroll-margin-top:66px}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
 
   /* ---------- header ---------- */
   header.top{padding-bottom:18px;border-bottom:1px solid var(--line)}
@@ -122,7 +105,7 @@
   table{width:100%;border-collapse:collapse;font-size:12px}
   th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--muted);font-weight:500;font-size:10.5px;letter-spacing:.3px;line-height:1.45}
-  tr:last-child td{border-bottom:0}
+  
   table.var td:first-child{color:var(--muted);white-space:nowrap}
   table.var td{white-space:normal}
   table.var td:nth-child(4){color:#7ee2a8}
@@ -130,7 +113,7 @@
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
         border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;
         margin-top:14px;line-height:1.75}
-  .note b{color:var(--amber)}
+  
   .note.green{border-color:var(--green);background:rgba(46,204,113,.06)}
   .note.green b{color:var(--green)}
 
@@ -244,8 +227,7 @@
   .lcard .lu{font-size:10.5px;color:var(--accent);font-family:ui-monospace,Consolas,monospace;margin-top:6px}
   .lcard.big{border-color:#2f4d7a;background:linear-gradient(135deg,#17202e,#171a21)}
   .lcard.big .lt{font-size:15px}
-  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+  
 </style>
 <style>
   /* grouped navigation: second-level tabs under the primary bar */

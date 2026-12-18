@@ -8,34 +8,17 @@
 <title>KV Cache 诊断 · 调优 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
-           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
-  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;
-                  font-family:ui-monospace,Consolas,monospace}
-  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;
-             border-radius:8px;border:1px solid transparent}
-  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
-  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
-  nav.tabs .sp{flex:1}
-
-  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
 
   header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
          border-bottom:1px solid var(--line);padding-bottom:15px}
   h1{font-size:22px;margin:0}
   h1 small{font-size:14px;font-weight:400;color:var(--muted)}
   h1 code{font-size:15px;color:var(--accent);background:transparent;border:0;padding:0}
-  .spacer{flex:1}
+  
   .upd{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
 
   h2{font-size:15px;margin:36px 0 12px;display:flex;align-items:center;gap:9px;font-weight:600}
   h2::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px}
-  h2 .en{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:1.2px}
-  h2 .hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -52,24 +35,23 @@
   .verdict ul{margin:8px 0 0;padding-left:18px;color:#cfd5df;font-size:13px}
   .verdict li{margin:5px 0}
   .verdict li b{color:var(--text)}
-  .verdict code,.mono{font-family:ui-monospace,Consolas,monospace}
+  .verdict code{font-family:ui-monospace,Consolas,monospace}
 
   /* KPI */
   .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
   @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  
   .kpi .lbl{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center}
   .kpi .val{font-size:21px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-  .kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  
   .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:ui-monospace,Consolas,monospace}
-  .kpi.good .val{color:var(--green)} .kpi.warn .val{color:var(--amber)}
+   
   .kpi.bad .val{color:var(--red)} .kpi.blue .val{color:var(--cyan)}
 
-  table{width:100%;border-collapse:collapse;font-size:12.5px}
   th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.4px;white-space:nowrap}
-  tr:last-child td{border-bottom:0}
+  
   td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
   td.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
   code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#cfd5df;
@@ -98,7 +80,7 @@
 
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
         border-radius:0 8px 8px 0;padding:11px 15px;font-size:12.5px;color:#d8dde6;margin-top:12px}
-  .note b{color:var(--amber)}
+  
   .note.blue{border-color:var(--accent);background:rgba(76,141,255,.06)}
   .note.blue b{color:var(--accent)}
   .note.green{border-color:var(--green);background:rgba(46,204,113,.06)}
@@ -143,9 +125,6 @@
   .badge.a{color:var(--amber);border-color:rgba(240,180,41,.4)}
   .badge.b{color:var(--accent);border-color:rgba(76,141,255,.4)}
 
-  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
-  a{color:var(--accent)}
   .small{font-size:11.5px;color:var(--muted)}
 </style>
 <style>
@@ -206,7 +185,14 @@
   当前注册表为 4 个模型（9B FP8 / 0.8B bf16 / Nemotron-Bolt bf16 / Nemotron-Decision-8B FP8，后者 2026-12-18 运行）；
   Qwen3.5 是混合架构（GDN），<code>block_size</code> 实测为 576（见 <code>docs/data/metrics.json</code> 的 cache_info），不是本页的 64。
   当前 KV 池数据：9B 4,568 tokens · 0.8B 20,239 · Bolt 53,143（见 <a href="/study">概览 §3</a>）。
-  <b>公式与诊断方法仍然适用；凡是写「现网 :8001」的数字都是 2026-12-10 的实验快照。</b>
+  <b>公式与诊断方法仍然适用；凡是写「实验时 :8001」的数字都是 2026-12-10 的实验快照。</b>
+</div>
+
+<div class="note">
+  <b>三组命中率数字的口径：</b>vLLM 只给两个累计 counter（<code>prefix_cache_queries_total</code> / <code>prefix_cache_hits_total</code>），
+  命中率由网关按两次采样的 <b>Δhits/Δqueries</b>（token 比）计算。本页 76.8% 是 2026-12-10 实验时 :8001 累计；
+  tuning 页 79–85% 是 2026-12-09 · 135M 压测日志累计；静态快照里的 0.0685% 是 2026-12-10 · 0.8B 低命中负载累计。
+  三者模型 / 日期 / 负载不同，不能横向比；当前 Decision-8B 无命中样本时显示 —。
 </div>
 
 <!-- ================= 结论 ================= -->
@@ -227,8 +213,8 @@
 </div>
 
 <div class="kpis">
-  <div class="kpi bad" title="现网 /study KPI 当前值：瞬时占用率（2s 采样）">
-    <div class="lbl">现网 KV Cache</div>
+  <div class="kpi bad" title="实验时 /study KPI 当前值：瞬时占用率（2s 采样）">
+    <div class="lbl">实验时 :8001 KV Cache</div>
     <div class="val" id="k-prod-kv">—<small>%</small></div>
     <div class="sub" id="k-prod-kv-sub">—</div>
   </div>
@@ -247,8 +233,8 @@
     <div class="val" id="k-prefix">—<small>%</small></div>
     <div class="sub" id="k-prefix-sub">—</div>
   </div>
-  <div class="kpi blue" title="现网 vLLM 累计 prefix_cache_hits/queries">
-    <div class="lbl">现网前缀命中</div>
+  <div class="kpi blue" title="实验时 vLLM 累计 prefix_cache_hits/queries">
+    <div class="lbl">实验时 :8001 前缀命中</div>
     <div class="val" id="k-prod-prefix">—<small>%</small></div>
     <div class="sub" id="k-prod-prefix-sub">—</div>
   </div>
@@ -279,7 +265,7 @@
           它是一个占用率，不是"缓存了多少"。</td>
         <td>① 135M 模型的 KV 太小（22.5 KiB/token）；② :8001 块池有 180,224 token（3.87 GiB）；
           ③ 压测请求只有 128+128 token、0.47 s 就结束；④ 2 s / 200 ms 采样踩不到高点。</td>
-        <td>现网 180 个采样点全部 0.0%；<br>8003 实测同一配置 <b>5.3%</b>，
+        <td>实验时 180 个采样点全部 0.0%；<br>8003 实测同一配置 <b>5.3%</b>，
           换算回 8001 ≈ <b>0.9%</b>。</td>
       </tr>
       <tr>
@@ -289,7 +275,7 @@
         <td>冷启动第一条请求命中必然为 0；若每次 prompt 都不同（或只发 1 条），计数永远停在 0。
           /study 把"累计值"当"本次压测命中率"展示，重启后第一眼就是 0。</td>
         <td>实测：第 1 次 <b>0%</b> → 第 2 次 <b>98.2%</b>；<br>
-          不同 prompt 两次都是 0%；现网累计已有 <b id="e-prod-prefix">76.8%</b>。</td>
+          不同 prompt 两次都是 0%；实验时累计已有 <b id="e-prod-prefix">76.8%</b>。</td>
       </tr>
     </tbody>
   </table>
@@ -394,14 +380,14 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
     <div class="legend"><span><i style="background:#22d3ee"></i>KV 占用率</span><span><i style="background:#f0b429"></i>请求结束（瞬时归零）</span></div>
     <div class="note" style="margin-top:10px;font-size:12px">
       <b>换成 :8001 的 0.30 配置</b>，同样的请求只占 1.14% 上限，实测约为图中的 <b>1/6</b>（≈0.9%）——
-      与现网引擎日志里 <code>GPU KV cache usage: 0.5%~0.7%</code> 一致。
+      与实验时引擎日志里 <code>GPU KV cache usage: 0.5%~0.7%</code> 一致。
     </div>
   </div>
 </div>
 
 <div class="card" style="margin-top:12px;padding:6px 4px">
   <table>
-    <thead><tr><th style="width:230px">现网 :8001 快照（2026-12-10 02:02 抓取）</th><th>值</th><th>说明</th></tr></thead>
+    <thead><tr><th style="width:230px">实验时 :8001 快照（2026-12-10 02:02 抓取）</th><th>值</th><th>说明</th></tr></thead>
     <tbody>
       <tr><td>KPI <code>KV Cache</code> / <code>峰值</code></td>
           <td class="mono"><b id="e-prod-snap">0.0% / 0.0%</b></td>
@@ -409,10 +395,10 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
       <tr><td>最近 180 个 KPI 历史点中非 0 的个数</td>
           <td class="mono"><b id="e-prod-history">0 / 180</b></td>
           <td class="dim">≈6 分钟 × 2 s，全部 0.0%（这段时间没有压测；压测期间也只闪现 0.5%–1%）</td></tr>
-      <tr><td>现网引擎日志（压测进行中）</td>
+      <tr><td>实验时引擎日志（压测进行中）</td>
           <td class="mono">0.5% / 0.7%</td>
           <td class="dim">12-10 01:38:42 Running 4 reqs → 0.5%；12-09 21:44:22 Running 8 reqs → 0.7%</td></tr>
-      <tr><td>现网累计 prefix 命中率</td>
+      <tr><td>实验时累计 prefix 命中率</td>
           <td class="mono"><b id="e-prod-prefix2">76.8%</b></td>
           <td class="dim">由 <code>prefix_cache_hits_total / queries_total</code> 算出，
             证明"前缀命中率 = 0"只会在冷启动/不同 prompt 时出现</td></tr>
@@ -516,11 +502,11 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
       <table>
         <thead><tr><th>组合</th><th class="num">块池</th><th>请求设计</th><th class="num">预期峰值</th></tr></thead>
         <tbody>
-          <tr><td><b>A. 直接用现网 :8001</b><br><span class="small">不用重启、不改网关</span></td>
+          <tr><td><b>A. 直接用实验时 :8001</b><br><span class="small">不用重启、不改网关</span></td>
             <td class="num">2815 block<br>180k tok</td>
             <td>并发 64 · prompt 128 · 输出 1024<br><span class="small">（现有面板限制：固定 prompt、max_tokens≤1024、总长≤2048）</span></td>
             <td class="num">≈36%</td></tr>
-          <tr><td><b>B. 现网 :8001 + 长上下文</b><br><span class="small">需面板支持"唯一 prompt"</span></td>
+          <tr><td><b>B. 实验时 :8001 + 长上下文</b><br><span class="small">需面板支持"唯一 prompt"</span></td>
             <td class="num">2815 block</td>
             <td>并发 64 · 每条 2048 token 且互不相同</td>
             <td class="num">≈73%</td></tr>
@@ -558,45 +544,25 @@ vllm:prefix_cache_hits_total     <span class="cm"># 其中命中前缀缓存的 
 </div>
 
 <!-- ================= 7. 面板改造建议 ================= -->
-<details>
-<summary style="cursor:pointer;padding:8px 0;color:var(--muted);font-size:12.5px">展开 §7：对 /study 压测面板的改造建议（项目计划，非 KV 知识）</summary>
+<!-- ================= 7. 面板改造建议（已移至 notes） ================= -->
 <h2 id="t7">7. 对 /study 压测面板的改造建议 <span class="en">PANEL DESIGN</span>
-  <span class="hint">只做设计，不改 gateway.py</span>
+  <span class="hint">项目计划，已移至 notes/KVCACHE_PANEL_PLAN.md</span>
 </h2>
-<div class="card">
-  <ol class="rec">
-    <li><b>新增预设 "长上下文 / KV 压力"</b>
-      <div class="why">两档：① 面向现网 :8001（0.30 util / 2048 ctx）用 <code>concurrency=64</code>、<code>prompt_tokens=128</code>、
-      <code>max_tokens=1024</code>，按公式 ≈36%，现有面板即可跑；② 若面板支持把压测发到实验实例 :8003，
-      用 <code>concurrency=4</code>、<code>prompt_tokens=6500</code>、<code>max_tokens=64</code>，并新增
-      <code>prompt_mode: unique</code>（每个请求前缀加随机 nonce，避免 prefix 共享），按公式稳定出 88%——最直观地告诉用户
-      "KV Cache 不是 0，只是平时太小"。</div></li>
-    <li><b>把"KV Cache"KPI 的副标题改成"峰值（本次压测）"并显示采样频率</b>
-      <div class="why">现在副标题 <code>峰值 x%</code> 是网关进程级状态（被 2 s 采样器和 200 ms watcher 共同更新），
-      且重启后清零。建议标注"峰值 = 200 ms watcher 最大值"，并展示采样次数，避免用户把 0.0% 当成 bug。</div></li>
-    <li><b>压测结束时多给一个"KV 峰值 / 理论占用"对比</b>
-      <div class="why">在前端按 <code>ceil((prompt+gen)/64 × 并发) ÷ num_gpu_blocks</code> 估算理论上限，
-      与 watcher 实测峰值并排显示。差异大说明是"采样漏了"（短请求）或"prefix 共享"（固定 prompt），一眼可诊断。</div></li>
-    <li><b>把 watcher 采样从 200 ms 降到 50 ms，并保存整条时间序列</b>
-      <div class="why">现在 watcher 只保留 max，短请求峰值仍可能漏掉（本次 100 ms 采样才画出完整曲线）。
-      50 ms + 保留序列可以让每个压测结果直接出一张 KV 曲线（数据量很小：一次压测几秒 → 几百个点）。</div></li>
-    <li><b>前缀命中率改为"本次压测增量"优先、累计值放副标题</b>
-      <div class="why">用 job 开始/结束的 <code>prefix_cache_queries_total</code> / <code>hits_total</code> 差值算本次命中率，
-      冷启动时首次运行显示"—（冷启动，0 命中）"而不是误导性的 0%。同时说明"命中只按 64-token 整块计"。</div></li>
-    <li><b>新增 "目标 KV 占用" 预算器（输入并发 / 上下文，输出预计峰值）</b>
-      <div class="why">让用户在点"开始压测"前就能知道这组参数能不能看到 KV，例如输入 64 并发 × 2048 token → 73%（:8001）；
-      避免反复盲试。预算器只需 <code>num_gpu_blocks / block_size</code> 两个数，前端即可计算。</div></li>
-    <li><b>可选：允许把压测发到实验实例（:8003）</b>
-      <div class="why">网关已固定反代 :8001；如未来支持 <code>?target=8003</code> 或独立"实验"开关，就能在不动正式实例的前提下跑
-      "小池子 / 长上下文"预设。本文所有数据都来自该实例，命令可复用 <code>kvcache_probe.py</code>。</div></li>
-  </ol>
+<div class="note">
+  <b>已移到 notes：</b>面板改造建议属于项目计划，不属于 KV Cache 知识；全文见仓库内
+  <code>notes/KVCACHE_PANEL_PLAN.md</code>（2026-12-18 从本页 §7 原样迁移，本锚点保留）。下一页是 <a href="#t8">§8 复现与数据</a>。
 </div>
 
-</details>
+
 <!-- ================= 8. 复现 ================= -->
 <h2 id="t8">8. 复现与数据 <span class="en">REPRODUCE</span>
   <span class="hint">实验实例 :8003 已停止，端口与显存已释放</span>
 </h2>
+<div class="note">
+  <b>历史复现命令：</b>下面是 2026-12-10 SmolLM2-135M 实验（:8003）的步骤，参数只对这个实验成立。
+  当前模型用 <code>bash scripts/start-model.sh &lt;registry-name&gt;</code> 启动（参数来自 <code>server/model_registry.json</code>），
+  不要照抄下面的 <code>--gpu-memory-utilization 0.10</code> 去起 9B。
+</div>
 <div class="grid2">
   <div class="card">
     <div class="small" style="margin-bottom:8px"><b style="color:var(--text)">复现步骤</b>（WSL Ubuntu，不碰 :8001）</div>
@@ -631,7 +597,7 @@ kill $(cat /tmp/vllm8003.pid)
 
 <div class="note" style="margin-top:12px">
   <b>未解决项 / 已知偏差：</b>
-  ① 现网 :8001 的 0.5%–1.0% 来自引擎日志的 10 s 采样与网关 2 s 采样，不是严格峰值；本次没有在 :8001 上加高频采样（不动正式实例）。
+  ① 实验时 :8001 的 0.5%–1.0% 来自引擎日志的 10 s 采样与网关 2 s 采样，不是严格峰值；本次没有在 :8001 上加高频采样（不动正式实例）。
   ② 基线场景实测峰值 5.34%，比"8 条全部满 256 token 同时驻留"的理论上限 6.84% 略低：原因是 100 ms 采样没踩到最高点，
   且 8 条相同 prompt 的整块前缀被 prefix cache 共享（只算 1 次）——prompt 实际 127 token = 1 个整块（共享）+ 63 token 余数（每请求各算一块），
   加上每条 128 生成 token 的 2 块，共 <code>1 + 8×3 = 25</code> block = 5.34%。
@@ -640,7 +606,7 @@ kill $(cat /tmp/vllm8003.pid)
 
 <footer>
   <span>数据：:8003 实验实例（已销毁），100 ms 采样，2026-12-10 02:00</span>
-  <span>现网快照：<code>/study/api/metrics</code> @ 02:02</span>
+  <span>实验时快照：<code>/study/api/metrics</code> @ 02:02</span>
   <span><a href="/study">← 返回概览</a></span>
   <span><a href="/study/model">→ 模型页</a></span>
 </footer>
@@ -769,7 +735,7 @@ function render() {
   $('k-prefix').innerHTML = fmt((p2.hit_rate || 0) * 100, 1) + '<small>%</small>';
   $('k-prefix-sub').textContent = '3000-token prompt 第 2 次';
   $('k-prod-prefix').innerHTML = fmt(P.prefix_hit_rate * 100, 1) + '<small>%</small>';
-  $('k-prod-prefix-sub').textContent = '累计 ' + fmt(P.prefix_hits, 0) + ' / ' + fmt(P.prefix_queries, 0) + ' tok';
+  $('k-prod-prefix-sub').textContent = '2026-12-10 累计 ' + fmt(P.prefix_hits, 0) + ' / ' + fmt(P.prefix_queries, 0) + ' tok';
 
   /* math table */
   const rows = [128, 256, 512, 1024, 2048, 4096, 8192];

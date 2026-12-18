@@ -8,21 +8,11 @@
 <title>调优手册 · 调优 · vLLM 控制台</title>
 <link rel="stylesheet" href="assets/base.css">
 <style>
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 
   /* ---------- nav（与其他页保持一致） ---------- */
-  nav.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
-           padding:0 22px;height:52px;background:rgba(15,17,21,.92);
-           backdrop-filter:blur(10px);border-bottom:1px solid #262b35}
-  nav.tabs .brand{font-size:13px;color:#8b93a3;margin-right:16px;font-family:ui-monospace,Consolas,monospace}
-  nav.tabs a{color:#8b93a3;text-decoration:none;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid transparent}
-  nav.tabs a:hover{color:#e6e9ef;background:#171a21}
-  nav.tabs a.active{color:#e6e9ef;background:#171a21;border-color:#262b35}
-  nav.tabs .sp{flex:1}
+
   @media(max-width:900px){nav.tabs{overflow-x:auto;white-space:nowrap}nav.tabs::-webkit-scrollbar{height:0}}
 
-  .wrap{max-width:1260px;margin:0 auto;padding:28px 22px 80px}
   header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
              padding-bottom:14px;border-bottom:1px solid var(--line)}
   header.top h1{font-size:23px;margin:0}
@@ -73,7 +63,7 @@
   th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--muted);font-weight:500;font-size:10.8px;letter-spacing:.4px;white-space:nowrap;
      position:sticky;top:0;background:var(--panel);z-index:1}
-  tr:last-child td{border-bottom:0}
+  
   td.nw,th.nw{white-space:nowrap}
   td.mono,.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.6px}
   table.q{font-size:11.9px;margin:6px 0 12px}
@@ -103,7 +93,7 @@
   .kpi .val{font-size:19px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
   .kpi .val small{font-size:11px;color:var(--muted);font-weight:400;margin-left:3px}
   .kpi .sub{font-size:10.5px;color:var(--muted);margin-top:1px;font-family:ui-monospace,Consolas,monospace}
-  .kpi.good .val{color:var(--green)} .kpi.warn .val{color:var(--amber)}
+   
   .kpi.blue .val{color:#9ecbff} .kpi.cyan .val{color:var(--cyan)}
 
   /* ---------- 章节卡 ---------- */
@@ -152,7 +142,7 @@
 
   .note{border-left:3px solid var(--amber);background:rgba(240,180,41,.06);
         border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;color:#d8dde6;margin:12px 0}
-  .note b{color:var(--amber)}
+  
   .note.blue{border-color:var(--accent);background:rgba(76,141,255,.07)}
   .note.blue b{color:#9ecbff}
   .note.red{border-color:var(--red);background:rgba(255,107,107,.06)}
@@ -173,9 +163,7 @@
   .pill.ok{color:#7ee2a8;border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.05)}
   .pill.no{color:#ffb1b1;border-color:rgba(255,107,107,.28);background:rgba(255,107,107,.05)}
   .pill.warn{color:#f0b429;border-color:rgba(240,180,41,.28)}
-  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
-  a{color:var(--accent)}
+
   ::selection{background:rgba(76,141,255,.35)}
 </style>
 <style>
@@ -344,7 +332,7 @@
 
 <!-- ================= 总览 ================= -->
 <h2 class="big" id="overview">总览 <span class="en">MATRIX</span>
-  <span class="hint">20 项主优化 · 类型 / 成熟度 / 本部署状态</span>
+  <span class="hint">26 项主优化（20 项通用 + 6 项本机关键配置）· 类型 / 成熟度 / 本部署状态</span>
 </h2>
 
 <div class="tblwrap flat" style="max-height:none">
@@ -373,26 +361,32 @@
     <tr><td class="mono">18</td><td class="nw">采样优化（FlashInfer sampler / 流式间隔）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">已回退</span></td><td>FlashInfer top-p/top-k 因缺 cubin 不可用，已回退原生采样器；装依赖可启用，另有 batch-sharded sampling（需 TP&gt;1，不适用）。</td></tr>
     <tr><td class="mono">19</td><td class="nw">CPU offload / pinned host memory</td><td><span class="ty mem">显存</span><span class="ty sys">系统</span></td><td><span class="mat trial">试验</span></td><td><span class="badge na">不适用</span></td><td>模型太小，offload 只会加 H2D 延迟；WSL 默认关 pinned，需要时用 <span class="mono">VLLM_WSL2_ENABLE_PIN_MEMORY=1</span> 打开。</td></tr>
     <tr><td class="mono">20</td><td class="nw">服务层优化（网关 / 连接复用 / SSE / 超时）</td><td><span class="ty sys">系统</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">部分已启用</span></td><td>网关 HTTP/1.1 + 流式直通已在；上游无连接池、无 SSE 心跳，属于低风险可改项。</td></tr>
+    <tr><td class="mono">21</td><td class="nw">KV 池固定（<code>--kv-cache-memory</code> / <code>--kv-cache-memory-bytes</code>）</td><td><span class="ty mem">显存</span><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>9B 1.2 GB / 0.8B 0.6 GB / Bolt 1 GB 固定池；显式给定时 <code>gpu-memory-utilization</code> 不再决定 KV 大小（9B 实配 0.90 + 1.2 GB）</td></tr>
+    <tr><td class="mono">22</td><td class="nw">CUDA Graph 捕获范围（只捕 batch=1）</td><td><span class="ty calc">计算</span><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">已启用</span></td><td>9B 用 <code>-cc '{"cudagraph_mode":"PIECEWISE","mode":"NONE","cudagraph_capture_sizes":[1]}'</code>；单流 22.8 → 55 tok/s、TTFT 1608 → 185 ms 的主因</td></tr>
+    <tr><td class="mono">23</td><td class="nw"><code>--enforce-eager</code>（关图 / 关 compile 基线）</td><td><span class="ty calc">计算</span></td><td><span class="mat">成熟</span></td><td><span class="badge opt">对照用</span></td><td>只用于 A/B 对照与排障；本机基线默认捕获图（不加该 flag）</td></tr>
+    <tr><td class="mono">24</td><td class="nw">按模型的 <code>--max-num-batched-tokens</code> / <code>--max-num-seqs</code></td><td><span class="ty sched">调度</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">按模型设置</span></td><td>Decision-8B（0.36 nightly）传 <code>--max-num-batched-tokens 12288</code>；其余走默认；16 GB 上 <code>max-num-seqs</code> 通常先被 KV 卡住</td></tr>
+    <tr><td class="mono">25</td><td class="nw"><code>--trust-remote-code</code></td><td><span class="ty sys">系统</span></td><td><span class="mat">成熟</span></td><td><span class="badge on">按模型设置</span></td><td>Qwen3.5 / Nemotron-Bolt 需要；Decision-8B 不需要；只对受信模型路径放行</td></tr>
+    <tr><td class="mono">26</td><td class="nw">两个 vLLM 环境（0.35.0 主环境 / 0.36 nightly 隔离）</td><td><span class="ty sys">系统</span></td><td><span class="mat trial">试验</span></td><td><span class="badge on">已启用</span></td><td><code>/opt/venv/bin/vllm</code> 跑 Qwen3.5 / Bolt；Decision-8B 用独立 <code>/opt/venv-nemotron/bin/vllm</code>（显存独占）</td></tr>
   </tbody>
 </table>
-</div>
-
-<div class="note">
-  <b>20 项之外，本机 16 GB 上真正决定能否跑起来的关键项：</b>
-  <ul style="margin:6px 0 0;padding-left:20px">
-    <li><code>--kv-cache-memory</code>（/ <code>--kv-cache-memory-bytes</code>）固定 KV 池 —— 9B 能启动的前提，且会<b>绕过</b> <code>gpu-memory-utilization</code>；</li>
-    <li>CUDA Graph 只捕获 batch=1（<code>-cc '{"cudagraph_mode":"PIECEWISE","mode":"NONE","cudagraph_capture_sizes":[1]}'</code>）：单流 22.8 → 55 tok/s、TTFT 1608 → 185 ms 的主因；</li>
-    <li><code>--enforce-eager</code> 作为基线（关图）；</li>
-    <li>按模型的 <code>--max-num-batched-tokens</code> / <code>--max-num-seqs</code>（Decision-8B 为 12288 / 独立 vLLM 0.36 nightly 环境）；</li>
-    <li><code>--trust-remote-code</code>（Qwen3.5 / Nemotron-Bolt 需要；Decision-8B 不需要）；</li>
-    <li>在线 FP8 与 bf16 的显存取舍（9B 权重 18 GiB bf16 → 10.71 GiB FP8）。</li>
-  </ul>
 </div>
 
 <div class="note blue">
   <b>阅读建议：</b>先看下面的「本部署当前基线」，了解这台机器已经吃到哪些默认红利；
   再按需跳读章节。标 <span class="badge on">已启用</span> 的章节主要是「知道为什么快 + 别误关」，
   标 <span class="badge opt">可启用</span> / <span class="badge trial">可试验</span> 的才是可执行任务。
+</div>
+
+<div class="note">
+  <b>按目标找参数：</b>
+  <ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>首字 TTFT / 长 prompt</b> → <a href="#s4">04 Chunked prefill</a>、<a href="#s3">03 Prefix caching</a>、<a href="#s5">05 CUDA Graphs</a></li>
+    <li><b>单流 ITL</b> → <a href="#s5">05 CUDA Graphs</a>、<a href="#s6">06 torch.compile</a>、<a href="#s7">07 投机解码</a>、<a href="#s8">08 权重量化</a></li>
+    <li><b>吞吐 / 并发</b> → <a href="#s1">01 Continuous batching</a>、<a href="#s2">02 PagedAttention</a>、<a href="#s15">15 调度与批处理参数</a>、<a href="#s9">09 KV cache 量化</a></li>
+    <li><b>显存装不下 / OOM</b> → <a href="#s8">08 权重量化</a>、<a href="#s9">09 KV cache 量化</a>、<a href="#s14">14 KV 卸载</a>、总览 21/22 行（KV 固定池 / 捕获范围）</li>
+    <li><b>长上下文</b> → <a href="#s4">04 Chunked prefill</a>、<a href="#s9">09 KV cache 量化</a>、<a href="#s10">10 注意力后端</a>、<a href="#s14">14 KV 卸载</a></li>
+    <li><b>首字抖动 / 排队</b> → <a href="#s15">15 调度与批处理参数</a>、<a href="#s18">18 采样优化</a>、<a href="#s20">20 服务层优化</a></li>
+  </ul>
 </div>
 
 <!-- ================= 基线 ================= -->
@@ -406,12 +400,12 @@
   <div class="kpi cyan"><div class="lbl">KV token 容量</div><div class="val">180,224</div><div class="sub">@2048 ctx → 88.0× 并发</div></div>
   <div class="kpi"><div class="lbl">模型权重</div><div class="val">0.25<small>GiB</small></div><div class="sub">bf16 · 134.5M</div></div>
   <div class="kpi warn"><div class="lbl">启动耗时</div><div class="val">53.4<small>s</small></div><div class="sub">编译 7.4s · 图捕获 40s</div></div>
-  <div class="kpi"><div class="lbl">前缀缓存命中</div><div class="val">~80<small>%</small></div><div class="sub">压测日志 79–85%</div></div>
+  <div class="kpi"><div class="lbl">前缀缓存命中</div><div class="val">~80<small>%</small></div><div class="sub">2026-12-09 · 135M 压测日志累计 79–85%（口径见 §3）</div></div>
 </div>
 
 <div class="two" style="margin-top:12px">
   <div class="box">
-    <h4>实际启动命令（04-serve.sh）</h4>
+    <h4>实际启动命令（历史 04-serve.sh；当前为 scripts/start-model.sh）</h4>
     <pre><span class="c"># 实际生效的启动参数只有 5 个 flag（其余全部是 vLLM 0.35.0 默认值）</span>
 vllm serve /models/SmolLM2-135M-Instruct \
   --served-model-name smollm2-135m \
@@ -620,7 +614,13 @@ vllm serve /models/SmolLM2-135M-Instruct \
       <li>隐私：跨请求共享的是 KV 状态而非返回文本，但共享前缀意味着同前缀请求会互相影响缓存布局，隔离要求高的多租户场景需评估。</li>
     </ul></div>
   </div>
-  <div class="status on"><b>本部署状态：已启用（默认开）。</b>
+    <div class="note">
+    <b>三组命中率的统一口径：</b>vLLM 只暴露 <code>vllm:prefix_cache_queries_total</code> / <code>vllm:prefix_cache_hits_total</code> 两个累计 counter；
+    命中率 = 两次采样间的 <b>Δhits / Δqueries</b>（token 比）。本页 KPI 的 79–85% 是 2026-12-09 · 135M 压测日志累计值；
+    kvcache 页 76.8% 是 2026-12-10 实验 :8001 累计；静态快照中的 0.0685% 是 2026-12-10 · 0.8B 低命中负载累计。
+    日期与模型不同，不可直接比较；当前 Decision-8B 无命中样本时显示 —。
+  </div>
+<div class="status on"><b>本部署状态：已启用（默认开）。</b>
     <span class="why">引擎日志 <span class="mono">enable_prefix_caching=True</span>；压测期间命中率 <span class="mono">79.4%–85.3%</span>（重复 prompt 场景，见 /root/vllm.log）。这是本部署已吃到的最划算的默认优化之一。</span>
     <div class="how">可试验：<span class="mono">--prefix-caching-hash-algo xxhash</span>（省 CPU）；<span class="mono">--cache-aware-admission-window 16</span>（高并发混部时减少驱逐，需 prefix caching + fcfs）。</div>
   </div>
@@ -1593,7 +1593,12 @@ vllm serve /models/SmolLM2-135M-Instruct \
     </tbody>
   </table>
   </div>
-  <div class="block"><h4>三套可直接替换的启动参数（改 04-serve.sh，需重启；本页不执行）</h4>
+  <div class="note" style="margin-top:10px">
+  <b>只适用于本页 135M 基线：</b>当前 9B 用 <code>--gpu-memory-utilization 0.90</code> + <code>--kv-cache-memory=1200000000</code> + 在线 FP8；
+  Decision-8B 用独立环境与 <code>--max-num-batched-tokens 12288</code>。启动/重启用 <code>bash scripts/start-model.sh &lt;name&gt;</code>，参数以
+  <code>server/model_registry.json</code> 为准；照抄下面 0.45–0.55 会在 9B 上 OOM。
+</div>
+<div class="block"><h4>三套可直接替换的启动参数（历史 135M 基线；当前改 server/model_registry.json 后运行 scripts/start-model.sh，本页不执行）</h4>
 <pre><span class="c"># A. 吞吐优先（更高并发，适合批量/多用户）</span>
 --max-model-len 2048 --gpu-memory-utilization 0.55 --max-num-batched-tokens 4096
 
@@ -1618,7 +1623,7 @@ vllm serve /models/SmolLM2-135M-Instruct \
   </div>
   <div class="status opt"><b>本部署状态：部分已启用（显式 flag 只有 served-model-name / host / port / max-model-len / gpu-memory-utilization 五个）。</b>
     <span class="why">最值钱的改动是 <span class="mono">--gpu-memory-utilization 0.30 → 0.50~0.60</span>：现在只用了 4.8 / 16 GiB，KV 3.87 GiB，而 Windows 侧还有 ~10 GiB 空闲可用（启动时空闲 14.66 GiB）。其次是按业务决定 <span class="mono">max-model-len</span>。</span>
-    <div class="how">改法：编辑 <span class="mono">04-serve.sh</span> 的启动参数 → 重启 vLLM → 用 /study 页面压测对比（建议固定 concurrency=4/8、prompt=128/512，并记录 KV 峰值）。</div>
+    <div class="how">改法：当前编辑 <span class="mono">server/model_registry.json</span> 的 launch → <code>bash scripts/start-model.sh &lt;name&gt;</code> → 用 /study 页面压测对比（建议固定 concurrency=4/8、prompt=128/512，并记录 KV 峰值）。</div>
   </div>
   <div class="note">
     <b>注意：</b>不要把本节的 <code>--gpu-memory-utilization 0.30 → 0.50~0.60</code> 照搬到 Qwen3.5-9B ——
@@ -1911,147 +1916,17 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
 </div>
 
 <!-- ================= 附录 B：路线图 ================= -->
-<details>
-<summary style="cursor:pointer;padding:8px 0;color:var(--muted);font-size:12.5px">展开附录 B：调优 + 评测一体路线图（项目计划，非调优知识）</summary>
+<!-- ================= 附录 B：路线图（已移至 notes） ================= -->
 <h2 class="big" id="roadmap">附录 B｜调优 + 评测一体：路线图设计 <span class="en">ROADMAP · 只设计不实现</span>
-  <span class="hint">把 /study 的压测扩展成「配置矩阵自动评测 + 回归对比 + 报告生成」</span>
+  <span class="hint">项目计划，已移至 notes/TUNING_EVAL_ROADMAP.md</span>
 </h2>
+<div class="note">
+  <b>已移到 notes：</b>「调优 + 评测一体路线图」是项目计划而非调优知识；全文见仓库内
+  <code>notes/TUNING_EVAL_ROADMAP.md</code>（2026-12-18 从本页附录 B 原样迁移，本锚点保留）。
+  核实来源见下面的 <a href="#sources">附录 C</a>。
+</div>
 
-<section class="sec">
-  <div class="def"><b>一句话定义：</b>让「改一个 vLLM 参数 → 自动重启变体 → 跑固定压测矩阵 → 采集 /metrics 与硬件指标 → 统计对比 → 出报告」变成一个可重复、可回归、挡得住噪声的流水线，而不是每次手工点一次压测。</div>
 
-  <div class="block"><h4>现状（已核实）</h4>
-<pre>gateway.py 已经具备最小实验骨架：
-  POST /study/api/bench    → 启动压测作业，返回 {id}
-  GET  /study/api/bench?id → 作业状态 / 进度 / result
-  result 结构里已有：config、per_request[]（ttft/itl/e2e/tokens）、
-                    ttft/itl/e2e 直方图聚合、output_tps、kv_peak、peak_running
-  /study 页面每 2s 拉 /study/api/metrics（含 vLLM /metrics + nvidia-smi 解析）
-<span class="c">不足：没有「配置」维度、没有重复/统计、没有冷启动隔离、没有报告与门禁。</span></pre>
-  </div>
-
-  <div class="block"><h4>总体流程（五段）</h4>
-    <div class="flow">
-      <div class="step"><div class="n">STEP 1</div><div class="t">定义矩阵</div><div class="d">实验 spec：变体（参数组合）× 负载（并发/长度）× 重复次数 × 验收阈值。单文件 JSON，可入 git。</div></div>
-      <div class="step"><div class="n">STEP 2</div><div class="t">自动起停</div><div class="d">runner 按变体重启 vLLM（独立端口 8101+、独立日志），轮询 <span class="mono">/health</span> 与 <span class="mono">/v1/models</span> 等就绪。</div></div>
-      <div class="step"><div class="n">STEP 3</div><div class="t">预热 + 压测</div><div class="d">先发 N 个 warmup 请求丢弃（编译/图/缓存预热），再按负载矩阵跑固定请求；全程采样 /metrics、nvidia-smi、日志。</div></div>
-      <div class="step"><div class="n">STEP 4</div><div class="t">采集 + 统计</div><div class="d">per-request 原始样本落 jsonl；聚合 median/p95/p99、吞吐、命中率、preemptions；重复 R 次算中位数与变异系数。</div></div>
-      <div class="step"><div class="n">STEP 5</div><div class="t">对比 + 报告</div><div class="d">与基线逐项 delta（%）+ 置信区间 + 门禁判定；生成暗色 HTML 报告 + 结论 + 环境指纹。</div></div>
-    </div>
-  </div>
-
-  <div class="block"><h4>数据结构建议（示例，不是最终 schema）</h4>
-<pre><span class="c">// 1) 实验定义 experiments/tuning-2026-12.json</span>
-{
-  "id": "exp-kv-ctx-20261210",
-  "base_cmd": ["vllm", "serve", "/models/SmolLM2-135M-Instruct",
-               "--served-model-name", "smollm2-135m", "--port", "{PORT}",
-               "--host", "127.0.0.1"],
-  "variants": [
-    {"name": "baseline", "args": ["--max-model-len","2048","--gpu-memory-utilization","0.30"]},
-    {"name": "mem55",    "args": ["--max-model-len","2048","--gpu-memory-utilization","0.55"]},
-    {"name": "mem55_ctx4k","args":["--max-model-len","4096","--gpu-memory-utilization","0.55"]},
-    {"name": "interactive","args":["--max-model-len","2048","--gpu-memory-utilization","0.45",
-                                   "--max-num-active-seqs","16","--performance-mode","interactivity"]}
-  ],
-  "workloads": [
-    {"name": "latency",  "concurrency": 1,  "num_requests": 8,  "prompt_tokens": 128, "max_tokens": 128},
-    {"name": "chat",     "concurrency": 4,  "num_requests": 24, "prompt_tokens": 512, "max_tokens": 128},
-    {"name": "throughput","concurrency": 16,"num_requests": 64, "prompt_tokens": 1024,"max_tokens": 128}
-  ],
-  "repeats": 3,
-  "warmup_requests": 8,
-  "sampling": {"temperature": 0, "ignore_eos": true, "seed": 0},
-  "acceptance": {                       <span class="c">// 回归门禁：相对 baseline</span>
-    "ttft_p95_ms_max_delta_pct":  10,   <span class="c">// 变差超过 10% 直接判不通过</span>
-    "itl_p95_ms_max_delta_pct":   10,
-    "output_tps_min_delta_pct":  -5,    <span class="c">// 吞吐至少不能掉 5%</span>
-    "min_repeats_for_significance": 3
-  }
-}
-
-<span class="c">// 2) 单次运行记录 results/exp-kv-ctx-20261210.jsonl（一行一个 run）</span>
-{
-  "run_id": "exp-kv-ctx-20261210/mem55/chat/r1",
-  "variant": "mem55", "workload": "chat", "repeat": 1,
-  "env": {"vllm": "0.35.0", "torch": "2.14.0+cu130", "gpu": "RTX 4070 Ti SUPER",
-          "driver": "621.47", "wsl_kernel": "5.15.167.4", "gpu_clock_mhz": 2610,
-          "desktop_load_note": "game closed", "ts": "2026-12-10T10:00:00+08:00"},
-  "engine": {"max_model_len": 2048, "gpu_memory_utilization": 0.55,
-             "kv_cache_gib": 7.1, "kv_blocks": 5060, "max_concurrency": 161,
-             "attention_backend": "FLASH_ATTN", "cudagraph_mode": "FULL_AND_PIECEWISE"},
-  "metrics": {"ttft_ms": {"p50": 48.2, "p95": 71.5, "count": 24},
-              "itl_ms":  {"p50": 6.9,  "p95": 9.1},
-              "e2e_ms":  {"p50": 930,  "p95": 1050},
-              "output_tps": 512.4, "request_rps": 4.1,
-              "kv_peak_pct": 3.2, "prefix_hit_rate": 0.83, "preemptions": 0},
-  "samples_file": "raw/mem55/chat/r1.jsonl",   <span class="c">// 每次请求一行，便于重算统计</span>
-  "logs": {"vllm": "logs/mem55.log", "digest": "sha256:..."}
-}
-</pre>
-  </div>
-
-  <div class="block"><h4>执行细节（决定数据可不可信的部分）</h4>
-    <div class="two">
-      <div class="box fit"><h4>必须做</h4><ul>
-        <li><b>单变量</b>：一个变体只改一组参数，否则无法归因。</li>
-        <li><b>冷启动隔离</b>：每个变体重新起进程（vLLM 启动约 53 s，其中 40 s 图捕获），避免「上一个变体的缓存」污染。</li>
-        <li><b>预热丢弃</b>：前 8~16 个请求丢弃（编译/图/缓存/频率爬坡）。</li>
-        <li><b>固定 workload 参数</b>：temperature=0、ignore_eos=true、固定 prompt 长度（用填充文本），避免随机长度造成方差。</li>
-        <li><b>记录环境指纹</b>：GPU 是否被游戏/桌面占用、时钟、驱动、WSL 内核；这些比参数更能解释异常。</li>
-        <li><b>重复 R≥3</b>：取中位数，并算变异系数（CV&gt;5% 认为噪声大，需重跑）。</li>
-      </ul></div>
-      <div class="box unfit"><h4>常见坑</h4><ul>
-        <li>拿旧数据对比新数据：换了 vLLM 版本/驱动/显存预算后不可比。</li>
-        <li>只比平均值：p95 才是体验指标，平均会被长尾掩盖。</li>
-        <li>prefix caching 没控制：同一 prompt 重复跑，第二次开始 TTFT 全被缓存吃掉 → 要明确记录或每次重启（天然冷缓存）。</li>
-        <li>多个变体并行跑：GPU 共享会让所有数字失真，必须串行。</li>
-        <li>只看吞吐：可能换来 p99 崩溃，门禁必须同时看 TTFT/ITL 的 p95。</li>
-      </ul></div>
-    </div>
-  </div>
-
-  <div class="block"><h4>报告与门禁（输出产物）</h4>
-<pre>report.html（暗色，风格与本页一致）
-├─ 实验元信息：spec 哈希、vLLM/torch/驱动版本、开始时间、总耗时
-├─ 结论卡片：每个变体 ✓/✗ + 一句话（如「mem55：吞吐 +37%，TTFT p95 +4%，通过」）
-├─ 对比表：variant × workload × {TTFT p50/p95, ITL p95, e2e p95, output_tps, KV峰值}
-│           每格显示 baseline 值 + delta% + 是否超过门禁
-├─ 矩阵热力图：变体 × 负载（颜色=相对 baseline 的吞吐变化）
-├─ 逐变体详情：启动日志摘要（backend、KV 块数、图捕获耗时）、异常/警告
-└─ 附录：原始 jsonl 路径 + 复跑命令（一条命令即可复现）
-
-门禁判定（建议默认）：
-  · output_tps 相对 baseline 下降 &gt; 5%          → 不通过
-  · TTFT p95 或 ITL p95 相对 baseline 上升 &gt; 10% → 不通过
-  · 同一 run 的 repeats 间 CV &gt; 5%              → 标记噪声大、需重跑
-  · 所有指标都在阈值内                            → 通过，可写入「当前最优配置」</pre>
-  </div>
-
-  <div class="block"><h4>接入方式（不改现有服务的前提下）</h4>
-    <div class="two">
-      <div class="box fit"><h4>推荐架构</h4><ul>
-        <li>独立 <span class="mono">experiments/runner.py</span>：管理 vLLM 子进程（端口 8101+），不碰 :8000/:8001。</li>
-        <li>复用 gateway 的压测逻辑（把 <span class="mono">run_one()</span> 抽成库），或让 runner 直接调用 OpenAI 兼容接口做流式计时。</li>
-        <li>新增只读接口：<span class="mono">GET /study/api/experiments</span>（列表）、<span class="mono">GET /study/api/experiments/{id}</span>（详情+报告链接），写文件到 <span class="mono">wsl-setup/experiments/</span>。</li>
-        <li>报告生成：读 jsonl → 纯静态 HTML（和本页一样内联 CSS/JS，无 CDN，便于 <span class="mono">/study/tuning</span> 风格统一）。</li>
-        <li>建议先做「手动触发 + 串行执行」，充分可信后再加 API/定时任务。</li>
-      </ul></div>
-      <div class="box cost"><h4>成本估算（本机）</h4><ul>
-        <li>单变体：重启 ~60 s + warmup ~10 s + 3 个 workload × 3 repeats × 20~40 s ≈ 3~5 min。</li>
-        <li>6 个变体 ≈ 20~35 min；建议夜间/空闲跑，避免游戏与应用抢 GPU。</li>
-        <li>磁盘：每次实验的 raw jsonl + 日志 ≈ 几 MB~几十 MB（per-request 级别），可定期清理。</li>
-        <li>风险：runner 如果杀错进程会影响 :8001 —— 必须用独立端口与 PID 文件，绝不 <span class="mono">pkill vllm</span>。</li>
-      </ul></div>
-    </div>
-  </div>
-
-  <div class="note blue">
-    <b>最小可行版本（MVP）建议顺序：</b>① 手动改 04-serve.sh 重启 + /study 压测（现在就能做）→ ② 把压测结果按上表 jsonl 落盘（加 experiments 目录）→ ③ runner 自动串行跑变体 → ④ 统计与门禁 → ⑤ HTML 报告与前端入口。
-    不要一上来做分布式/调度器；本机单实例，诚实、可复现比自动化花哨更重要。
-  </div>
-</section>
-</details>
 
 <!-- ================= 附录 C：来源 ================= -->
 <h2 class="big" id="sources">附录 C｜核实来源与待核实项 <span class="en">VERIFICATION</span>
@@ -2064,7 +1939,7 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 vllm serve ...
       <li><span class="mono">vllm serve --help=all</span>（0.35.0，共 349 个 flag）+ 分组帮助 <span class="mono">--help=CacheConfig</span> 等 —— 本页出现的每个 flag 均在此列表内。</li>
       <li><span class="mono">/opt/venv/lib/python3.12/site-packages/vllm/</span> 源码：<span class="mono">platforms/cuda.py</span>（后端优先级）、<span class="mono">v1/attention/backends/fa_utils.py</span>（FA 版本判定）、<span class="mono">config/attention.py</span>、<span class="mono">config/compilation.py</span>、<span class="mono">config/cache.py</span>、<span class="mono">config/scheduler.py</span>、<span class="mono">config/speculative.py</span>、<span class="mono">config/structured_outputs.py</span>、<span class="mono">envs.py</span>。</li>
       <li>本机启动日志 <span class="mono">/root/vllm.log</span>（2026-12-09 21:41 启动）：用于确认本部署真实生效的默认值、KV 块数、后端、告警。</li>
-      <li>模型 <span class="mono">config.json</span> 与 <span class="mono">04-serve.sh</span>：用于确认 30 层 / GQA 9-3 / head_dim 64 / 原生 ctx 8192 / 实际启动参数。</li>
+      <li>模型 <span class="mono">config.json</span> 与 <span class="mono">04-serve.sh</span>（历史启动脚本；现为 registry 驱动）：用于确认 30 层 / GQA 9-3 / head_dim 64 / 原生 ctx 8192 / 实际启动参数。</li>
       <li>可交互验证过的 flag 语法：<span class="mono">--attention-config.flash-attn-version 2</span> 与 <span class="mono">-ac.flash-attn-version=2</span> 均能被 0.35 解析（help 模式下无 unrecognized 报错）。</li>
     </ul>
   </div>
