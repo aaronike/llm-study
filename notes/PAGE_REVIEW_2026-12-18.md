@@ -137,7 +137,7 @@
 
 ```bash
 cd /mnt/c/Users/admin/Documents/llm-study
-python3 scripts/tools/check_static_site.py                # 当前 31 passed / 6 warnings / 0 failures
+python3 scripts/tools/check_static_site.py                # 当前 35 passed / 6 warnings / 0 failures（新增 4 项页面规范校验）
 python3 scripts/tools/test_official_mapping.py           # ALL PASSED
 # 现场状态（只读）
 curl -s http://127.0.0.1:8000/study/api/models | python3 -m json.tool | head
@@ -153,7 +153,7 @@ grep -n '8001\|8004' docs/deploy.html | head
 ## 6. 整改记录（2026-12-18 晚，按本路线实施）
 
 > 实施环境：WSL root，持有 runtime lease（页面审查整改，`--allow-busy` 续租），gateway 已重启使新路由生效；提交后本地 main 快照见 `git log`。
-> 验证：`check_static_site.py` = 31 passed / 6 warnings / 0 failures；发布副本 `--published` = 32 passed / 3 warnings / 0 failures；`test_official_mapping.py` = ALL PASSED；12 页 headless 渲染无新报错；锚点检查 0 缺失；`docs/index.html` 与 `study.html` 一致。
+> 验证：`check_static_site.py` = 35 passed / 6 warnings / 0 failures（含第二轮新增的 4 项页面规范校验）；发布副本 `--published` = 36 passed / 3 warnings / 0 failures；`test_official_mapping.py` = ALL PASSED；12 页 headless 渲染无新报错；锚点检查 0 缺失；`docs/index.html` 与 `study.html` 一致。
 
 ### 6.1 已实施（对应用户要求的第 1/2/3 步）
 
