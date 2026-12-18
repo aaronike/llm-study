@@ -23,7 +23,7 @@ set -uo pipefail
 
 DEFAULT_TTL=43200
 PORTS_CONSOLE="8000 8010 8080"
-PORTS_MODEL="8001 8002 8003"
+PORTS_MODEL="8001 8002 8003 8004"
 
 die()  { printf '错误: %s\n' "$*" >&2; exit 1; }
 info() { printf '%s\n' "$*"; }

@@ -1735,6 +1735,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_docs_file("assets/runtime.js",
                                 "application/javascript; charset=utf-8", (".js",))
             return
+        # 共享基础样式：页面用相对路径 assets/base.css，在 /study/<page> 下解析为
+        # /study/assets/base.css；静态站里就是 docs/assets/base.css。
+        if path in ("/assets/base.css", "/study/assets/base.css"):
+            self.send_docs_file("assets/base.css",
+                                "text/css; charset=utf-8", (".css",))
+            return
         if clean == "/v1/models":
             self.send_json(self.aggregated_models())
             return
