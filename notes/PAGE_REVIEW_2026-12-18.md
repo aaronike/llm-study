@@ -189,16 +189,21 @@ grep -n '8001\|8004' docs/deploy.html | head
 - 公共 CSS：新增 `docs/assets/base.css`（13 页完全一致的 12 个 token + `box-sizing`），13 页改为 `<link>` + 删除重复定义；`eval.html` 独有 `--orange` 保留；网关新增 `/assets/base.css` 与 `/study/assets/base.css` 路由（`server/gateway.py`），已重启验证 200；
 - GiB/GB：study 的 18 GB → 18 GiB（≈19.3 GB）；tuning 的 GiB 用法保留（原本正确）。
 
-### 6.2 未做 / 后续（诚实清单，供下一轮排期）
+### 6.2 仍未做 / 后续（第二轮后更新，供下一轮排期）
 
-- **`model.html` Decision 专用“结构图分支”**：目前是文字/判定/说明分支，drawMicro 仍画标准 34 层结构，没有画双向 readout 图；
-- **`arch.html` 对 Decision 真正隐藏 ITL/roofline**：目前顶部横幅明确标注不适用，但下方仍显示按公式算出的量级数字（未隐藏）；
-- **P1-9/10 重复内容治理**：study 与 kvcache/quant 的方法论重复仍在，本轮只加了「历史/当前」标识和折叠，未重构/搬移；
-- **P1-12 模型谱系表**：没有给 `MODEL_ROWS` 追加 Qwen3.5（混合 GDN）/ Gemma4 / Decision-8B 三行；`模型谱系` 仍是 14 个历史家族表 + 当前模型动态 roofline 块；
-- **P1-13 调优矩阵**：用顶部补充说明代替“新增列/行”，原 20 项矩阵没有改状态列；
-- **P1-14/15 长页附录**：只做了折叠，未搬入 `notes/`，也未合并进 `PAGE_DYNAMICS_PLAN` 排期；
-- **P2-2 数据源 metadata**：快照 JSON 未统一加 `snapshot_at/model/vllm_version`，页面上的快照日期仍靠静态文案；
-- **P2-3 公共 CSS**：只抽了完全一致的 token 与 box-sizing；nav 高度/z-index/line-height 各页有差异，组件样式未抽（这一步仍值得单独做一轮）；
-- **P2-4/5 等低优先级**：未动；
-- **运行时状态**：`scripts/runtime-lease.sh` 的端口集合补了 8004；`server/gateway.py` 新增 base.css 路由；gateway 已重启（当前默认路由仍为 Decision-8B :8004）。8001–8003 依用户状态保持离线。
+- **P1-9/10 重复内容治理**：study 与 kvcache/quant 的方法论重复仍在，目前只加了「历史/当前」标识与折叠，未重构/搬移；
+- **P1-13 调优矩阵**：用补充说明代替“新增列/行”，原 20 项矩阵未改状态列；
+- **P1-14/15 长页附录**：tuning 附录 B、kvcache §7 只折叠未搬入 `notes/`，也未合并进 `PAGE_DYNAMICS_PLAN` 排期；
+- **P2-3 公共 CSS**：只抽了完全一致的 token 与 box-sizing；nav 高度/z-index/line-height 各页有差异，组件样式未抽（仍值得单独做一轮）；
+- **P2-4/5 等低优先级**：study 的章节顺序（量化 vs 显存账本）、§8 与 §3 重复、systemone 示例、quant 与 study 重复图表等未动；
+- **决策模型的“真实推理”示例**：`model.html` 已有 readout 结构图，但没有真实 tokenizer/打分示例（需要后端 /v1/systemone 支持）；
+- **运行时**：`server/gateway.py` 已有 base.css 路由（gateway 已重启）；`scripts/runtime-lease.sh` 端口集合补 8004；8001–8003 依用户状态保持离线。
 
+### 6.3 第二轮整改（2026-12-18 晚续）
+
+- **`model.html` Decision 专用结构图**：新增 `drawMicroDecision()`，画「state/问题/选项一次拼接 → 34 层双向注意力 → Readout 头 → 候选打分」，右侧标注「一次 read / 无逐 token decode / 无增量 KV 池」；`drawMicro` 按其架构分流，`m-blocktitle` 同步。
+- **`arch.html` Decision N/A + 实测隔离**：`t4` 动态定量分析与 `t5` roofline 整段隐藏并显示 N/A 说明（`dec-na1/2`），verdict 改为决策模型说明；`data/arch.json` 的实测（来自 SmolLM2-135M）仅在当前模型是 SmolLM2-135M 时使用，其余显示「不匹配、不混用」提示。
+- **`models.html` 谱系补全**：`MODEL_ROWS` 追加当前注册表 4 个模型（Qwen3.5-9B / Qwen3.5-0.8B、Nemotron-3.5-Bolt-E2B、Nemotron-3.5-Decision-8B），计数 18、筛选标签 5–30B；修掉「基线行借用当前模型」的 bug（135M 行改静态），LADDER 同样改静态并补 9B 行。
+- **`study.html` 投机解码表述**：改为「target 验证最长匹配前缀，首个不一致位置由 target 重采样（每步至少 1 token），被拒绝的草稿与 KV 一起丢弃；收益 = 前进 token 数 − 草稿/验证开销」。
+- **快照 metadata**：`deploy/export_static.py` 给所有 dict 快照写入 `_snapshot {at, source, generated_by, model}`；`runtime.js` 静态模式读取 `data/models.json._snapshot`，更新「静态快照 · 时间」badge，并在页面 `<footer>` 追加快照时间。
+- **自检**：`check_static_site.py` 新增四项规范校验（base.css 存在、meta description、标题模板、base.css 引用）。当前 = **35 passed / 6 warnings / 0 failures**；发布副本 = 36 / 3 / 0；`test_official_mapping.py` ALL PASSED；12 页 headless 渲染验证：Decision N/A 生效、模型谱系 18/18、Decision 微结构图、footer/badge 快照时间均出现。
