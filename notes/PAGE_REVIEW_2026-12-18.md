@@ -147,3 +147,58 @@ grep -n 'GPU_TFLOPS' docs/models.html
 grep -n '135M' docs/tuning.html | head
 grep -n '8001\|8004' docs/deploy.html | head
 ```
+
+---
+
+## 6. 整改记录（2026-12-18 晚，按本路线实施）
+
+> 实施环境：WSL root，持有 runtime lease（页面审查整改，`--allow-busy` 续租），gateway 已重启使新路由生效；提交后本地 main 快照见 `git log`。
+> 验证：`check_static_site.py` = 31 passed / 6 warnings / 0 failures；发布副本 `--published` = 32 passed / 3 warnings / 0 failures；`test_official_mapping.py` = ALL PASSED；12 页 headless 渲染无新报错；锚点检查 0 缺失；`docs/index.html` 与 `study.html` 一致。
+
+### 6.1 已实施（对应用户要求的第 1/2/3 步）
+
+**第 1 步（文案/数字）**
+
+| 位置 | 改动 |
+|---|---|
+| 全部 13 页 | `<title>` 统一为「页面 · 分类 · vLLM 控制台」；补 `<meta name="description">` |
+| `study.html` / `index.html` | KV 状态更新为 2026-12-18（4 模型，Decision 运行、其余离线）；补 Decision 行；`block_size` 区分 SmolLM2=64 与 Qwen3.5=576；18 GB → 18 GiB（≈19.3 GB）；94% 口径加限定；新增 §9 采样策略（总结顺延为 §10，TOC 同步） |
+| `tuning.html` | 顶部加基线说明（本页=2026-12-09 SmolLM2-135M 历史快照；4 模型当前状态）；`--gpu-memory-utilization 0.50–0.60` 加「不要照搬到 9B」警告；`prefix_cache_hit_rate` 改为两个 counter；20 项矩阵后补当前 16 GB 关键项；附录 B 折叠为 `<details>` |
+| `kvcache.html` | 顶部历史实验横幅；null block 说明改正（V1 BlockPool 始终保留）；「四舍五入就是 0.0%」表述改正；§7 折叠；`wsl-setup/` 路径改为 `scripts/tools/` 与 `data/` |
+| `quant.html` | 版本说明（135M 实验 vs 9B FP8/0.8B bf16）；`:8002` 状态更正；W4A16 行把 NVFP4 拆出；旧 workspace 路径与 `quant_data.json` 路径修正；新增 §0 精度基础 |
+| `models.html` | `GPU_TFLOPS` 85 → 176.5；「2·N 次 MAC」→「约 N 次 MAC（2N FLOPs）」；MQA 判定；LADDER 135M 标历史；结论段改为当前模型动态计算；量化字节读 `launch.quantization`（FP8=1 B）；`breakdown` 缺失时区分「接口不可用 / 无分解数据」 |
+| `arch.html` | 端到端拓扑改 `:8001–:8004` + 0.36 nightly；Decision 顶部提示（不适用 prefill/decode/ITL）；权重字节按量化；层数、122 linear 等硬编码动态化；KV 容量缺失显示 —（不再默认 180224）；135M 仅作显式占位示例；新增注意力数学小节（QKᵀ/√d、mask、softmax、PV、online softmax、MHA/GQA/MQA/线性注意力） |
+| `deploy.html` | 4 模型、`:8004`、0.36 nightly；三组显存互斥说明与确认文案 |
+| `pd.html` | 本机结论更新（显存已被一组模型占满）；补 chunked prefill / continuous batching 与 P/D 分离的边界 |
+| `eval.html` | 新增「评测方法」节：两套体系、三种 runner、默认口径、官方分来源、样本量、可复现性（决策对照数据来源说明） |
+| `model.html` | Decision 模型判定：verdict/对比表/notes 改为双向 readout、无自回归 decode，并链接 SystemOne 与评测对照 |
+
+**第 2 步（口径统一）**
+
+- `deploy/export_static.py` 重跑：`models.json` 为 4 模型、`model.json` 为 Decision-8B（带 breakdown）、`metrics.json`/`health.json`/`v1-models.json`/overview 等已刷新到 2026-12-18；
+- 页面里「当前」状态加了快照日期；tuning/kvcache/quant 的旧实验全部明确标注历史；
+- 135M 回退：`arch.html` 数据源文字显式标注「占位示例：内置 SmolLM2-135M 常量」；`models.html` 区分接口失败与无 breakdown；KV 默认值不再注入（—）；
+- 量化字节：`arch.html` 与 `models.html` 读取 `/study/api/models` 的 `launch.quantization`（FP8 → 1 B/参数）；
+- Decision 模型：`model.html` 有判定与说明分支，`arch.html` 有显著「本页自回归分析不适用」提示，`models.html` 的 ITL 缺失改为明确说明（不是跨模型混算）。
+
+**第 3 步（内容与结构）**
+
+- 三块知识缺口：采样策略 → `study.html §9`；注意力核心数学 → `arch.html` 新节；评测方法论 → `eval.html #method`；
+- TOC：`arch` / `model` / `models` / `kvcache` / `quant` 补齐（新增锚点 id），`study` 的 TOC 同步新增 §9；
+- 计划类内容：tuning 附录 B、kvcache §7 折叠为 `<details>`（保留原锚点，不丢链接）；
+- 公共 CSS：新增 `docs/assets/base.css`（13 页完全一致的 12 个 token + `box-sizing`），13 页改为 `<link>` + 删除重复定义；`eval.html` 独有 `--orange` 保留；网关新增 `/assets/base.css` 与 `/study/assets/base.css` 路由（`server/gateway.py`），已重启验证 200；
+- GiB/GB：study 的 18 GB → 18 GiB（≈19.3 GB）；tuning 的 GiB 用法保留（原本正确）。
+
+### 6.2 未做 / 后续（诚实清单，供下一轮排期）
+
+- **`model.html` Decision 专用“结构图分支”**：目前是文字/判定/说明分支，drawMicro 仍画标准 34 层结构，没有画双向 readout 图；
+- **`arch.html` 对 Decision 真正隐藏 ITL/roofline**：目前顶部横幅明确标注不适用，但下方仍显示按公式算出的量级数字（未隐藏）；
+- **P1-9/10 重复内容治理**：study 与 kvcache/quant 的方法论重复仍在，本轮只加了「历史/当前」标识和折叠，未重构/搬移；
+- **P1-12 模型谱系表**：没有给 `MODEL_ROWS` 追加 Qwen3.5（混合 GDN）/ Gemma4 / Decision-8B 三行；`模型谱系` 仍是 14 个历史家族表 + 当前模型动态 roofline 块；
+- **P1-13 调优矩阵**：用顶部补充说明代替“新增列/行”，原 20 项矩阵没有改状态列；
+- **P1-14/15 长页附录**：只做了折叠，未搬入 `notes/`，也未合并进 `PAGE_DYNAMICS_PLAN` 排期；
+- **P2-2 数据源 metadata**：快照 JSON 未统一加 `snapshot_at/model/vllm_version`，页面上的快照日期仍靠静态文案；
+- **P2-3 公共 CSS**：只抽了完全一致的 token 与 box-sizing；nav 高度/z-index/line-height 各页有差异，组件样式未抽（这一步仍值得单独做一轮）；
+- **P2-4/5 等低优先级**：未动；
+- **运行时状态**：`scripts/runtime-lease.sh` 的端口集合补了 8004；`server/gateway.py` 新增 base.css 路由；gateway 已重启（当前默认路由仍为 Decision-8B :8004）。8001–8003 依用户状态保持离线。
+
