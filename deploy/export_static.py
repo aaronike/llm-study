@@ -11,6 +11,8 @@ What this script does
 ---------------------
 1. snapshots the live JSON APIs used by the pages into docs/data/
      metrics, model, models, v1-models, health, overview, runs, benchmarks, tasks
+   ; dict payloads also carry a `_snapshot` block (at/source/model) so static
+     pages can show the snapshot time
 2. keeps the page-extracted source data files as they are (they are committed
    source, not snapshots): docs/data/kvcache.json, quant.json, arch.json, strata.json
 3. writes docs/index.html as a copy of docs/study.html
@@ -25,6 +27,7 @@ When a service is unreachable the previous snapshot (if any) is preserved and
 the endpoint is reported as skipped; the script exits non-zero only when no
 snapshot could be refreshed at all.
 """
+import datetime
 import http.client
 import json
 import os
@@ -67,7 +70,26 @@ def fetch(port, path):
         conn.close()
 
 
-def write_snapshot(name, body):
+def write_snapshot(name, body, public_path=""):
+    """Write a JSON snapshot; dict payloads get a `_snapshot` metadata block
+    (ISO timestamp, source API path, associated model when detectable)."""
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except Exception:
+        data = None
+    if isinstance(data, dict):
+        meta = {
+            "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "source": public_path or name,
+            "generated_by": "deploy/export_static.py",
+        }
+        for key in ("model", "name", "default"):
+            val = data.get(key)
+            if isinstance(val, str) and val:
+                meta["model"] = val
+                break
+        data["_snapshot"] = meta
+        body = (json.dumps(data, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     target = DATA / name
     tmp = DATA / (name + ".tmp")
     tmp.write_bytes(body)
@@ -86,7 +108,7 @@ def main():
             if status != 200:
                 raise RuntimeError("HTTP %s" % status)
             json.loads(body)  # reject HTML/error pages
-            target = write_snapshot(name, body)
+            target = write_snapshot(name, body, public_path)
             ok += 1
             total_bytes += len(body)
             print("snapshot %-24s -> data/%-18s %7.1f KB" % (public_path, name, len(body) / 1024))

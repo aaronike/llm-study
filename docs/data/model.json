@@ -1,1 +1,90 @@
-{"dir": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16", "name": "nemotron-3.5-decision-8b", "label": "Nemotron-3.5-Decision-8B", "multi": true, "model_type": "ministral3", "architectures": ["NemotronForDecision"], "activation": "silu", "norm_eps": 1e-05, "rope_theta": 5000000.0, "max_position": 262144, "dtype": "bfloat16", "measured": {"total": 8489553920, "bytes": 16979107840, "mb": 16192.5, "shards": 4, "source": "safetensors"}, "breakdown": {"supported": true, "reason": null, "rows": [{"name": "Token Embedding", "shape": "131072 × 4096", "count": 536870912, "kind": "embed", "note": "独立权重"}, {"name": "注意力 Q/K/V/O × 34", "shape": "Q 4096→4096 · K/V 4096→1024 · O →4096", "count": 1426063360, "kind": "attn", "note": "GQA 32 Q / 8 KV，head_dim 128"}, {"name": "SwiGLU FFN × 34", "shape": "4096→14336→4096", "count": 5989466112, "kind": "ffn", "note": "gate / up / down 三矩阵"}, {"name": "RMSNorm × 69", "shape": "4096", "count": 143360, "kind": "norm", "note": "pre-norm，每层 2 个 + 末端 1 个"}, {"name": "LM Head", "shape": "131072 × 4096", "count": 536870912, "kind": "head", "note": ""}], "total": 8489553920, "per_layer": 218112000, "attention": 41943040, "mlp": 176160768, "vocab": 131072, "hidden": 4096, "inter": 14336, "layers": 34, "heads": 32, "kv_heads": 8, "head_dim": 128, "tied": false, "bf16_mb": 16192.5, "measured": {"total": 8489553920, "bytes": 16979107840, "mb": 16192.5, "shards": 4, "source": "safetensors"}}, "breakdown_reason": null}
+{
+ "dir": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+ "name": "nemotron-3.5-decision-8b",
+ "label": "Nemotron-3.5-Decision-8B",
+ "multi": true,
+ "model_type": "ministral3",
+ "architectures": [
+  "NemotronForDecision"
+ ],
+ "activation": "silu",
+ "norm_eps": 1e-05,
+ "rope_theta": 5000000.0,
+ "max_position": 262144,
+ "dtype": "bfloat16",
+ "measured": {
+  "total": 8489553920,
+  "bytes": 16979107840,
+  "mb": 16192.5,
+  "shards": 4,
+  "source": "safetensors"
+ },
+ "breakdown": {
+  "supported": true,
+  "reason": null,
+  "rows": [
+   {
+    "name": "Token Embedding",
+    "shape": "131072 × 4096",
+    "count": 536870912,
+    "kind": "embed",
+    "note": "独立权重"
+   },
+   {
+    "name": "注意力 Q/K/V/O × 34",
+    "shape": "Q 4096→4096 · K/V 4096→1024 · O →4096",
+    "count": 1426063360,
+    "kind": "attn",
+    "note": "GQA 32 Q / 8 KV，head_dim 128"
+   },
+   {
+    "name": "SwiGLU FFN × 34",
+    "shape": "4096→14336→4096",
+    "count": 5989466112,
+    "kind": "ffn",
+    "note": "gate / up / down 三矩阵"
+   },
+   {
+    "name": "RMSNorm × 69",
+    "shape": "4096",
+    "count": 143360,
+    "kind": "norm",
+    "note": "pre-norm，每层 2 个 + 末端 1 个"
+   },
+   {
+    "name": "LM Head",
+    "shape": "131072 × 4096",
+    "count": 536870912,
+    "kind": "head",
+    "note": ""
+   }
+  ],
+  "total": 8489553920,
+  "per_layer": 218112000,
+  "attention": 41943040,
+  "mlp": 176160768,
+  "vocab": 131072,
+  "hidden": 4096,
+  "inter": 14336,
+  "layers": 34,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "tied": false,
+  "bf16_mb": 16192.5,
+  "measured": {
+   "total": 8489553920,
+   "bytes": 16979107840,
+   "mb": 16192.5,
+   "shards": 4,
+   "source": "safetensors"
+  }
+ },
+ "breakdown_reason": null,
+ "_snapshot": {
+  "at": "2026-12-18T21:23:52+08:00",
+  "source": "/study/api/model",
+  "generated_by": "deploy/export_static.py",
+  "model": "nemotron-3.5-decision-8b"
+ }
+}

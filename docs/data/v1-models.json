@@ -1,1 +1,35 @@
-{"object": "list", "data": [{"id": "nemotron-3.5-decision-8b", "object": "model", "created": 1797599271, "owned_by": "vllm", "root": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16", "parent": null, "max_model_len": 12288, "permission": [{"id": "modelperm-8c30885ff963c841", "object": "model_permission", "created": 1797599271, "allow_create_engine": false, "allow_sampling": true, "allow_logprobs": true, "allow_search_indices": false, "allow_view": true, "allow_fine_tuning": false, "organization": "*", "group": null, "is_blocking": false}]}]}
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "nemotron-3.5-decision-8b",
+   "object": "model",
+   "created": 1797600230,
+   "owned_by": "vllm",
+   "root": "/models/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+   "parent": null,
+   "max_model_len": 12288,
+   "permission": [
+    {
+     "id": "modelperm-90adec2b3560a590",
+     "object": "model_permission",
+     "created": 1797600230,
+     "allow_create_engine": false,
+     "allow_sampling": true,
+     "allow_logprobs": true,
+     "allow_search_indices": false,
+     "allow_view": true,
+     "allow_fine_tuning": false,
+     "organization": "*",
+     "group": null,
+     "is_blocking": false
+    }
+   ]
+  }
+ ],
+ "_snapshot": {
+  "at": "2026-12-18T21:23:52+08:00",
+  "source": "/v1/models",
+  "generated_by": "deploy/export_static.py"
+ }
+}

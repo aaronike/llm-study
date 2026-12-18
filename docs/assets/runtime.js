@@ -451,12 +451,40 @@
     }
   }
 
+  /* 静态模式下从 data/models.json 的 _snapshot 读取快照时间：
+     更新右上角 badge，并在页面 <footer> 追加一行快照时间。无元数据时保持原样。 */
+  function showSnapshotMeta() {
+    if (!nativeFetch) return;
+    nativeFetch('data/models.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        var s = d && d._snapshot;
+        if (!s || !s.at) return;
+        var at = String(s.at).replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '');
+        var badge = document.getElementById('llm-env-badge');
+        if (badge) {
+          badge.textContent = '◐ 静态快照 · ' + at;
+          badge.title = '静态快照模式：数据来自 docs/data/*.json；快照时间 ' + s.at +
+            ' · 来源 ' + (s.source || 'docs/data') + '；写操作不可用';
+        }
+        var foots = document.querySelectorAll('footer');
+        Array.prototype.forEach.call(foots, function (f) {
+          if (f.querySelector('.llm-snap')) return;
+          var sp = document.createElement('span');
+          sp.className = 'llm-snap';
+          sp.textContent = '静态快照 ' + at;
+          f.appendChild(sp);
+        });
+      })
+      .catch(function () { /* 无元数据时保持原样 */ });
+  }
+
   function mountStaticChrome() {
     onDomReady(function () {
       ensureFavicon();
       injectStyle();
       mountBadge();
-      if (env.mode === 'static') { applyLiveOnlyFilter(); rewriteNavLinks(); }
+      if (env.mode === 'static') { applyLiveOnlyFilter(); rewriteNavLinks(); showSnapshotMeta(); }
     });
   }
 
