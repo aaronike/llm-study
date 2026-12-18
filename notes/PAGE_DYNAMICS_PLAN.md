@@ -2,6 +2,7 @@
 
 > 状态：**方案（未实施）** · 2026-12-15
 > 2026-12-18：页面审查整改（见 `notes/PAGE_REVIEW_2026-12-18.md §6`）已完成采样/注意力/评测方法补节、长页 TOC、计划类内容折叠与最小 `base.css` 抽取；本方案的**动效/模拟器**部分仍未实施，排期时请与上述已改结构对齐。
+> 2026-12-18（TODO 收尾）：调优附录 B 与 kvcache §7 已分别移入 `notes/TUNING_EVAL_ROADMAP.md`、`notes/KVCACHE_PANEL_PLAN.md`；三者（本方案 / 路线图 / 面板改造）可共用 `/study/api/bench` 与压测 job 数据，排期时一起做接口层；本方案仍**未实施**。
 > 范围：8 个知识页（概览、多模型、谱系、架构、调优、KV Cache、量化、评测）
 > 不含：部署管理页（`/study/deploy`，仅本机、需后端、不发布到 GitHub Pages）
 

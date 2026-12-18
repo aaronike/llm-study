@@ -189,15 +189,9 @@ grep -n '8001\|8004' docs/deploy.html | head
 - 公共 CSS：新增 `docs/assets/base.css`（13 页完全一致的 12 个 token + `box-sizing`），13 页改为 `<link>` + 删除重复定义；`eval.html` 独有 `--orange` 保留；网关新增 `/assets/base.css` 与 `/study/assets/base.css` 路由（`server/gateway.py`），已重启验证 200；
 - GiB/GB：study 的 18 GB → 18 GiB（≈19.3 GB）；tuning 的 GiB 用法保留（原本正确）。
 
-### 6.2 仍未做 / 后续（第二轮后更新，供下一轮排期）
+### 6.2 第二轮结束时的剩余 TODO（第三轮已清零，明细见 §6.4）
 
-- **P1-9/10 重复内容治理**：study 与 kvcache/quant 的方法论重复仍在，目前只加了「历史/当前」标识与折叠，未重构/搬移；
-- **P1-13 调优矩阵**：用补充说明代替“新增列/行”，原 20 项矩阵未改状态列；
-- **P1-14/15 长页附录**：tuning 附录 B、kvcache §7 只折叠未搬入 `notes/`，也未合并进 `PAGE_DYNAMICS_PLAN` 排期；
-- **P2-3 公共 CSS**：只抽了完全一致的 token 与 box-sizing；nav 高度/z-index/line-height 各页有差异，组件样式未抽（仍值得单独做一轮）；
-- **P2-4/5 等低优先级**：study 的章节顺序（量化 vs 显存账本）、§8 与 §3 重复、systemone 示例、quant 与 study 重复图表等未动；
-- **决策模型的“真实推理”示例**：`model.html` 已有 readout 结构图，但没有真实 tokenizer/打分示例（需要后端 /v1/systemone 支持）；
-- **运行时**：`server/gateway.py` 已有 base.css 路由（gateway 已重启）；`scripts/runtime-lease.sh` 端口集合补 8004；8001–8003 依用户状态保持离线。
+第二轮结束时列出的剩余项——重复内容治理、tuning 矩阵缺项与按目标索引、tuning 附录 B / kvcache §7 搬移、三组命中率口径、旧 runbook 参数、quant 长页压缩、systemone 数值示例、公共 CSS 只抽 token、study §5/§6 顺序与 §8 重复、Decision 示例——已在 2026-12-18 第三轮全部处理，见 §6.4。
 
 ### 6.3 第二轮整改（2026-12-18 晚续）
 
@@ -207,3 +201,47 @@ grep -n '8001\|8004' docs/deploy.html | head
 - **`study.html` 投机解码表述**：改为「target 验证最长匹配前缀，首个不一致位置由 target 重采样（每步至少 1 token），被拒绝的草稿与 KV 一起丢弃；收益 = 前进 token 数 − 草稿/验证开销」。
 - **快照 metadata**：`deploy/export_static.py` 给所有 dict 快照写入 `_snapshot {at, source, generated_by, model}`；`runtime.js` 静态模式读取 `data/models.json._snapshot`，更新「静态快照 · 时间」badge，并在页面 `<footer>` 追加快照时间。
 - **自检**：`check_static_site.py` 新增四项规范校验（base.css 存在、meta description、标题模板、base.css 引用）。当前 = **35 passed / 6 warnings / 0 failures**；发布副本 = 36 / 3 / 0；`test_official_mapping.py` ALL PASSED；12 页 headless 渲染验证：Decision N/A 生效、模型谱系 18/18、Decision 微结构图、footer/badge 快照时间均出现。
+
+### 6.4 TODO 收尾（2026-12-18 第三轮）
+
+**计划类内容真正移出**
+- `tuning.html` 附录 B → `notes/TUNING_EVAL_ROADMAP.md`；`kvcache.html` §7 → `notes/KVCACHE_PANEL_PLAN.md`（原样转 markdown，页面保留 `#roadmap` / `#t7` 锚点与一行说明；不再用 `<details>` 折叠）。
+- `notes/PAGE_DYNAMICS_PLAN.md` 增加与两份移出计划的交叉引用（共用 `/study/api/bench` 数据的排期关系）。
+
+**tuning.html**
+- 总览矩阵补到 **26 项**：21 KV 固定池、22 CUDA Graph 只捕 batch=1、23 `--enforce-eager` 基线、24 按模型 `max-num-batched-tokens` / `max-num-seqs`、25 `trust-remote-code`、26 双 vLLM 环境（0.35.0 / 0.36 nightly）；删掉原来的「20 项之外」补充 note。
+- 新增「按目标找参数」索引（TTFT / 单流 ITL / 吞吐并发 / OOM / 长上下文 / 首字抖动 —— 对应章节链接）。
+- KPI「前缀缓存命中」标注 2026-12-09 · 135M 日志累计；§3 增加三组命中率（79–85% / 76.8% / 0.0685%）的 counter 口径说明；`04-serve.sh` 全部指向 `server/model_registry.json` + `scripts/start-model.sh`；三套参数块前加「只适用于 135M 基线，9B 照抄会 OOM」警告。
+
+**kvcache.html**
+- 全文 `现网` → `实验时`（:8001 快照口径）；KPI 标「实验时 :8001」；新增三组命中率口径 note 与 §8「历史复现命令，不要照抄去起 9B」note。
+
+**study.html**
+- 交换 §5/§6：现在是 **5 · 量化 → 6 · 显存账本**（TOC、标题、锚点同步）；账本卡片与 §8 内链专题页；lead 增加「概览=概念/快照，深挖在 tuning/kvcache/quant」的分工说明，量化节末尾链 `/study/quant`。
+- §8 去重：删除与 §3 重复的并发表，只保留「KV × 长度」与「KV 池 ÷ 上下文」两条公式 + 指向 §3 的链接。
+
+**quant.html**
+- §E 加「历史实验，不要照抄到当前 9B」警告与当前 9B / Decision 的 registry 参数。
+- 新增「位宽切换」小工具（BF16 / FP8 / INT4 按钮；9.65B 参数、1.2 GB KV、672.3 GB/s；默认 FP8 输出 9.65 GB 权重、≈10.85 GB 总账、14.36 ms/token、69.65 tok/s 理论上限；忽略 KV 读取/kernel 开销）。
+- C/D 两个 135M 方法学图表节的整段折叠为 `<details>`，目录标注「折叠」；新增脚本在点击目录/带 hash 进入时自动展开（实测 `quant.html#drift` → `details.open`）。E 的 runbook 另加历史警告。
+- 顶部链 `/study#s5`（概览 §5 概念与当前部署）。
+
+**systemone.html**
+- 新增「本机实测示例（2026-12-18）」：经 `:8000/v1/systemone → :8004` 的真实请求（state=账单诉求，3 个问题：choice / noul / score，492 input tokens）；真实返回 `action.choice=request_for_info (0.665)`、`needs_review.noul=0.245`、`risk.score=0.530`、`usage={input_tokens:492, output_tokens:3}`；预热后 3 次耗时 **72.5 / 99.8 / 99.6 ms**（首次冷启动 286 ms）；附 chat 生成的量级对比（9B 单流 18 ms/token，N=100 ≈ 1.8 s / N=300 ≈ 5.5 s）与复现方式。这也补上了 Decision 的真实 tokenizer/打分示例。
+
+**数据 / 运行时**
+- `deploy/export_static.py` 的 `_snapshot` 追加 `vllm: {default, main_env}`：默认路由 `/version` = `0.36.0rc1.dev146+g5807f6957`，主环境 `/opt/venv` vllm = `0.35.0`；并修正 total_bytes 用写后文件大小。`runtime.js` 的静态 badge title 显示这两个版本。
+- `eval.html` 的旧 `wsl-setup/eval_runs/` → `data/eval_runs/`；手动启动命令 → `server/eval_server.py` 与 `data/logs/eval.log`。
+
+**公共 CSS 再抽取（base.css 0.5 KB → 2.9 KB）**
+- 新增共享：`body`（统一 14px/1.65）、`a`、`.wrap`（eval 保留 1280 宽例外）、`nav.tabs` 全套（sticky / z-index 60 / overflow-x auto / brand / 链接 / hover / active / `.sp` / 隐藏滚动条）、`.spacer`、`.mono`、`h2 .en`、`h2 .hint`、`.note b`、`table`、`tr:last-child td`、`.tablecard`、`.kpi`（及 `.val small` / good / warn）、`div.toc` 胶囊目录（只匹配 `div.toc`，**不影响 tuning 的 `aside.toc` 侧栏**）、`footer`。
+- 各页删除对应重复规则（每页 14–25 条 top-level rule）；页面独有/变体规则保留；截图抽查 study / tuning / kvcache / quant 布局正常。
+
+**校验**
+- `check_static_site.py` = **35 passed / 6 warnings / 0 failures**；发布副本 `--published` = **36 / 3 / 0**；`test_official_mapping.py` ALL PASSED；`index.html == study.html`。
+- 12 页 headless 渲染通过；锚点检查 0（仅 eval 的 hash-router `#/overview` 被脚本误报，非页面锚点）；`quant.html#drift` 自动展开确认；tuning 26 行 / kvcache stub / systemone 示例 / quant 位宽输出 / study 顺序均出现在渲染 DOM。
+- 快照元数据实读：`_snapshot = {at: 2026-12-18T22:22:42+08:00, source: /study/api/models, model: nemotron-3.5-decision-8b, vllm: {default: 0.36.0rc1.dev146+g5807f6957, main_env: 0.35.0}}`。
+
+**未做（明确保留）**
+- `notes/PAGE_DYNAMICS_PLAN.md` 的动效/模拟器仍未实施；采样策略仍在 study §9（未新开 `/study/sampling` 页）；P2-8 的「压缩」以折叠 C/D 实现，未删除 135M 实验数据。
+
